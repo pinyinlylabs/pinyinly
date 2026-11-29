@@ -1,3 +1,4 @@
+import type { HanziWord } from "#data/model.ts";
 import { WikiHanziProgressLozengeDisplay } from "#client/ui/WikiHanziProgressLozenge.tsx";
 import { Theme } from "#client/ui/Theme.tsx";
 import { Text } from "#client/ui/Text.tsx";
@@ -22,10 +23,12 @@ function Meaning({
   onSelect,
   rank = 1,
   isBookmarked = false,
+  hanziWord = `觉得:feel`,
 }: {
   onSelect: () => void;
   rank?: 0 | 1;
   isBookmarked?: boolean;
+  hanziWord?: HanziWord;
 }) {
   return (
     <PortalProvider>
@@ -50,7 +53,7 @@ function Meaning({
           <WikiHanziProgressLozengeDisplay
             rank={rank}
             progress={0.5}
-            hanziWord={`觉得:feel`}
+            hanziWord={hanziWord}
             skillSrsStates={new Map()}
             hasPinyin
             isBookmarked={isBookmarked}
@@ -79,7 +82,7 @@ test(`the lozenge opens proficiency details without selecting the meaning`, asyn
     )
     .toBeVisible();
   await expect
-    .element(page.getByText(`Recognize meaning`, { exact: true }))
+    .element(page.getByText(`Meaning`, { exact: true }))
     .toBeVisible();
   await userEvent.keyboard(`{Escape}`);
   expect(onSelect).not.toHaveBeenCalled();
@@ -127,7 +130,7 @@ test(`proficiency details stay scrollable inside a narrow viewport`, async () =>
   const { innerWidth, innerHeight } = window;
   await page.viewport(320, 480);
   try {
-    await render(<Meaning onSelect={vi.fn()} />);
+    await render(<Meaning onSelect={vi.fn()} hanziWord="一:one" />);
     await page
       .getByRole(`button`, {
         name: `Novice. Bookmark and proficiency details`,
@@ -147,7 +150,7 @@ test(`proficiency details stay scrollable inside a narrow viewport`, async () =>
       })
       .toBe(true);
 
-    const lastSkill = page.getByText(`Pronunciation tone`, { exact: true });
+    const lastSkill = page.getByText(`Write character`, { exact: true });
     lastSkill.element().scrollIntoView({ block: `nearest` });
     await expect
       .poll(() => {

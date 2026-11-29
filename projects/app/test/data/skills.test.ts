@@ -16,12 +16,14 @@ import type {
   SkillReviewQueueRatingEvent,
   SkillReviewQueueRemediatorContext,
   RankNumber,
-  RankRules,
   SkillLearningGraph,
   SkillReviewQueue,
 } from "#data/skills.ts";
 import {
+  combineSkillProficiencies,
   computeSkillRating,
+  getMeaningSkillProficiency,
+  getSingleSkillProficiency,
   hanziCharacterToWriting,
   getHanziWordRank,
   hanziWordToGloss,
@@ -32,8 +34,8 @@ import {
   isHarderDifficultyStyleSkillKind,
   randomPickSkillsForReview,
   rankPresentation,
-  rankRules,
   rankToAbsoluteProgress,
+  rankToChartPosition,
   rankToWithinLevelProgress,
   rankName,
   retryFailedSkillReviewQueueRemediator,
@@ -2805,383 +2807,228 @@ describe(`computeSkillRating suite`, () => {
 });
 
 describe(`getHanziWordRank suite`, () => {
+  function makeFsrsState(stability: number): SrsStateType {
+    return {
+      kind: SrsKind.FsrsFourPointFive,
+      prevReviewAt: 时`-1d`,
+      nextReviewAt: 时`+1d`,
+      stability,
+      difficulty: 0,
+    };
+  }
+
   function makeSkillSrsStates(
     skillStabilities: Record<Skill, /* stability */ number>,
   ): Map<Skill, SrsStateType> {
     return new Map<Skill, SrsStateType>(
       Object.entries(skillStabilities).map(([skill, stability]) => [
         skill as Skill,
-        {
-          kind: SrsKind.FsrsFourPointFive,
-          prevReviewAt: 时`-1d`,
-          nextReviewAt: 时`+1d`,
-          stability,
-          difficulty: 0,
-        },
+        makeFsrsState(stability),
       ]),
     );
   }
 
-  test(`it defaults to no rank`, async () => {
+  test(`getSingleSkillProficiency maps stability to Novice, Apprentice, Expert, Master`, () => {
+    expect(getSingleSkillProficiency(undefined)).toEqual({
+      rank: 0,
+      completion: 0,
+    });
+    expect(getSingleSkillProficiency(makeFsrsState(0))).toEqual({
+      rank: 0,
+      completion: 0,
+    });
+    expect(getSingleSkillProficiency(makeFsrsState(3.5))).toEqual({
+      rank: 1,
+      completion: 0.5,
+    });
+    expect(getSingleSkillProficiency(makeFsrsState(7))).toEqual({
+      rank: 2,
+      completion: 0,
+    });
+    expect(getSingleSkillProficiency(makeFsrsState(18.5))).toEqual({
+      rank: 2,
+      completion: 0.5,
+    });
+    expect(getSingleSkillProficiency(makeFsrsState(30))).toEqual({
+      rank: 3,
+      completion: 0,
+    });
+    expect(getSingleSkillProficiency(makeFsrsState(60))).toEqual({
+      rank: 3,
+      completion: 0.5,
+    });
+    expect(getSingleSkillProficiency(makeFsrsState(90))).toEqual({
+      rank: 4,
+      completion: 1,
+    });
+    expect(getSingleSkillProficiency(makeFsrsState(180))).toEqual({
+      rank: 4,
+      completion: 1,
+    });
+  });
+
+  test(`getMeaningSkillProficiency combines Recognize and Type tiers`, () => {
+    expect(
+      getMeaningSkillProficiency({
+        recognizeSrsState: undefined,
+        typeSrsState: undefined,
+      }),
+    ).toEqual({ rank: 0, completion: 0, stage: `not_started` });
+
+    expect(
+      getMeaningSkillProficiency({
+        recognizeSrsState: makeFsrsState(15),
+        typeSrsState: undefined,
+      }),
+    ).toEqual({ rank: 1, completion: 0.5, stage: `recognize` });
+
+    expect(
+      getMeaningSkillProficiency({
+        recognizeSrsState: makeFsrsState(30),
+        typeSrsState: undefined,
+      }),
+    ).toEqual({ rank: 2, completion: 0, stage: `type` });
+
+    expect(
+      getMeaningSkillProficiency({
+        recognizeSrsState: makeFsrsState(30),
+        typeSrsState: makeFsrsState(15),
+      }),
+    ).toEqual({ rank: 2, completion: 0.5, stage: `type` });
+
+    expect(
+      getMeaningSkillProficiency({
+        recognizeSrsState: makeFsrsState(30),
+        typeSrsState: makeFsrsState(60),
+      }),
+    ).toEqual({ rank: 3, completion: 0.5, stage: `type` });
+
+    expect(
+      getMeaningSkillProficiency({
+        recognizeSrsState: makeFsrsState(30),
+        typeSrsState: makeFsrsState(90),
+      }),
+    ).toEqual({ rank: 4, completion: 1, stage: `type` });
+  });
+
+  test(`rankToChartPosition maps thresholds across Novice to Master`, () => {
+    expect(rankToChartPosition({ rank: 0, completion: 0 })).toBe(0);
+    expect(rankToChartPosition({ rank: 1, completion: 0 })).toBe(0);
+    expect(rankToChartPosition({ rank: 2, completion: 0 })).toBeCloseTo(1 / 3);
+    expect(rankToChartPosition({ rank: 3, completion: 0 })).toBeCloseTo(2 / 3);
+    expect(rankToChartPosition({ rank: 4, completion: 1 })).toBe(1);
+  });
+
+  test(`defaults to rank 0 when no skills are started`, () => {
     expect(
       getHanziWordRank({
         hanziWord: `一:one`,
         skillSrsStates: makeSkillSrsStates({}),
-        rankRules,
       }),
     ).toEqual({ hanziWord: `一:one`, rank: 0, completion: 0 });
   });
 
-  describe(`single skill per rank`, () => {
-    const rankRules: RankRules = [
-      {
-        rank: 1,
-        goals: [{ skill: SkillKind.HanziWordToGloss, stability: 50 }],
-      },
-      {
-        rank: 2,
-        goals: [{ skill: SkillKind.HanziWordToPinyinInitial, stability: 50 }],
-      },
-      {
-        rank: 3,
-        goals: [{ skill: SkillKind.HanziWordToPinyinFinal, stability: 50 }],
-      },
-    ];
-
-    test(`no goals started, rank is 0`, async () => {
-      const skillSrsStates = makeSkillSrsStates({});
-
-      const result = getHanziWordRank({
-        hanziWord: `一:one`,
-        skillSrsStates,
-        rankRules,
-      });
-
-      expect(result).toEqual({ hanziWord: `一:one`, rank: 0, completion: 0 });
-    });
-
-    test(`rank 1 goals met, current rank is 2`, async () => {
-      const skillSrsStates = makeSkillSrsStates({
-        "he:一:one": 50,
-      });
-
-      const result = getHanziWordRank({
-        hanziWord: `一:one`,
-        skillSrsStates,
-        rankRules,
-      });
-
-      expect(result).toEqual({ hanziWord: `一:one`, rank: 2, completion: 0 });
-    });
-
-    test(`rank 1 and 2 goals met, current rank is 3`, async () => {
-      const skillSrsStates = makeSkillSrsStates({
-        "he:一:one": 50,
-        "hpi:一:one": 50,
-      });
-
-      const result = getHanziWordRank({
-        hanziWord: `一:one`,
-        skillSrsStates,
-        rankRules,
-      });
-
-      expect(result).toEqual({ hanziWord: `一:one`, rank: 3, completion: 0 });
-    });
-
-    test(`rank 1 goals missed, but rank 2 goals met, current rank is 3`, async () => {
-      const skillSrsStates = makeSkillSrsStates({
-        "he:一:one": 25,
-        "hpi:一:one": 50,
-      });
-
-      const result = getHanziWordRank({
-        hanziWord: `一:one`,
-        skillSrsStates,
-        rankRules,
-      });
-
-      expect(result).toEqual({ hanziWord: `一:one`, rank: 3, completion: 0 });
-    });
-
-    test(`rank 1 goals not met, progress is fraction of stability`, async () => {
-      const skillSrsStates = makeSkillSrsStates({
-        "he:一:one": 25,
-      });
-
-      const result = getHanziWordRank({
-        hanziWord: `一:one`,
-        skillSrsStates,
-        rankRules,
-      });
-
-      expect(result).toEqual({
-        hanziWord: `一:one`,
-        rank: 1,
-        completion: 0.5,
-      });
-    });
-
-    test(`rank 2 goals not met, progress is fraction of stability`, async () => {
-      const skillSrsStates = makeSkillSrsStates({
-        "he:一:one": 50,
-        "hpi:一:one": 10,
-      });
-
-      const result = getHanziWordRank({
-        hanziWord: `一:one`,
-        skillSrsStates,
-        rankRules,
-      });
-
-      expect(result).toEqual({
-        hanziWord: `一:one`,
-        rank: 2,
-        completion: 0.2,
-      });
-    });
-
-    test(`rank 3 goals not met, progress is fraction of stability`, async () => {
-      const skillSrsStates = makeSkillSrsStates({
-        "he:一:one": 50,
-        "hpi:一:one": 50,
-        "hpf:一:one": 40,
-      });
-
-      const result = getHanziWordRank({
-        hanziWord: `一:one`,
-        skillSrsStates,
-        rankRules,
-      });
-
-      expect(result).toEqual({
-        hanziWord: `一:one`,
-        rank: 3,
-        completion: 0.8,
-      });
-    });
+  test(`floors overall rank at Novice once any factored skill has started`, () => {
+    expect(
+      getHanziWordRank({
+        hanziWord: `考试:exam`,
+        skillSrsStates: makeSkillSrsStates({
+          "he:考试:exam": 15,
+        }),
+      }),
+    ).toEqual({ hanziWord: `考试:exam`, rank: 1, completion: 0.25 });
   });
 
-  describe(`multiple skills per rank`, () => {
-    const rankRules: RankRules = [
-      {
-        rank: 1,
-        goals: [{ skill: SkillKind.HanziWordToGloss, stability: 50 }],
-      },
-      {
-        rank: 2,
-        goals: [
-          { skill: SkillKind.HanziWordToPinyinInitial, stability: 50 },
-          { skill: SkillKind.HanziWordToPinyinFinal, stability: 50 },
-        ],
-      },
-      {
-        rank: 3,
-        goals: [{ skill: SkillKind.HanziWordToPinyinTyped, stability: 50 }],
-      },
-    ];
-
-    test(`no skills attempted, current rank is null`, async () => {
-      const skillSrsStates = makeSkillSrsStates({});
-
-      const result = getHanziWordRank({
-        hanziWord: `一:one`,
-        skillSrsStates,
-        rankRules,
-      });
-
-      expect(result).toEqual({ hanziWord: `一:one`, rank: 0, completion: 0 });
-    });
-
-    test(`rank 1 when the skill has been started`, async () => {
-      const skillSrsStates = makeSkillSrsStates({
-        "he:一:one": 1,
-      });
-
-      const result = getHanziWordRank({
-        hanziWord: `一:one`,
-        skillSrsStates,
-        rankRules,
-      });
-
-      expect(result).toEqual({
-        hanziWord: `一:one`,
-        rank: 1,
-        completion: 1 / 50,
-      });
-    });
-
-    test(`rank 1 goals met, current rank is 2`, async () => {
-      const skillSrsStates = makeSkillSrsStates({
-        "he:一:one": 50,
-      });
-
-      const result = getHanziWordRank({
-        hanziWord: `一:one`,
-        skillSrsStates,
-        rankRules,
-      });
-
-      expect(result).toEqual({ hanziWord: `一:one`, rank: 2, completion: 0 });
-    });
-
-    test(`rank 1 and 2 goals met, current rank is 3`, async () => {
-      const skillSrsStates = makeSkillSrsStates({
-        "he:一:one": 50,
-        "hpi:一:one": 50,
-        "hpf:一:one": 50,
-      });
-
-      const result = getHanziWordRank({
-        hanziWord: `一:one`,
-        skillSrsStates,
-        rankRules,
-      });
-
-      expect(result).toEqual({ hanziWord: `一:one`, rank: 3, completion: 0 });
-    });
-
-    test(`rank 1 goals missed, but rank 2 goals met, current rank is 3`, async () => {
-      const skillSrsStates = makeSkillSrsStates({
-        "he:一:one": 25,
-        "hpi:一:one": 50,
-        "hpf:一:one": 50,
-      });
-
-      const result = getHanziWordRank({
-        hanziWord: `一:one`,
-        skillSrsStates,
-        rankRules,
-      });
-
-      expect(result).toEqual({ hanziWord: `一:one`, rank: 3, completion: 0 });
-    });
-
-    test(`rank 2 goals not met, progress is fraction of stability`, async () => {
-      const skillSrsStates = makeSkillSrsStates({
-        "he:一:one": 50,
-        "hpi:一:one": 10,
-      });
-
-      const result = getHanziWordRank({
-        hanziWord: `一:one`,
-        skillSrsStates,
-        rankRules,
-      });
-
-      expect(result).toEqual({
-        hanziWord: `一:one`,
-        rank: 2,
-        completion: 0.1,
-      });
-    });
-
-    test(`rank 2 goals not fully met, but one skill is more advanced than required`, async () => {
-      const skillSrsStates = makeSkillSrsStates({
-        "he:一:one": 50,
-        "hpi:一:one": 100,
-      });
-
-      const result = getHanziWordRank({
-        hanziWord: `一:one`,
-        skillSrsStates,
-        rankRules,
-      });
-
-      expect(result).toEqual({
-        hanziWord: `一:one`,
-        rank: 2,
-        completion: 0.5,
-      });
-    });
-
-    test(`rank 3 goals not met, progress is fraction of stability`, async () => {
-      const skillSrsStates = makeSkillSrsStates({
-        "he:一:one": 50,
-        "hpi:一:one": 50,
-        "hpf:一:one": 50,
-        "hp:一:one": 20,
-      });
-
-      const result = getHanziWordRank({
-        hanziWord: `一:one`,
-        skillSrsStates,
-        rankRules,
-      });
-
-      expect(result).toEqual({
-        hanziWord: `一:one`,
-        rank: 3,
-        completion: 0.4,
-      });
-    });
+  test(`takes the minimum rank across factored skills (Pronunciation Master + Meaning Novice = Novice)`, () => {
+    expect(
+      getHanziWordRank({
+        hanziWord: `考试:exam`,
+        skillSrsStates: makeSkillSrsStates({
+          "he:考试:exam": 15,
+          "hp:考试:exam": 90,
+        }),
+      }),
+    ).toEqual({ hanziWord: `考试:exam`, rank: 1, completion: 0.75 });
   });
 
-  describe(`same skill with increased stability requirement in the next rank`, () => {
-    const rankRules: RankRules = [
-      {
-        rank: 1,
-        goals: [{ skill: SkillKind.HanziWordToGloss, stability: 50 }],
-      },
-      {
-        rank: 2,
-        goals: [{ skill: SkillKind.HanziWordToGloss, stability: 80 }],
-      },
-    ];
-
-    test(`rank 1 goals met, partial rank 2 progress`, async () => {
-      const skillSrsStates = makeSkillSrsStates({
-        "he:一:one": 65,
-      });
-
-      const result = getHanziWordRank({
-        hanziWord: `一:one`,
-        skillSrsStates,
-        rankRules,
-      });
-
-      expect(result).toEqual({
-        hanziWord: `一:one`,
-        rank: 2,
-        completion: 0.5,
-      });
-    });
+  test(`Meaning Master + Pronunciation Apprentice = Apprentice`, () => {
+    expect(
+      getHanziWordRank({
+        hanziWord: `考试:exam`,
+        skillSrsStates: makeSkillSrsStates({
+          "he:考试:exam": 40,
+          "het:考试:exam": 90,
+          "hp:考试:exam": 7,
+        }),
+      }),
+    ).toEqual({ hanziWord: `考试:exam`, rank: 2, completion: 0.5 });
   });
 
-  describe(`same skill with increased stability requirement in the a skipped rank`, () => {
-    const rankRules: RankRules = [
-      {
-        rank: 1,
-        goals: [{ skill: SkillKind.HanziWordToGloss, stability: 50 }],
-      },
-      {
-        rank: 2,
-        goals: [{ skill: SkillKind.HanziWordToPinyinInitial, stability: 50 }],
-      },
-      {
-        rank: 3,
-        goals: [{ skill: SkillKind.HanziWordToGloss, stability: 80 }],
-      },
-    ];
+  test(`reaches Expert and Master when both Meaning and Pronunciation reach thresholds`, () => {
+    expect(
+      getHanziWordRank({
+        hanziWord: `考试:exam`,
+        skillSrsStates: makeSkillSrsStates({
+          "het:考试:exam": 30,
+          "hp:考试:exam": 30,
+        }),
+      }),
+    ).toEqual({ hanziWord: `考试:exam`, rank: 3, completion: 0 });
 
-    test(`rank 1 goals met, partial rank 2 progress`, async () => {
-      const skillSrsStates = makeSkillSrsStates({
-        "he:一:one": 65,
-        "hpi:一:one": 50,
-      });
+    expect(
+      getHanziWordRank({
+        hanziWord: `考试:exam`,
+        skillSrsStates: makeSkillSrsStates({
+          "het:考试:exam": 90,
+          "hp:考试:exam": 90,
+        }),
+      }),
+    ).toEqual({ hanziWord: `考试:exam`, rank: 4, completion: 1 });
+  });
 
-      const result = getHanziWordRank({
+  test(`ignores single-character scaffolding skills (hpi/hpf/hpt) for multi-character words`, () => {
+    expect(
+      getHanziWordRank({
+        hanziWord: `考试:exam`,
+        skillSrsStates: makeSkillSrsStates({
+          "hpi:考试:exam": 90,
+          "hpf:考试:exam": 90,
+          "hpt:考试:exam": 90,
+        }),
+      }),
+    ).toEqual({ hanziWord: `考试:exam`, rank: 0, completion: 0 });
+  });
+
+  test(`uses only Meaning when hasPinyin is false`, () => {
+    expect(
+      getHanziWordRank({
+        hanziWord: `𠂊:hands`,
+        skillSrsStates: makeSkillSrsStates({
+          "het:𠂊:hands": 90,
+        }),
+        hasPinyin: false,
+      }),
+    ).toEqual({ hanziWord: `𠂊:hands`, rank: 4, completion: 1 });
+  });
+
+  test(`factors in writing for single-character words when included in factoredCategories`, () => {
+    expect(
+      getHanziWordRank({
         hanziWord: `一:one`,
-        skillSrsStates,
-        rankRules,
-      });
+        skillSrsStates: makeSkillSrsStates({
+          "het:一:one": 90,
+          "hp:一:one": 90,
+        }),
+        factoredCategories: new Set([`meaning`, `pronunciation`, `writing`]),
+      }),
+    ).toEqual({ hanziWord: `一:one`, rank: 1, completion: 2 / 3 });
 
-      expect(result).toEqual({
-        hanziWord: `一:one`,
-        rank: 3,
-        completion: 0.5,
-      });
-    });
+    expect(
+      combineSkillProficiencies([
+        { rank: 4, completion: 1 },
+        { rank: 4, completion: 1 },
+      ]),
+    ).toEqual({ rank: 4, completion: 1 });
   });
 });
 

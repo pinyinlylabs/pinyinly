@@ -1,156 +1,199 @@
+import { isHanziCharacter } from "@/data/hanzi";
 import type { HanziWord, Skill, SrsStateType } from "@/data/model";
-import { SkillKind, SrsKind } from "@/data/model";
+import { SrsKind } from "@/data/model";
+import type { RankNumber, SkillPracticeCategory } from "@/data/skills";
 import {
   coerceRank,
+  combineSkillProficiencies,
+  defaultWordProficiencyCategories,
   getHanziWordRank,
+  getMeaningSkillProficiency,
+  getSingleSkillProficiency,
   hanziCharacterToWriting,
-  hanziWordSkill,
-  rankRules,
+  hanziWordToGloss,
+  hanziWordToGlossTyped,
+  hanziWordToPinyinFinal,
+  hanziWordToPinyinInitial,
+  hanziWordToPinyinTone,
+  hanziWordToPinyinTyped,
+  rankToChartPosition,
   rankToWithinLevelProgress,
 } from "@/data/skills";
-import type { RankNumber } from "@/data/skills";
-import { fsrsStabilityThreshold } from "@/util/fsrs";
 import { hanziFromHanziWord } from "@/dictionary";
-import { isHanziCharacter } from "@/data/hanzi";
-import { invariant } from "@pinyinly/lib/invariant";
 
 export interface HanziWordSkillBreakdownItem {
+  id: string;
   label: string;
-  skill: Skill;
+  category: SkillPracticeCategory;
   contributesToWordLevel: boolean;
-  progress: number;
-  stabilityDays: number | null;
-  targetStabilityDays: number;
-  status: `Not started` | `Learning` | `Target reached`;
+  rank: RankNumber;
+  completion: number;
+  chartPosition: number;
+  holdingBack: boolean;
+  stageLabel: string | null;
 }
 
-const rankGoalTargets = new Map<SkillKind, number>();
-for (const rule of rankRules) {
-  for (const goal of rule.goals) {
-    rankGoalTargets.set(
-      goal.skill,
-      Math.max(rankGoalTargets.get(goal.skill) ?? 0, goal.stability),
-    );
-  }
+export interface HanziWordSkillBreakdown {
+  overallRank: RankNumber;
+  overallCompletion: number;
+  items: HanziWordSkillBreakdownItem[];
 }
 
 export function getHanziWordSkillBreakdown({
   hanziWord,
   skillSrsStates,
   hasPinyin,
+  factoredCategories = defaultWordProficiencyCategories,
 }: {
   hanziWord: HanziWord;
   skillSrsStates: ReadonlyMap<Skill, SrsStateType>;
   hasPinyin: boolean;
-}): HanziWordSkillBreakdownItem[] {
-  const skills: {
+  factoredCategories?: ReadonlySet<SkillPracticeCategory>;
+}): HanziWordSkillBreakdown {
+  const recognizeSrsState = skillSrsStates.get(hanziWordToGloss(hanziWord));
+  const typeSrsState = skillSrsStates.get(hanziWordToGlossTyped(hanziWord));
+  const meaningProficiency = getMeaningSkillProficiency({
+    recognizeSrsState,
+    typeSrsState,
+  });
+
+  const meaningStageLabel =
+    meaningProficiency.rank === 0 || meaningProficiency.rank === 4
+      ? null
+      : meaningProficiency.stage === `recognize`
+        ? `Recognize`
+        : typeSrsState?.kind === SrsKind.FsrsFourPointFive
+          ? `Type`
+          : `Type next`;
+
+  const rawItems: {
+    id: string;
     label: string;
-    skill: Skill;
-    skillKind: SkillKind;
+    category: SkillPracticeCategory;
     contributesToWordLevel: boolean;
+    rank: RankNumber;
+    completion: number;
+    stageLabel: string | null;
   }[] = [
     {
-      label: `Recognize meaning`,
-      skill: hanziWordSkill(SkillKind.HanziWordToGloss, hanziWord),
-      skillKind: SkillKind.HanziWordToGloss,
-      contributesToWordLevel: true,
+      id: `meaning`,
+      label: `Meaning`,
+      category: `meaning`,
+      contributesToWordLevel: factoredCategories.has(`meaning`),
+      rank: meaningProficiency.rank,
+      completion: meaningProficiency.completion,
+      stageLabel: meaningStageLabel,
     },
-    {
-      label: `Type meaning`,
-      skill: hanziWordSkill(SkillKind.HanziWordToGlossTyped, hanziWord),
-      skillKind: SkillKind.HanziWordToGlossTyped,
-      contributesToWordLevel: false,
-    },
-    ...(hasPinyin
-      ? [
-          {
-            label: `Pronunciation initial`,
-            skill: hanziWordSkill(
-              SkillKind.HanziWordToPinyinInitial,
-              hanziWord,
-            ),
-            skillKind: SkillKind.HanziWordToPinyinInitial,
-            contributesToWordLevel: true,
-          },
-          {
-            label: `Pronunciation final`,
-            skill: hanziWordSkill(SkillKind.HanziWordToPinyinFinal, hanziWord),
-            skillKind: SkillKind.HanziWordToPinyinFinal,
-            contributesToWordLevel: true,
-          },
-          {
-            label: `Type full pronunciation`,
-            skill: hanziWordSkill(SkillKind.HanziWordToPinyinTyped, hanziWord),
-            skillKind: SkillKind.HanziWordToPinyinTyped,
-            contributesToWordLevel: true,
-          },
-        ]
-      : []),
-    ...(hasPinyin
-      ? [
-          {
-            label: `Pronunciation tone`,
-            skill: hanziWordSkill(SkillKind.HanziWordToPinyinTone, hanziWord),
-            skillKind: SkillKind.HanziWordToPinyinTone,
-            contributesToWordLevel: false,
-          },
-        ]
-      : []),
   ];
 
   const hanzi = hanziFromHanziWord(hanziWord);
-  if (hasPinyin && isHanziCharacter(hanzi)) {
-    skills.push({
-      label: `Write character`,
-      skill: hanziCharacterToWriting(hanzi),
-      skillKind: SkillKind.HanziCharacterToWriting,
-      contributesToWordLevel: false,
+  if (hasPinyin) {
+    const typedPinyinProficiency = getSingleSkillProficiency(
+      skillSrsStates.get(hanziWordToPinyinTyped(hanziWord)),
+    );
+    rawItems.push({
+      id: `pronunciation`,
+      label: `Pronunciation`,
+      category: `pronunciation`,
+      contributesToWordLevel: factoredCategories.has(`pronunciation`),
+      rank: typedPinyinProficiency.rank,
+      completion: typedPinyinProficiency.completion,
+      stageLabel: null,
     });
+
+    if (isHanziCharacter(hanzi)) {
+      const singleCharSeparateSkills: {
+        id: string;
+        label: string;
+        category: SkillPracticeCategory;
+        contributesToWordLevel: boolean;
+        skill: Skill;
+      }[] = [
+        {
+          id: `pronunciation-initial`,
+          label: `Pronunciation initial`,
+          category: `pronunciation`,
+          contributesToWordLevel: false,
+          skill: hanziWordToPinyinInitial(hanziWord),
+        },
+        {
+          id: `pronunciation-final`,
+          label: `Pronunciation final`,
+          category: `pronunciation`,
+          contributesToWordLevel: false,
+          skill: hanziWordToPinyinFinal(hanziWord),
+        },
+        {
+          id: `pronunciation-tone`,
+          label: `Pronunciation tone`,
+          category: `pronunciation`,
+          contributesToWordLevel: false,
+          skill: hanziWordToPinyinTone(hanziWord),
+        },
+        {
+          id: `writing`,
+          label: `Write character`,
+          category: `writing`,
+          contributesToWordLevel: factoredCategories.has(`writing`),
+          skill: hanziCharacterToWriting(hanzi),
+        },
+      ];
+
+      for (const item of singleCharSeparateSkills) {
+        const proficiency = getSingleSkillProficiency(
+          skillSrsStates.get(item.skill),
+        );
+        rawItems.push({
+          id: item.id,
+          label: item.label,
+          category: item.category,
+          contributesToWordLevel: item.contributesToWordLevel,
+          rank: proficiency.rank,
+          completion: proficiency.completion,
+          stageLabel: null,
+        });
+      }
+    }
   }
 
-  return skills.map((item) => {
-    const { skillKind, ...breakdownItem } = item;
-    const srsState = skillSrsStates.get(item.skill);
-    const targetStabilityDays = item.contributesToWordLevel
-      ? rankGoalTargets.get(skillKind)
-      : fsrsStabilityThreshold;
-    invariant(
-      targetStabilityDays != null,
-      `missing rank goal target for ${skillKind}`,
-    );
-    const stabilityDays =
-      srsState?.kind === SrsKind.FsrsFourPointFive ? srsState.stability : null;
-    const progress =
-      stabilityDays == null
-        ? 0
-        : Math.min(stabilityDays / targetStabilityDays, 1);
-    return {
-      ...breakdownItem,
-      stabilityDays,
-      targetStabilityDays,
-      progress,
-      status:
-        stabilityDays == null
-          ? `Not started`
-          : progress >= 1
-            ? `Target reached`
-            : `Learning`,
-    };
-  });
+  const factoredItems = rawItems.filter((item) => item.contributesToWordLevel);
+  const { rank: overallRank, completion: overallCompletion } =
+    combineSkillProficiencies(factoredItems);
+
+  const items: HanziWordSkillBreakdownItem[] = rawItems.map((item) => ({
+    ...item,
+    chartPosition: rankToChartPosition({
+      rank: item.rank,
+      completion: item.completion,
+    }),
+    holdingBack:
+      item.contributesToWordLevel &&
+      overallRank > 0 &&
+      overallRank < 4 &&
+      item.rank <= overallRank,
+  }));
+
+  return {
+    overallRank,
+    overallCompletion,
+    items,
+  };
 }
 
 export function getHanziWordsProgress({
   hanziWords,
   skillSrsStates,
+  hasPinyin = true,
 }: {
   hanziWords: HanziWord[];
   skillSrsStates: ReadonlyMap<Skill, SrsStateType>;
+  hasPinyin?: boolean;
 }): { progress: number; rank: RankNumber } {
   const rankedMeanings = hanziWords.map((hanziWord) => {
     const rankedWord = getHanziWordRank({
       hanziWord,
       skillSrsStates,
-      rankRules,
+      hasPinyin,
     });
     const rank = coerceRank(rankedWord.rank);
     return {

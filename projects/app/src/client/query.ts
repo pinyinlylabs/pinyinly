@@ -12,7 +12,7 @@ import {
   hanziCharacterSchema,
 } from "@/data/model";
 import type { RankedHanziWord } from "@/data/skills";
-import { getHanziWordRank, rankRules } from "@/data/skills";
+import { getHanziWordRank } from "@/data/skills";
 import { loadCharactersJson, loadDictionary } from "@/dictionary";
 import { devToolsSlowQuerySleepIfEnabled } from "@/util/devtools";
 import { sortComparatorNumber } from "@pinyinly/lib/collections";
@@ -83,7 +83,6 @@ export function hanziWordsByRankData({
     const rankedHanziWord = getHanziWordRank({
       hanziWord,
       skillSrsStates,
-      rankRules,
     });
 
     const rankNumber = rankedHanziWord.rank;
