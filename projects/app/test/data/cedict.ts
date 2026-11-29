@@ -32,11 +32,14 @@ export interface CedictSenseIdParamsType {
   id: string;
 }
 
+export type CedictEntryVersion = 1 | 2;
+
 export interface CedictV2EntryType {
   traditional: string;
   simplified: string;
   pinyin: PinyinNumericText;
   senses: string[];
+  version: CedictEntryVersion;
 }
 
 export interface TransformedCedictV2SenseType {
@@ -284,6 +287,8 @@ const createCedictV2SenseId = () =>
   nanoid().slice(0, CEDICT_V2_SENSE_ID_LENGTH);
 
 const CEDICT_V2_LINE_REGEXP = /^(\S+)\s+(\S+)\s+\[\[(.*?)\]\]\s+(\/.*\/)$/u;
+const CEDICT_V1_LINE_REGEXP = /^(\S+)\s+(\S+)\s+\[(.*?)\]\s+(\/.*\/)$/u;
+const CEDICT_V1_PINYIN_SYLLABLE_REGEXP = /^[A-Za-z:]+[1-5]$/u;
 
 const domainLabels = [
   `ACG`,
@@ -626,7 +631,58 @@ const labelsAtStartRe = new RegExp(`^(?:${labelPatterns})\\s*`, `u`);
 const labelsAtEndRe = new RegExp(`\\s*(?:${labelPatterns})$`, `u`);
 
 /**
- * Parses a single CC-CEDICT v2 line.
+ * Upgrades CC-CEDICT v1 space-separated pinyin to match the official v2 export:
+ * joins adjacent lowercase pinyin syllables (inserting `'` before `a`/`o`/`e`)
+ * and removes spaces before commas, while preserving uppercase word boundaries
+ * and non-pinyin tokens.
+ */
+export function upgradeCedictV1Pinyin(pinyin: string): PinyinNumericText {
+  if (pinyin.length === 0) {
+    return `` as PinyinNumericText;
+  }
+
+  const tokens = pinyin.split(` `);
+  const [firstToken, ...restTokens] = tokens;
+  if (firstToken == null) {
+    return `` as PinyinNumericText;
+  }
+
+  let result = firstToken;
+  let prevToken = firstToken;
+
+  for (const token of restTokens) {
+    if (token === `,`) {
+      result += `,`;
+    } else if (
+      CEDICT_V1_PINYIN_SYLLABLE_REGEXP.test(prevToken) &&
+      CEDICT_V1_PINYIN_SYLLABLE_REGEXP.test(token) &&
+      !/^[A-Z]/u.test(token)
+    ) {
+      result += /^[aoe]/iu.test(token) ? `'${token}` : token;
+    } else {
+      result += ` ${token}`;
+    }
+
+    prevToken = token;
+  }
+
+  return result as PinyinNumericText;
+}
+
+/**
+ * Upgrades inline `Hanzi[...]` pinyin references inside a CC-CEDICT v1
+ * definition body while leaving standalone `also pr. [...]` references
+ * space-separated, matching the official v2 export.
+ */
+export function upgradeCedictV1Definition(definitionBody: string): string {
+  return definitionBody.replaceAll(
+    /(?<=\S)\[([^\]]+)\]/gu,
+    (_, pinyin: string) => `[${upgradeCedictV1Pinyin(pinyin)}]`,
+  );
+}
+
+/**
+ * Parses a single CC-CEDICT v1 or v2 line.
  *
  * Returns null for blank/comment lines.
  */
@@ -645,7 +701,13 @@ export function parseCedictV2Line(
     return null;
   }
 
-  const match = line.match(CEDICT_V2_LINE_REGEXP);
+  // Test v2 (`[[...]]`) before v1 (`[...]`) so double brackets are never
+  // misclassified as v1.
+  const v2Match = line.match(CEDICT_V2_LINE_REGEXP);
+  const v1Match = v2Match == null ? line.match(CEDICT_V1_LINE_REGEXP) : null;
+  const match = v2Match ?? v1Match;
+  const version: CedictEntryVersion = v2Match == null ? 1 : 2;
+
   if (match == null) {
     if (!strict) {
       return null;
@@ -656,14 +718,14 @@ export function parseCedictV2Line(
 
   const traditional = match[1];
   const simplified = match[2];
-  const pinyin = match[3];
-  const definitionBody = match[4];
+  const rawPinyin = match[3];
+  const rawDefinitionBody = match[4];
 
   if (
     traditional == null ||
     simplified == null ||
-    pinyin == null ||
-    definitionBody == null
+    rawPinyin == null ||
+    rawDefinitionBody == null
   ) {
     if (!strict) {
       return null;
@@ -672,8 +734,16 @@ export function parseCedictV2Line(
     throw new Error(formatParseError(`invalid CC-CEDICT v2 line`, options));
   }
 
+  let entryPinyin =
+    version === 1
+      ? upgradeCedictV1Pinyin(rawPinyin)
+      : (rawPinyin as PinyinNumericText);
+  const definitionBody =
+    version === 1
+      ? upgradeCedictV1Definition(rawDefinitionBody)
+      : rawDefinitionBody;
+
   let senses = splitCedictV2Definition(definitionBody);
-  let entryPinyin = pinyin as PinyinNumericText;
 
   // Exact match only: a single line has no visibility of sibling entries, so
   // fuzzy key matching here could steal another entry's edit block.
@@ -707,6 +777,7 @@ export function parseCedictV2Line(
     simplified,
     pinyin: entryPinyin,
     senses,
+    version,
   };
 }
 
@@ -1809,6 +1880,10 @@ export function buildCedictV2GroupedSensesFromSampling(
   );
 
   return entries.map((entry) => {
+    if (!isLikelyOverSplitCedictEntry(entry)) {
+      return entry;
+    }
+
     const groupedSenses = matchByEntryId.get(
       buildCedictV2EntryId(entry),
     )?.value;
@@ -1963,6 +2038,7 @@ export function applyCedictV2EditsToText(
       simplified: entryEdits.simplified,
       pinyin: resolveCedictEntryPinyin(entryEdits.pinyin, entryEdits),
       senses: createdSenses,
+      version: 2,
     });
   }
 
@@ -1985,6 +2061,7 @@ export function applyCedictV2UnicodeNormalization(
       simplified: entry.simplified.normalize(`NFKC`),
       pinyin: entry.pinyin,
       senses: entry.senses,
+      version: entry.version,
     };
 
     const key = buildCedictV2EntryId(normalizedEntry);
@@ -2000,6 +2077,8 @@ export function applyCedictV2UnicodeNormalization(
       continue;
     }
 
+    existingEntry.version =
+      existingEntry.version === 2 && normalizedEntry.version === 2 ? 2 : 1;
     existingEntry.senses = [...existingEntry.senses, ...normalizedEntry.senses]
       .filter((sense) => sense.length > 0)
       .filter(arrayFilterUnique());
@@ -6331,9 +6410,9 @@ function compareClusterIndexesPair(
 }
 
 export function isLikelyOverSplitCedictEntry(
-  entry: Pick<CedictV2EntryType, `senses`>,
+  entry: Pick<CedictV2EntryType, `senses` | `version`>,
 ): boolean {
-  if (entry.senses.length === 1) {
+  if (entry.version === 2 || entry.senses.length === 1) {
     return false;
   }
 

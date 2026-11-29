@@ -1,5 +1,6 @@
 {
-  "download": "https://cc-cedict.org/editor/editor_export_cedict.php?c=zip&v=2",
+  "download": "https://cc-cedict.org/editor/editor_export_cedict.php?c=zip&v=0",
   "license": "CC-BY-SA-4.0",
-  "name": "CC-CEDICT"
+  "name": "CC-CEDICT",
+  "notes": "Mixed v1 and v2 format entries export (v=0)."
 }

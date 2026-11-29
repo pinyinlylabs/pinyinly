@@ -323,7 +323,11 @@ describe(`extractHskVocabPdfEntries suite`, () => {
 // Manually curated fallback for (word, pinyin) pairs whose CEDICT
 // pronunciation can't be matched automatically (e.g. erhua, alternate
 // readings). Add entries here as mismatches are discovered.
-const cedictPinyinOverrides: Record<string, PinyinNumericText> = {};
+const cedictPinyinOverrides: Record<string, PinyinNumericText> = {
+  // CC-CEDICT consolidated `血` under `[[xue4]]` with `colloquial pr. [xie3] or [xue3]`,
+  // which `extractDictionaryPinyinFromCedictEntry` intentionally excludes.
+  [`血:xiě`]: `xue4` as PinyinNumericText,
+};
 
 function matchCedictPinyin(
   hskEntry: HskVocabJsonEntry,
@@ -553,6 +557,7 @@ describe(`matchCedictPinyin suite`, () => {
       simplified: word,
       pinyin,
       senses: [],
+      version: 2,
     }));
   }
 
@@ -593,12 +598,14 @@ describe(`matchCedictPinyin suite`, () => {
         simplified: `好处`,
         pinyin: `hao3chu3` as PinyinNumericText,
         senses: [`easy to get along with`],
+        version: 2,
       },
       {
         traditional: `好處`,
         simplified: `好处`,
         pinyin: `hao3chu5` as PinyinNumericText,
         senses: [`benefit; advantage; merit`, `(also pr. [hao3chu4])`],
+        version: 2,
       },
     ];
 
@@ -612,6 +619,7 @@ describe(`matchCedictPinyin suite`, () => {
       simplified: `大都`,
       pinyin: `da4dou1` as PinyinNumericText,
       senses: [`(also pr. [da4du1])`, `for the most part`, `on the whole`],
+      version: 2,
     };
 
     expect(matchCedictPinyin(entry, [cedictEntry])).toBe(`da4dou1`);

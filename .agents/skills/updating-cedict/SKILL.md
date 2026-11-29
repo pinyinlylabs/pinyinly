@@ -5,9 +5,9 @@ description: "Use when refreshing the CC-CEDICT test dictionary snapshot."
 
 # Updating CC-CEDICT test data
 
-1. Download the ZIP archive from the
+1. Download the mixed v1/v2 ZIP archive from the
    [CC-CEDICT download page](https://cc-cedict.org/editor/editor.php?handler=Download) using its
-   [direct download link](https://cc-cedict.org/editor/editor_export_cedict.php?c=zip&v=2).
+   [direct download link](https://cc-cedict.org/editor/editor_export_cedict.php?c=zip&v=0).
 1. Extract the ZIP archive.
 1. Copy the extracted `cedict_ts.u8` file to `projects/app/test/vendor/cedict/cedict_ts-2.u8`,
    replacing the existing file.
