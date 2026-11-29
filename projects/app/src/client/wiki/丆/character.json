@@ -1,11 +1,11 @@
 {
   "decompositions": {
-    "⿱一丿": ["0", "1"]
+    "⿱一㇒": ["0", "1"]
   },
   "hanzi": "丆",
   "isStructural": true,
   "mnemonic": {
-    "decomposition": "⿱一丿"
+    "decomposition": "⿱一㇒"
   },
   "svg": {
     "medians": [

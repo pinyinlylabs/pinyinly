@@ -35,10 +35,13 @@
     ]
   },
   "decompositions": {
-    "⿰辛辛": ["0-6", "7-13"]
+    "⿰辛束": [
+      "0-6",
+      "7-13"
+    ]
   },
   "mnemonic": {
-    "decomposition": "⿰辛辛"
+    "decomposition": "⿰辛束"
   },
   "strokeTypes": "d,h,d,p,h,h,p,h,s,hz,h,s,p,n"
 }

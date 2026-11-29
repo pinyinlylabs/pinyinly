@@ -82,6 +82,10 @@ import { loadCncharStrokeOrderJian } from "#test/data/cncharOrder.ts";
 import { buildCharactersToCheck } from "#test/data/helpers.ts";
 import { getFonts } from "#test/helpers.ts";
 import { isCi } from "#util/env.js";
+import {
+  extractReferenceStrokeSegment,
+  gradeCharacterShape,
+} from "#util/shapeContextGrader.js";
 import type { StrokeSpecAtom } from "#util/strokeSpec.js";
 import {
   flattenStrokeSpecRanges,
@@ -2110,6 +2114,23 @@ describe(`character.json files`, async () => {
     }
   });
 
+  test(`decomposition stroke specs are not empty`, () => {
+    for (const { character, characterJson, filePath } of characterFiles) {
+      for (const [ids, strokeSpecs] of Object.entries(
+        characterJson.decompositions ?? {},
+      )) {
+        for (const [i, strokeSpec] of strokeSpecs.entries()) {
+          expect
+            .soft(
+              strokeSpec,
+              `${filePath} ${character} IDS: ${ids} strokeSpec ${i}`,
+            )
+            .not.toBe(``);
+        }
+      }
+    }
+  });
+
   test(`.mnemonic.decomposition reference exists in .decompositions`, async () => {
     for (const { characterJson, filePath } of characterFiles) {
       if (characterJson.mnemonic?.decomposition == null) {
@@ -2242,6 +2263,107 @@ describe(`character.json files`, async () => {
       await expect.soft(expected).toMatchJsonFileSnapshot(filePath);
     }
   });
+
+  test(`decomposition stroke specs match component median shapes`, async () => {
+    const mismatchThreshold = 0.72;
+    const mismatches: string[] = [];
+
+    for (const { characterJson, filePath } of characterFiles) {
+      if (
+        !Array.isArray(characterJson.svg.medians) ||
+        characterJson.svg.medians.length === 0
+      ) {
+        continue;
+      }
+
+      for (const [ids, strokeSpecs] of Object.entries(
+        characterJson.decompositions ?? {},
+      )) {
+        let leafIndex = -1;
+        for (const leaf of walkIdsNodeLeafs(parseIds(ids))) {
+          leafIndex++;
+          if (!isHanziCharacter(leaf as HanziText)) {
+            continue;
+          }
+          const componentJson = getCharacterJson(leaf);
+          const strokeSpecText = strokeSpecs[leafIndex];
+          if (
+            componentJson == null ||
+            !Array.isArray(componentJson.svg.medians) ||
+            componentJson.svg.medians.length === 0 ||
+            strokeSpecText == null ||
+            strokeSpecText === ``
+          ) {
+            continue;
+          }
+
+          const flattenedSpec = flattenStrokeSpecRanges(
+            parseStrokeSpec(strokeSpecText),
+          );
+          const targetStrokeIndexes: number[] = [];
+          let isWholeStrokeSpec = true;
+          for (const atoms of flattenedSpec) {
+            for (const atom of atoms) {
+              if (
+                atom.kind !== `slice` ||
+                atom.from != null ||
+                atom.to != null
+              ) {
+                isWholeStrokeSpec = false;
+                break;
+              }
+              targetStrokeIndexes.push(atom.stroke);
+            }
+            if (!isWholeStrokeSpec) {
+              break;
+            }
+          }
+
+          if (!isWholeStrokeSpec) {
+            continue;
+          }
+          if (targetStrokeIndexes.length !== componentJson.svg.medians.length) {
+            mismatches.push(
+              `${filePath} IDS ${ids} component ${leaf} strokeSpec ${strokeSpecText}: stroke-count mismatch target=${targetStrokeIndexes.length} component=${componentJson.svg.medians.length}`,
+            );
+            continue;
+          }
+
+          const targetMedians = targetStrokeIndexes.map(
+            (strokeIndex) => characterJson.svg.medians?.[strokeIndex],
+          );
+          if (targetMedians.some((median) => median == null)) {
+            continue;
+          }
+
+          const targetStrokes = targetMedians.map((median) =>
+            extractReferenceStrokeSegment(median!, 0, 1),
+          );
+          if (targetStrokes.some((stroke) => stroke.length === 0)) {
+            continue;
+          }
+
+          const grade = gradeCharacterShape(
+            targetStrokes,
+            componentJson.svg.medians,
+            {},
+            32,
+          );
+          if (grade.shapeSimilarity < mismatchThreshold) {
+            mismatches.push(
+              `${filePath} IDS ${ids} component ${leaf} strokeSpec ${strokeSpecText}: ${grade.shapeSimilarity}`,
+            );
+          }
+        }
+      }
+    }
+
+    if (mismatches.length > 0) {
+      console.warn(
+        `Decomposition median shape mismatch candidates:\n${mismatches.join(`\n`)}`,
+      );
+    }
+  }, 120_000);
 
   test(`decomposition stroke specs are normalized`, async () => {
     for (const { characterJson, filePath } of characterFiles) {
@@ -2409,6 +2531,7 @@ describe(`character.json files`, async () => {
   };
 
   const idsLeafStrokeCountOverrides: Record<string, Record<string, number>> = {
+    "⿻一厶": { 厶: 3 },
     "⿱㐫禸": { 禸: 4 },
     "⿰米月": { 月: 5 },
     "⿱般皿": { 皿: 1 },

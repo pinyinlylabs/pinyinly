@@ -27,7 +27,10 @@
     ]
   },
   "decompositions": {
-    "⿺辶狂": ["0-2", "3-9"]
+    "⿺辶狂": [
+      "7-9",
+      "0-6"
+    ]
   },
   "mnemonic": {
     "decomposition": "⿺辶狂"
