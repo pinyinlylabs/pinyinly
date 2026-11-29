@@ -26,5 +26,8 @@
       "M 734 274 L 821 225 L 850 202 L 881 150"
     ]
   },
-  "decompositions": { "⿸虍心": ["0-5", "6-9"] }
+  "decompositions": {
+    "⿸虍心": ["0-5", "6-9"]
+  },
+  "strokeTypes": "s,h,hg,p,h,swg,d,bxg,d,d"
 }

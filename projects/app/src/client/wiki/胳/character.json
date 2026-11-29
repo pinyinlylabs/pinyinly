@@ -26,5 +26,8 @@
       "M 520 44 L 537 60 L 672 82 L 720 84 L 746 75"
     ]
   },
-  "decompositions": { "⿰⺼各": ["0-3", "4-9"] }
+  "decompositions": {
+    "⿰⺼各": ["0-3", "4-9"]
+  },
+  "strokeTypes": "p,hzg,h,h,p,hp,n,s,hz,h"
 }

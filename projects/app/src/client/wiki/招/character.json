@@ -22,5 +22,8 @@
       "M 562 61 L 574 75 L 741 104 L 803 107 L 825 98"
     ]
   },
-  "decompositions": { "⿰扌召": ["0-2", "3-7"] }
+  "decompositions": {
+    "⿰扌召": ["0-2", "3-7"]
+  },
+  "strokeTypes": "h,sg,t,hzg,p,s,hz,h"
 }

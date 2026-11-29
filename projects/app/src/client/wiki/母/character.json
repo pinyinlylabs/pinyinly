@@ -16,5 +16,8 @@
       "M 424 390 L 491 339 L 513 307"
     ]
   },
-  "decompositions": { "⑤": ["0-4"] }
+  "decompositions": {
+    "⑤": ["0-4"]
+  },
+  "strokeTypes": "sz,hzg,d,h,d"
 }

@@ -22,5 +22,8 @@
       "M 583 64 L 597 79 L 748 102 L 807 103 L 830 94"
     ]
   },
-  "decompositions": { "⿰扌台": ["0-2", "3-7"] }
+  "decompositions": {
+    "⿰扌台": ["0-2", "3-7"]
+  },
+  "strokeTypes": "h,sg,t,pz,d,s,hz,h"
 }

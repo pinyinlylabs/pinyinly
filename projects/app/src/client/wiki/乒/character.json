@@ -18,5 +18,8 @@
       "M 388 214 L 414 172 L 387 131 L 304 46 L 262 15 L 197 -20"
     ]
   },
-  "decompositions": { "⿱丘丿": ["0-4", "5"] }
+  "decompositions": {
+    "⿱丘丿": ["0-4", "5"]
+  },
+  "strokeTypes": "p,s,h,s,h,p"
 }

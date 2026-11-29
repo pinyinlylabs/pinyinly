@@ -24,5 +24,8 @@
       "M 621 585 L 659 560 L 667 547 L 663 -52"
     ]
   },
-  "decompositions": { "⿰木市": ["0-3", "4-8"] }
+  "decompositions": {
+    "⿰木市": ["0-3", "4-8"]
+  },
+  "strokeTypes": "h,s,p,d,d,h,s,hzg,s"
 }

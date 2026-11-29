@@ -36,5 +36,8 @@
       "M 693 445 L 760 390 L 850 302 L 878 262 L 886 228"
     ]
   },
-  "decompositions": { "⿺走取": ["0-6", "7-14"] }
+  "decompositions": {
+    "⿺走取": ["0-6", "7-14"]
+  },
+  "strokeTypes": "h,s,h,s,h,p,n,h,s,s,h,h,t,hp,d"
 }

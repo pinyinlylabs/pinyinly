@@ -23,5 +23,8 @@
     ]
   },
   "isStructural": true,
-  "decompositions": { "⿵⿱⺌冂口": ["0-2", "3,4", "5-7"] }
+  "decompositions": {
+    "⿵⿱⺌冂口": ["0-2", "3,4", "5-7"]
+  },
+  "strokeTypes": "s,d,p,s,hzg,s,hz,h"
 }

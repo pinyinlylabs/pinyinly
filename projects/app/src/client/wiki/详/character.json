@@ -22,5 +22,8 @@
       "M 599 569 L 640 546 L 635 -60"
     ]
   },
-  "decompositions": { "⿰讠羊": ["0,1", "2-7"] }
+  "decompositions": {
+    "⿰讠羊": ["0,1", "2-7"]
+  },
+  "strokeTypes": "d,hzt,d,p,h,h,h,s"
 }

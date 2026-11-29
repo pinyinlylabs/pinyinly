@@ -16,5 +16,8 @@
       "M 538 593 L 566 573 L 575 553 L 549 426 L 520 330 L 451 195 L 413 145 L 358 93"
     ]
   },
-  "decompositions": { "⿰扌乃": ["0-2", "3,4"] }
+  "decompositions": {
+    "⿰扌乃": ["0-2", "3,4"]
+  },
+  "strokeTypes": "h,sg,t,hzzzg,p"
 }

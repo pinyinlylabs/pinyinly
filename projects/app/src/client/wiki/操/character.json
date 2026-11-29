@@ -38,5 +38,8 @@
       "M 651 260 L 670 234 L 749 160 L 804 119 L 873 103 L 974 90"
     ]
   },
-  "decompositions": { "⿰扌喿": ["0-2", "3-15"] }
+  "decompositions": {
+    "⿰扌喿": ["0-2", "3-15"]
+  },
+  "strokeTypes": "h,sg,t,s,hz,h,s,hz,h,s,hz,h,h,s,p,n"
 }

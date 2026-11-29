@@ -26,5 +26,8 @@
       "M 90 138 L 136 126 L 214 160 L 295 164 L 351 148 L 591 51 L 706 23 L 788 16 L 920 43"
     ]
   },
-  "decompositions": { "⿺辶弟": ["7-9", "0-6"] }
+  "decompositions": {
+    "⿺辶弟": ["7-9", "0-6"]
+  },
+  "strokeTypes": "d,p,hz,h,szzg,s,p,d,hzzp,n"
 }

@@ -34,5 +34,8 @@
       "M 688 278 L 693 258 L 749 191 L 837 105 L 929 80 L 968 76"
     ]
   },
-  "decompositions": { "⿰口欶": ["0-2", "3-13"] }
+  "decompositions": {
+    "⿰口欶": ["0-2", "3-13"]
+  },
+  "strokeTypes": "s,hz,h,h,s,hz,h,s,p,d,p,hg,p,n"
 }

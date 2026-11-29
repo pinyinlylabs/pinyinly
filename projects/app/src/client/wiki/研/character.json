@@ -24,5 +24,8 @@
       "M 687 654 L 726 635 L 737 605 L 731 -61"
     ]
   },
-  "decompositions": { "⿰石开": ["0-4", "5-8"] }
+  "decompositions": {
+    "⿰石开": ["0-4", "5-8"]
+  },
+  "strokeTypes": "h,p,s,hz,h,h,h,p,s"
 }

@@ -22,5 +22,8 @@
       "M 663 369 L 726 297 L 736 272 L 736 254"
     ]
   },
-  "decompositions": { "⿰贝勾": ["0-3", "4-7"] }
+  "decompositions": {
+    "⿰贝勾": ["0-3", "4-7"]
+  },
+  "strokeTypes": "s,hz,p,d,p,hzg,pz,d"
 }

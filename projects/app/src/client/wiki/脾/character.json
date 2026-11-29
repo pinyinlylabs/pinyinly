@@ -30,5 +30,8 @@
       "M 639 401 L 656 392 L 678 366 L 667 -69"
     ]
   },
-  "decompositions": { "⿰⺼卑": ["0-3", "4-11"] }
+  "decompositions": {
+    "⿰⺼卑": ["0-3", "4-11"]
+  },
+  "strokeTypes": "p,hzg,h,h,p,s,hz,h,h,p,h,s"
 }

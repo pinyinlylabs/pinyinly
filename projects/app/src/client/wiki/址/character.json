@@ -20,5 +20,8 @@
       "M 362 101 L 414 92 L 646 124 L 835 141 L 872 138 L 923 121"
     ]
   },
-  "decompositions": { "⿰土止": ["0-2", "3-6"] }
+  "decompositions": {
+    "⿰土止": ["0-2", "3-6"]
+  },
+  "strokeTypes": "h,s,t,s,h,s,h"
 }

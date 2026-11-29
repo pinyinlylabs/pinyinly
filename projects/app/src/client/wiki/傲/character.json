@@ -30,5 +30,8 @@
       "M 583 375 L 604 367 L 624 348 L 750 171 L 838 77 L 921 53 L 985 42"
     ]
   },
-  "decompositions": { "⿰亻敖": ["0,1", "2-11"] }
+  "decompositions": {
+    "⿰亻敖": ["0,1", "2-11"]
+  },
+  "strokeTypes": "p,s,h,h,s,h,hzg,p,p,h,p,n"
 }

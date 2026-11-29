@@ -22,5 +22,8 @@
       "M 410 150 L 465 141 L 585 161 L 822 186 L 878 179 L 913 167"
     ]
   },
-  "decompositions": { "⿰扌旦": ["0-2", "3-7"] }
+  "decompositions": {
+    "⿰扌旦": ["0-2", "3-7"]
+  },
+  "strokeTypes": "h,sg,t,s,hz,h,h,h"
 }

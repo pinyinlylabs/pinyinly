@@ -32,5 +32,8 @@
     "⿱⺶介": ["0-5", "5[4:],6-8"],
     "⿱𦍌介": ["0-4,5[:4]", "5[4:],6-8"]
   },
-  "mnemonic": { "decomposition": "⿱⺶介" }
+  "mnemonic": {
+    "decomposition": "⿱⺶介"
+  },
+  "strokeTypes": "d,p,h,h,h,p,n,p,s"
 }

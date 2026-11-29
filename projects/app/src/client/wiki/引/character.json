@@ -14,5 +14,8 @@
       "M 682 813 L 714 789 L 739 759 L 742 745 L 737 657 L 740 314 L 727 81 L 730 -20"
     ]
   },
-  "decompositions": { "⿰弓丨": ["0-2", "3"] }
+  "decompositions": {
+    "⿰弓丨": ["0-2", "3"]
+  },
+  "strokeTypes": "hz,h,szzg,s"
 }

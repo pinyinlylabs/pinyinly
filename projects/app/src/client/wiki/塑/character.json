@@ -32,5 +32,8 @@
       "M 195 -6 L 250 -19 L 385 -2 L 779 24 L 814 19 L 865 0"
     ]
   },
-  "decompositions": { "⿱朔土": ["0-9", "10-12"] }
+  "decompositions": {
+    "⿱朔土": ["0-9", "10-12"]
+  },
+  "strokeTypes": "d,p,h,sz,s,p,p,hzg,h,h,h,s,h"
 }

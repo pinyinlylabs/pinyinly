@@ -22,5 +22,8 @@
       "M 357 191 L 407 183 L 483 204 L 688 243 L 758 228"
     ]
   },
-  "decompositions": { "⿰石马": ["0-4", "5-7"] }
+  "decompositions": {
+    "⿰石马": ["0-4", "5-7"]
+  },
+  "strokeTypes": "h,p,s,hz,h,hz,szzg,h"
 }

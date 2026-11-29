@@ -22,5 +22,8 @@
       "M 705 733 L 781 678 L 800 646"
     ]
   },
-  "decompositions": { "⿰氵发": ["0-2", "3-7"] }
+  "decompositions": {
+    "⿰氵发": ["0-2", "3-7"]
+  },
+  "strokeTypes": "d,d,t,pz,p,hp,n,d"
 }

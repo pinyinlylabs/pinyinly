@@ -28,5 +28,8 @@
       "M 146 17 L 198 5 L 404 28 L 829 53 L 869 47 L 917 30"
     ]
   },
-  "decompositions": { "⿱合皿": ["0-5", "6-10"] }
+  "decompositions": {
+    "⿱合皿": ["0-5", "6-10"]
+  },
+  "strokeTypes": "p,n,h,s,hz,h,s,hz,s,s,h"
 }

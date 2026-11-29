@@ -22,5 +22,8 @@
       "M 624 365 L 654 354 L 755 231 L 854 138 L 975 116"
     ]
   },
-  "decompositions": { "⿰贝长": ["0-3", "4-7"] }
+  "decompositions": {
+    "⿰贝长": ["0-3", "4-7"]
+  },
+  "strokeTypes": "s,hz,p,d,p,h,st,n"
 }

@@ -21,5 +21,8 @@
     ]
   },
   "isStructural": true,
-  "decompositions": { "⿰犭王": ["0-2", "3-6"] }
+  "decompositions": {
+    "⿰犭王": ["0-2", "3-6"]
+  },
+  "strokeTypes": "p,wg,p,h,h,s,h"
 }

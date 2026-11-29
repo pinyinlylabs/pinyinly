@@ -78,6 +78,7 @@ import {
   shallowDecomposeHanziWord,
 } from "#dictionary.ts";
 import { loadCedictDictionary } from "#test/data/cedict.ts";
+import { loadCncharStrokeOrderJian } from "#test/data/cncharOrder.ts";
 import { buildCharactersToCheck } from "#test/data/helpers.ts";
 import { getFonts } from "#test/helpers.ts";
 import { isCi } from "#util/env.js";
@@ -88,6 +89,11 @@ import {
   parseStrokeSpec,
 } from "#util/strokeSpec.js";
 import { buildStrokeSpecSegmentPaths } from "#util/strokeSpecSvgProcessor.js";
+import {
+  formatHanziStrokeTypes,
+  parseHanziStrokeTypes,
+  resolveAndVerifyCharacterStrokeTypes,
+} from "#util/strokeType.ts";
 import {
   arrayFilterUnique,
   mapSetAdd,
@@ -2161,6 +2167,79 @@ describe(`character.json files`, async () => {
           )
           .toBe(true);
       }
+    }
+  });
+
+  test(`strokeTypes conformance`, () => {
+    for (const { character, characterJson } of characterFiles) {
+      if (characterJson.strokeTypes == null) {
+        continue;
+      }
+
+      const strokeTypes = parseHanziStrokeTypes(characterJson.strokeTypes);
+
+      expect
+        .soft(
+          Array.isArray(characterJson.svg.strokes),
+          `${character} strokeTypes require SVG strokes`,
+        )
+        .toBe(true);
+      if (Array.isArray(characterJson.svg.strokes)) {
+        expect
+          .soft(
+            strokeTypes.length,
+            `${character} strokeTypes length must match strokes length`,
+          )
+          .toBe(characterJson.svg.strokes.length);
+      }
+
+      expect
+        .soft(
+          characterJson.svg.medians != null,
+          `${character} strokeTypes require SVG medians`,
+        )
+        .toBe(true);
+      if (characterJson.svg.medians != null) {
+        expect
+          .soft(
+            strokeTypes.length,
+            `${character} strokeTypes length must match medians length`,
+          )
+          .toBe(characterJson.svg.medians.length);
+      }
+    }
+  });
+
+  test(`strokeTypes is populated from cnchar`, async () => {
+    const cncharOrders = loadCncharStrokeOrderJian();
+
+    for (const { character, characterJson, filePath } of characterFiles) {
+      if (
+        !Array.isArray(characterJson.svg.strokes) ||
+        characterJson.svg.medians == null ||
+        characterJson.svg.medians.length === 0
+      ) {
+        continue;
+      }
+
+      const cncharOrder = cncharOrders[character];
+      if (cncharOrder == null) {
+        continue;
+      }
+
+      const result = resolveAndVerifyCharacterStrokeTypes(
+        cncharOrder,
+        characterJson.svg.medians,
+      );
+      if (!result.ok) {
+        continue;
+      }
+
+      const expected: CharacterJson = {
+        ...characterJson,
+        strokeTypes: formatHanziStrokeTypes(result.strokeTypes),
+      };
+      await expect.soft(expected).toMatchJsonFileSnapshot(filePath);
     }
   });
 

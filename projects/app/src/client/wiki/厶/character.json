@@ -10,5 +10,8 @@
       "M 637 388 L 782 209 L 810 157 L 820 107"
     ]
   },
-  "decompositions": { "②": ["0,1"] }
+  "decompositions": {
+    "②": ["0,1"]
+  },
+  "strokeTypes": "pz,d"
 }

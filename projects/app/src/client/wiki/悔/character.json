@@ -26,5 +26,8 @@
       "M 594 324 L 627 287 L 638 260"
     ]
   },
-  "decompositions": { "⿰忄每": ["0-2", "3-9"] }
+  "decompositions": {
+    "⿰忄每": ["0-2", "3-9"]
+  },
+  "strokeTypes": "d,d,s,p,h,sz,hzg,d,h,d"
 }

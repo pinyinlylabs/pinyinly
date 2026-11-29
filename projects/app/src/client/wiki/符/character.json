@@ -28,5 +28,8 @@
       "M 456 291 L 512 241 L 531 202"
     ]
   },
-  "decompositions": { "⿱⺮付": ["0-5", "6-10"] }
+  "decompositions": {
+    "⿱⺮付": ["0-5", "6-10"]
+  },
+  "strokeTypes": "p,h,d,p,h,d,p,s,h,sg,d"
 }

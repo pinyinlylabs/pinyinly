@@ -30,5 +30,8 @@
       "M 554 65 L 575 76 L 735 93"
     ]
   },
-  "decompositions": { "⿰巾冒": ["0-2", "3-11"] }
+  "decompositions": {
+    "⿰巾冒": ["0-2", "3-11"]
+  },
+  "strokeTypes": "s,hzg,s,s,hz,h,h,s,hz,h,h,h"
 }

@@ -20,5 +20,8 @@
       "M 413 324 L 437 298 L 438 284 L 360 121 L 289 34 L 238 -8 L 213 -21"
     ]
   },
-  "decompositions": { "⿱禾乃": ["0-4", "5,6"] }
+  "decompositions": {
+    "⿱禾乃": ["0-4", "5,6"]
+  },
+  "strokeTypes": "p,h,s,p,n,hzzzg,p"
 }

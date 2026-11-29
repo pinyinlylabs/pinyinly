@@ -19,5 +19,8 @@
     ]
   },
   "isStructural": true,
-  "decompositions": { "⿱戈兀": ["0-2", "3-5"] }
+  "decompositions": {
+    "⿱戈兀": ["0-2", "3-5"]
+  },
+  "strokeTypes": "h,bxg,p,h,p,swg"
 }

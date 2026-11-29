@@ -24,5 +24,8 @@
       "M 600 306 L 611 308 L 616 318 L 702 335 L 726 337 L 747 331"
     ]
   },
-  "decompositions": { "⿰钅月": ["0-4", "5-8"] }
+  "decompositions": {
+    "⿰钅月": ["0-4", "5-8"]
+  },
+  "strokeTypes": "p,h,h,h,st,p,hzg,h,h"
 }

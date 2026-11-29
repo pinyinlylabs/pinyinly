@@ -24,5 +24,8 @@
       "M 598 476 L 750 301 L 778 257 L 788 218"
     ]
   },
-  "decompositions": { "⿰钅冈": ["0-4", "5-8"] }
+  "decompositions": {
+    "⿰钅冈": ["0-4", "5-8"]
+  },
+  "strokeTypes": "p,h,h,h,st,s,hzg,p,d"
 }

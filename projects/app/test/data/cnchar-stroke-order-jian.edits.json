@@ -1,0 +1,5 @@
+{
+  "撅":{"from":"jgijsksjbjssesl","reason":"Bottom-left 屰 writes shu-zhe (b) then shu (f) instead of shu-zhe (b) then heng (j).","to":"jgijsksjbfssesl"},
+  "皙":{"from":"jfskssjffcjj","reason":"Missing top pie (s) stroke of 白 at index 8.","to":"jfskssjfsfcjj"},
+  "锺":{"from":"sjjjhsjfcjjjfj","reason":"重 bottom writes vertical shu (f) before the final two heng (j) strokes.","to":"sjjjhsjfcjjfjj"}
+}

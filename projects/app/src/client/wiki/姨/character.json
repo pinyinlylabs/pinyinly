@@ -24,5 +24,8 @@
       "M 617 245 L 617 232 L 675 160 L 756 68 L 814 13 L 848 -2 L 977 -28"
     ]
   },
-  "decompositions": { "⿰女夷": ["0-2", "3-8"] }
+  "decompositions": {
+    "⿰女夷": ["0-2", "3-8"]
+  },
+  "strokeTypes": "pd,p,h,h,hz,h,szzg,p,n"
 }

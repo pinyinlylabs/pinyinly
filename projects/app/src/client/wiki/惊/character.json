@@ -28,5 +28,8 @@
       "M 734 244 L 845 154 L 860 131 L 870 96"
     ]
   },
-  "decompositions": { "⿰忄京": ["0-2", "3-10"] }
+  "decompositions": {
+    "⿰忄京": ["0-2", "3-10"]
+  },
+  "strokeTypes": "d,d,s,d,h,s,hz,h,sg,p,d"
 }

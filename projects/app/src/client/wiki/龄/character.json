@@ -32,5 +32,8 @@
       "M 604 137 L 727 36 L 746 14 L 763 -31"
     ]
   },
-  "decompositions": { "⿰齿令": ["0-7", "8-12"] }
+  "strokeTypes": "s,h,s,h,p,d,sz,s,p,n,d,hg,d",
+  "decompositions": {
+    "⿰齿令": ["0-7", "8-12"]
+  }
 }

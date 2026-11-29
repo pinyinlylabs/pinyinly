@@ -1,0 +1,6 @@
+{
+  "name": "cnchar (cnchar-order dictionary)",
+  "version": "3.2.6",
+  "license": "MIT",
+  "download": "https://github.com/theajack/cnchar/tree/master/src/cnchar/plugin/order/dict"
+}

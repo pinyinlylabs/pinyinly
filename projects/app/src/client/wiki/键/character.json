@@ -32,5 +32,8 @@
       "M 398 218 L 430 218 L 484 199 L 669 87 L 776 44 L 848 41 L 976 58"
     ]
   },
-  "decompositions": { "⿰钅建": ["0-4", "5-12"] }
+  "decompositions": {
+    "⿰钅建": ["0-4", "5-12"]
+  },
+  "strokeTypes": "p,h,h,h,st,hz,h,h,h,h,s,hzzp,n"
 }

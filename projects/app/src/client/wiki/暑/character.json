@@ -30,5 +30,8 @@
       "M 443 38 L 457 48 L 495 53 L 577 50"
     ]
   },
-  "decompositions": { "⿱日者": ["0-3", "4-11"] }
+  "decompositions": {
+    "⿱日者": ["0-3", "4-11"]
+  },
+  "strokeTypes": "s,hz,h,h,h,s,h,p,s,hz,h,h"
 }

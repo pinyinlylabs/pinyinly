@@ -16,5 +16,8 @@
       "M 580 811 L 608 803 L 646 768 L 637 563 L 635 -60"
     ]
   },
-  "decompositions": { "⿰口十": ["0-2", "3,4"] }
+  "decompositions": {
+    "⿰口十": ["0-2", "3,4"]
+  },
+  "strokeTypes": "s,hz,h,h,s"
 }

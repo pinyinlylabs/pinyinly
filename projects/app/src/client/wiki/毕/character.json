@@ -18,5 +18,8 @@
       "M 473 457 L 515 419 L 511 -48"
     ]
   },
-  "decompositions": { "⿱比十": ["0-3", "4,5"] }
+  "decompositions": {
+    "⿱比十": ["0-3", "4,5"]
+  },
+  "strokeTypes": "h,st,p,swg,h,s"
 }
