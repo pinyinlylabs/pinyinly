@@ -57,9 +57,9 @@ export function PasskeySettings() {
     <>
       <View className="gap-3">
         <View className="flex-row items-center justify-between gap-4">
-          <View className="flex-1 gap-1">
-            <Text className="font-sans text-base font-semibold">Passkeys</Text>
-            <Text className="text-muted-fg">
+          <View className="flex-1">
+            <Text className="pyly-body-heading text-fg-loud">Passkeys</Text>
+            <Text className="pyly-body-caption text-muted-fg">
               Sign in securely without a password.
             </Text>
           </View>
@@ -112,9 +112,7 @@ export function PasskeySettings() {
               </View>
               <ScrollView className="min-h-0 flex-1">
                 <View className="gap-2">
-                  <Text className="font-sans text-base font-semibold">
-                    Your passkeys
-                  </Text>
+                  <Text className="pyly-body-heading">Your passkeys</Text>
                   {passkeysQuery.isLoading && !passkeysQuery.isError ? (
                     <Text>Loading passkeys...</Text>
                   ) : null}
