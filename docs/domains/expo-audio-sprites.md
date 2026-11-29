@@ -1,7 +1,3 @@
----
-applyTo: "projects/expo-audio-sprites/**"
----
-
 The following commands should be used to test the code:
 
 - Typechecking using TypeScript: `moon run expo-audio-sprites:typecheck`

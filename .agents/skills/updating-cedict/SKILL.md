@@ -1,6 +1,6 @@
 ---
+name: updating-cedict
 description: "Use when refreshing the CC-CEDICT test dictionary snapshot."
-applyTo: "projects/app/test/vendor/cedict/**"
 ---
 
 # Updating CC-CEDICT test data

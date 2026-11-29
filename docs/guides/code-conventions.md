@@ -1,7 +1,3 @@
----
-applyTo: "**/*.ts,**/*.tsx"
----
-
 # Code Conventions
 
 This document outlines code conventions for this codebase. These conventions are intended to guide

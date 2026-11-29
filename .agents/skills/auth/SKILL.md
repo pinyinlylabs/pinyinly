@@ -1,4 +1,5 @@
 ---
+name: auth
 description:
   "Use when changing or debugging app account signup, login, passkeys, authentication sessions, or
   learning-data sync."

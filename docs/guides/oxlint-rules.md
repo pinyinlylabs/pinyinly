@@ -1,7 +1,3 @@
----
-applyTo: "projects/oxlint-rules/**"
----
-
 The following commands should be used to test the code:
 
 - Typechecking using TypeScript: `moon run oxlint-rules:typecheck`

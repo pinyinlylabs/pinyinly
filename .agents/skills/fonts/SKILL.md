@@ -1,8 +1,8 @@
 ---
+name: fonts
 description:
   "Use when adding, replacing, subsetting, registering, or documenting app fonts. Covers font roles,
   fallback order, provenance records, and glyph coverage."
-applyTo: "projects/app/src/assets/fonts/**,projects/app/src/client/ui/SplashScreen.tsx,projects/app/src/global.css"
 ---
 
 # App fonts

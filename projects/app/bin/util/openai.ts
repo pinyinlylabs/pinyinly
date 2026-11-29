@@ -53,9 +53,7 @@ async function systemRoleMessageWithProjectContext(
   role: `system`;
   content: string;
 }> {
-  const docsPath = path.join(
-    import.meta.dirname + `../../../../../.github/instructions`,
-  );
+  const docsPath = path.join(import.meta.dirname, `../../../../docs`);
 
   const messageLines = [
     `You are helping someone build a Chinese language learning app.`,

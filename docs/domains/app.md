@@ -1,7 +1,3 @@
----
-applyTo: "projects/app/**"
----
-
 The following commands should be used to test the code:
 
 - Typechecking using TypeScript: `moon run app:typecheck`

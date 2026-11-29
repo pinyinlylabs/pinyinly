@@ -1,8 +1,8 @@
 ---
+name: vendor-data
 description:
   "Use when adding, updating, or moving third-party data or bundled fonts in the app. Covers
   pyly-vendor.json provenance records and validation."
-applyTo: "projects/app/**/pyly-vendor.json,projects/app/test/assets/vendor.test.ts"
 ---
 
 # Vendor data provenance

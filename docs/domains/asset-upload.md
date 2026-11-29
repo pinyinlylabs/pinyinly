@@ -1,7 +1,3 @@
----
-applyTo: "projects/app/**"
----
-
 # Asset Upload Implementation (Current)
 
 This document reflects the current asset upload implementation in `projects/app`.
@@ -94,7 +90,7 @@ For local defaults, the sample uses:
 
 ## Local development (Minio)
 
-Use the setup from [`getting-started.instructions.md`](../guides/getting-started.instructions.md):
+Use the setup from [`getting-started.md`](../guides/getting-started.md):
 
 1. Install:
    - `brew install minio/aistor/minio`
@@ -103,8 +99,7 @@ Use the setup from [`getting-started.instructions.md`](../guides/getting-started
    - `mc alias set local http://127.0.0.1:9000 miniodev miniodev`
    - `mc mb --ignore-existing local/pinyinly-assets`
    - `mc anonymous set download local/pinyinly-assets`
-   - Apply CORS config from
-     [`getting-started.instructions.md`](../guides/getting-started.instructions.md) when testing web
+   - Apply CORS config from [`getting-started.md`](../guides/getting-started.md) when testing web
      uploads.
 3. Start app and services:
    - `moon run app:dev` (Expo + Inngest + Minio)
