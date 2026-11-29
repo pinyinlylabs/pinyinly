@@ -11,7 +11,10 @@ import { useDb } from "./hooks/useDb";
 import { deepDecomposeHanziWithStrokeSpecs } from "@/dictionary";
 import { intersperse } from "@/client/react";
 import { arrayFilterUnique } from "@pinyinly/lib/collections";
-import { WikiHanziBookmarkMenu } from "./WikiHanziBookmarkMenu";
+import {
+  WikiHanziBookmarkMenu,
+  WikiHanziMeaningMenu,
+} from "./WikiHanziBookmarkMenu";
 import { HanziStrokesAnimatedTile } from "./HanziStrokesAnimatedTile";
 import { WikiPageEditModeContext } from "./WikiPageEditModeContext";
 
@@ -74,12 +77,16 @@ export function WikiHanziCharacterHeaderOverview({
             <HanziStrokesAnimatedTile hanzi={hanzi} autoPlay hideFgWhenIdle />
           </View>
           <HeaderProvider.ActionsPortal>
-            <WikiHanziBookmarkMenu
-              hanziWord={hanziWord}
-              hanzi={hanzi}
-              onModalDismiss={onModalDismiss}
-              wikiPageEditMode={wikiPageEditMode}
-            />
+            <View className="flex-row items-center">
+              {hanziWord == null ? null : (
+                <WikiHanziMeaningMenu hanziWord={hanziWord} />
+              )}
+              <WikiHanziBookmarkMenu
+                hanzi={hanzi}
+                onModalDismiss={onModalDismiss}
+                wikiPageEditMode={wikiPageEditMode}
+              />
+            </View>
           </HeaderProvider.ActionsPortal>
         </View>
       </View>

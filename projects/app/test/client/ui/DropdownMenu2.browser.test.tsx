@@ -11,7 +11,7 @@ vi.mock(`#client/ui/Icon.tsx`, () => ({ Icon: () => null }));
 
 test(`double-clicking the trigger suppresses native text selection`, async () => {
   await render(
-    <DropdownMenu2>
+    <DropdownMenu2 hideIfEmpty={false}>
       <DropdownMenu2.Trigger asChild>
         <button data-testid="trigger" type="button">
           More

@@ -10,12 +10,10 @@ import { WikiHanziModalContext } from "./WikiHanziModalContext";
 import type { WikiPageEditModeContextValue } from "./WikiPageEditModeContext";
 
 export function WikiHanziBookmarkMenu({
-  hanziWord,
   hanzi,
   onModalDismiss,
   wikiPageEditMode,
 }: {
-  hanziWord: HanziWord | null;
   hanzi: HanziText;
   onModalDismiss?: () => void;
   wikiPageEditMode?: WikiPageEditModeContextValue | null;
@@ -55,13 +53,6 @@ export function WikiHanziBookmarkMenu({
             <Text>Open page</Text>
           </DropdownMenu2.Item>
         )}
-        {hanziWord == null ? (
-          <DropdownMenu2.Item disabled>
-            <Text>Bookmark</Text>
-          </DropdownMenu2.Item>
-        ) : (
-          <BookmarkMenuItem hanziWord={hanziWord} />
-        )}
       </DropdownMenu2.Content>
     </DropdownMenu2>
   );
@@ -69,6 +60,28 @@ export function WikiHanziBookmarkMenu({
 
 function BookmarkMenuItem({ hanziWord }: { hanziWord: HanziWord }) {
   return <BookmarkMenuItemDisplay {...useBookmarkToggle(hanziWord)} />;
+}
+
+export function WikiHanziMeaningMenu({ hanziWord }: { hanziWord: HanziWord }) {
+  return (
+    <DropdownMenu2>
+      <DropdownMenu2.Trigger asChild>
+        <RectButton
+          variant="bare"
+          iconStart="more-horizontal"
+          iconSize={16}
+          accessibilityLabel="More options"
+          className="size-[28px] p-0 text-muted-fg"
+          onPress={(event) => {
+            event.stopPropagation();
+          }}
+        />
+      </DropdownMenu2.Trigger>
+      <DropdownMenu2.Content align="end" sideOffset={4}>
+        <BookmarkMenuItem hanziWord={hanziWord} />
+      </DropdownMenu2.Content>
+    </DropdownMenu2>
+  );
 }
 
 export function BookmarkMenuItemDisplay({

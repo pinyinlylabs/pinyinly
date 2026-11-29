@@ -80,7 +80,7 @@ export function WikiHanziProgressLozengeDisplay({
       : proficiencyFillProgress(badgeProgress);
 
   return (
-    <DropdownMenu2>
+    <DropdownMenu2 hideIfEmpty={false}>
       <DropdownMenu2.Trigger asChild>
         <Lozenge
           className={`

@@ -35,7 +35,6 @@ export function WikiHanziWordHeaderOverview({
           </Text>
           <HeaderProvider.ActionsPortal>
             <WikiHanziBookmarkMenu
-              hanziWord={studyHanziWord}
               hanzi={hanzi}
               onModalDismiss={onModalDismiss}
               wikiPageEditMode={wikiPageEditMode}

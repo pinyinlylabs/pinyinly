@@ -1,11 +1,6 @@
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
 import { use } from "react";
-import type {
-  HanziCharacter,
-  HanziWord,
-  Skill,
-  SrsStateType,
-} from "@/data/model";
+import type { HanziCharacter, Skill, SrsStateType } from "@/data/model";
 import type { IsExhaustedRest } from "@pinyinly/lib/types";
 import { View } from "@/client/ui/View";
 import { ComponentLozenge } from "./ComponentLozenge";
@@ -19,13 +14,11 @@ import { WikiPageEditModeContext } from "./WikiPageEditModeContext";
 
 export function WikiHanziCharacterMultipleMeaningsHeaderOverview({
   hanzi,
-  hanziWord,
   skillSrsStates,
   onModalDismiss,
   ...rest
 }: {
   hanzi: HanziCharacter;
-  hanziWord: HanziWord | null;
   skillSrsStates: ReadonlyMap<Skill, SrsStateType>;
   onModalDismiss?: () => void;
 }) {
@@ -61,7 +54,6 @@ export function WikiHanziCharacterMultipleMeaningsHeaderOverview({
           </View>
           <HeaderProvider.ActionsPortal>
             <WikiHanziBookmarkMenu
-              hanziWord={hanziWord}
               hanzi={hanzi}
               onModalDismiss={onModalDismiss}
               wikiPageEditMode={wikiPageEditMode}

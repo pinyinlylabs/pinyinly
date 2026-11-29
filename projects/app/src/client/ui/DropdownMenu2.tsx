@@ -488,9 +488,61 @@ function DropdownPortal({ children }: PropsWithChildren) {
 }
 
 export function DropdownMenu2(
-  props: PropsOf<typeof DropdownMenuPrimitive.Root>,
+  props: PropsOf<typeof DropdownMenuPrimitive.Root> & {
+    hideIfEmpty?: boolean;
+  },
 ) {
-  return <DropdownMenuPrimitive.Root {...props} />;
+  const { hideIfEmpty = true, ...rootProps } = props;
+  if (hideIfEmpty && !dropdownMenuHasItems(props.children)) {
+    return null;
+  }
+
+  return <DropdownMenuPrimitive.Root {...rootProps} />;
+}
+
+function dropdownMenuHasItems(children: ReactNode): boolean {
+  if (Array.isArray(children)) {
+    return children.some((child: unknown) =>
+      dropdownMenuHasItems(child as ReactNode),
+    );
+  }
+  if (!isValidElement(children)) {
+    return false;
+  }
+
+  const element = children as ReactElement<{ children?: ReactNode }>;
+  if (element.type === DropdownMenuContent) {
+    return dropdownMenuContentHasItems(element.props.children ?? null);
+  }
+
+  return dropdownMenuHasItems(element.props.children ?? null);
+}
+
+function dropdownMenuContentHasItems(children: ReactNode): boolean {
+  if (Array.isArray(children)) {
+    return children.some((child: unknown) =>
+      dropdownMenuContentHasItems(child as ReactNode),
+    );
+  }
+  if (!isValidElement(children)) {
+    return false;
+  }
+
+  const element = children as ReactElement<{ children?: ReactNode }>;
+  if (
+    element.type === DropdownMenuItem ||
+    element.type === DropdownMenuCheckboxItem ||
+    element.type === DropdownMenuRadioItem ||
+    element.type === DropdownMenuSubTrigger
+  ) {
+    return true;
+  }
+
+  if (typeof element.type === `function`) {
+    return true;
+  }
+
+  return dropdownMenuContentHasItems(element.props.children ?? null);
 }
 
 DropdownMenu2.Trigger = DropdownMenuTrigger;
