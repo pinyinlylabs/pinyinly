@@ -34,5 +34,8 @@
       "M 424 203 L 474 184 L 600 75 L 669 27 L 748 -15 L 774 -21 L 909 -15"
     ]
   },
-  "decompositions": { "⿸疒叟": ["0-4", "5-13"] }
+  "decompositions": {
+    "⿸疒叟": ["0-4", "5-13"]
+  },
+  "strokeTypes": "d,h,p,d,t,p,s,h,hz,h,h,s,hp,n"
 }

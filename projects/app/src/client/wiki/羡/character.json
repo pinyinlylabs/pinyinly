@@ -30,5 +30,8 @@
       "M 598 147 L 610 122 L 675 57 L 771 -22 L 899 -37"
     ]
   },
-  "decompositions": { "⿱羊次": ["0-5", "6-11"] }
+  "decompositions": {
+    "⿱羊次": ["0-5", "6-11"]
+  },
+  "strokeTypes": "d,p,h,h,s,h,d,t,p,hg,p,n"
 }

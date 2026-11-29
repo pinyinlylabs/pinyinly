@@ -38,5 +38,8 @@
       "M 646 256 L 672 239 L 667 137 L 675 56 L 692 26 L 718 11 L 762 0 L 823 -3 L 903 19 L 930 45 L 936 156"
     ]
   },
-  "decompositions": { "⿰钅竟": ["0-4", "5-15"] }
+  "decompositions": {
+    "⿰钅竟": ["0-4", "5-15"]
+  },
+  "strokeTypes": "p,h,h,h,st,d,h,d,p,h,s,hz,h,h,p,swg"
 }

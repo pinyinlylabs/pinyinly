@@ -22,5 +22,8 @@
       "M 581 684 L 601 674 L 626 640 L 623 -56"
     ]
   },
-  "decompositions": { "⿰交阝": ["0-5", "6,7"] }
+  "decompositions": {
+    "⿰交阝": ["0-5", "6,7"]
+  },
+  "strokeTypes": "d,h,p,d,p,d,hpwg,s"
 }

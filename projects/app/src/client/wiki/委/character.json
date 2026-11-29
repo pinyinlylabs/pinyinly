@@ -23,5 +23,8 @@
     ]
   },
   "isStructural": true,
-  "decompositions": { "⿱禾女": ["0-4", "5-7"] }
+  "decompositions": {
+    "⿱禾女": ["0-4", "5-7"]
+  },
+  "strokeTypes": "p,h,s,p,n,pd,p,h"
 }

@@ -38,5 +38,8 @@
       "M 745 697 L 823 648 L 845 614"
     ]
   },
-  "decompositions": { "⿰黑犬": ["0-11", "12-15"] }
+  "decompositions": {
+    "⿰黑犬": ["0-11", "12-15"]
+  },
+  "strokeTypes": "s,hz,d,p,h,s,h,t,d,d,d,d,h,p,n,d"
 }

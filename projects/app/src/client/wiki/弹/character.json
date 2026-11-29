@@ -28,5 +28,8 @@
       "M 564 545 L 591 533 L 612 513 L 607 -68"
     ]
   },
-  "decompositions": { "⿰弓单": ["0-2", "3-10"] }
+  "decompositions": {
+    "⿰弓单": ["0-2", "3-10"]
+  },
+  "strokeTypes": "hz,h,szzg,d,p,s,hz,h,h,h,s"
 }

@@ -11,5 +11,8 @@
     ]
   },
   "componentFormOf": "人",
-  "decompositions": { "②": ["0,1"] }
+  "decompositions": {
+    "②": ["0,1"]
+  },
+  "strokeTypes": "p,s"
 }

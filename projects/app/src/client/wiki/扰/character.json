@@ -20,5 +20,8 @@
       "M 717 725 L 801 663 L 816 634"
     ]
   },
-  "decompositions": { "⿰扌尤": ["0-2", "3-6"] }
+  "decompositions": {
+    "⿰扌尤": ["0-2", "3-6"]
+  },
+  "strokeTypes": "h,sg,t,h,p,swg,d"
 }

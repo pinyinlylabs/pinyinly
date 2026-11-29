@@ -30,5 +30,8 @@
       "M 398 22 L 422 38 L 572 56 L 612 49"
     ]
   },
-  "decompositions": { "⿱斩日": ["0-7", "8-11"] }
+  "decompositions": {
+    "⿱斩日": ["0-7", "8-11"]
+  },
+  "strokeTypes": "h,pz,s,t,p,p,h,s,s,hz,h,h"
 }

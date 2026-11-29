@@ -26,5 +26,8 @@
       "M 562 160 L 671 81 L 707 48 L 727 19 L 740 -18"
     ]
   },
-  "decompositions": { "⿱宀兵": ["0-2", "3-9"] }
+  "decompositions": {
+    "⿱宀兵": ["0-2", "3-9"]
+  },
+  "strokeTypes": "d,d,hg,p,s,h,s,h,p,d"
 }

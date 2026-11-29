@@ -24,5 +24,8 @@
       "M 689 137 L 708 137 L 806 74 L 839 37 L 853 6"
     ]
   },
-  "decompositions": { "⿰口亥": ["0-2", "3-8"] }
+  "decompositions": {
+    "⿰口亥": ["0-2", "3-8"]
+  },
+  "strokeTypes": "s,hz,h,d,h,pz,p,p,d"
 }

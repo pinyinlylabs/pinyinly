@@ -28,5 +28,8 @@
       "M 693 298 L 747 231 L 757 213 L 764 178"
     ]
   },
-  "decompositions": { "⿰亻禺": ["0,1", "2-10"] }
+  "decompositions": {
+    "⿰亻禺": ["0,1", "2-10"]
+  },
+  "strokeTypes": "p,s,s,hz,h,h,s,hzg,s,t,d"
 }

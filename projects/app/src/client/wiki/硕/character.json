@@ -28,5 +28,8 @@
       "M 725 175 L 828 83 L 855 41 L 862 6"
     ]
   },
-  "decompositions": { "⿰石页": ["0-4", "5-10"] }
+  "decompositions": {
+    "⿰石页": ["0-4", "5-10"]
+  },
+  "strokeTypes": "h,p,s,hz,h,h,p,s,hz,p,d"
 }

@@ -22,5 +22,8 @@
       "M 740 748 L 809 704 L 829 677"
     ]
   },
-  "decompositions": { "⿰讠成": ["0,1", "2-7"] }
+  "decompositions": {
+    "⿰讠成": ["0,1", "2-7"]
+  },
+  "strokeTypes": "d,hzt,h,p,hzg,xg,p,d"
 }

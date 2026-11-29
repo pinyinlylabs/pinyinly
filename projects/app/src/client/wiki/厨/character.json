@@ -30,5 +30,8 @@
       "M 600 342 L 666 296 L 694 253"
     ]
   },
-  "decompositions": { "⿸厂⿰豆寸": ["0,1", "2-8", "9-11"] }
+  "decompositions": {
+    "⿸厂⿰豆寸": ["0,1", "2-8", "9-11"]
+  },
+  "strokeTypes": "h,p,h,s,hz,h,d,p,t,h,sg,d"
 }

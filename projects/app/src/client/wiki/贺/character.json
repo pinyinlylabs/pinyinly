@@ -24,5 +24,8 @@
       "M 561 136 L 665 49 L 687 21 L 702 -25"
     ]
   },
-  "decompositions": { "⿱加贝": ["0-4", "5-8"] }
+  "decompositions": {
+    "⿱加贝": ["0-4", "5-8"]
+  },
+  "strokeTypes": "hzg,p,s,hz,h,s,hz,p,d"
 }

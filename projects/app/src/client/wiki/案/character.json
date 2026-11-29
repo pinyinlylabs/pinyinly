@@ -26,5 +26,8 @@
       "M 537 229 L 552 203 L 608 152 L 729 59 L 807 41 L 924 31"
     ]
   },
-  "decompositions": { "⿱安木": ["0-5", "6-9"] }
+  "decompositions": {
+    "⿱安木": ["0-5", "6-9"]
+  },
+  "strokeTypes": "d,d,hg,pd,p,h,h,s,p,n"
 }

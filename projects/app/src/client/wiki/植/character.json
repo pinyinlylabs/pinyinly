@@ -30,5 +30,8 @@
       "M 382 44 L 436 36 L 837 82 L 882 78 L 927 64"
     ]
   },
-  "decompositions": { "⿰木直": ["0-3", "4-11"] }
+  "decompositions": {
+    "⿰木直": ["0-3", "4-11"]
+  },
+  "strokeTypes": "h,s,p,d,h,s,s,hz,h,h,h,h"
 }

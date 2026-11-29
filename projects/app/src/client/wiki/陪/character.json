@@ -26,5 +26,8 @@
       "M 525 52 L 536 64 L 696 87 L 747 89 L 774 79"
     ]
   },
-  "decompositions": { "⿰阝咅": ["0,1", "2-9"] }
+  "decompositions": {
+    "⿰阝咅": ["0,1", "2-9"]
+  },
+  "strokeTypes": "hpwg,s,d,h,d,p,h,s,hz,h"
 }

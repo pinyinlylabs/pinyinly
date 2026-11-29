@@ -38,5 +38,8 @@
       "M 770 150 L 844 77 L 861 50 L 870 18"
     ]
   },
-  "decompositions": { "⿰忄赖": ["0-2", "3-15"] }
+  "decompositions": {
+    "⿰忄赖": ["0-2", "3-15"]
+  },
+  "strokeTypes": "d,d,s,h,s,hz,h,s,p,d,p,hp,s,hz,p,d"
 }

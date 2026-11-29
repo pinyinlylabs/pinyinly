@@ -20,5 +20,8 @@
       "M 641 259 L 642 235 L 721 144 L 799 69 L 815 57 L 945 29"
     ]
   },
-  "decompositions": { "⿰饣欠": ["0-2", "3-6"] }
+  "strokeTypes": "p,hg,st,p,hg,p,n",
+  "decompositions": {
+    "⿰饣欠": ["0-2", "3-6"]
+  }
 }

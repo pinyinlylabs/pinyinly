@@ -28,5 +28,8 @@
       "M 488 282 L 526 265 L 659 129 L 779 40 L 850 27 L 945 24"
     ]
   },
-  "decompositions": { "⿰扌受": ["0-2", "3-10"] }
+  "decompositions": {
+    "⿰扌受": ["0-2", "3-10"]
+  },
+  "strokeTypes": "h,sg,t,p,d,d,p,d,hg,hp,n"
 }

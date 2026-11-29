@@ -20,5 +20,8 @@
       "M 568 639 L 594 624 L 616 591 L 611 -60"
     ]
   },
-  "decompositions": { "⿰⑤卩": ["0-4", "5,6"] }
+  "decompositions": {
+    "⿰⑤卩": ["0-4", "5,6"]
+  },
+  "strokeTypes": "hz,h,h,st,d,hzg,s"
 }

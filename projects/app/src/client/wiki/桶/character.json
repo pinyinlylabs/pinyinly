@@ -28,5 +28,8 @@
       "M 607 465 L 638 443 L 631 48"
     ]
   },
-  "decompositions": { "⿰木甬": ["0-3", "4-10"] }
+  "decompositions": {
+    "⿰木甬": ["0-3", "4-10"]
+  },
+  "strokeTypes": "h,s,p,d,hg,d,s,hzg,h,h,s"
 }

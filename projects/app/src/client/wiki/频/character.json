@@ -32,5 +32,8 @@
       "M 737 156 L 848 58 L 863 30 L 870 -2"
     ]
   },
-  "decompositions": { "⿰步页": ["0-6", "7-12"] }
+  "decompositions": {
+    "⿰步页": ["0-6", "7-12"]
+  },
+  "strokeTypes": "s,h,s,h,s,p,p,h,p,s,hz,p,d"
 }

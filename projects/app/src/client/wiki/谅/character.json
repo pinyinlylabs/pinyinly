@@ -26,5 +26,8 @@
       "M 762 264 L 825 221 L 877 176 L 894 152 L 905 118"
     ]
   },
-  "decompositions": { "⿰讠京": ["0,1", "2-9"] }
+  "decompositions": {
+    "⿰讠京": ["0,1", "2-9"]
+  },
+  "strokeTypes": "d,hzt,d,h,s,hz,h,sg,p,d"
 }

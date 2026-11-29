@@ -28,5 +28,8 @@
       "M 555 272 L 586 237 L 571 146 L 571 109"
     ]
   },
-  "decompositions": { "⿱艹匋": ["0-2", "3-10"] }
+  "decompositions": {
+    "⿱艹匋": ["0-2", "3-10"]
+  },
+  "strokeTypes": "h,s,s,p,hzg,p,h,h,s,sz,s"
 }

@@ -32,5 +32,8 @@
       "M 651 168 L 752 105 L 776 80 L 797 35"
     ]
   },
-  "decompositions": { "⿱林示": ["0-7", "8-12"] }
+  "decompositions": {
+    "⿱林示": ["0-7", "8-12"]
+  },
+  "strokeTypes": "h,s,p,d,h,s,p,n,h,h,sg,p,d"
 }

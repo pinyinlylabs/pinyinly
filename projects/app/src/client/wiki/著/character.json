@@ -28,5 +28,8 @@
       "M 428 16 L 445 32 L 561 53 L 615 46"
     ]
   },
-  "decompositions": { "⿱艹者": ["0-2", "3-10"] }
+  "decompositions": {
+    "⿱艹者": ["0-2", "3-10"]
+  },
+  "strokeTypes": "h,s,s,h,s,h,p,s,hz,h,h"
 }

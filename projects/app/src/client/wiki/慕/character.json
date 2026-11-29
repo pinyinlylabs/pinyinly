@@ -34,5 +34,8 @@
       "M 639 158 L 701 95 L 718 54"
     ]
   },
-  "decompositions": { "⿱莫⺗": ["0-9", "10-13"] }
+  "decompositions": {
+    "⿱莫⺗": ["0-9", "10-13"]
+  },
+  "strokeTypes": "h,s,s,s,hz,h,h,h,p,n,sg,d,d,d"
 }

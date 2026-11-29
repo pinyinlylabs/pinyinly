@@ -18,5 +18,8 @@
       "M 530 341 L 541 312 L 593 259 L 695 164 L 781 99 L 959 76"
     ]
   },
-  "decompositions": { "⿱几木": ["0,1", "2-5"] }
+  "decompositions": {
+    "⿱几木": ["0,1", "2-5"]
+  },
+  "strokeTypes": "p,hzw,h,s,p,n"
 }

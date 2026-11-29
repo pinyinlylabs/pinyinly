@@ -22,5 +22,8 @@
       "M 646 366 L 654 328 L 669 302 L 741 195 L 788 140 L 834 100 L 962 67"
     ]
   },
-  "decompositions": { "⿰⺼夫": ["0-3", "4-7"] }
+  "decompositions": {
+    "⿰⺼夫": ["0-3", "4-7"]
+  },
+  "strokeTypes": "p,hzg,h,h,h,h,p,n"
 }

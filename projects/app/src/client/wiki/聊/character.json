@@ -28,5 +28,8 @@
       "M 687 629 L 720 602 L 729 569 L 723 -37"
     ]
   },
-  "decompositions": { "⿰耳卯": ["0-5", "6-10"] }
+  "decompositions": {
+    "⿰耳卯": ["0-5", "6-10"]
+  },
+  "strokeTypes": "h,s,s,h,h,t,p,st,p,hzg,s"
 }

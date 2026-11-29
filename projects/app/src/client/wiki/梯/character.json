@@ -28,5 +28,8 @@
       "M 606 340 L 591 323 L 575 282 L 492 176 L 438 125 L 358 71"
     ]
   },
-  "decompositions": { "⿰木弟": ["0-3", "4-10"] }
+  "decompositions": {
+    "⿰木弟": ["0-3", "4-10"]
+  },
+  "strokeTypes": "h,s,p,d,d,p,hz,h,szzg,s,p"
 }

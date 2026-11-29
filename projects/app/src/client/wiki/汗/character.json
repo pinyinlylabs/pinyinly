@@ -18,5 +18,8 @@
       "M 570 680 L 620 654 L 619 -19"
     ]
   },
-  "decompositions": { "⿰氵干": ["0-2", "3-5"] }
+  "decompositions": {
+    "⿰氵干": ["0-2", "3-5"]
+  },
+  "strokeTypes": "d,d,t,h,h,s"
 }

@@ -30,5 +30,8 @@
       "M 214 -11 L 266 -23 L 456 -1 L 755 17 L 797 12 L 845 -6"
     ]
   },
-  "decompositions": { "⿱立里": ["0-4", "5-11"] }
+  "decompositions": {
+    "⿱立里": ["0-4", "5-11"]
+  },
+  "strokeTypes": "d,h,d,p,h,s,hz,h,h,s,h,h"
 }

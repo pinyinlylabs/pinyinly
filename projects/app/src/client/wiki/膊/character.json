@@ -34,5 +34,8 @@
       "M 512 229 L 569 182 L 589 144"
     ]
   },
-  "decompositions": { "⿰⺼尃": ["0-3", "4-13"] }
+  "decompositions": {
+    "⿰⺼尃": ["0-3", "4-13"]
+  },
+  "strokeTypes": "p,hzg,h,h,h,s,hz,h,h,s,d,h,sg,d"
 }

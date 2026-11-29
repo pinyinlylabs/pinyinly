@@ -18,5 +18,8 @@
       "M 693 637 L 787 574 L 807 541"
     ]
   },
-  "decompositions": { "⿸厂犬": ["0,1", "2-5"] }
+  "decompositions": {
+    "⿸厂犬": ["0,1", "2-5"]
+  },
+  "strokeTypes": "h,p,h,p,n,d"
 }

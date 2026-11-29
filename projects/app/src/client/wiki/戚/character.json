@@ -28,5 +28,8 @@
       "M 677 805 L 755 759 L 783 721"
     ]
   },
-  "decompositions": { "⿵戊尗": ["0,1,8-10", "2-7"] }
+  "decompositions": {
+    "⿵戊尗": ["0,1,8-10", "2-7"]
+  },
+  "strokeTypes": "h,p,s,h,h,sg,p,d,xg,p,d"
 }

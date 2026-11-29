@@ -34,5 +34,8 @@
       "M 515 212 L 545 205 L 566 192 L 702 73 L 814 3 L 861 -6 L 994 -10"
     ]
   },
-  "decompositions": { "⿰饣曼": ["0-2", "3-13"] }
+  "strokeTypes": "p,hg,st,s,hz,h,h,s,hz,s,s,h,hp,n",
+  "decompositions": {
+    "⿰饣曼": ["0-2", "3-13"]
+  }
 }

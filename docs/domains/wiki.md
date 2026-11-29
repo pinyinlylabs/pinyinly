@@ -57,6 +57,18 @@ For a concrete example, see
 imports and transforms character stroke graphics is
 [`generateWikiCharacterStrokes.ts`](../../projects/app/bin/generateWikiCharacterStrokes.ts).
 
+Single-character `character.json` files may also define an optional top-level comma-separated
+`strokeTypes` string of abbreviated standard CJK stroke codes (`U+31C0`–`U+31E5`, for example
+`"hz,szzg,h"` for 马) in `svg.strokes` order. Segment breakdowns and metadata for each code live in
+[`strokeType.ts`](../../projects/app/src/util/strokeType.ts), and
+[`dictionary.test.ts`](../../projects/app/test/dictionary.test.ts)
+(`strokeTypes is populated from cnchar`, updated via `moon run app:test -- dictionary.test.ts -u`)
+populates and verifies them against `svg.medians`, applying local overrides to upstream `cnchar`
+stroke orders from
+[`cnchar-stroke-order-jian.edits.json`](../../projects/app/test/data/cnchar-stroke-order-jian.edits.json).
+`strokeTypes` is stored in `character.json` only and is not copied into
+`public/raw/svgs/[hanzi].json`.
+
 ## Generated `public/raw` wiki data
 
 `projects/app/public/raw/wiki/` and `projects/app/public/raw/svgs/` are generated per-entry JSON

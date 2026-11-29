@@ -24,5 +24,8 @@
       "M 463 354 L 482 324 L 482 307 L 454 235 L 396 139 L 342 78 L 292 36 L 188 -28"
     ]
   },
-  "decompositions": { "⿱甬力": ["0-6", "7,8"] }
+  "decompositions": {
+    "⿱甬力": ["0-6", "7,8"]
+  },
+  "strokeTypes": "hg,d,s,hz,h,h,s,hzg,p"
 }

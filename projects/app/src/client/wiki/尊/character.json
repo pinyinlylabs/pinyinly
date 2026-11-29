@@ -30,5 +30,8 @@
       "M 349 205 L 433 143 L 448 114"
     ]
   },
-  "decompositions": { "⿱酋寸": ["0-8", "9-11"] }
+  "decompositions": {
+    "⿱酋寸": ["0-8", "9-11"]
+  },
+  "strokeTypes": "d,p,h,s,hz,p,sw,h,h,h,sg,d"
 }

@@ -1150,6 +1150,77 @@ export const hanziStrokeColorSchema = z.enum([
 
 export type HanziStrokeColor = z.infer<typeof hanziStrokeColorSchema>;
 
+/**
+ * Standard CJK stroke type codes (U+31C0–U+31E5) as lowercase abbreviated
+ * segment codes (e.g. `h` for heng, `szzg` for shu-zhe-zhe-gou / ㇉).
+ */
+export const hanziStrokeTypeSchema = z.enum([
+  // Basic / flat strokes
+  `h`,
+  `s`,
+  `p`,
+  `sp`,
+  `n`,
+  `d`,
+  `t`,
+  `q`,
+  // Single-turn / hook / bend strokes
+  `sg`,
+  `st`,
+  `sz`,
+  `sw`,
+  `swg`,
+  `wg`,
+  `xg`,
+  `bxg`,
+  `hg`,
+  `hp`,
+  `hz`,
+  `hzg`,
+  `hzt`,
+  `hzw`,
+  `hzwg`,
+  `hxg`,
+  `hxwg`,
+  `pd`,
+  `pz`,
+  `pg`,
+  `tn`,
+  // Multi-turn compound strokes
+  `hzz`,
+  `hzzp`,
+  `hpwg`,
+  `hzzz`,
+  `hzzzg`,
+  `szz`,
+  `szp`,
+  `szzg`,
+  `swz`,
+]);
+
+export type HanziStrokeType = z.infer<typeof hanziStrokeTypeSchema>;
+
+const hanziStrokeTypeSet = new Set<string>(hanziStrokeTypeSchema.options);
+
+/**
+ * Comma-separated standard CJK stroke type codes in stroke order
+ * (e.g. `hz,szzg,h` for 马).
+ */
+export type HanziStrokeTypesSpec = string & z.$brand<`HanziStrokeTypesSpec`>;
+export const hanziStrokeTypesSpecSchema = z
+  .string()
+  .refine(
+    (str) =>
+      str.length > 0 &&
+      str.split(`,`).every((code) => hanziStrokeTypeSet.has(code)),
+    `Invalid HanziStrokeTypesSpec: expected comma-separated HanziStrokeType codes`,
+  )
+  .brand<`HanziStrokeTypesSpec`, `inout`>();
+true satisfies IsEqual<
+  HanziStrokeTypesSpec,
+  z.infer<typeof hanziStrokeTypesSpecSchema>
+>;
+
 export function hanziStrokeCountAsNumber(str: string): number | undefined {
   if (str.length === 1) {
     const codePoint = str.codePointAt(0);
@@ -1271,6 +1342,11 @@ export const characterJsonSchema = z.strictObject({
    * SVG-related data (strokes, medians, and precomputed segment paths).
    */
   svg: characterJsonSvgSchema,
+  /**
+   * Comma-separated standard CJK stroke type codes for each stroke in
+   * `svg.strokes` order (e.g. `hz,szzg,h` for 马).
+   */
+  strokeTypes: hanziStrokeTypesSpecSchema.optional(),
   /**
    * The simplified form of this character, if it is a traditional form.
    *

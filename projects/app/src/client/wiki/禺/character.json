@@ -25,5 +25,8 @@
     ]
   },
   "isStructural": true,
-  "decompositions": { "⿱日禸": ["0-3", "4-8"] }
+  "decompositions": {
+    "⿱日禸": ["0-3", "4-8"]
+  },
+  "strokeTypes": "s,hz,h,h,s,hzg,s,t,d"
 }
