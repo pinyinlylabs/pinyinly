@@ -41,6 +41,8 @@ import {
   parseCedictV2Line,
   parseCedictV2Sense,
   parseCedictV2Text,
+  upgradeCedictV1Definition,
+  upgradeCedictV1Pinyin,
   serializeCedictSenseSamplingText,
   serializeCedictV2Entries,
   serializeCedictV2Sense,
@@ -64,13 +66,16 @@ import { writeJsonFileIfChanged } from "@pinyinly/lib/jsonfmt";
 
 describe(`isLikelyOverSplitCedictEntry`, () => {
   test.for([
-    // true likely over-split gloss-only senses
-    `✅ 長 长 [[zhang3]] /chief/head/elder/to grow/to develop/to increase/to enhance/`,
-    `✅ 示例 示例 [[shi4li4]] /chief/head/to grow/very long descriptive phrase here/`,
-    `✅ 惡心 恶心 [[e3xin1]] /nausea/disgust/`,
-    `✅ 惡心 恶心 [[e3xin1]] /fig. nausea/disgust/`,
-    // returns false when any sense already groups glosses with semicolons
-    `❌ 婚姻 婚姻 [[hun1yin1]] /marriage; matrimony/union/relationship/status/`,
+    // true likely over-split gloss-only senses in v1 entries
+    `✅ 長 长 [zhang3] /chief/head/elder/to grow/to develop/to increase/to enhance/`,
+    `✅ 示例 示例 [shi4 li4] /chief/head/to grow/very long descriptive phrase here/`,
+    `✅ 惡心 恶心 [e3 xin1] /nausea/disgust/`,
+    `✅ 惡心 恶心 [e3 xin1] /fig. nausea/disgust/`,
+    // returns false when any v1 sense already groups glosses with semicolons
+    `❌ 婚姻 婚姻 [hun1 yin1] /marriage; matrimony/union/relationship/status/`,
+    // returns false for native v2 entries even without semicolons
+    `❌ 長 长 [[zhang3]] /chief/head/elder/to grow/`,
+    `❌ 元 元 [[Yuan2]] /surname Yuan/Yuan dynasty (1279–1368)/`,
   ])(`%s`, (spec) => {
     const prefix = spec.slice(0, 2);
     expect(prefix).toBeOneOf([`✅ `, `❌ `]);
@@ -81,6 +86,33 @@ describe(`isLikelyOverSplitCedictEntry`, () => {
     const parsed = parseCedictV2Line(line, { strict: true });
 
     expect(isLikelyOverSplitCedictEntry(parsed!)).toBe(expected);
+  });
+});
+
+describe(`upgradeCedictV1Pinyin`, () => {
+  test(`joins adjacent lowercase syllables and adds apostrophes before a/o/e`, () => {
+    expect(upgradeCedictV1Pinyin(`er4 ling2 yi1 jiu3`)).toBe(`er4ling2yi1jiu3`);
+    expect(upgradeCedictV1Pinyin(`yi1 gan1 er4 jing4`)).toBe(
+      `yi1gan1'er4jing4`,
+    );
+    expect(upgradeCedictV1Pinyin(`yi1 ge4 Zhong1 guo2 zheng4 ce4`)).toBe(
+      `yi1ge4 Zhong1guo2zheng4ce4`,
+    );
+    expect(upgradeCedictV1Pinyin(`A quan1 r5`)).toBe(`A quan1r5`);
+    expect(upgradeCedictV1Pinyin(`san1 ge4 chou4 pi2 jiang5 , ding3 ge4`)).toBe(
+      `san1ge4chou4pi2jiang5, ding3ge4`,
+    );
+    expect(upgradeCedictV1Pinyin(``)).toBe(``);
+  });
+});
+
+describe(`upgradeCedictV1Definition`, () => {
+  test(`upgrades inline Hanzi refs while keeping standalone pr. refs spaced`, () => {
+    expect(
+      upgradeCedictV1Definition(
+        `/a moment/also pr. [yi1 hui3 r5]/see 彈幕|弹幕[dan4 mu4]/`,
+      ),
+    ).toBe(`/a moment/also pr. [yi1 hui3 r5]/see 彈幕|弹幕[dan4mu4]/`);
   });
 });
 
@@ -102,8 +134,21 @@ describe(`parseCedictV2Line`, () => {
         ],
         "simplified": "110",
         "traditional": "110",
+        "version": 2,
       }
     `);
+  });
+
+  test(`parses a v1 line and upgrades pinyin and inline refs`, () => {
+    const line = `一會兒 一会儿 [yi1 hui4 r5] /a moment/also pr. [yi1 hui3 r5]/see 一會|一会[yi1 hui4]/`;
+    const parsed = parseCedictV2Line(line);
+    expect(parsed).toEqual({
+      traditional: `一會兒`,
+      simplified: `一会儿`,
+      pinyin: `yi1hui4r5`,
+      senses: [`a moment`, `also pr. [yi1 hui3 r5]`, `see 一會|一会[yi1hui4]`],
+      version: 1,
+    });
   });
 
   test(`does not normalize compatibility hanzi in parsed line headers`, () => {
@@ -132,6 +177,7 @@ describe(`parseCedictV2Line`, () => {
         ],
         "simplified": "三更",
         "traditional": "三更",
+        "version": 2,
       }
     `);
   });
@@ -162,6 +208,7 @@ describe(`parseCedictV2Line`, () => {
         ],
         "simplified": "龜",
         "traditional": "龜",
+        "version": 2,
       }
     `);
   });
@@ -1329,12 +1376,14 @@ describe(`applyCedictV2EditsToText`, () => {
         simplified: `以`,
         pinyin: `Yi3`,
         senses: [`(abbr. for 以色列[Yi3se4lie4]) Israel`],
+        version: 2,
       },
       {
         traditional: `以`,
         simplified: `以`,
         pinyin: `yi3`,
         senses: [`to use`, `by means of`],
+        version: 2,
       },
     ]);
   });
@@ -1352,6 +1401,7 @@ describe(`applyCedictV2EditsToText`, () => {
         simplified: `三星`,
         pinyin: `San1xing1`,
         senses: [`Samsung`],
+        version: 2,
       },
     ]);
   });
@@ -1541,6 +1591,7 @@ describe(`applyCedictV2UnicodeNormalization`, () => {
         simplified: `十`,
         pinyin: `shi2`,
         senses: [`ten`],
+        version: 2,
       },
     ]);
   });
@@ -1560,6 +1611,26 @@ describe(`applyCedictV2UnicodeNormalization`, () => {
         simplified: `十`,
         pinyin: `shi2`,
         senses: [`ten old`, `ten modern`, `numeral ten`],
+        version: 2,
+      },
+    ]);
+  });
+
+  test(`marks merged v2 and v1 entries conservatively as version 1`, () => {
+    const parsedEntries = [
+      parseCedictV2Line(`〸 〸 [[shi2]] /ten old/`)!,
+      parseCedictV2Line(`十 十 [shi2] /ten/10/`)!,
+    ];
+
+    const output = applyCedictV2UnicodeNormalization(parsedEntries);
+
+    expect(output).toEqual([
+      {
+        traditional: `十`,
+        simplified: `十`,
+        pinyin: `shi2`,
+        senses: [`ten old`, `ten`, `10`],
+        version: 1,
       },
     ]);
   });
@@ -1578,12 +1649,14 @@ describe(`applyCedictV2UnicodeNormalization`, () => {
         simplified: `后`,
         pinyin: `hou4`,
         senses: [`after`],
+        version: 2,
       },
       {
         traditional: `後`,
         simplified: `后`,
         pinyin: `hou2`,
         senses: [`name pronunciation`],
+        version: 2,
       },
     ]);
   });
@@ -3338,15 +3411,15 @@ describe(`loadCedictV2`, () => {
     expect(histogramBySenseCount).toMatchInlineSnapshot(`
       {
         "02": {
-          "count": 25742,
+          "count": 23644,
           "examples": [
             "3C 3C [[san1 C]] /computers, communications, and consumer electronics/China Compulsory Certificate (CCC)/",
-            "95後 95后 [[jiu3wu3hou4]] /people born between 1995-01-01 and 1999-12-31/Gen Z (abbr. for 95後|95后[jiu3wu3hou4] + 00後|00后[ling2ling2hou4])/",
             "AB制 AB制 [[A B zhi4]] /to split the bill (where the male counterpart foots the larger portion of the sum)/(theater) a system where two actors take turns in acting the main role, with one actor replacing the other if either is unavailable/",
+            "BM BM [[B M]] /Brandy Melville, fashion brand known for clothes targeted at very slim young women/(generic usage) fashions for petite young women/",
           ],
         },
         "03": {
-          "count": 9260,
+          "count": 8932,
           "examples": [
             "B超 B超 [[B chao1]] /B-mode ultrasonography/prenatal ultrasound scan/abbr. for B型超聲|B型超声[B xing2chao1sheng1]/",
             "PA PA [[P A]] /public area attendant (tasked with cleaning the public areas of a hotel)/marketing assistant/sales assistant/",
@@ -3354,7 +3427,7 @@ describe(`loadCedictV2`, () => {
           ],
         },
         "04": {
-          "count": 3460,
+          "count": 3370,
           "examples": [
             "□ □ [[biang4]] /(Tw) (coll.) cool/awesome/(etymologically, a contracted form of 不一樣|不一样[bu4yi1yang4])/often written as ㄅㄧㄤˋ/",
             "ㄅㄧㄤˋ ㄅㄧㄤˋ [[xx5xx5xx5xx5]] /(Tw) (coll.) cool/awesome/pr. [biang4]/(etymologically, a contracted form of 不一樣|不一样[bu4yi1yang4])/",
@@ -3362,7 +3435,7 @@ describe(`loadCedictV2`, () => {
           ],
         },
         "05": {
-          "count": 1371,
+          "count": 1343,
           "examples": [
             "PK PK [[P K]] /(slang) to take on/to challenge/to go head to head/showdown/comparison/",
             "㗂 㗂 [[sheng3]] /variant of 省[sheng3]/tight-lipped/to examine/to watch/to scour (esp. Cantonese)/",
@@ -3370,7 +3443,7 @@ describe(`loadCedictV2`, () => {
           ],
         },
         "06": {
-          "count": 625,
+          "count": 615,
           "examples": [
             "一套 一套 [[yi1tao4]] /suit/a set/a collection/of the same kind/the same old stuff/set pattern of behavior/",
             "一旦 一旦 [[yi1dan4]] /in case (sth happens)/if/once (sth happens, then...)/when/in a short time/in one day/",
@@ -3378,11 +3451,11 @@ describe(`loadCedictV2`, () => {
           ],
         },
         "07": {
-          "count": 322,
+          "count": 318,
           "examples": [
-            "丁 丁 [[ding1]] /male adult/the 4th of the 10 Heavenly Stems 天干[tian1gan1]/fourth (used like "4" or "D")/small cube of meat or vegetable/(literary) to encounter/(archaic) ancient Chinese compass point: 195°/(chemistry) butyl/",
             "上邊 上边 [[shang4bian5]] /the top/above/overhead/upwards/the top margin/above-mentioned/those higher up/",
             "下水 下水 [[xia4shui3]] /downstream/to go into the water/to put into water/to launch (a ship)/fig. to fall into bad ways/to lead astray/to go to pot/",
+            "不平 不平 [[bu4ping2]] /uneven/injustice/unfairness/wrong/grievance/indignant/dissatisfied/",
           ],
         },
         "08": {
@@ -3394,7 +3467,7 @@ describe(`loadCedictV2`, () => {
           ],
         },
         "09": {
-          "count": 86,
+          "count": 84,
           "examples": [
             "一世 一世 [[yi1shi4]] /generation/period of 30 years/one's whole lifetime/lifelong/age/era/times/the whole world/the First (of numbered European kings)/",
             "世 世 [[shi4]] /life/age/generation/era/world/lifetime/epoch/descendant/noble/",
@@ -3402,7 +3475,7 @@ describe(`loadCedictV2`, () => {
           ],
         },
         "10": {
-          "count": 33,
+          "count": 32,
           "examples": [
             "不含糊 不含糊 [[bu4han2hu5]] /unambiguous/unequivocal/explicit/prudent/cautious/not negligent/unafraid/unhesitating/really good/extraordinary/",
             "任 任 [[ren4]] /to assign/to appoint/to take up a post/office/responsibility/to let/to allow/to give free rein to/no matter (how, what etc)/classifier for terms served in office, or for spouses, girlfriends etc (as in 前任男友)/",
@@ -3662,6 +3735,7 @@ describe(`CedictDictionary.lookupHanziPinyin`, () => {
     simplified: `好处`,
     pinyin: `hao3chu3` as PinyinNumericText,
     senses: [`easy to get along with`],
+    version: 2,
   };
   const benefit: CedictV2EntryType = {
     traditional: `好處`,
@@ -3674,6 +3748,7 @@ describe(`CedictDictionary.lookupHanziPinyin`, () => {
       `(Taiwan pr. [hao3chu2])`,
       `gain; profit`,
     ],
+    version: 2,
   };
   const dictionary = buildCedictDictionary([easyToGetAlongWith, benefit]);
   const hanzi = `好处` as HanziText;
@@ -4474,7 +4549,7 @@ describe(`cedict sense sampling cache`, () => {
 
   test(`builds grouped senses map from cached samples`, () => {
     const entries = [
-      parseCedictV2Line(`示例 示例 [[shi4li4]] /to run/quick movement/rush/`)!,
+      parseCedictV2Line(`示例 示例 [shi4 li4] /to run/quick movement/rush/`)!,
     ];
     const parsed = parseCedictSenseSamplingText(
       JSON.stringify([
@@ -4498,10 +4573,37 @@ describe(`cedict sense sampling cache`, () => {
     ]);
   });
 
+  test(`skips native v2 entries even when a cached sampling row matches`, () => {
+    const entries = [
+      parseCedictV2Line(`示例 示例 [[shi4li4]] /to run/quick movement/rush/`)!,
+    ];
+    const parsed = parseCedictSenseSamplingText(
+      JSON.stringify([
+        [
+          `示例 示例 [[shi4li4]]`,
+          `to run; quick movement; rush`,
+          `/1;2/3/ /1;2/3/ /1;2/3/`,
+        ],
+      ]),
+    );
+
+    const groupedEntries = buildCedictV2GroupedSensesFromSampling(
+      entries,
+      parsed,
+      { threshold: 0.6 },
+    );
+
+    expect(groupedEntries[0]?.senses).toEqual([
+      `to run`,
+      `quick movement`,
+      `rush`,
+    ]);
+  });
+
   test(`preserves non-text-only senses while regrouping text glosses`, () => {
     const entries = [
       parseCedictV2Line(
-        `示例 示例 [[shi4li4]] /to run/quick movement/see 后|后[hou4]/`,
+        `示例 示例 [shi4 li4] /to run/quick movement/see 后|后[hou4]/`,
       )!,
     ];
     const parsed = parseCedictSenseSamplingText(
