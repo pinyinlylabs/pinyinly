@@ -24,6 +24,7 @@ import { WikiHanziMeaningsPanel } from "#client/ui/WikiHanziMeaningsPanel.tsx";
 import { WikiHanziProgressLozenge } from "#client/ui/WikiHanziProgressLozenge.tsx";
 import { getHanziWordsProgress } from "#client/ui/wikiHanziProgress.ts";
 import { WikiHanziBookmarkMenu } from "#client/ui/WikiHanziBookmarkMenu.tsx";
+import { DropdownMenu2 } from "#client/ui/DropdownMenu2.tsx";
 import type { UseUserHanziMeaningOptions } from "#client/ui/hooks/useUserHanziMeaning.ts";
 
 const { useLiveQueryMock, useBookmarkToggleMock } = vi.hoisted(() => ({
@@ -63,9 +64,9 @@ vi.mock(
   import(`#client/ui/WikiHanziBookmarkMenu.tsx`),
   async (importOriginal) => ({
     ...(await importOriginal()),
-    WikiHanziBookmarkMenu: ({ hanziWord }: { hanziWord: HanziWord | null }) => (
-      <button type="button" disabled={hanziWord == null}>
-        {hanziWord == null ? `Bookmark` : `Bookmark ${hanziWord}`}
+    WikiHanziBookmarkMenu: () => (
+      <button type="button" aria-label="More page options">
+        More page options
       </button>
     ),
   }),
@@ -118,7 +119,7 @@ function TestChooser() {
         onHanziWordChanged={setHanziWord}
         skillSrsStates={new Map()}
       />
-      <WikiHanziBookmarkMenu hanzi={hanzi} hanziWord={hanziWord} />
+      <WikiHanziBookmarkMenu hanzi={hanzi} />
     </>
   );
 }
@@ -142,33 +143,57 @@ function providers(rizzle: Rizzle) {
   };
 }
 
-test(`scopes the page study action to the selected meaning`, ({ rizzle }) => {
+test(`hides a dropdown menu with no items by default`, () => {
+  render(
+    <DropdownMenu2>
+      <DropdownMenu2.Trigger asChild>
+        <button type="button">More options</button>
+      </DropdownMenu2.Trigger>
+      <DropdownMenu2.Content>
+        <span>Empty menu</span>
+      </DropdownMenu2.Content>
+    </DropdownMenu2>,
+  );
+
+  expect(
+    screen.queryByRole(`button`, { name: `More options` }),
+  ).not.toBeInTheDocument();
+});
+
+test(`keeps a dropdown menu with a custom item wrapper`, () => {
+  function CustomItem() {
+    return <DropdownMenu2.Item>Bookmark</DropdownMenu2.Item>;
+  }
+
+  render(
+    <DropdownMenu2>
+      <DropdownMenu2.Trigger asChild>
+        <button type="button">More options</button>
+      </DropdownMenu2.Trigger>
+      <DropdownMenu2.Content>
+        <CustomItem />
+      </DropdownMenu2.Content>
+    </DropdownMenu2>,
+  );
+
+  expect(
+    screen.getByRole(`button`, { name: `More options` }),
+  ).toBeInTheDocument();
+});
+
+test(`selects individual meanings`, ({ rizzle }) => {
   useLiveQueryMock.mockReturnValue({ data: meanings });
 
   render(<TestChooser />, { wrapper: providers(rizzle) });
-
-  expect(screen.getByRole(`button`, { name: `Bookmark` })).toBeDisabled();
 
   fireEvent.click(screen.getByText(`how many, a few`));
 
   expect(screen.getByRole(`radio`, { name: `how many, a few` })).toBeChecked();
   expect(screen.getByRole(`radio`, { name: `small table` })).not.toBeChecked();
-  expect(
-    screen.getByRole(`button`, { name: `Bookmark 几:howMany` }),
-  ).toBeEnabled();
-  expect(
-    screen.queryByRole(`button`, { name: `Bookmark 几:smallTable` }),
-  ).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByText(`small table`));
 
   expect(screen.getByRole(`radio`, { name: `small table` })).toBeChecked();
-  expect(
-    screen.getByRole(`button`, { name: `Bookmark 几:smallTable` }),
-  ).toBeEnabled();
-  expect(
-    screen.queryByRole(`button`, { name: `Bookmark 几:howMany` }),
-  ).not.toBeInTheDocument();
 });
 
 test(`shows the example sentence for its character meaning`, async ({
@@ -318,9 +343,11 @@ test(`requires a choice when a word has multiple meanings`, ({ rizzle }) => {
   for (const gloss of [`how many, a few`, `small table`]) {
     const glossRow = screen.getByRole(`radio`, { name: gloss }).parentElement;
     expect(glossRow).not.toBeNull();
-    expect(within(glossRow!).getByRole(`button`)).toHaveTextContent(
-      `Not Started`,
-    );
+    expect(
+      within(glossRow!).getByRole(`button`, {
+        name: `Not Started. Bookmark and proficiency details`,
+      }),
+    ).toBeInTheDocument();
   }
 
   fireEvent.click(screen.getByText(`how many, a few`));
@@ -380,9 +407,11 @@ test(`shows a meaning-local lozenge beside a custom meaning`, ({ rizzle }) => {
   const glossRow =
     screen.getByText(`my custom meaning`).parentElement?.parentElement;
   expect(glossRow).not.toBeNull();
-  expect(within(glossRow!).getByRole(`button`)).toHaveTextContent(
-    `Not Started`,
-  );
+  expect(
+    within(glossRow!).getByRole(`button`, {
+      name: `Not Started. Bookmark and proficiency details`,
+    }),
+  ).toBeInTheDocument();
   expect(screen.getByText(`Custom`)).toBeInTheDocument();
 });
 

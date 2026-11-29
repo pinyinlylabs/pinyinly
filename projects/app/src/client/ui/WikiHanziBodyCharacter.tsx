@@ -42,7 +42,6 @@ export function WikiHanziBodyCharacter({
       <View className="flex-1 gap-10 bg-bg pb-7">
         <WikiHanziCharacterMultipleMeaningsHeaderOverview
           hanzi={hanzi}
-          hanziWord={hanziWord}
           skillSrsStates={skillSrsStates}
           onModalDismiss={onModalDismiss}
         />

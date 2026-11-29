@@ -23,6 +23,7 @@ import { useUserHanziMeaning } from "./hooks/useUserHanziMeaning";
 import { WikiExampleSentence } from "./WikiExampleSentence";
 import { WikiHanziProgressLozenge } from "./WikiHanziProgressLozenge";
 import { HskLozengeWithTooltip } from "./HskLozengeWithTooltip";
+import { WikiHanziMeaningMenu } from "./WikiHanziBookmarkMenu";
 
 interface WikiHanziMeaningsPanelProps {
   hanzi: HanziText;
@@ -264,21 +265,28 @@ function MeaningSelection({
   }
 
   return (
-    <Pressable
-      accessible={false}
-      focusable={false}
+    <View
       className={`
-        rounded-lg border p-3
+        flex-row items-start rounded-lg border
 
         ${selected ? `border-blue bg-blue/10` : `border-fg/10 bg-muted`}
-        ${className}
       `}
-      onPress={() => {
-        onSelect(hanziWord);
-      }}
     >
-      {children}
-    </Pressable>
+      <Pressable
+        accessible={false}
+        focusable={false}
+        className={`
+          min-w-0 flex-1 p-3
+
+          ${className}
+        `}
+        onPress={() => {
+          onSelect(hanziWord);
+        }}
+      >
+        {children}
+      </Pressable>
+    </View>
   );
 }
 
@@ -350,6 +358,7 @@ function MeaningCoreText({
           skillSrsStates={skillSrsStates}
           hasPinyin={pinyin != null && pinyin.length > 0}
         />
+        <WikiHanziMeaningMenu hanziWord={hanziWord} />
       </View>
     </View>
   );
