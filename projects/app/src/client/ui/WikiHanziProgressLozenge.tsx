@@ -23,6 +23,7 @@ export function WikiHanziProgressLozenge({
   const { progress, rank } = getHanziWordsProgress({
     hanziWords: [hanziWord],
     skillSrsStates,
+    hasPinyin,
   });
 
   return (
@@ -128,6 +129,7 @@ export function WikiHanziProgressLozengeDisplay({
               hanziWord={hanziWord}
               skillSrsStates={skillSrsStates}
               hasPinyin={hasPinyin}
+              showOverallSummary={false}
             />
           )}
         </ScrollView>

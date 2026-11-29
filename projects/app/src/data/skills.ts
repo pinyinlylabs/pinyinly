@@ -608,45 +608,128 @@ export interface SkillReviewQueue {
   overDueCount: number;
 }
 
-export interface RankGoal {
-  skill: SkillKind;
-  stability: number;
+export const skillRankStabilityThresholds = {
+  apprentice: 7,
+  expert: fsrsStabilityThreshold,
+  master: 90,
+} as const;
+
+export const defaultWordProficiencyCategories: ReadonlySet<SkillPracticeCategory> =
+  new Set([`meaning`, `pronunciation`]);
+
+export interface SkillProficiencyLevel {
+  rank: RankNumber;
+  completion: number;
 }
 
-export interface RankRule {
-  rank: number;
-  goals: RankGoal[];
+export type MeaningProficiencyStage = `not_started` | `recognize` | `type`;
+
+function fsrsStabilityDays(srsState: SrsStateType | undefined): number | null {
+  return srsState?.kind === SrsKind.FsrsFourPointFive
+    ? srsState.stability
+    : null;
 }
 
-export type RankRules = RankRule[];
+export function getSingleSkillProficiency(
+  srsState: SrsStateType | undefined,
+): SkillProficiencyLevel {
+  const stability = fsrsStabilityDays(srsState);
+  if (stability == null || stability <= 0) {
+    return { rank: 0, completion: 0 };
+  }
+  const { apprentice, expert, master } = skillRankStabilityThresholds;
+  if (stability < apprentice) {
+    return { rank: 1, completion: stability / apprentice };
+  }
+  if (stability < expert) {
+    return {
+      rank: 2,
+      completion: (stability - apprentice) / (expert - apprentice),
+    };
+  }
+  if (stability < master) {
+    return {
+      rank: 3,
+      completion: (stability - expert) / (master - expert),
+    };
+  }
+  return { rank: 4, completion: 1 };
+}
 
-const stability = fsrsStabilityThreshold;
-export const rankRules: RankRules = [
-  {
-    rank: 1,
-    goals: [
-      { skill: SkillKind.HanziWordToGloss, stability },
-      { skill: SkillKind.HanziWordToPinyinInitial, stability },
-    ],
-  },
-  {
-    rank: 2,
-    goals: [
-      { skill: SkillKind.HanziWordToGloss, stability },
-      { skill: SkillKind.HanziWordToPinyinInitial, stability },
-      { skill: SkillKind.HanziWordToPinyinFinal, stability },
-    ],
-  },
-  {
-    rank: 3,
-    goals: [
-      { skill: SkillKind.HanziWordToGloss, stability },
-      { skill: SkillKind.HanziWordToPinyinInitial, stability },
-      { skill: SkillKind.HanziWordToPinyinFinal, stability },
-      { skill: SkillKind.HanziWordToPinyinTyped, stability },
-    ],
-  },
-];
+export function getMeaningSkillProficiency({
+  recognizeSrsState,
+  typeSrsState,
+}: {
+  recognizeSrsState: SrsStateType | undefined;
+  typeSrsState: SrsStateType | undefined;
+}): SkillProficiencyLevel & { stage: MeaningProficiencyStage } {
+  const { expert, master } = skillRankStabilityThresholds;
+  const typeStability = fsrsStabilityDays(typeSrsState);
+  if (typeStability != null && typeStability > 0) {
+    if (typeStability >= master) {
+      return { rank: 4, completion: 1, stage: `type` };
+    }
+    if (typeStability >= expert) {
+      return {
+        rank: 3,
+        completion: (typeStability - expert) / (master - expert),
+        stage: `type`,
+      };
+    }
+    return {
+      rank: 2,
+      completion: typeStability / expert,
+      stage: `type`,
+    };
+  }
+
+  const recognizeStability = fsrsStabilityDays(recognizeSrsState);
+  if (recognizeStability != null && recognizeStability > 0) {
+    if (recognizeStability >= expert) {
+      return { rank: 2, completion: 0, stage: `type` };
+    }
+    return {
+      rank: 1,
+      completion: recognizeStability / expert,
+      stage: `recognize`,
+    };
+  }
+
+  return { rank: 0, completion: 0, stage: `not_started` };
+}
+
+export function combineSkillProficiencies(
+  levels: readonly SkillProficiencyLevel[],
+): SkillProficiencyLevel {
+  if (levels.every((level) => level.rank === 0)) {
+    return { rank: 0, completion: 0 };
+  }
+
+  const minRank = Math.min(...levels.map((level) => level.rank));
+  // Floor at Novice once any factored skill has started so an actively
+  // studied word does not appear as Not Started before other skills unlock.
+  const overallRank = Math.max(1, minRank) as RankNumber;
+  if (overallRank === 4) {
+    return { rank: 4, completion: 1 };
+  }
+
+  const completion =
+    levels.reduce(
+      (sum, level) =>
+        sum +
+        (level.rank > overallRank
+          ? 1
+          : level.rank === overallRank
+            ? level.completion
+            : 0),
+      0,
+    ) / levels.length;
+
+  return {
+    rank: overallRank,
+    completion: Math.max(0, Math.min(completion, 1)),
+  };
+}
 
 export type RankedHanziWord = {
   // Including the hanzi word itself for convenience for calling code to avoid
@@ -654,89 +737,56 @@ export type RankedHanziWord = {
   hanziWord: HanziWord;
   /**
    * - `0` for hanzi words that have never been quizzed.
-   * - `1` for the first rank.
-   * - `2` for the second rank, etc.
+   * - `1` for Novice, `2` for Apprentice, `3` for Expert, `4` for Master.
    */
-  rank: number;
+  rank: RankNumber;
   completion: number;
 };
 
 export function getHanziWordRank({
   hanziWord,
   skillSrsStates,
-  rankRules,
+  hasPinyin = true,
+  factoredCategories = defaultWordProficiencyCategories,
 }: {
   hanziWord: HanziWord;
   skillSrsStates: ReadonlyMap<Skill, SrsStateType>;
-  rankRules: RankRules;
+  hasPinyin?: boolean;
+  factoredCategories?: ReadonlySet<SkillPracticeCategory>;
 }): RankedHanziWord {
-  let highestRank = 0;
-  let highestRankCompletion = 0;
+  const factored: SkillProficiencyLevel[] = [];
 
-  const skillStabilitiesOffsets = new Map<Skill, number>();
-
-  for (const rule of rankRules) {
-    let rankCompletionNumerator = null;
-    let rankCompletionDenominator = 0;
-
-    for (const goal of rule.goals) {
-      const skill = hanziWordSkill(goal.skill as HanziWordSkillKind, hanziWord);
-
-      const stabilityOffset = skillStabilitiesOffsets.get(skill) ?? 0;
-      skillStabilitiesOffsets.set(skill, goal.stability);
-
-      const rankCompletionNumeratorRange = goal.stability - stabilityOffset;
-      rankCompletionDenominator += rankCompletionNumeratorRange;
-
-      const srsState = skillSrsStates.get(skill);
-      switch (srsState?.kind) {
-        case SrsKind.FsrsFourPointFive: {
-          rankCompletionNumerator =
-            (rankCompletionNumerator ?? 0) +
-            Math.min(
-              Math.max(srsState.stability - stabilityOffset, 0),
-              rankCompletionNumeratorRange,
-            );
-          break;
-        }
-        case undefined:
-        case SrsKind.Mock: {
-          // Mock SRS state is used for skills that have never been introduced.
-          // So we can skip it.
-          break;
-        }
-      }
-    }
-
-    // If there's no progress towards this rank, skip it.
-    if (rankCompletionNumerator == null) {
-      // If there are no goals for this rule, skip it.
-      continue;
-    }
-
-    // If there's no rank yet, but some progress has been made on this rank,
-    // then make this the current rank.
-    if (highestRank == 0) {
-      highestRank = rule.rank;
-    }
-
-    const rankCompletion =
-      rankCompletionDenominator === 0
-        ? 1
-        : Math.min(rankCompletionNumerator / rankCompletionDenominator, 1);
-
-    // If the goals for this rank are completed, progress to the next rank.
-    if (rankCompletion === 1) {
-      highestRank = rule.rank + 1;
-      highestRankCompletion = 0;
-    }
-
-    if (rule.rank === highestRank) {
-      highestRankCompletion = rankCompletion;
-    }
+  if (factoredCategories.has(`meaning`)) {
+    factored.push(
+      getMeaningSkillProficiency({
+        recognizeSrsState: skillSrsStates.get(hanziWordToGloss(hanziWord)),
+        typeSrsState: skillSrsStates.get(hanziWordToGlossTyped(hanziWord)),
+      }),
+    );
   }
 
-  return { hanziWord, rank: highestRank, completion: highestRankCompletion };
+  if (hasPinyin && factoredCategories.has(`pronunciation`)) {
+    factored.push(
+      getSingleSkillProficiency(
+        skillSrsStates.get(hanziWordToPinyinTyped(hanziWord)),
+      ),
+    );
+  }
+
+  const hanzi = hanziFromHanziWord(hanziWord);
+  if (
+    hasPinyin &&
+    factoredCategories.has(`writing`) &&
+    isHanziCharacter(hanzi)
+  ) {
+    factored.push(
+      getSingleSkillProficiency(
+        skillSrsStates.get(hanziCharacterToWriting(hanzi)),
+      ),
+    );
+  }
+
+  return { hanziWord, ...combineSkillProficiencies(factored) };
 }
 
 /**
@@ -2145,6 +2195,19 @@ export function rankToAbsoluteProgress({
     return 1;
   }
   return Math.max(0, Math.min((rank - 1 + completion) / 4, 1));
+}
+
+export function rankToChartPosition({
+  rank,
+  completion,
+}: SkillProficiencyLevel): number {
+  if (rank === 0) {
+    return 0;
+  }
+  if (rank === 4) {
+    return 1;
+  }
+  return Math.max(0, Math.min((rank - 1 + completion) / 3, 1));
 }
 
 export function rankName(rank: RankNumber): string {

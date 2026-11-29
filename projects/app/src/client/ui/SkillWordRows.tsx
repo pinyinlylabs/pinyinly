@@ -4,7 +4,6 @@ import {
   coerceRank,
   getHanziWordRank,
   rankPresentation,
-  rankRules,
   rankToAbsoluteProgress,
   rankToWithinLevelProgress,
 } from "@/data/skills";
@@ -46,12 +45,12 @@ export function SkillWordRows({
   );
 
   const rows = hanziWords.map((hanziWord) => {
+    const meaning = meaningsByWord.get(hanziWord);
     const rankedHanziWord = getHanziWordRank({
       hanziWord,
       skillSrsStates,
-      rankRules,
+      hasPinyin: meaning == null ? true : meaning.pinyin?.[0] != null,
     });
-    const meaning = meaningsByWord.get(hanziWord);
     const rank = coerceRank(rankedHanziWord.rank);
     return {
       hanziWord,

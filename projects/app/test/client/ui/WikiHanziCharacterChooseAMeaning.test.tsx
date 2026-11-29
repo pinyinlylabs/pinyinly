@@ -434,18 +434,16 @@ test(`shows progress lozenge when the word has no progress`, ({ rizzle }) => {
 
 test(`keeps each meaning's proficiency independent`, ({ rizzle }) => {
   const skillSrsStates = new Map<Skill, SrsStateType>(
-    [`he:几:howMany`, `hpi:几:howMany`, `hpf:几:howMany`, `hp:几:howMany`].map(
-      (skill) => [
-        skill as Skill,
-        {
-          kind: SrsKind.FsrsFourPointFive,
-          prevReviewAt: new Date(),
-          nextReviewAt: new Date(),
-          stability: 1000,
-          difficulty: 0,
-        },
-      ],
-    ),
+    [`he:几:howMany`, `het:几:howMany`, `hp:几:howMany`].map((skill) => [
+      skill as Skill,
+      {
+        kind: SrsKind.FsrsFourPointFive,
+        prevReviewAt: new Date(),
+        nextReviewAt: new Date(),
+        stability: 1000,
+        difficulty: 0,
+      },
+    ]),
   );
   render(
     <>
@@ -475,8 +473,7 @@ test(`keeps each meaning's proficiency independent`, ({ rizzle }) => {
 test(`averages meaning progress until a meaning is selected`, () => {
   const fullyLearnedSkills = [
     `he:几:howMany`,
-    `hpi:几:howMany`,
-    `hpf:几:howMany`,
+    `het:几:howMany`,
     `hp:几:howMany`,
   ] as Skill[];
   const skillSrsStates = new Map<Skill, SrsStateType>(
@@ -507,9 +504,9 @@ test(`averages meaning progress until a meaning is selected`, () => {
 });
 
 test(`shows progress within the current rank`, () => {
-  const rankOneGoalsMet = new Map<Skill, SrsStateType>(
-    [`he:几:howMany`, `hpi:几:howMany`].map((skill) => [
-      skill as Skill,
+  const rankTwoGoalsMet = new Map<Skill, SrsStateType>([
+    [
+      `he:几:howMany`,
       {
         kind: SrsKind.FsrsFourPointFive,
         prevReviewAt: new Date(),
@@ -517,53 +514,61 @@ test(`shows progress within the current rank`, () => {
         stability: 30,
         difficulty: 0,
       },
-    ]),
-  );
+    ],
+    [
+      `hp:几:howMany`,
+      {
+        kind: SrsKind.FsrsFourPointFive,
+        prevReviewAt: new Date(),
+        nextReviewAt: new Date(),
+        stability: 7,
+        difficulty: 0,
+      },
+    ],
+  ]);
 
   expect(
     getHanziWordsProgress({
       hanziWords: [meanings[0]!.hanziWord],
-      skillSrsStates: rankOneGoalsMet,
+      skillSrsStates: rankTwoGoalsMet,
     }),
   ).toEqual({ progress: 0, rank: 2 });
 
-  rankOneGoalsMet.set(`hpf:几:howMany`, {
+  rankTwoGoalsMet.set(`het:几:howMany`, {
     kind: SrsKind.FsrsFourPointFive,
     prevReviewAt: new Date(),
     nextReviewAt: new Date(),
-    stability: 15,
+    stability: 30,
     difficulty: 0,
   });
 
   expect(
     getHanziWordsProgress({
       hanziWords: [meanings[0]!.hanziWord],
-      skillSrsStates: rankOneGoalsMet,
+      skillSrsStates: rankTwoGoalsMet,
     }),
   ).toEqual({ progress: 0.5, rank: 2 });
 });
 
 test(`averages current-rank progress across meanings and completes the final rank`, () => {
   const skillSrsStates = new Map<Skill, SrsStateType>(
-    [`he:几:howMany`, `hpi:几:howMany`, `hpf:几:howMany`, `hp:几:howMany`].map(
-      (skill) => [
-        skill as Skill,
-        {
-          kind: SrsKind.FsrsFourPointFive,
-          prevReviewAt: new Date(),
-          nextReviewAt: new Date(),
-          stability: 30,
-          difficulty: 0,
-        },
-      ],
-    ),
+    [`het:几:howMany`, `hp:几:howMany`].map((skill) => [
+      skill as Skill,
+      {
+        kind: SrsKind.FsrsFourPointFive,
+        prevReviewAt: new Date(),
+        nextReviewAt: new Date(),
+        stability: 90,
+        difficulty: 0,
+      },
+    ]),
   );
-  for (const skill of [`he:几:smallTable`, `hpi:几:smallTable`] as Skill[]) {
+  for (const skill of [`he:几:smallTable`, `hp:几:smallTable`] as Skill[]) {
     skillSrsStates.set(skill, {
       kind: SrsKind.FsrsFourPointFive,
       prevReviewAt: new Date(),
       nextReviewAt: new Date(),
-      stability: 15,
+      stability: 30,
       difficulty: 0,
     });
   }
