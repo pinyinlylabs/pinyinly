@@ -1,7 +1,3 @@
----
-applyTo: "projects/app/**"
----
-
 # Curriculum Design for Pinyinly
 
 Pinyinly is structured to teach Mandarin Chinese in a way that balances vocabulary, character

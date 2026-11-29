@@ -1,7 +1,3 @@
----
-applyTo: "projects/app/src/server/lib/inngest/**"
----
-
 # Inngest functions
 
 ## Garbage collection

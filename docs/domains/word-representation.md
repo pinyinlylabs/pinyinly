@@ -1,7 +1,3 @@
----
-applyTo: "projects/app/**"
----
-
 # Word Representation in Pinyinly
 
 ## Handling Multiple Meanings in Hanzi

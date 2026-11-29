@@ -1,7 +1,3 @@
----
-applyTo: "projects/app/**"
----
-
 # Pinyinly Spaced Repetition Algorithm
 
 The SRS system dynamically adjusts review intervals based on a **trickle-down reinforcement**

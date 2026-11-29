@@ -1,9 +1,3 @@
----
-description:
-  "Human developer guide for repository setup, app and test workflows, and common contribution
-  tasks."
----
-
 # Getting started and contributing
 
 ## Setup
