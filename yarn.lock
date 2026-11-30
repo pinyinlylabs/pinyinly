@@ -5836,7 +5836,7 @@ __metadata:
     "@rn-primitives/dropdown-menu": "patch:@rn-primitives/dropdown-menu@npm%3A1.5.2#~/.yarn/patches/@rn-primitives-dropdown-menu-npm-1.5.2-79595d43ce.patch"
     "@rn-primitives/hooks": "npm:^1.5.2"
     "@rn-primitives/portal": "npm:^1.5.3"
-    "@rn-primitives/select": "npm:^1.5.2"
+    "@rn-primitives/select": "patch:@rn-primitives/select@npm%3A1.5.2#~/.yarn/patches/@rn-primitives-select-npm-1.5.2-7cf809da68.patch"
     "@rn-primitives/slot": "npm:^1.5.2"
     "@sentry/core": "npm:10.75.2"
     "@sentry/node": "npm:10.75.2"
@@ -7673,7 +7673,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rn-primitives/select@npm:^1.5.2":
+"@rn-primitives/select@npm:1.5.2":
   version: 1.5.2
   resolution: "@rn-primitives/select@npm:1.5.2"
   dependencies:
@@ -7692,6 +7692,28 @@ __metadata:
     react-native-web:
       optional: true
   checksum: 10c0/0e2b42a234a02537bd91bc83a943e51924e482ad28728002c35da4c11c530344a926cef2658dadbde871588258618019eb1c991eb450fdb7e9ef94d4c65a7505
+  languageName: node
+  linkType: hard
+
+"@rn-primitives/select@patch:@rn-primitives/select@npm%3A1.5.2#~/.yarn/patches/@rn-primitives-select-npm-1.5.2-7cf809da68.patch":
+  version: 1.5.2
+  resolution: "@rn-primitives/select@patch:@rn-primitives/select@npm%3A1.5.2#~/.yarn/patches/@rn-primitives-select-npm-1.5.2-7cf809da68.patch::version=1.5.2&hash=4ab1db"
+  dependencies:
+    "@radix-ui/react-select": "npm:^2.2.6"
+    "@rn-primitives/hooks": "npm:1.5.2"
+    "@rn-primitives/slot": "npm:1.5.2"
+    "@rn-primitives/types": "npm:1.5.2"
+  peerDependencies:
+    "@rn-primitives/portal": "*"
+    react: "*"
+    react-native: "*"
+    react-native-web: "*"
+  peerDependenciesMeta:
+    react-native:
+      optional: true
+    react-native-web:
+      optional: true
+  checksum: 10c0/4b9ab9488da886200e646f3b1d972397c3717266a2bd910a9a7343bfedaa4d806937dfa48af4c4d1a8789da7a5dafc872b8f14617778155b8fae44de873a2512
   languageName: node
   linkType: hard
 

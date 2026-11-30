@@ -6,6 +6,7 @@ import { View } from "#client/ui/View.tsx";
 import type { IconProps } from "#client/ui/Icon.tsx";
 import "#global.css";
 import { useState } from "react";
+import { ScrollView } from "react-native";
 import { PortalProvider } from "react-native-teleport";
 import { expect, test, vi } from "vitest";
 import { cdp, page } from "vitest/browser";
@@ -392,4 +393,158 @@ test(`tapping Select backdrop inside PageSheetModal closes only Select without t
   } finally {
     await page.viewport(innerWidth, innerHeight);
   }
+});
+
+function getElementCenter(element: Element) {
+  const rect = element.getBoundingClientRect();
+  return {
+    x: Math.round(rect.left + rect.width / 2),
+    y: Math.round(rect.top + rect.height / 2),
+  };
+}
+
+async function withTouchEmulation(
+  fn: (session: ReturnType<typeof cdp>) => Promise<void>,
+) {
+  const session = cdp();
+  await session.send(`Emulation.setTouchEmulationEnabled`, { enabled: true });
+  try {
+    await fn(session);
+  } finally {
+    await session.send(`Emulation.setTouchEmulationEnabled`, {
+      enabled: false,
+    });
+  }
+}
+
+test(`touch scroll starting on Select trigger scrolls without opening menu`, async () => {
+  await page.viewport(414, 400);
+  await render(
+    <PortalProvider>
+      <Theme theme="light">
+        <ScrollView testID="settings-scroll" className="h-60 bg-bg">
+          <View className="gap-4 p-8">
+            <Select
+              accessibilityLabel="Color scheme"
+              options={options}
+              value="first"
+              onValueChange={() => {}}
+              placeholder=""
+            />
+            <View className="h-[600px]" />
+          </View>
+        </ScrollView>
+      </Theme>
+    </PortalProvider>,
+  );
+
+  const trigger = page.getByRole(`button`, { name: `Color scheme` });
+  await expect.element(trigger).toBeInTheDocument();
+  const scrollContainer = page.getByTestId(`settings-scroll`).element();
+  const { x, y } = getElementCenter(trigger.element());
+
+  await withTouchEmulation(async (session) => {
+    await session.send(`Input.dispatchTouchEvent`, {
+      type: `touchStart`,
+      touchPoints: [{ x, y }],
+    });
+    expect(trigger.element().getAttribute(`aria-expanded`)).toBe(`false`);
+    await expect.element(page.getByRole(`listbox`)).not.toBeInTheDocument();
+
+    for (const deltaY of [-15, -35, -60, -90]) {
+      await session.send(`Input.dispatchTouchEvent`, {
+        type: `touchMove`,
+        touchPoints: [{ x, y: y + deltaY }],
+      });
+    }
+
+    await session.send(`Input.dispatchTouchEvent`, {
+      type: `touchEnd`,
+      touchPoints: [],
+    });
+
+    await expect.poll(() => scrollContainer.scrollTop).toBeGreaterThan(0);
+    expect(trigger.element().getAttribute(`aria-expanded`)).toBe(`false`);
+    await expect.element(page.getByRole(`listbox`)).not.toBeInTheDocument();
+  });
+});
+
+test(`touch tap opens Select on finger lift and allows selecting an option`, async () => {
+  await page.viewport(414, 300);
+  const onValueChange = vi.fn();
+  await render(
+    <PortalProvider>
+      <Theme theme="light">
+        <View className="inline-flex bg-bg p-8">
+          <Select
+            accessibilityLabel="Color scheme"
+            options={options}
+            value="first"
+            onValueChange={onValueChange}
+            placeholder=""
+          />
+        </View>
+      </Theme>
+    </PortalProvider>,
+  );
+
+  const trigger = page.getByRole(`button`, { name: `Color scheme` });
+  await expect.element(trigger).toBeInTheDocument();
+  const triggerElement = trigger.element();
+  const triggerCenter = getElementCenter(triggerElement);
+
+  await withTouchEmulation(async (session) => {
+    await session.send(`Input.dispatchTouchEvent`, {
+      type: `touchStart`,
+      touchPoints: [triggerCenter],
+    });
+    expect(triggerElement.getAttribute(`aria-expanded`)).toBe(`false`);
+    await expect.element(page.getByRole(`listbox`)).not.toBeInTheDocument();
+
+    await session.send(`Input.dispatchTouchEvent`, {
+      type: `touchEnd`,
+      touchPoints: [],
+    });
+
+    await expect.element(page.getByRole(`listbox`)).toBeVisible();
+    expect(triggerElement.getAttribute(`aria-expanded`)).toBe(`true`);
+
+    const secondOption = page.getByRole(`option`).nth(1);
+    await expect.element(secondOption).toBeVisible();
+    const optionCenter = getElementCenter(secondOption.element());
+
+    await session.send(`Input.dispatchTouchEvent`, {
+      type: `touchStart`,
+      touchPoints: [optionCenter],
+    });
+    await session.send(`Input.dispatchTouchEvent`, {
+      type: `touchEnd`,
+      touchPoints: [],
+    });
+
+    await expect.poll(() => onValueChange.mock.calls).toEqual([[`second`]]);
+    await expect.element(page.getByRole(`listbox`)).not.toBeInTheDocument();
+  });
+});
+
+test(`touch tap on disabled Select trigger does not open menu`, async () => {
+  await renderSelect(`light`, true);
+
+  const trigger = page.getByRole(`button`, { name: `Color scheme` });
+  await expect.element(trigger).toBeDisabled();
+  const triggerCenter = getElementCenter(trigger.element());
+
+  await withTouchEmulation(async (session) => {
+    await session.send(`Input.dispatchTouchEvent`, {
+      type: `touchStart`,
+      touchPoints: [triggerCenter],
+    });
+    await session.send(`Input.dispatchTouchEvent`, {
+      type: `touchEnd`,
+      touchPoints: [],
+    });
+
+    expect(trigger.element().getAttribute(`aria-expanded`)).toBe(`false`);
+    await expect.element(page.getByRole(`listbox`)).not.toBeInTheDocument();
+  });
 });

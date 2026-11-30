@@ -1,0 +1,94 @@
+diff --git a/dist/select.web.js b/dist/select.web.js
+index 26ad4b8b31b566d4bac75822a524c8adc0557d80..9a4f5bc86762f54f9664d93054b848da9332b5c1 100644
+--- a/dist/select.web.js
++++ b/dist/select.web.js
+@@ -106,12 +106,20 @@ function useRootContext() {
+   }
+   return context;
+ }
++var TriggerPressable = ({ onClick, onPress, ref, ...props }) => {
++  function handlePress(ev) {
++    onPress?.(ev);
++    if (ev.type === "click" && !ev.defaultPrevented) {
++      onClick?.(ev);
++    }
++  }
++  return <import_react_native.Pressable ref={ref} {...props} onPress={handlePress} />;
++};
+ var Trigger2 = ({
+   asChild,
+   role: _role,
+   disabled,
+   ref,
+-  onTouchStart: onTouchStartProp,
+   ...props
+ }) => {
+   const { open, onOpenChange } = useRootContext();
+@@ -138,19 +146,12 @@ var Trigger2 = ({
+       augRef.type = "button";
+     }
+   }, [open]);
+-  function onTouchStart(ev) {
+-    onTouchStartProp?.(ev);
+-    if (!ev.defaultPrevented) {
+-      onOpenChange(true);
+-    }
+-  }
+-  const Component = asChild ? import_slot.Slot : import_react_native.Pressable;
++  const Component = asChild ? import_slot.Slot : TriggerPressable;
+   return <Select.Trigger disabled={disabled ?? void 0} asChild>
+       <Component
+     ref={composedRef}
+     role='button'
+     disabled={disabled}
+-    onTouchStart={onTouchStart}
+     {...props}
+   />
+     </Select.Trigger>;
+diff --git a/dist/select.web.mjs b/dist/select.web.mjs
+index f69737f42dcf8a6c4da0122a30c45be24427f3e3..997fea014e898ec75db88a8ad911b61750892ee9 100644
+--- a/dist/select.web.mjs
++++ b/dist/select.web.mjs
+@@ -62,12 +62,20 @@ function useRootContext() {
+   }
+   return context;
+ }
++var TriggerPressable = ({ onClick, onPress, ref, ...props }) => {
++  function handlePress(ev) {
++    onPress?.(ev);
++    if (ev.type === "click" && !ev.defaultPrevented) {
++      onClick?.(ev);
++    }
++  }
++  return <Pressable ref={ref} {...props} onPress={handlePress} />;
++};
+ var Trigger2 = ({
+   asChild,
+   role: _role,
+   disabled,
+   ref,
+-  onTouchStart: onTouchStartProp,
+   ...props
+ }) => {
+   const { open, onOpenChange } = useRootContext();
+@@ -94,19 +102,12 @@ var Trigger2 = ({
+       augRef.type = "button";
+     }
+   }, [open]);
+-  function onTouchStart(ev) {
+-    onTouchStartProp?.(ev);
+-    if (!ev.defaultPrevented) {
+-      onOpenChange(true);
+-    }
+-  }
+-  const Component = asChild ? Slot : Pressable;
++  const Component = asChild ? Slot : TriggerPressable;
+   return <Select.Trigger disabled={disabled ?? void 0} asChild>
+       <Component
+     ref={composedRef}
+     role='button'
+     disabled={disabled}
+-    onTouchStart={onTouchStart}
+     {...props}
+   />
+     </Select.Trigger>;
