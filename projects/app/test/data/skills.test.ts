@@ -3011,7 +3011,7 @@ describe(`getHanziWordRank suite`, () => {
     ).toEqual({ hanziWord: `𠂊:hands`, rank: 4, completion: 1 });
   });
 
-  test(`factors in writing for single-character words when included in factoredCategories`, () => {
+  test(`factors in writing for single-character words by default and allows omitting via factoredCategories`, () => {
     expect(
       getHanziWordRank({
         hanziWord: `一:one`,
@@ -3019,9 +3019,30 @@ describe(`getHanziWordRank suite`, () => {
           "het:一:one": 90,
           "hp:一:one": 90,
         }),
-        factoredCategories: new Set([`meaning`, `pronunciation`, `writing`]),
       }),
     ).toEqual({ hanziWord: `一:one`, rank: 1, completion: 2 / 3 });
+
+    expect(
+      getHanziWordRank({
+        hanziWord: `一:one`,
+        skillSrsStates: new Map<Skill, SrsStateType>([
+          [`het:一:one`, makeFsrsState(90)],
+          [`hp:一:one`, makeFsrsState(90)],
+          [hanziCharacterToWriting(`一` as HanziCharacter), makeFsrsState(90)],
+        ]),
+      }),
+    ).toEqual({ hanziWord: `一:one`, rank: 4, completion: 1 });
+
+    expect(
+      getHanziWordRank({
+        hanziWord: `一:one`,
+        skillSrsStates: makeSkillSrsStates({
+          "het:一:one": 90,
+          "hp:一:one": 90,
+        }),
+        factoredCategories: new Set([`meaning`, `pronunciation`]),
+      }),
+    ).toEqual({ hanziWord: `一:one`, rank: 4, completion: 1 });
 
     expect(
       combineSkillProficiencies([
