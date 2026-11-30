@@ -40,10 +40,27 @@ test.for(snapshotCases)(
 
     const input = page.getByTestId(`text-input`);
     await expect.element(input).toBeInTheDocument();
-    input.element().blur();
+    const inputElement = input.element() as HTMLTextAreaElement;
+    inputElement.blur();
+
     if (focusState === `focused`) {
-      await forcePseudoStateByTestId(`text-input`, [`focus-visible`]);
-      expect(input.element().matches(`:focus-visible`)).toBe(true);
+      await forcePseudoStateByTestId(`text-input`, [`focus`, `focus-visible`]);
+      expect(inputElement.matches(`:focus`)).toBe(true);
+      expect(inputElement.matches(`:focus-visible`)).toBe(true);
+      if (variant === `flat`) {
+        const style = getComputedStyle(inputElement);
+        expect(style.outlineStyle).toBe(`none`);
+        expect(style.boxShadow).toContain(`inset`);
+        expect(style.boxShadow).toContain(`3px`);
+        if (theme === `dark`) {
+          const containerBg = getComputedStyle(
+            page.getByTestId(`pyly-snapshot`).element(),
+          ).backgroundColor;
+          expect(style.backgroundColor).toBe(containerBg);
+        } else {
+          expect(style.backgroundColor).toBe(`rgb(255, 255, 255)`);
+        }
+      }
     }
 
     const snapshotName = theme === `default` ? variant : `${theme}-${variant}`;
