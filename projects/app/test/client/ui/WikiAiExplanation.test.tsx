@@ -2,13 +2,15 @@
 
 import { render, screen, fireEvent } from "@testing-library/react";
 import type { HanziText } from "#data/model.ts";
-import { describe, expect, test, vi } from "vitest";
+import { wikiAiExplanationUserToggleSetting } from "#data/userSettings.ts";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { WikiAiExplanation } from "#client/ui/WikiAiExplanation.tsx";
 
 const collapsedMaxHeight = 320;
 
-const { useQueryMock } = vi.hoisted(() => ({
+const { useQueryMock, useUserSettingToggleMock } = vi.hoisted(() => ({
   useQueryMock: vi.fn(),
+  useUserSettingToggleMock: vi.fn(),
 }));
 
 vi.mock(`@tanstack/react-query`, async (importOriginal) => {
@@ -20,8 +22,49 @@ vi.mock(`@tanstack/react-query`, async (importOriginal) => {
   };
 });
 
+vi.mock(`#client/ui/hooks/useUserSettingToggle.ts`, () => ({
+  useUserSettingToggle: useUserSettingToggleMock,
+}));
+
 describe(`WikiAiExplanation`, () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  test(`renders nothing when the experimental flag is disabled`, () => {
+    useUserSettingToggleMock.mockReturnValue({
+      isLoading: false,
+      isEnabled: false,
+    });
+    const hanzi = `你` as HanziText;
+
+    const { container } = render(<WikiAiExplanation hanzi={hanzi} />);
+
+    expect(container).toBeEmptyDOMElement();
+    expect(useUserSettingToggleMock).toHaveBeenCalledWith(
+      wikiAiExplanationUserToggleSetting,
+    );
+    expect(useQueryMock).not.toHaveBeenCalled();
+  });
+
+  test(`renders nothing while the experimental flag is loading`, () => {
+    useUserSettingToggleMock.mockReturnValue({
+      isLoading: true,
+      isEnabled: true,
+    });
+    const hanzi = `你` as HanziText;
+
+    const { container } = render(<WikiAiExplanation hanzi={hanzi} />);
+
+    expect(container).toBeEmptyDOMElement();
+    expect(useQueryMock).not.toHaveBeenCalled();
+  });
+
   test(`renders nothing when no wiki MDX exists`, () => {
+    useUserSettingToggleMock.mockReturnValue({
+      isLoading: false,
+      isEnabled: true,
+    });
     useQueryMock.mockReturnValue({ data: null });
     const hanzi = `你` as HanziText;
 
@@ -31,6 +74,10 @@ describe(`WikiAiExplanation`, () => {
   });
 
   test(`starts collapsed and toggles to full content`, () => {
+    useUserSettingToggleMock.mockReturnValue({
+      isLoading: false,
+      isEnabled: true,
+    });
     useQueryMock.mockReturnValue({
       data: {
         mdast: {
