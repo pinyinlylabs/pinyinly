@@ -1,8 +1,13 @@
+import type { BreadcrumbsProps } from "@/client/ui/Breadcrumbs";
+import { Breadcrumbs } from "@/client/ui/Breadcrumbs";
 import { HeaderContext } from "@/client/ui/contexts";
-import type { HeaderTitleScrollTriggerState } from "@/client/ui/contexts";
+import type {
+  HeaderSlotEntry,
+  HeaderTitleScrollTriggerState,
+} from "@/client/ui/contexts";
 import { maxK } from "@pinyinly/lib/collections";
 import { useIsFocused } from "expo-router";
-import type { PropsWithChildren, ReactNode } from "react";
+import type { Dispatch, PropsWithChildren, SetStateAction } from "react";
 import { use, useId, useLayoutEffect, useState } from "react";
 import type { TextProps } from "react-native";
 import { Text } from "@/client/ui/Text";
@@ -19,15 +24,53 @@ function useHeaderContextOrThrow() {
   return context;
 }
 
+function createSlotActions(
+  setEntries: Dispatch<SetStateAction<readonly HeaderSlotEntry[]>>,
+) {
+  return {
+    upsert: (entry: HeaderSlotEntry) => {
+      setEntries((current) => {
+        const last = current.at(-1);
+        if (last?.id === entry.id && Object.is(last.content, entry.content)) {
+          return current;
+        }
+        const next = current.filter((item) => item.id !== entry.id);
+        return [...next, entry];
+      });
+    },
+    remove: (id: string) => {
+      setEntries((current) => {
+        if (!current.some((entry) => entry.id === id)) {
+          return current;
+        }
+        return current.filter((entry) => entry.id !== id);
+      });
+    },
+  };
+}
+
 function HeaderProvider({
   children,
   actionsSlotEnabled = false,
-}: PropsWithChildren<{ actionsSlotEnabled?: boolean }>) {
+  breadcrumbsSlotEnabled = false,
+}: PropsWithChildren<{
+  actionsSlotEnabled?: boolean;
+  breadcrumbsSlotEnabled?: boolean;
+}>) {
   const [titleScrollTriggerStates, setTitleScrollTriggerStates] = useState<
     readonly HeaderTitleScrollTriggerState[]
   >([]);
   const [defaultTitle, setDefaultTitle] = useState<string | null>(null);
-  const [actionsSlotContent, setActionsSlotContent] = useState<ReactNode>(null);
+  const [actionsEntries, setActionsEntries] = useState<
+    readonly HeaderSlotEntry[]
+  >([]);
+  const [actionsActions] = useState(() => createSlotActions(setActionsEntries));
+  const [breadcrumbsEntries, setBreadcrumbsEntries] = useState<
+    readonly HeaderSlotEntry[]
+  >([]);
+  const [breadcrumbsActions] = useState(() =>
+    createSlotActions(setBreadcrumbsEntries),
+  );
 
   const activeTitleScrollTriggerState = maxK(
     titleScrollTriggerStates.filter(
@@ -40,6 +83,10 @@ function HeaderProvider({
   const title = activeTitleScrollTriggerState?.title ?? defaultTitle;
   const showTitle =
     activeTitleScrollTriggerState != null || defaultTitle != null;
+  const actionsSlotContent = actionsEntries.at(-1)?.content ?? null;
+  const hasActions = actionsSlotContent != null;
+  const breadcrumbsSlotContent = breadcrumbsEntries.at(-1)?.content ?? null;
+  const hasBreadcrumbs = breadcrumbsSlotContent != null;
 
   return (
     <HeaderContext.Provider
@@ -61,7 +108,14 @@ function HeaderProvider({
         },
         actionsSlotEnabled,
         actionsSlotContent,
-        setActionsSlotContent,
+        hasActions,
+        upsertActionsContent: actionsActions.upsert,
+        removeActionsContent: actionsActions.remove,
+        breadcrumbsSlotEnabled,
+        breadcrumbsSlotContent,
+        hasBreadcrumbs,
+        upsertBreadcrumbsContent: breadcrumbsActions.upsert,
+        removeBreadcrumbsContent: breadcrumbsActions.remove,
       }}
     >
       {children}
@@ -188,8 +242,10 @@ function findNearestScrollContainer(element: Element): Element | null {
 
 function HeaderProviderTitleText({
   className,
+  numberOfLines,
 }: {
   className?: TextProps[`className`];
+  numberOfLines?: TextProps[`numberOfLines`];
 }) {
   const { title, showTitle } = useHeaderContextOrThrow();
 
@@ -198,7 +254,10 @@ function HeaderProviderTitleText({
   }
 
   return (
-    <Text className={titleTextClass({ className, show: showTitle })}>
+    <Text
+      className={titleTextClass({ className, show: showTitle })}
+      numberOfLines={numberOfLines}
+    >
       {title}
     </Text>
   );
@@ -219,21 +278,18 @@ function HeaderProviderDefaultTitle({ title }: { title: string }) {
 
 function HeaderProviderActionsPortal({ children }: PropsWithChildren) {
   const context = use(HeaderContext);
-  const actionsSlotEnabled = context?.actionsSlotEnabled ?? false;
-  const setActionsSlotContent = context?.setActionsSlotContent;
+  if (!context?.actionsSlotEnabled) {
+    return <>{children}</>;
+  }
 
-  useLayoutEffect(() => {
-    if (!actionsSlotEnabled || setActionsSlotContent == null) {
-      return;
-    }
-
-    setActionsSlotContent(children);
-    return () => {
-      setActionsSlotContent(null);
-    };
-  }, [actionsSlotEnabled, children, setActionsSlotContent]);
-
-  return actionsSlotEnabled ? null : <>{children}</>;
+  return (
+    <HeaderProviderSlotSync
+      upsert={context.upsertActionsContent}
+      remove={context.removeActionsContent}
+    >
+      {children}
+    </HeaderProviderSlotSync>
+  );
 }
 
 function HeaderProviderActionsSlot() {
@@ -241,11 +297,69 @@ function HeaderProviderActionsSlot() {
   return <>{actionsSlotContent}</>;
 }
 
+function HeaderProviderBreadcrumbs({ children }: BreadcrumbsProps) {
+  const context = use(HeaderContext);
+  if (!context?.breadcrumbsSlotEnabled) {
+    return <Breadcrumbs>{children}</Breadcrumbs>;
+  }
+
+  return (
+    <HeaderProviderSlotSync
+      upsert={context.upsertBreadcrumbsContent}
+      remove={context.removeBreadcrumbsContent}
+    >
+      {children}
+    </HeaderProviderSlotSync>
+  );
+}
+
+HeaderProviderBreadcrumbs.Item = Breadcrumbs.Item;
+
+function HeaderProviderSlotSync({
+  children,
+  upsert,
+  remove,
+}: PropsWithChildren<{
+  upsert: (entry: HeaderSlotEntry) => void;
+  remove: (id: string) => void;
+}>) {
+  const id = useId();
+  const isFocused = useIsFocused();
+
+  useLayoutEffect(() => {
+    if (!isFocused) {
+      remove(id);
+      return;
+    }
+
+    upsert({ id, content: children });
+  }, [children, id, isFocused, remove, upsert]);
+
+  useLayoutEffect(() => {
+    return () => {
+      remove(id);
+    };
+  }, [id, remove]);
+
+  return null;
+}
+
+function HeaderProviderBreadcrumbsSlot() {
+  const { breadcrumbsSlotContent } = useHeaderContextOrThrow();
+  if (breadcrumbsSlotContent == null) {
+    return null;
+  }
+
+  return <Breadcrumbs>{breadcrumbsSlotContent}</Breadcrumbs>;
+}
+
 HeaderProvider.TitleText = HeaderProviderTitleText;
 HeaderProvider.ScrollTrigger = HeaderProviderScrollTrigger;
 HeaderProvider.DefaultTitle = HeaderProviderDefaultTitle;
 HeaderProvider.ActionsPortal = HeaderProviderActionsPortal;
 HeaderProvider.ActionsSlot = HeaderProviderActionsSlot;
+HeaderProvider.Breadcrumbs = HeaderProviderBreadcrumbs;
+HeaderProvider.BreadcrumbsSlot = HeaderProviderBreadcrumbsSlot;
 
 export { HeaderProvider };
 

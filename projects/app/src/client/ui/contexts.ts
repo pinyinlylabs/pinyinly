@@ -31,6 +31,11 @@ export interface HeaderTitleScrollTriggerState {
   top: number | null;
 }
 
+export interface HeaderSlotEntry {
+  id: string;
+  content: ReactNode;
+}
+
 export interface HeaderContextValue {
   title: string | null;
   showTitle: boolean;
@@ -40,7 +45,14 @@ export interface HeaderContextValue {
   removeTitleScrollTriggerState: (id: string) => void;
   actionsSlotEnabled: boolean;
   actionsSlotContent: ReactNode;
-  setActionsSlotContent: (content: ReactNode | null) => void;
+  hasActions: boolean;
+  upsertActionsContent: (entry: HeaderSlotEntry) => void;
+  removeActionsContent: (id: string) => void;
+  breadcrumbsSlotEnabled: boolean;
+  breadcrumbsSlotContent: ReactNode;
+  hasBreadcrumbs: boolean;
+  upsertBreadcrumbsContent: (entry: HeaderSlotEntry) => void;
+  removeBreadcrumbsContent: (id: string) => void;
 }
 
 export const HeaderContext = createContext<HeaderContextValue | null>(null);

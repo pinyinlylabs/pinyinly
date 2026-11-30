@@ -1,5 +1,4 @@
 import { BookmarkList } from "@/client/ui/BookmarkList";
-import { Breadcrumbs } from "@/client/ui/Breadcrumbs";
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
 import { RectButton } from "@/client/ui/RectButton";
 import { useDb } from "@/client/ui/hooks/useDb";
@@ -13,23 +12,30 @@ export default function BookmarksPage() {
   });
 
   return (
-    <View className="gap-5">
-      <Breadcrumbs>
-        <Breadcrumbs.Item href="/skills">Skills</Breadcrumbs.Item>
-        <Breadcrumbs.Item href="/skills/bookmark">Bookmarks</Breadcrumbs.Item>
-      </Breadcrumbs>
+    <>
+      <HeaderProvider.Breadcrumbs>
+        <HeaderProvider.Breadcrumbs.Item href="/skills">
+          Skills
+        </HeaderProvider.Breadcrumbs.Item>
+        <HeaderProvider.Breadcrumbs.Item href="/skills/bookmark">
+          Bookmarks
+        </HeaderProvider.Breadcrumbs.Item>
+      </HeaderProvider.Breadcrumbs>
 
       <HeaderProvider.ScrollTrigger title="Bookmarks" />
-      <View className="items-end">
-        <RectButton
-          href="/learn/study"
-          iconStart="chevron-right"
-          disabled={isLoading || words.length === 0}
-        >
-          Practice
-        </RectButton>
+
+      <View className="gap-5">
+        <View className="items-end">
+          <RectButton
+            href="/learn/study"
+            iconStart="chevron-right"
+            disabled={isLoading || words.length === 0}
+          >
+            Practice
+          </RectButton>
+        </View>
+        <BookmarkList />
       </View>
-      <BookmarkList />
-    </View>
+    </>
   );
 }
