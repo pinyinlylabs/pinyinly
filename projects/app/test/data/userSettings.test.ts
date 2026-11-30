@@ -22,6 +22,7 @@ import {
   soundMnemonicsUserToggleSetting,
   hanziWritingIssuesUserToggleSetting,
   quizResultTooSlowUserToggleSetting,
+  wikiAiExplanationUserToggleSetting,
   wikiPageEditingUserToggleSetting,
   practiceMeaningUserToggleSetting,
   practicePronunciationUserToggleSetting,
@@ -104,6 +105,15 @@ describe(`experimental settings`, () => {
       getUserSettingDefaultValue(wikiPageEditingUserToggleSetting, {}),
     ).toEqual({ enabled: false });
     expect(userSettingDefinitions).toContain(wikiPageEditingUserToggleSetting);
+  });
+
+  test(`Wiki AI explanation is disabled by default and registered for syncing`, () => {
+    expect(
+      getUserSettingDefaultValue(wikiAiExplanationUserToggleSetting, {}),
+    ).toEqual({ enabled: false });
+    expect(userSettingDefinitions).toContain(
+      wikiAiExplanationUserToggleSetting,
+    );
   });
 });
 

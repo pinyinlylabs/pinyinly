@@ -19,6 +19,7 @@ import {
   soundMnemonicsUserToggleSetting,
   hanziWritingIssuesUserToggleSetting,
   quizResultTooSlowUserToggleSetting,
+  wikiAiExplanationUserToggleSetting,
   wikiPageEditingUserToggleSetting,
 } from "@/data/userSettings";
 import { slowQueriesSetting } from "@/util/devtools";
@@ -173,6 +174,20 @@ export default function DeveloperSettingsPage() {
             <UserSettingToggleButton
               entity={wikiPageEditingUserToggleSetting}
               accessibilityLabel="Wiki page editing"
+            />
+          </View>
+        </View>
+        <View className="flex-row items-center gap-4">
+          <View className="flex-1">
+            <Text className="pyly-body-heading">Wiki AI explanation</Text>
+            <Text className="pyly-body-caption">
+              Show the AI explanation box on wiki pages.
+            </Text>
+          </View>
+          <View>
+            <UserSettingToggleButton
+              entity={wikiAiExplanationUserToggleSetting}
+              accessibilityLabel="Wiki AI explanation"
             />
           </View>
         </View>
