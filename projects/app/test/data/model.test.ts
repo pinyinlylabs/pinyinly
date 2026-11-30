@@ -14,10 +14,12 @@ import {
   assetIdSchema,
   characterCurriculumMeaningSchema,
   characterCurriculumMeaningExampleSchema,
+  characterJsonPuaSchema,
   hanziIdsSchema,
   hanziWordFromPinyinlyObjectId,
   hanziWordPinyinlyObjectId,
   hanziWordPinyinlyObjectIdKind,
+  isPuaCharacter,
   locationSetSpecSchema,
   locationSpecSchema,
   pinyinlyObjectIdKind,
@@ -492,7 +494,7 @@ describe(`PinyinlyObjectId round-trip conversions`, () => {
 });
 
 describe(`hanziIdsSchema`, () => {
-  test.for([`一`, `⿱一𠃌`, `⿱一⿰丿𠃌`, `①`, `⿱㇖龰`, `コュス`])(
+  test.for([`一`, `⿱一𠃌`, `⿱一⿰丿𠃌`, `①`, `⿱㇖龰`, `コュス`])(
     `$1 is valid`,
     (hanziIds) => {
       expect(() =>
@@ -505,5 +507,42 @@ describe(`hanziIdsSchema`, () => {
     expect(() =>
       hanziIdsSchema.parse(hanziIds, { reportInput: true }),
     ).toThrow();
+  });
+});
+
+describe(`characterJsonPuaSchema`, () => {
+  test.for([
+    { codepoint: `U+E000`, source: `夜 (4-7)` },
+    { codepoint: `U+E001`, source: `虫 (3-5)` },
+    { codepoint: `U+F8FF`, source: `𠚕 (0,1)` },
+  ])(`accepts $codepoint / $source`, (pua) => {
+    expect(() =>
+      characterJsonPuaSchema.parse(pua, { reportInput: true }),
+    ).not.toThrow();
+  });
+
+  test.for([
+    { codepoint: `U+e001`, source: `虫 (3-5)` },
+    { codepoint: `U+DFFF`, source: `虫 (3-5)` },
+    { codepoint: `U+F900`, source: `虫 (3-5)` },
+    { codepoint: `U+4E00`, source: `虫 (3-5)` },
+    { codepoint: `U+E001`, source: `虫` },
+    { codepoint: `U+E001`, source: `虫 ()` },
+    { codepoint: `U+E001`, source: `ab (0-1)` },
+    { codepoint: `U+E001`, source: `虫 (abc)` },
+  ])(`rejects invalid $codepoint / $source`, (pua) => {
+    expect(() =>
+      characterJsonPuaSchema.parse(pua, { reportInput: true }),
+    ).toThrow();
+  });
+
+  test(`isPuaCharacter identifies U+E000..U+F8FF`, () => {
+    expect(isPuaCharacter(``)).toBe(true);
+    expect(isPuaCharacter(``)).toBe(true);
+    expect(isPuaCharacter(`\uF8FF`)).toBe(true);
+    expect(isPuaCharacter(`虫`)).toBe(false);
+    expect(isPuaCharacter(`𠚕`)).toBe(false);
+    expect(isPuaCharacter(`\uDFFF`)).toBe(false);
+    expect(isPuaCharacter(`\uF900`)).toBe(false);
   });
 });

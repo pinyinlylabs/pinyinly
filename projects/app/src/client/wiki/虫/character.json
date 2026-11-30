@@ -19,13 +19,10 @@
     ]
   },
   "decompositions": {
-    "⿱中⿾𠂉": [
-      "0-3",
-      "4,5"
-    ]
+    "⿻口": ["0-2", "3-5"]
   },
   "mnemonic": {
-    "decomposition": "⿱中⿾𠂉"
+    "decomposition": "⿻口"
   },
   "strokeTypes": "s,hz,h,s,h,d"
 }

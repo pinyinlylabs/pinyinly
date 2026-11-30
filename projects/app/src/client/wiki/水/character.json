@@ -15,15 +15,10 @@
     ]
   },
   "decompositions": {
-    "⿲㇇亅⿺㇏丿": [
-      "0",
-      "1",
-      "2",
-      "3"
-    ]
+    "⿲㇇亅⿺㇏㇒": ["1", "0", "3", "2"]
   },
   "mnemonic": {
-    "decomposition": "⿲㇇亅⿺㇏丿"
+    "decomposition": "⿲㇇亅⿺㇏㇒"
   },
   "strokeTypes": "sg,hp,p,n"
 }

@@ -13,12 +13,7 @@
     ]
   },
   "decompositions": {
-    "乡": [
-      "0-2"
-    ]
-  },
-  "mnemonic": {
-    "decomposition": "乡"
+    "③": ["0-2"]
   },
   "strokeTypes": "pz,pz,p"
 }

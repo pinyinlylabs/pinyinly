@@ -29,10 +29,10 @@
     ]
   },
   "decompositions": {
-    "⿰米月": ["0-5", "6-10"]
+    "⿰米且": ["0-5", "6-10"]
   },
   "mnemonic": {
-    "decomposition": "⿰米月"
+    "decomposition": "⿰米且"
   },
   "strokeTypes": "d,p,h,s,p,d,s,hz,h,h,h"
 }

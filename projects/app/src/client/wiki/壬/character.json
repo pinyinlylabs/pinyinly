@@ -15,10 +15,7 @@
     ]
   },
   "decompositions": {
-    "⿱㇒士": [
-      "0",
-      "1-3"
-    ]
+    "⿱㇒士": ["0", "1-3"]
   },
   "mnemonic": {
     "decomposition": "⿱㇒士"

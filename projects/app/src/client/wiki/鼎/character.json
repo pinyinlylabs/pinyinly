@@ -31,14 +31,13 @@
     ]
   },
   "decompositions": {
-    "⿶⿰片片目": [
-      "5-7",
-      "8-11",
-      "0-4"
-    ]
+    "⿶⿰⿾片片目": ["5-7", "8-11", "0-4"]
   },
   "mnemonic": {
-    "decomposition": "⿶⿰片片目"
+    "decomposition": "⿶⿰⿾片片目"
   },
-  "strokeTypes": "s,hz,h,h,h,szz,h,p,s,h,s,hz"
+  "strokeTypes": "s,hz,h,h,h,szz,h,p,s,h,s,hz",
+  "strokeCountOverrides": {
+    "⿶⿰⿾片片目": [3, null, null]
+  }
 }

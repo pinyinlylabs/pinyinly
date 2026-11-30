@@ -29,10 +29,10 @@
     ]
   },
   "decompositions": {
-    "⿱般皿": ["0-9", "10"]
+    "⿱舟皿": ["0-5", "6-10"]
   },
   "mnemonic": {
-    "decomposition": "⿱般皿"
+    "decomposition": "⿱舟皿"
   },
   "strokeTypes": "p,p,hzg,d,h,d,s,hz,s,s,h"
 }

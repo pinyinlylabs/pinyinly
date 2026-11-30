@@ -13,10 +13,7 @@
     ]
   },
   "decompositions": {
-    "⿱㇒十": [
-      "0",
-      "1,2"
-    ]
+    "⿱㇒十": ["0", "1,2"]
   },
   "mnemonic": {
     "decomposition": "⿱㇒十"

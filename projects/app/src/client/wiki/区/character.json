@@ -15,10 +15,7 @@
     ]
   },
   "decompositions": {
-    "⿷匚㐅": [
-      "0,3",
-      "1,2"
-    ]
+    "⿷匚㐅": ["0,3", "1,2"]
   },
   "mnemonic": {
     "decomposition": "⿷匚㐅"

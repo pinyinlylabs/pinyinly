@@ -15,10 +15,7 @@
     ]
   },
   "decompositions": {
-    "⿱小㇒": [
-      "0-2",
-      "3"
-    ]
+    "⿱小㇒": ["0-2", "3"]
   },
   "mnemonic": {
     "decomposition": "⿱小㇒"

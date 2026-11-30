@@ -21,10 +21,7 @@
     ]
   },
   "decompositions": {
-    "⿱㇒米": [
-      "0",
-      "1-6"
-    ]
+    "⿱㇒米": ["0", "1-6"]
   },
   "mnemonic": {
     "decomposition": "⿱㇒米"

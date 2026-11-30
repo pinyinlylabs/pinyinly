@@ -21,10 +21,7 @@
     ]
   },
   "decompositions": {
-    "⿷匚矢": [
-      "0,6",
-      "1-5"
-    ]
+    "⿷匚矢": ["0,6", "1-5"]
   },
   "mnemonic": {
     "decomposition": "⿷匚矢"
