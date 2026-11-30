@@ -150,7 +150,7 @@ test(`proficiency details stay scrollable inside a narrow viewport`, async () =>
       })
       .toBe(true);
 
-    const lastSkill = page.getByText(`Write character`, { exact: true });
+    const lastSkill = page.getByText(`Pronunciation tone`, { exact: true });
     lastSkill.element().scrollIntoView({ block: `nearest` });
     await expect
       .poll(() => {

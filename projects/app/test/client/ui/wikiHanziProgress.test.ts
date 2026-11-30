@@ -15,7 +15,7 @@ function fsrsState(stability: number): SrsStateType {
 }
 
 describe(`getHanziWordSkillBreakdown`, () => {
-  test(`combines Recognize/Type meaning and marks tracked-separately skills for single characters`, () => {
+  test(`combines Recognize/Type meaning, includes Writing in core skills, and marks pronunciation scaffolding as tracked separately`, () => {
     const hanziWord = `一:one`;
     const skillSrsStates = new Map<Skill, SrsStateType>([
       [hanziWordSkill(SkillKind.HanziWordToGloss, hanziWord), fsrsState(45)],
@@ -39,8 +39,8 @@ describe(`getHanziWordSkillBreakdown`, () => {
       hasPinyin: true,
     });
 
-    expect(breakdown.overallRank).toBe(2);
-    expect(breakdown.overallCompletion).toBe(0.75);
+    expect(breakdown.overallRank).toBe(1);
+    expect(breakdown.overallCompletion).toBe(2 / 3);
     expect(breakdown.items).toEqual([
       {
         id: `meaning`,
@@ -50,7 +50,7 @@ describe(`getHanziWordSkillBreakdown`, () => {
         rank: 2,
         completion: 0.5,
         chartPosition: 0.5,
-        holdingBack: true,
+        holdingBack: false,
         stageLabel: `Type`,
       },
       {
@@ -62,6 +62,17 @@ describe(`getHanziWordSkillBreakdown`, () => {
         completion: 1,
         chartPosition: 1,
         holdingBack: false,
+        stageLabel: null,
+      },
+      {
+        id: `writing`,
+        label: `Writing`,
+        category: `writing`,
+        contributesToWordLevel: true,
+        rank: 0,
+        completion: 0,
+        chartPosition: 0,
+        holdingBack: true,
         stageLabel: null,
       },
       {
@@ -90,17 +101,6 @@ describe(`getHanziWordSkillBreakdown`, () => {
         id: `pronunciation-tone`,
         label: `Pronunciation tone`,
         category: `pronunciation`,
-        contributesToWordLevel: false,
-        rank: 0,
-        completion: 0,
-        chartPosition: 0,
-        holdingBack: false,
-        stageLabel: null,
-      },
-      {
-        id: `writing`,
-        label: `Write character`,
-        category: `writing`,
         contributesToWordLevel: false,
         rank: 0,
         completion: 0,

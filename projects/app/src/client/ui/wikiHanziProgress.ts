@@ -102,13 +102,20 @@ export function getHanziWordSkillBreakdown({
     });
 
     if (isHanziCharacter(hanzi)) {
-      const singleCharSeparateSkills: {
+      const singleCharSkills: {
         id: string;
         label: string;
         category: SkillPracticeCategory;
         contributesToWordLevel: boolean;
         skill: Skill;
       }[] = [
+        {
+          id: `writing`,
+          label: `Writing`,
+          category: `writing`,
+          contributesToWordLevel: factoredCategories.has(`writing`),
+          skill: hanziCharacterToWriting(hanzi),
+        },
         {
           id: `pronunciation-initial`,
           label: `Pronunciation initial`,
@@ -130,16 +137,9 @@ export function getHanziWordSkillBreakdown({
           contributesToWordLevel: false,
           skill: hanziWordToPinyinTone(hanziWord),
         },
-        {
-          id: `writing`,
-          label: `Write character`,
-          category: `writing`,
-          contributesToWordLevel: factoredCategories.has(`writing`),
-          skill: hanziCharacterToWriting(hanzi),
-        },
       ];
 
-      for (const item of singleCharSeparateSkills) {
+      for (const item of singleCharSkills) {
         const proficiency = getSingleSkillProficiency(
           skillSrsStates.get(item.skill),
         );

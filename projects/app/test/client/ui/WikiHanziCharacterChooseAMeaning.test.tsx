@@ -22,6 +22,7 @@ import { afterEach, beforeEach, expect, vi } from "vitest";
 import { WikiHanziCharacterChooseAMeaning } from "#client/ui/WikiHanziCharacterChooseAMeaning.tsx";
 import { WikiHanziMeaningsPanel } from "#client/ui/WikiHanziMeaningsPanel.tsx";
 import { WikiHanziProgressLozenge } from "#client/ui/WikiHanziProgressLozenge.tsx";
+import { hanziCharacterToWriting } from "#data/skills.ts";
 import { getHanziWordsProgress } from "#client/ui/wikiHanziProgress.ts";
 import { WikiHanziBookmarkMenu } from "#client/ui/WikiHanziBookmarkMenu.tsx";
 import { DropdownMenu2 } from "#client/ui/DropdownMenu2.tsx";
@@ -434,16 +435,18 @@ test(`shows progress lozenge when the word has no progress`, ({ rizzle }) => {
 
 test(`keeps each meaning's proficiency independent`, ({ rizzle }) => {
   const skillSrsStates = new Map<Skill, SrsStateType>(
-    [`he:几:howMany`, `het:几:howMany`, `hp:几:howMany`].map((skill) => [
-      skill as Skill,
-      {
-        kind: SrsKind.FsrsFourPointFive,
-        prevReviewAt: new Date(),
-        nextReviewAt: new Date(),
-        stability: 1000,
-        difficulty: 0,
-      },
-    ]),
+    [`he:几:howMany`, `het:几:howMany`, `hp:几:howMany`, `hwr:几`].map(
+      (skill) => [
+        skill as Skill,
+        {
+          kind: SrsKind.FsrsFourPointFive,
+          prevReviewAt: new Date(),
+          nextReviewAt: new Date(),
+          stability: 1000,
+          difficulty: 0,
+        },
+      ],
+    ),
   );
   render(
     <>
@@ -465,7 +468,7 @@ test(`keeps each meaning's proficiency independent`, ({ rizzle }) => {
   ).toBeInTheDocument();
   expect(
     screen.getByRole(`button`, {
-      name: `Not Started. Bookmark and proficiency details`,
+      name: `Novice. Bookmark and proficiency details`,
     }),
   ).toBeInTheDocument();
 });
@@ -475,6 +478,7 @@ test(`averages meaning progress until a meaning is selected`, () => {
     `he:几:howMany`,
     `het:几:howMany`,
     `hp:几:howMany`,
+    `hwr:几`,
   ] as Skill[];
   const skillSrsStates = new Map<Skill, SrsStateType>(
     fullyLearnedSkills.map((skill) => [
@@ -494,7 +498,7 @@ test(`averages meaning progress until a meaning is selected`, () => {
       hanziWords: [meanings[0]!.hanziWord, meanings[1]!.hanziWord],
       skillSrsStates,
     }),
-  ).toEqual({ progress: 0.5, rank: 2 });
+  ).toEqual({ progress: 2 / 3, rank: 3 });
   expect(
     getHanziWordsProgress({
       hanziWords: [meanings[0]!.hanziWord],
@@ -525,6 +529,16 @@ test(`shows progress within the current rank`, () => {
         difficulty: 0,
       },
     ],
+    [
+      hanziCharacterToWriting(hanzi),
+      {
+        kind: SrsKind.FsrsFourPointFive,
+        prevReviewAt: new Date(),
+        nextReviewAt: new Date(),
+        stability: 7,
+        difficulty: 0,
+      },
+    ],
   ]);
 
   expect(
@@ -547,12 +561,12 @@ test(`shows progress within the current rank`, () => {
       hanziWords: [meanings[0]!.hanziWord],
       skillSrsStates: rankTwoGoalsMet,
     }),
-  ).toEqual({ progress: 0.5, rank: 2 });
+  ).toEqual({ progress: 1 / 3, rank: 2 });
 });
 
 test(`averages current-rank progress across meanings and completes the final rank`, () => {
   const skillSrsStates = new Map<Skill, SrsStateType>(
-    [`het:几:howMany`, `hp:几:howMany`].map((skill) => [
+    [`het:几:howMany`, `hp:几:howMany`, `hwr:几`].map((skill) => [
       skill as Skill,
       {
         kind: SrsKind.FsrsFourPointFive,
@@ -573,10 +587,10 @@ test(`averages current-rank progress across meanings and completes the final ran
     });
   }
 
-  expect(
-    getHanziWordsProgress({
-      hanziWords: meanings.map((meaning) => meaning.hanziWord),
-      skillSrsStates,
-    }),
-  ).toEqual({ progress: 0.75, rank: 3 });
+  const progress = getHanziWordsProgress({
+    hanziWords: meanings.map((meaning) => meaning.hanziWord),
+    skillSrsStates,
+  });
+  expect(progress.rank).toBe(3);
+  expect(progress.progress).toBeCloseTo(5 / 6);
 });

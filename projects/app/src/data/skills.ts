@@ -615,7 +615,7 @@ export const skillRankStabilityThresholds = {
 } as const;
 
 export const defaultWordProficiencyCategories: ReadonlySet<SkillPracticeCategory> =
-  new Set([`meaning`, `pronunciation`]);
+  new Set([`meaning`, `pronunciation`, `writing`]);
 
 export interface SkillProficiencyLevel {
   rank: RankNumber;

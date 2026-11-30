@@ -84,13 +84,13 @@ test(`renders Proficiency box with X-axis threshold labels and core skills only 
   expect(rendered.queryByText(`Pronunciation tone`)).toBeNull();
   expect(rendered.queryByText(`Recognize meaning`)).toBeNull();
   expect(rendered.queryByText(`Type meaning`)).toBeNull();
-  expect(rendered.queryByText(`Write character`)).toBeNull();
+  expect(rendered.queryByText(`Writing`)).toBeNull();
   expect(rendered.queryByText(`Tracked separately`)).toBeNull();
 
   rendered.unmount();
 });
 
-test(`renders Tracked separately section for single-character words`, async ({
+test(`renders Writing as a core skill and Tracked separately section for single-character words`, async ({
   rizzle,
 }) => {
   const hanziWord = `一:one`;
@@ -103,11 +103,11 @@ test(`renders Tracked separately section for single-character words`, async ({
   );
 
   await waitFor(() => {
+    expect(rendered.getByText(`Writing`)).toBeTruthy();
     expect(rendered.getByText(`Tracked separately`)).toBeTruthy();
     expect(rendered.getByText(`Pronunciation initial`)).toBeTruthy();
     expect(rendered.getByText(`Pronunciation final`)).toBeTruthy();
     expect(rendered.getByText(`Pronunciation tone`)).toBeTruthy();
-    expect(rendered.getByText(`Write character`)).toBeTruthy();
   });
 
   rendered.unmount();
