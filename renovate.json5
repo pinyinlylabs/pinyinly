@@ -39,6 +39,22 @@
       groupName: "oxlint monorepo",
     },
     {
+      description: "Group React monorepo packages with Expo monorepo",
+      extends: ["monorepo:react"],
+      groupName: "expo monorepo",
+      matchUpdateTypes: ["digest", "patch", "minor", "major"],
+    },
+    {
+      description: "Group React @types packages with Expo monorepo",
+      matchDatasources: ["npm"],
+      matchPackageNames: [
+        "@types/react",
+        "@types/react-dom",
+        "@types/react-is",
+      ],
+      groupName: "expo monorepo",
+    },
+    {
       description: "tooling deps defaults: automerge, wait 3 days",
       matchDatasources: ["npm", "github-releases"],
       matchDepTypes: ["devDependencies", "packageManager"],
