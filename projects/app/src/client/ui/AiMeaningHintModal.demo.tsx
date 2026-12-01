@@ -33,23 +33,20 @@ const mockSuggestions = [
   },
 ];
 
-const mockAiLink: TRPCLink<AppRouter> =
-  () =>
-  ({ op }) => {
-    return observable((observer) => {
-      void op;
-      observer.next({
-        result: {
-          data: {
-            suggestions: mockSuggestions,
-          },
+const mockAiLink: TRPCLink<AppRouter> = () => () => {
+  return observable((observer) => {
+    observer.next({
+      result: {
+        data: {
+          suggestions: mockSuggestions,
         },
-      });
-      observer.complete();
-
-      return () => {};
+      },
     });
-  };
+    observer.complete();
+
+    return () => {};
+  });
+};
 
 const queryClient = new QueryClient();
 const trpcClient = trpc.createClient({

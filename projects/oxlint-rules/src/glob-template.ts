@@ -51,7 +51,7 @@ const rule: CreateOnceRule = {
             ];
             // oxlint-disable-next-line typescript/no-unsafe-assignment
             const attributeMap = Object.fromEntries(
-              attributePairs.map(([_, k, v]) => [k, v] as const),
+              attributePairs.map(([, k, v]) => [k, v] as const),
             );
             // oxlint-disable-next-line typescript/no-unsafe-argument
             const keys = Object.keys(attributeMap);

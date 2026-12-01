@@ -118,7 +118,7 @@ export function useAuth(): AuthApi {
         ],
       });
 
-      // oxlint-disable-next-line react/react-compiler
+      // oxlint-disable-next-line react/set-state-in-effect
       setInitComplete(true);
     }
   }, [doInitFirstSession, authState]);

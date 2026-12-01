@@ -2601,7 +2601,7 @@ describe(`character.json files`, async () => {
     }
 
     const fontsByUsage = [...sourceFontUsage.entries()].sort(
-      sortComparatorNumber(([_, chars]) => -chars.length),
+      sortComparatorNumber(([, chars]) => -chars.length),
     );
 
     // Make sure the font usage is in descending order.

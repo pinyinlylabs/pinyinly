@@ -22,7 +22,7 @@ test(`.env file does not exist in projects/app`, async () => {
 
 test(`tests/ tree mirrors src/ tree`, async () => {
   // Test that every test files corresponds to a src/ file (or it has a
-  // `// pyly-not-src-test`), and that every standalone test does not have a
+  // `// pyly-not-src-test`), and that every standalone test does not have a
   // src/ file.
 
   const testRoot = `${projectRoot}/test`;
@@ -59,14 +59,14 @@ test(`tests/ tree mirrors src/ tree`, async () => {
       expect
         .soft(
           srcRelPath,
-          `${testRelPath} test is marked as "standalone" but has a corresponding file in src/ as ${srcRelPath}, or remove "// pyly-not-src-test" `,
+          `${testRelPath} test is marked as "standalone" but has a corresponding file in src/ as ${srcRelPath}, or remove "// pyly-not-src-test" `,
         )
         .toBeUndefined();
     } else {
       expect
         .soft(
           srcRelPath,
-          `${testRelPath} should have matching source file in src/, or should be marked as "standalone" by adding a "// pyly-not-src-test" comment`,
+          `${testRelPath} should have matching source file in src/, or should be marked as "standalone" by adding a "// pyly-not-src-test" comment`,
         )
         .not.toBeUndefined();
     }

@@ -84,11 +84,11 @@ test.for([Rating.Easy, Rating.Good, Rating.Hard, Rating.Again])(
     const animated = animation.effect;
     expect(animated).toBeInstanceOf(KeyframeEffect);
     if (!(animated instanceof KeyframeEffect)) {
-      throw new Error(`Expected a CSS keyframe animation`);
+      throw new TypeError(`Expected a CSS keyframe animation`);
     }
     const toast = animated.target;
     if (!(toast instanceof HTMLElement)) {
-      throw new Error(`Expected an HTML toast`);
+      throw new TypeError(`Expected an HTML toast`);
     }
 
     for (const height of [500, 740, 420, 740]) {
@@ -122,11 +122,11 @@ test.for([Rating.Easy, Rating.Good, Rating.Hard, Rating.Again])(
     // Reanimated moves the outgoing question's children into an exit-animation container.
     const outgoing = quiz.firstElementChild;
     if (!(outgoing instanceof HTMLElement)) {
-      throw new Error(`Expected a question container`);
+      throw new TypeError(`Expected a question container`);
     }
     const exiting = outgoing.cloneNode();
     if (!(exiting instanceof HTMLElement)) {
-      throw new Error(`Expected an exit-animation container`);
+      throw new TypeError(`Expected an exit-animation container`);
     }
     quiz.append(exiting);
     while (outgoing.firstChild != null) {

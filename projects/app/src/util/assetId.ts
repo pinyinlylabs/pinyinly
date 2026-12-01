@@ -20,7 +20,7 @@ function toBase64Url(base64: string): string {
   return base64
     .replaceAll(`+`, `-`)
     .replaceAll(`/`, `_`)
-    .replaceAll(/=+$/gu, ``);
+    .replaceAll(/[=]+$/gu, ``);
 }
 
 export async function getArrayBufferAssetId(
