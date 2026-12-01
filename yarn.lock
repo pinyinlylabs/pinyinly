@@ -5834,9 +5834,9 @@ __metadata:
     "@testing-library/jest-dom": "npm:^6.9.1"
     "@testing-library/react": "npm:^16.3.0"
     "@testing-library/react-native": "npm:^14.1.0"
-    "@trpc/client": "npm:11.22.1"
-    "@trpc/react-query": "npm:11.22.1"
-    "@trpc/server": "npm:11.22.1"
+    "@trpc/client": "npm:11.31.0"
+    "@trpc/react-query": "npm:11.31.0"
+    "@trpc/server": "npm:11.31.0"
     "@types/apple-signin-api": "npm:^1.5.3"
     "@types/babel__core": "npm:7.20.x"
     "@types/color": "npm:4.x || 5.x"
@@ -9257,39 +9257,51 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@trpc/client@npm:11.22.1":
-  version: 11.22.1
-  resolution: "@trpc/client@npm:11.22.1"
+"@trpc/client@npm:11.31.0":
+  version: 11.31.0
+  resolution: "@trpc/client@npm:11.31.0"
   peerDependencies:
-    "@trpc/server": 11.22.1
+    "@trpc/server": 11.31.0
     typescript: ">=5.7.2"
-  bin:
-    intent: bin/intent.js
-  checksum: 10c0/16c32fa55a9d153fcbf7a90f9af53875edff708d048bc456b5ff8818fc5b31062b15c44b69cbfcd54e1d5658890bac6b49b48fb1b0c3c4a64deb69d763dbb244
+  checksum: 10c0/75810cbe6fda12313056b71ceb42c3b43e12e23bd4fd446b87b5c534191de70e8f92c48caad33f7355f64979117eea54b28659787cde764b877593a61a1a6738
   languageName: node
   linkType: hard
 
-"@trpc/react-query@npm:11.22.1":
-  version: 11.22.1
-  resolution: "@trpc/react-query@npm:11.22.1"
+"@trpc/react-query@npm:11.31.0":
+  version: 11.31.0
+  resolution: "@trpc/react-query@npm:11.31.0"
   peerDependencies:
     "@tanstack/react-query": ^5.80.3
-    "@trpc/client": 11.22.1
-    "@trpc/server": 11.22.1
+    "@trpc/client": 11.31.0
+    "@trpc/server": 11.31.0
     react: ">=18.2.0"
     typescript: ">=5.7.2"
-  checksum: 10c0/7b4bffb49b558bc35257ee633d4ea03dfd2753ddce4a2ed3213a48c0b9fd9c7da2abe4df9c26d9f16b682b51120f1aff06094127507524801da36f41d6107650
+  checksum: 10c0/91f735d2e9bf58fe8cf9a0a60210d637e5661945767c849160daa0857b3218fd11338ae971bb3379e4831e2d243952394ec586cdd6a479f1bb5ace24589510eb
   languageName: node
   linkType: hard
 
-"@trpc/server@npm:11.22.1":
-  version: 11.22.1
-  resolution: "@trpc/server@npm:11.22.1"
+"@trpc/server@npm:11.31.0":
+  version: 11.31.0
+  resolution: "@trpc/server@npm:11.31.0"
   peerDependencies:
+    "@types/aws-lambda": "*"
+    "@types/express": "*"
+    "@types/ws": "*"
+    fastify: "*"
+    next: "*"
     typescript: ">=5.7.2"
-  bin:
-    intent: bin/intent.js
-  checksum: 10c0/b86b56f27ec91204547deacc017f93307a0d790960664caa427a0dbabbc25a0d6dbc3adb9fa0edcbc07f73fe8f24cd004c33d463d26b392860cdbf6e5cdee653
+  peerDependenciesMeta:
+    "@types/aws-lambda":
+      optional: true
+    "@types/express":
+      optional: true
+    "@types/ws":
+      optional: true
+    fastify:
+      optional: true
+    next:
+      optional: true
+  checksum: 10c0/8eda4261660779368d7cf0a0d7917eabbc6bb3cfe089e136d8396eaa502ee61284105e9103602d5a2ec22efa89b85bfcc6bdd0ba3219a8c4d1c7e18214d44056
   languageName: node
   linkType: hard
 
