@@ -57,8 +57,8 @@ target the specific file or narrow path needed rather than searching across all 
 ## Documentation Index
 
 Read the relevant reference doc before making changes in that area. Task-specific runbooks (`auth`,
-`fonts`, `sentry-handwriting-fixtures`, `updating-cedict`, `vendor-data`) live as skills in
-`.agents/skills/`.
+`fonts`, `sentry-handwriting-fixtures`, `ship-pr`, `updating-cedict`, `vendor-data`) live as skills
+in `.agents/skills/`.
 
 | Scope / Topic                                                                      | Document                                                                     |
 | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
