@@ -39,8 +39,10 @@ jobs:
           echo "UPLOAD_PATH=${UPLOAD_PATH}" >> $GITHUB_ENV
 
       - name: Run pg_dump
+        shell: bash
         run: |
-          $POSTGRES/pg_dump -v ${{ env.DATABASE_URL }} | gzip > "${{ env.GZIP_NAME }}"
+          set -euo pipefail
+          "$POSTGRES/pg_dump" -v "$DATABASE_URL" | gzip > "$GZIP_NAME"
         env:
           DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
 
