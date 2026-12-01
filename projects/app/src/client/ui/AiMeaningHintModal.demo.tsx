@@ -1,9 +1,10 @@
-import { trpc } from "@/client/trpc";
+import { TRPCProvider } from "@/client/trpc";
 import { AiMeaningHintModal } from "@/client/ui/AiMeaningHintModal";
 import { RectButton } from "@/client/ui/RectButton";
 import type { AppRouter } from "@/server/routers/_app";
 import { meaningHintPromptInputSchema } from "@/util/prompts/meaningHint";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createTRPCClient } from "@trpc/client";
 import type { TRPCLink } from "@trpc/client";
 import { observable } from "@trpc/server/observable";
 import { useState } from "react";
@@ -52,7 +53,7 @@ const mockAiLink: TRPCLink<AppRouter> =
   };
 
 const queryClient = new QueryClient();
-const trpcClient = trpc.createClient({
+const trpcClient = createTRPCClient<AppRouter>({
   links: [mockAiLink],
 });
 
@@ -76,7 +77,7 @@ export default () => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <trpc.Provider client={trpcClient} queryClient={queryClient}>
+      <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
         <View className="gap-3">
           <View className="flex-row items-center gap-2">
             <RectButton
@@ -118,7 +119,7 @@ export default () => {
             />
           ) : null}
         </View>
-      </trpc.Provider>
+      </TRPCProvider>
     </QueryClientProvider>
   );
 };

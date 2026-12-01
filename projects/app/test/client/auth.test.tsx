@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { useAuth } from "#client/auth.ts";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
+import type { PropsWithChildren } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 
 type MockDeviceSession = {
@@ -29,30 +31,42 @@ const mocks = vi.hoisted(() => ({
   startRegistration: vi.fn(),
   startAuthentication: vi.fn(),
 }));
+function mockMutationProcedure(fn: (...args: any[]) => unknown) {
+  return {
+    mutationOptions: () => ({
+      mutationFn: async (input?: unknown) =>
+        input === undefined ? fn() : fn(input),
+    }),
+  };
+}
+
 vi.mock(`#client/trpc.tsx`, () => ({
-  trpc: {
+  useTRPC: () => ({
     auth: {
-      createPasskeyAccount: {
-        useMutation: () => ({ mutateAsync: mocks.createAccount }),
-      },
-      startAddPasskey: {
-        useMutation: () => ({ mutateAsync: mocks.startAdd }),
-      },
-      completeAddPasskey: {
-        useMutation: () => ({ mutateAsync: mocks.completeAdd }),
-      },
-      startPasskeyAuthentication: {
-        useMutation: () => ({ mutateAsync: mocks.startAuthenticationMutation }),
-      },
-      completePasskeyAuthentication: {
-        useMutation: () => ({
-          mutateAsync: mocks.completeAuthenticationMutation,
-        }),
-      },
-      signInWithApple: { useMutation: () => ({ mutateAsync: vi.fn() }) },
+      createPasskeyAccount: mockMutationProcedure(mocks.createAccount),
+      startAddPasskey: mockMutationProcedure(mocks.startAdd),
+      completeAddPasskey: mockMutationProcedure(mocks.completeAdd),
+      startPasskeyAuthentication: mockMutationProcedure(
+        mocks.startAuthenticationMutation,
+      ),
+      completePasskeyAuthentication: mockMutationProcedure(
+        mocks.completeAuthenticationMutation,
+      ),
+      signInWithApple: mockMutationProcedure(vi.fn()),
     },
-  },
+  }),
 }));
+
+function renderAuthHook() {
+  const queryClient = new QueryClient({
+    defaultOptions: { mutations: { retry: false } },
+  });
+  return renderHook(() => useAuth(), {
+    wrapper: ({ children }: PropsWithChildren) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    ),
+  });
+}
 vi.mock(`@simplewebauthn/browser`, () => ({
   startRegistration: mocks.startRegistration,
   startAuthentication: mocks.startAuthentication,
@@ -92,7 +106,7 @@ test(`passkey login refreshes an existing account without discarding its local d
     user: { id: `user`, name: `Learner` },
   });
   mocks.setValueAsync.mockResolvedValue(undefined);
-  const { result } = renderHook(() => useAuth());
+  const { result } = renderAuthHook();
   await act(async () => result.current.logInWithPasskey());
   expect(mocks.setValueAsync).toHaveBeenLastCalledWith({
     deviceSessions: [
@@ -117,7 +131,7 @@ test(`signup activates the new account before adding its first passkey`, async (
   mocks.startAdd.mockResolvedValue({ options: {}, cookie: `challenge` });
   mocks.startRegistration.mockResolvedValue({ id: `credential` });
   mocks.completeAdd.mockResolvedValue({ verified: true });
-  const { result } = renderHook(() => useAuth());
+  const { result } = renderAuthHook();
   await act(async () =>
     result.current.signUpWithPasskey({ displayName: `Learner` }),
   );
@@ -158,7 +172,7 @@ test(`signup can attach the new account to the active local profile database`, a
   mocks.startAdd.mockResolvedValue({ options: {}, cookie: `challenge` });
   mocks.startRegistration.mockResolvedValue({ id: `credential` });
   mocks.completeAdd.mockResolvedValue({ verified: true });
-  const { result } = renderHook(() => useAuth());
+  const { result } = renderAuthHook();
 
   await act(async () =>
     result.current.signUpWithPasskey({
@@ -187,7 +201,7 @@ test(`signup can attach the new account to the active local profile database`, a
 
 test(`removing the active profile activates the next saved profile`, async () => {
   mocks.setValueAsync.mockResolvedValue(undefined);
-  const { result } = renderHook(() => useAuth());
+  const { result } = renderAuthHook();
 
   await act(async () => result.current.removeActiveDeviceSession());
 
@@ -205,7 +219,7 @@ test(`removing the active profile activates the next saved profile`, async () =>
 test(`removing the last profile creates a fresh local profile`, async () => {
   mocks.deviceSessions = [{ replicacheDbName: `only-profile-db` }];
   mocks.setValueAsync.mockResolvedValue(undefined);
-  const { result } = renderHook(() => useAuth());
+  const { result } = renderAuthHook();
 
   await act(async () => result.current.removeActiveDeviceSession());
 
@@ -235,7 +249,7 @@ test(`adding an account creates a new account even when one is already active`, 
   mocks.startAdd.mockResolvedValue({ options: {}, cookie: `challenge` });
   mocks.startRegistration.mockResolvedValue({ id: `credential` });
   mocks.completeAdd.mockResolvedValue({ verified: true });
-  const { result } = renderHook(() => useAuth());
+  const { result } = renderAuthHook();
 
   await act(async () =>
     result.current.signUpWithPasskey({ displayName: `New account` }),
@@ -269,7 +283,7 @@ test(`signup works without a display name`, async () => {
   mocks.startAdd.mockResolvedValue({ options: {}, cookie: `challenge` });
   mocks.startRegistration.mockResolvedValue({ id: `credential` });
   mocks.completeAdd.mockResolvedValue({ verified: true });
-  const { result } = renderHook(() => useAuth());
+  const { result } = renderAuthHook();
 
   await act(async () => result.current.signUpWithPasskey({}));
 
@@ -289,7 +303,7 @@ test(`failed passkey creation keeps the newly created account session active`, a
   mocks.startAdd.mockResolvedValue({ options: {}, cookie: `challenge` });
   mocks.startRegistration.mockResolvedValue({ id: `credential` });
   mocks.completeAdd.mockRejectedValue(new Error(`verification failed`));
-  const { result } = renderHook(() => useAuth());
+  const { result } = renderAuthHook();
 
   await expect(
     act(async () =>
@@ -301,7 +315,7 @@ test(`failed passkey creation keeps the newly created account session active`, a
 });
 
 test(`creates and activates a named local profile`, () => {
-  const { result } = renderHook(() => useAuth());
+  const { result } = renderAuthHook();
 
   act(() => {
     result.current.createLocalProfile(`  New profile  `);
@@ -323,7 +337,7 @@ test(`creates a fresh guest profile with an unused guest name`, () => {
     { replicacheDbName: `guest-one`, userName: `Guest` },
     { replicacheDbName: `guest-two`, userName: `Guest 2` },
   ];
-  const { result } = renderHook(() => useAuth());
+  const { result } = renderAuthHook();
 
   act(() => {
     result.current.createGuestProfile();

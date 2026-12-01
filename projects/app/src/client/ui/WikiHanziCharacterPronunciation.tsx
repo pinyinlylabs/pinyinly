@@ -1,4 +1,4 @@
-import { trpc } from "@/client/trpc";
+import { useTRPC } from "@/client/trpc";
 import { usePinyinSoundActors } from "@/client/ui/hooks/usePinyinSoundActors";
 import { usePinyinSoundLocations } from "@/client/ui/hooks/usePinyinSoundLocations";
 import { useUserSetting } from "@/client/ui/hooks/useUserSetting";
@@ -29,6 +29,7 @@ import {
   soundMnemonicsUserToggleSetting,
 } from "@/data/userSettings";
 import { eq, useLiveQuery } from "@tanstack/react-db";
+import { useMutation } from "@tanstack/react-query";
 import type { Href } from "expo-router";
 import { Link } from "expo-router";
 import type { ReactNode } from "react";
@@ -202,8 +203,10 @@ export function WikiHanziCharacterPronunciationBox({
     null,
   );
   const [showImageEditor, setShowImageEditor] = useState<boolean | null>(null);
-  const enqueuePronunciationRecurringHintMutation =
-    trpc.ai.enqueuePronunciationRecurringHint.useMutation();
+  const trpc = useTRPC();
+  const enqueuePronunciationRecurringHintMutation = useMutation(
+    trpc.ai.enqueuePronunciationRecurringHint.mutationOptions(),
+  );
 
   const mnemonicImage = mnemonicImageSetting?.value;
   const hasImageContent = mnemonicImage?.imageId != null;

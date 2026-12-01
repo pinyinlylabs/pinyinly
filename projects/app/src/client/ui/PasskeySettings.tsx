@@ -1,8 +1,9 @@
 import { passkeyErrorMessage, useSupportsPasskeys } from "@/client/passkey";
-import { trpc } from "@/client/trpc";
+import { useTRPC } from "@/client/trpc";
 import { startRegistration } from "@simplewebauthn/browser";
 import type { PublicKeyCredentialCreationOptionsJSON } from "@simplewebauthn/browser";
 import { useLiveQuery } from "@tanstack/react-db";
+import { useMutation } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { ScrollView } from "react-native";
 import { formatRelativeTime } from "@/util/date";
@@ -25,12 +26,13 @@ export function PasskeySettings() {
     name: string | null;
   } | null>(null);
   const db = useDb();
+  const trpc = useTRPC();
   const passkeysQuery = useLiveQuery(db.passkeyCollection);
   const passkeys = passkeysQuery.data;
-  const start = trpc.auth.startAddPasskey.useMutation();
-  const complete = trpc.auth.completeAddPasskey.useMutation();
-  const rename = trpc.auth.renamePasskey.useMutation();
-  const remove = trpc.auth.removePasskey.useMutation();
+  const start = useMutation(trpc.auth.startAddPasskey.mutationOptions());
+  const complete = useMutation(trpc.auth.completeAddPasskey.mutationOptions());
+  const rename = useMutation(trpc.auth.renamePasskey.mutationOptions());
+  const remove = useMutation(trpc.auth.removePasskey.mutationOptions());
 
   async function run(action: () => Promise<unknown>) {
     if (pendingRef.current) {

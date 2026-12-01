@@ -1,10 +1,11 @@
-import { trpc } from "@/client/trpc";
+import { useTRPC } from "@/client/trpc";
 import { mutators } from "@/data/rizzleMutators";
 import { currentSchema } from "@/data/rizzleSchema";
 import type { AppRouter } from "@/server/routers/_app";
 import { cookieSchema, r } from "@/util/rizzle";
 import { invariant } from "@pinyinly/lib/invariant";
 import * as Sentry from "@sentry/core";
+import { useMutation } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
 import { useEffect, useMemo } from "react";
 import type { HTTPRequestInfo, PullResponseV1 } from "replicache";
@@ -19,8 +20,13 @@ function RizzleProvider({
   "use memo";
   // Pull out stable references to the mutate functions to avoid reinstanciating
   // replicache each time the mutation state changes (e.g. pending -> success).
-  const { mutateAsync: pushMutate } = trpc.replicache.push.useMutation();
-  const { mutateAsync: pullMutate } = trpc.replicache.pull.useMutation();
+  const trpc = useTRPC();
+  const { mutateAsync: pushMutate } = useMutation(
+    trpc.replicache.push.mutationOptions(),
+  );
+  const { mutateAsync: pullMutate } = useMutation(
+    trpc.replicache.pull.mutationOptions(),
+  );
 
   const isAuthenticated = serverSessionId != null;
   const rizzle = useMemo(() => {
