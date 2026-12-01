@@ -381,9 +381,7 @@ export const QuizDeck = ({
   return (
     <View className={className}>
       {title == null ? null : (
-        <View
-          className="mb-3 w-full max-w-screen-sm flex-row items-center self-center px-4"
-        >
+        <View className="mb-3 w-full max-w-screen-sm flex-row items-center self-center px-4">
           <View className="w-20 shrink flex-row items-center justify-start">
             <RectButton href={backHref} variant="bare" iconStart="chevron-left">
               Back

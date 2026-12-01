@@ -63,11 +63,13 @@ export function MobileSearchControl({
       {isOpen ? (
         <PageSheetModal onDismiss={closeSearch} suspenseFallback={null}>
           {({ dismiss }) => (
-            <View className="
-              flex-1 bg-bg px-4 pt-4
+            <View
+              className="
+                flex-1 bg-bg px-4 pt-4
 
-              sm:min-h-100
-            ">
+                sm:min-h-100
+              "
+            >
               <View className="flex-row items-center gap-2 pb-2">
                 <CloseButton
                   accessibilityLabel="Close search"
