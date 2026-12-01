@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { TextInputInstance } from "react-native";
+import { CloseButton } from "./CloseButton";
 import { Icon } from "./Icon";
 import { PageSheetModal } from "./PageSheetModal";
 import { QuickSearchResults } from "./QuickSearchResults";
-import { RectButton } from "./RectButton";
 import { TextInputSingle } from "./TextInputSingle";
 import { View } from "./View";
 
@@ -63,8 +63,18 @@ export function MobileSearchControl({
       {isOpen ? (
         <PageSheetModal onDismiss={closeSearch} suspenseFallback={null}>
           {({ dismiss }) => (
-            <View className="size-full bg-bg px-4 pt-4">
+            <View
+              className="
+                flex-1 bg-bg px-4 pt-4
+
+                sm:min-h-100
+              "
+            >
               <View className="flex-row items-center gap-2 pb-2">
+                <CloseButton
+                  accessibilityLabel="Close search"
+                  onPress={dismiss}
+                />
                 <View className="relative flex-1">
                   <Icon
                     icon="search"
@@ -82,16 +92,8 @@ export function MobileSearchControl({
                     className="pl-10"
                   />
                 </View>
-                <RectButton
-                  variant="bare"
-                  iconStart="close"
-                  iconSize={32}
-                  accessibilityLabel="Close search"
-                  onPress={dismiss}
-                  className="size-8 p-0"
-                />
               </View>
-              <View className="flex-1">
+              <View className="min-h-0 flex-1">
                 <QuickSearchResults
                   query={query}
                   onChangeQuery={setQuery}

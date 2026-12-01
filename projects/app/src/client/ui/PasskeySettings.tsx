@@ -8,6 +8,7 @@ import { useRef, useState } from "react";
 import { ScrollView } from "react-native";
 import { formatRelativeTime } from "@/util/date";
 import { useDb } from "./hooks/useDb";
+import { CloseButton } from "./CloseButton";
 import { DropdownMenu2 } from "./DropdownMenu2";
 import { PageSheetModal } from "./PageSheetModal";
 import { RectButton } from "./RectButton";
@@ -96,21 +97,24 @@ export function PasskeySettings() {
                 sm:p-6
               "
             >
-              <View className="flex-row items-start justify-between gap-4">
-                <View className="flex-1 gap-2">
-                  <Text className="pyly-body-title">Manage passkeys</Text>
-                  <Text className="text-muted-fg">
-                    Use your device&apos;s built-in security, such as a
-                    fingerprint, face recognition, or screen lock, to sign in.
-                  </Text>
+              <View className="gap-2">
+                <View className="flex-row items-center">
+                  <View className="w-10 shrink flex-row items-center justify-start">
+                    <CloseButton
+                      accessibilityLabel="Close passkey settings"
+                      disabled={pending}
+                      onPress={dismiss}
+                    />
+                  </View>
+                  <View className="flex-1 items-center">
+                    <Text className="pyly-body-title">Manage passkeys</Text>
+                  </View>
+                  <View className="w-10 shrink" />
                 </View>
-                <RectButton
-                  variant="bare"
-                  iconStart="close"
-                  accessibilityLabel="Close passkey settings"
-                  disabled={pending}
-                  onPress={dismiss}
-                />
+                <Text className="text-muted-fg">
+                  Use your device&apos;s built-in security, such as a
+                  fingerprint, face recognition, or screen lock, to sign in.
+                </Text>
               </View>
               <ScrollView className="min-h-0 flex-1">
                 <View className="gap-2">

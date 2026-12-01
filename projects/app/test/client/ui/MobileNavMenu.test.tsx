@@ -1,9 +1,13 @@
 // @vitest-environment happy-dom
 
-import { MobileNavMenu } from "#client/ui/MobileNavMenu.tsx";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { MobileNavMenu, NavMenuTrigger } from "#client/ui/MobileNavMenu.tsx";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { PropsWithChildren, ReactNode } from "react";
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  viewportWidth: 390,
+}));
 
 vi.mock(`#client/ui/Icon.tsx`, () => ({
   Icon: () => null,
@@ -27,11 +31,12 @@ vi.mock(`#client/ui/navItems.tsx`, () => ({
 }));
 
 vi.mock(`#client/ui/hooks/useVisualViewportSize.ts`, () => ({
-  useVisualViewportSize: () => ({ width: 390, height: 844 }),
+  useVisualViewportSize: () => ({ width: mocks.viewportWidth, height: 844 }),
 }));
 
 vi.mock(`expo-router`, () => ({
   usePathname: () => `/learn`,
+  useIsFocused: () => true,
   Link: ({ children }: PropsWithChildren) => <>{children}</>,
 }));
 
@@ -53,7 +58,45 @@ vi.mock(`#client/ui/QuickSearchResults.tsx`, () => ({
   ),
 }));
 
+beforeEach(() => {
+  mocks.viewportWidth = 390;
+});
+
+afterEach(() => {
+  cleanup();
+});
+
 describe(`MobileNavMenu`, () => {
+  test(`renders close menu on the top-left, title centered, and search on the top-right`, () => {
+    render(<MobileNavMenu isOpen onClose={vi.fn()} />);
+
+    const closeButton = screen.getByLabelText(`Close menu`);
+    const title = screen.getByText(`Menu`);
+    const openSearch = screen.getByLabelText(`Open search`);
+
+    expect(
+      closeButton.compareDocumentPosition(title) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      title.compareDocumentPosition(openSearch) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  test(`stays open on desktop unless closeOnDesktop is enabled`, () => {
+    mocks.viewportWidth = 1024;
+    const onCloseDefault = vi.fn();
+    render(<MobileNavMenu isOpen onClose={onCloseDefault} />);
+    expect(onCloseDefault).not.toHaveBeenCalled();
+
+    cleanup();
+
+    const onCloseDesktop = vi.fn();
+    render(<MobileNavMenu isOpen closeOnDesktop onClose={onCloseDesktop} />);
+    expect(onCloseDesktop).toHaveBeenCalledTimes(1);
+  });
+
   test(`opens search in a PageSheetModal and keeps menu open on close search`, () => {
     const onClose = vi.fn();
     render(<MobileNavMenu isOpen onClose={onClose} />);
@@ -91,5 +134,15 @@ describe(`MobileNavMenu`, () => {
     fireEvent.click(screen.getByLabelText(`Close menu`));
 
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe(`NavMenuTrigger`, () => {
+  test(`opens the navigation menu modal when pressed`, () => {
+    render(<NavMenuTrigger />);
+
+    expect(screen.queryByRole(`dialog`)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(`Open menu`));
+    expect(screen.getByRole(`dialog`)).toBeInTheDocument();
   });
 });
