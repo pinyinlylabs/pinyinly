@@ -91,7 +91,7 @@ test(`the lozenge opens proficiency details without selecting the meaning`, asyn
   expect(onSelect).toHaveBeenCalledOnce();
 });
 
-test(`keyboard users can open and dismiss the combined menu without selecting the meaning`, async () => {
+test(`keyboard users can open and dismiss the combined popover without selecting the meaning`, async () => {
   const onSelect = vi.fn();
   await render(<Meaning onSelect={onSelect} />);
   const trigger = page.getByRole(`button`, {
@@ -100,7 +100,7 @@ test(`keyboard users can open and dismiss the combined menu without selecting th
   await expect.element(trigger).toBeVisible();
   trigger.element().focus();
   await userEvent.keyboard(`{Enter}`);
-  await expect.element(page.getByRole(`menu`)).toBeVisible();
+  await expect.element(page.getByRole(`dialog`)).toBeVisible();
   await userEvent.keyboard(`{Escape}`);
   await expect.element(trigger).toHaveFocus();
   expect(onSelect).not.toHaveBeenCalled();
@@ -126,7 +126,7 @@ test(`bookmarked rank-zero words are Queued while unbookmarked words are Not Sta
     .toBeVisible();
 });
 
-test(`proficiency details stay scrollable inside a narrow viewport`, async () => {
+test(`proficiency details open as a centered scrollable modal inside a narrow viewport`, async () => {
   const { innerWidth, innerHeight } = window;
   await page.viewport(320, 480);
   try {
@@ -136,16 +136,17 @@ test(`proficiency details stay scrollable inside a narrow viewport`, async () =>
         name: `Novice. Bookmark and proficiency details`,
       })
       .click();
-    const menu = page.getByRole(`menu`);
-    await expect.element(menu).toBeVisible();
+    const dialog = page.getByRole(`dialog`);
+    await expect.element(dialog).toBeVisible();
+    expect(dialog.element().getAttribute(`aria-modal`)).toBe(`true`);
     await expect
       .poll(() => {
-        const rect = menu.element().getBoundingClientRect();
+        const rect = dialog.element().getBoundingClientRect();
         return (
-          rect.left >= 0 &&
-          rect.right <= 320 &&
-          rect.top >= 0 &&
-          rect.bottom <= 480
+          rect.left >= 16 &&
+          rect.right <= 304 &&
+          rect.top >= 16 &&
+          rect.bottom <= 464
         );
       })
       .toBe(true);
@@ -155,11 +156,14 @@ test(`proficiency details stay scrollable inside a narrow viewport`, async () =>
     await expect
       .poll(() => {
         const rect = lastSkill.element().getBoundingClientRect();
-        const menuRect = menu.element().getBoundingClientRect();
-        return rect.top >= menuRect.top && rect.bottom <= menuRect.bottom;
+        const dialogRect = dialog.element().getBoundingClientRect();
+        return rect.top >= dialogRect.top && rect.bottom <= dialogRect.bottom;
       })
       .toBe(true);
-    await userEvent.keyboard(`{Escape}`);
+    await page
+      .getByTestId(`popover-backdrop`)
+      .click({ position: { x: 8, y: 8 } });
+    await expect.element(dialog).not.toBeInTheDocument();
   } finally {
     await page.viewport(innerWidth, innerHeight);
   }
