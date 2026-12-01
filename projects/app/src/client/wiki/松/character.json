@@ -22,11 +22,8 @@
       "M 703 285 L 801 156 L 814 125 L 816 84"
     ]
   },
-  "decompositions": {
-    "⿰木公": ["0-3", "4-7"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰木公"
-  },
-  "strokeTypes": "h,s,p,d,p,n,pz,d"
+  "strokeTypes": "h,s,p,d,p,n,pz,d",
+  "decompositions": { "⿰木公": ["0-3", "4-7"] },
+  "mnemonic": { "decomposition": "⿰木公" },
+  "decompositionStrokeVariance": { "⿰木公": ["3", null] }
 }

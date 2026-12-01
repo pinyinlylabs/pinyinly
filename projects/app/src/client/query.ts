@@ -230,6 +230,7 @@ export const wikiPayloadQuery = Platform.select({
 
 const characterDecompositionDataSchema = characterJsonSchema.pick({
   decompositions: true,
+  decompositionStrokeVariance: true,
   mnemonic: true,
 });
 

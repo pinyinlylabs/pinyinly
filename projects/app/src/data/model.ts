@@ -927,6 +927,11 @@ true satisfies IsEqual<
   z.infer<typeof strokeSpecStringSchema>
 >;
 
+const nonEmptyStrokeSpecStringSchema = strokeSpecStringSchema.refine(
+  (value) => value.trim().length > 0,
+  `Stroke spec must not be empty`,
+);
+
 /**
  * A Hanzi IDS string.
  */
@@ -942,6 +947,15 @@ export const hanziIdsSchema = z
   )
   .brand<`HanziIds`, `inout`>();
 true satisfies IsEqual<HanziIds, z.infer<typeof hanziIdsSchema>>;
+
+export const decompositionStrokeVarianceSchema = z.record(
+  hanziIdsSchema.describe(`IDS decomposition key from decompositions`),
+  z
+    .array(nonEmptyStrokeSpecStringSchema.nullable())
+    .describe(
+      `parent-space strokeSpec of altered strokes for each leaf hanzi in DFS order (null if unchanged)`,
+    ),
+);
 
 export const idsOperatorSchema = z.enum({
   LeftToRight: `⿰`,
@@ -1260,6 +1274,7 @@ export interface CharacterDecompositionRow {
   hanzi: HanziCharacter;
   ids: HanziIds;
   strokeSpecs: readonly StrokeSpecString[];
+  variantStrokeSpecs?: readonly (StrokeSpecString | null)[];
 }
 
 export interface CharacterComponentUsageRow {
@@ -1288,6 +1303,7 @@ export interface MnemonicHanziComponent {
    */
   hanzi: HanziCharacter | null;
   strokeSpec?: StrokeSpecString | null;
+  variantStrokeSpec?: StrokeSpecString | null;
   label?: string | null;
   color?: HanziStrokeColor | null;
 }
@@ -1445,6 +1461,13 @@ export const characterJsonSchema = z.strictObject({
     )
     .optional(),
   /**
+   * Positional parent-space stroke specs per IDS decomposition, in DFS leaf
+   * order, identifying strokes that differ from the standalone component's
+   * strokes (e.g. `["3", null]` for `⿰屯页` in `顿`). Use `null` for leaves
+   * whose strokes match the standalone component.
+   */
+  decompositionStrokeVariance: decompositionStrokeVarianceSchema.optional(),
+  /**
    * The meaning mnemonic for the character. This doesn't necessarily correspond
    * to the etymological components, and their meanings can differ too. It's
    * intended for beginner learners and optimised for mnemonic usefulness.
@@ -1516,6 +1539,7 @@ export const charactersJsonSchema = z.array(
         )
         .describe(`all IDS decompositions`)
         .optional(),
+      decompositionStrokeVariance: decompositionStrokeVarianceSchema.optional(),
       componentFormOf: hanziCharacterSchema
         .describe(
           `the primary form of this hanzi (only relevant for component-form hanzi)`,

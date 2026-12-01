@@ -28,11 +28,8 @@
       "M 542 59 L 565 74 L 672 88 L 707 85"
     ]
   },
-  "decompositions": {
-    "⿰土者": ["0-2", "3-10"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰土者"
-  },
-  "strokeTypes": "h,s,t,h,s,h,p,s,hz,h,h"
+  "strokeTypes": "h,s,t,h,s,h,p,s,hz,h,h",
+  "decompositions": { "⿰土者": ["0-2", "3-10"] },
+  "mnemonic": { "decomposition": "⿰土者" },
+  "decompositionStrokeVariance": { "⿰土者": ["2", null] }
 }

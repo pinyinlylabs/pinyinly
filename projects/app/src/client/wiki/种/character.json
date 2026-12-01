@@ -24,11 +24,8 @@
       "M 612 792 L 637 786 L 673 752 L 665 556 L 663 -30"
     ]
   },
-  "decompositions": {
-    "⿰禾中": ["0-4", "5-8"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰禾中"
-  },
-  "strokeTypes": "p,h,s,p,d,s,hz,h,s"
+  "strokeTypes": "p,h,s,p,d,s,hz,h,s",
+  "decompositions": { "⿰禾中": ["0-4", "5-8"] },
+  "mnemonic": { "decomposition": "⿰禾中" },
+  "decompositionStrokeVariance": { "⿰禾中": ["4", null] }
 }

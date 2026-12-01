@@ -18,11 +18,8 @@
       "M 429 577 L 451 555 L 458 535 L 451 313 L 463 217 L 490 155 L 548 110 L 634 81 L 693 74 L 797 81 L 880 108 L 929 151 L 936 332"
     ]
   },
-  "decompositions": {
-    "⿰土也": ["0-2", "3-5"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰土也"
-  },
-  "strokeTypes": "h,s,t,hzg,s,swg"
+  "strokeTypes": "h,s,t,hzg,s,swg",
+  "decompositions": { "⿰土也": ["0-2", "3-5"] },
+  "mnemonic": { "decomposition": "⿰土也" },
+  "decompositionStrokeVariance": { "⿰土也": ["2", null] }
 }

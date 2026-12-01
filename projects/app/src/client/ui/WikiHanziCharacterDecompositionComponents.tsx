@@ -2,6 +2,7 @@ import type { HanziCharacter, HanziText } from "@/data/model";
 import { inArray, useLiveQuery } from "@tanstack/react-db";
 import { useState } from "react";
 import { View } from "@/client/ui/View";
+import { Text } from "@/client/ui/Text";
 import { HanziStrokesAnimatedTile } from "./HanziStrokesAnimatedTile";
 import { WikiTitledBox } from "./WikiTitledBox";
 import { useDb } from "./hooks/useDb";
@@ -79,6 +80,10 @@ export function WikiHanziCharacterDecompositionComponents({
     return bStrokeCount - aStrokeCount;
   });
 
+  const hasVariantComponents = sortedDecompositionComponents.some(
+    (item) => item.variantStrokeSpec != null,
+  );
+
   const resolvedGridWidth = Math.max(decompositionGridWidth, 1);
   const gridColumnCount = Math.max(
     1,
@@ -121,12 +126,21 @@ export function WikiHanziCharacterDecompositionComponents({
                 fillWidth
                 hanzi={hanzi}
                 componentStrokeSpec={treeItem.strokeSpec}
+                componentVariantStrokeSpec={treeItem.variantStrokeSpec ?? null}
                 label={primaryGlossByHanzi.get(treeItem.hanzi) ?? null}
                 labelNumberOfLines={1}
               />
             </View>
           ))}
         </View>
+        {hasVariantComponents ? (
+          <View className="flex-row items-center gap-1.5 pt-2">
+            <View className="size-2 rounded-full bg-amber" />
+            <Text className="pyly-body-caption text-muted-fg">
+              Highlighted strokes differ from the standalone component.
+            </Text>
+          </View>
+        ) : null}
       </View>
     </WikiTitledBox>
   );

@@ -26,8 +26,7 @@
       "M 670 839 L 697 832 L 734 798 L 727 523 L 731 -62"
     ]
   },
-  "decompositions": {
-    "⿰米斗": ["0-5", "6-9"]
-  },
-  "strokeTypes": "d,p,h,s,p,d,d,d,h,s"
+  "strokeTypes": "d,p,h,s,p,d,d,d,h,s",
+  "decompositions": { "⿰米斗": ["0-5", "6-9"] },
+  "decompositionStrokeVariance": { "⿰米斗": ["5", null] }
 }

@@ -325,3 +325,46 @@ test.each([
       .not.toBeInTheDocument();
   },
 );
+
+test(`highlights variant component strokes in amber statically and when animated`, async () => {
+  useQueryMock.mockReturnValue({
+    data: { strokes: subsetStrokes, medians: subsetMedians },
+  });
+  const componentStrokeSpec = strokeSpecStringSchema.parse(`0,2`);
+  const componentVariantStrokeSpec = strokeSpecStringSchema.parse(`2`);
+  await render(
+    <div>
+      <HanziStrokesAnimatedTile
+        hanzi={hanzi}
+        componentHanzi={hanzi}
+        componentStrokeSpec={componentStrokeSpec}
+        componentVariantStrokeSpec={componentVariantStrokeSpec}
+        label="Wood"
+      />
+    </div>,
+  );
+
+  const graphic = page.getByRole(`img`, { name: `${hanzi} stroke order` });
+  await expect.element(graphic).toBeInTheDocument();
+
+  const idlePaths = [...graphic.element().querySelectorAll(`g > path`)];
+  const fgPaths = idlePaths.slice(-2);
+  expect(getComputedStyle(fgPaths[0]!).fill).not.toBe(
+    getComputedStyle(fgPaths[1]!).fill,
+  );
+
+  await page
+    .getByRole(`button`, { name: `Animate stroke order for ${hanzi}` })
+    .click();
+
+  const animatedSvg = page
+    .getByRole(`img`, { name: `${hanzi} stroke order` })
+    .element();
+  const animatedPaths = [
+    ...animatedSvg.querySelectorAll<SVGPathElement>(`path[mask]`),
+  ];
+  expect(animatedPaths.map((path) => path.getAttribute(`stroke`))).toEqual([
+    `var(--color-fg-loud)`,
+    `var(--color-amber)`,
+  ]);
+});

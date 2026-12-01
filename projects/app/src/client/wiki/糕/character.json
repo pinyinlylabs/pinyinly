@@ -38,8 +38,7 @@
       "M 798 212 L 897 108 L 919 49"
     ]
   },
-  "decompositions": {
-    "⿰米羔": ["0-5", "6-15"]
-  },
-  "strokeTypes": "d,p,h,s,p,d,d,p,h,h,s,h,d,d,d,d"
+  "strokeTypes": "d,p,h,s,p,d,d,p,h,h,s,h,d,d,d,d",
+  "decompositions": { "⿰米羔": ["0-5", "6-15"] },
+  "decompositionStrokeVariance": { "⿰米羔": ["5", null] }
 }

@@ -26,11 +26,8 @@
       "M 682 347 L 699 333 L 711 311 L 708 53 L 721 -22"
     ]
   },
-  "decompositions": {
-    "⿰木乔": ["0-3", "4-9"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰木乔"
-  },
-  "strokeTypes": "h,s,p,d,p,h,p,n,p,s"
+  "strokeTypes": "h,s,p,d,p,h,p,n,p,s",
+  "decompositions": { "⿰木乔": ["0-3", "4-9"] },
+  "mnemonic": { "decomposition": "⿰木乔" },
+  "decompositionStrokeVariance": { "⿰木乔": ["3", null] }
 }

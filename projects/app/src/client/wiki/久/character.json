@@ -12,11 +12,8 @@
       "M 539 322 L 550 292 L 663 155 L 759 64 L 793 40 L 945 17"
     ]
   },
-  "decompositions": {
-    "⿻勹①": ["0,1", "2"]
-  },
-  "mnemonic": {
-    "decomposition": "⿻勹①"
-  },
-  "strokeTypes": "p,hp,n"
+  "strokeTypes": "p,hp,n",
+  "decompositions": { "⿻勹①": ["0,1", "2"] },
+  "mnemonic": { "decomposition": "⿻勹①" },
+  "decompositionStrokeVariance": { "⿻勹①": ["1", null] }
 }

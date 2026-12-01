@@ -34,11 +34,8 @@
       "M 563 157 L 575 167 L 650 180 L 695 175"
     ]
   },
-  "decompositions": {
-    "⿰米青": ["0-5", "6-13"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰米青"
-  },
-  "strokeTypes": "d,p,h,s,p,d,h,h,s,h,s,hzg,h,h"
+  "strokeTypes": "d,p,h,s,p,d,h,h,s,h,s,hzg,h,h",
+  "decompositions": { "⿰米青": ["0-5", "6-13"] },
+  "mnemonic": { "decomposition": "⿰米青" },
+  "decompositionStrokeVariance": { "⿰米青": ["5", null] }
 }

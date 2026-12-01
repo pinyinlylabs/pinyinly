@@ -8,6 +8,10 @@ import {
   flattenStrokeSpecRanges,
   formatAtom,
   strokeSpecFilter,
+  strokeSpecVariantMask,
+  isStrokeSpecSubset,
+  intersectStrokeSpecs,
+  unionStrokeSpecs,
 } from "#util/strokeSpec.ts";
 import { describe, expect, test } from "vitest";
 
@@ -248,4 +252,109 @@ describe(`strokeSpecFilter`, () => {
       }
     },
   );
+});
+
+describe(`strokeSpecVariantMask`, () => {
+  test(`returns undefined when variantStrokeSpec is nullish or empty`, () => {
+    expect(
+      strokeSpecVariantMask(`0-3` as StrokeSpecString, null),
+    ).toBeUndefined();
+    expect(
+      strokeSpecVariantMask(`0-3` as StrokeSpecString, undefined),
+    ).toBeUndefined();
+    expect(
+      strokeSpecVariantMask(`0-3` as StrokeSpecString, `` as StrokeSpecString),
+    ).toBeUndefined();
+  });
+
+  test(`marks variant strokes in strokeSpecFilter path order`, () => {
+    expect(
+      strokeSpecVariantMask(`0-3` as StrokeSpecString, `3` as StrokeSpecString),
+    ).toEqual([false, false, false, true]);
+
+    expect(
+      strokeSpecVariantMask(
+        `0,1+2[0:3],4[:2]` as StrokeSpecString,
+        `1,2[0:3]` as StrokeSpecString,
+      ),
+    ).toEqual([false, true, true, false]);
+
+    expect(
+      strokeSpecVariantMask(
+        `0,1+2[0:3],4[:2]` as StrokeSpecString,
+        `4[:2]` as StrokeSpecString,
+      ),
+    ).toEqual([false, false, false, true]);
+
+    expect(
+      strokeSpecVariantMask(
+        `0,1+2[0:3]` as StrokeSpecString,
+        `2` as StrokeSpecString,
+      ),
+    ).toEqual([false, false, true]);
+  });
+});
+
+describe(`isStrokeSpecSubset`, () => {
+  test(`validates subsets across ranges, lists, and slices`, () => {
+    expect(
+      isStrokeSpecSubset(`3` as StrokeSpecString, `0-3` as StrokeSpecString),
+    ).toBe(true);
+    expect(
+      isStrokeSpecSubset(`0,2` as StrokeSpecString, `0-3` as StrokeSpecString),
+    ).toBe(true);
+    expect(
+      isStrokeSpecSubset(
+        `1+2[0:3]` as StrokeSpecString,
+        `0,1+2[0:3],4` as StrokeSpecString,
+      ),
+    ).toBe(true);
+    expect(
+      isStrokeSpecSubset(`4` as StrokeSpecString, `0-3` as StrokeSpecString),
+    ).toBe(false);
+    expect(
+      isStrokeSpecSubset(`` as StrokeSpecString, `0-3` as StrokeSpecString),
+    ).toBe(false);
+  });
+});
+
+describe(`intersectStrokeSpecs`, () => {
+  test(`intersects filter items in base order and normalizes`, () => {
+    expect(
+      intersectStrokeSpecs(
+        `0-4` as StrokeSpecString,
+        `4,2,1,0` as StrokeSpecString,
+      ),
+    ).toBe(`0-2,4`);
+    expect(
+      intersectStrokeSpecs(
+        `3,1,0` as StrokeSpecString,
+        `0-2` as StrokeSpecString,
+      ),
+    ).toBe(`1,0`);
+    expect(
+      intersectStrokeSpecs(`0-2` as StrokeSpecString, `5` as StrokeSpecString),
+    ).toBeNull();
+    expect(intersectStrokeSpecs(`0-2` as StrokeSpecString, null)).toBeNull();
+  });
+});
+
+describe(`unionStrokeSpecs`, () => {
+  test(`unions specs within base order and deduplicates`, () => {
+    expect(
+      unionStrokeSpecs(
+        `0-4` as StrokeSpecString,
+        `0,2` as StrokeSpecString,
+        `1,2` as StrokeSpecString,
+      ),
+    ).toBe(`0-2`);
+    expect(
+      unionStrokeSpecs(
+        `0-4` as StrokeSpecString,
+        null,
+        `3` as StrokeSpecString,
+      ),
+    ).toBe(`3`);
+    expect(unionStrokeSpecs(`0-4` as StrokeSpecString, null, null)).toBeNull();
+  });
 });

@@ -26,11 +26,8 @@
       "M 630 435 L 659 413 L 674 392 L 676 87 L 670 46 L 647 5 L 599 17 L 513 58"
     ]
   },
-  "decompositions": {
-    "⿱可可": ["0-4", "5-9"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱可可"
-  },
-  "strokeTypes": "h,s,hz,h,s,h,s,hz,h,sg"
+  "strokeTypes": "h,s,hz,h,s,h,s,hz,h,sg",
+  "decompositions": { "⿱可可": ["0-4", "5-9"] },
+  "mnemonic": { "decomposition": "⿱可可" },
+  "decompositionStrokeVariance": { "⿱可可": ["4", null] }
 }

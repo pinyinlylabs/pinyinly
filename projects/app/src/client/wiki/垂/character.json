@@ -22,11 +22,8 @@
       "M 270 37 L 321 28 L 657 68 L 705 61 L 739 49"
     ]
   },
-  "decompositions": {
-    "⿻⿱②士卄": ["0,1", "2,6,7", "3-5"]
-  },
-  "mnemonic": {
-    "decomposition": "⿻⿱②士卄"
-  },
-  "strokeTypes": "p,h,s,h,s,s,h,h"
+  "strokeTypes": "p,h,s,h,s,s,h,h",
+  "decompositions": { "⿻⿱②士卄": ["0,1", "2,6,7", "3-5"] },
+  "mnemonic": { "decomposition": "⿻⿱②士卄" },
+  "decompositionStrokeVariance": { "⿻⿱②士卄": [null, "2,6", null] }
 }

@@ -14,11 +14,8 @@
       "M 605 498 L 638 467 L 610 361 L 568 269 L 527 207 L 452 124 L 375 59 L 330 33"
     ]
   },
-  "decompositions": {
-    "⿰七刀": ["0,1", "2,3"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰七刀"
-  },
-  "strokeTypes": "h,st,hzg,p"
+  "strokeTypes": "h,st,hzg,p",
+  "decompositions": { "⿰七刀": ["0,1", "2,3"] },
+  "mnemonic": { "decomposition": "⿰七刀" },
+  "decompositionStrokeVariance": { "⿰七刀": ["1", null] }
 }

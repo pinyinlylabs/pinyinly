@@ -24,8 +24,7 @@
       "M 268 264 L 312 242 L 308 127 L 296 30 L 338 26 L 517 54 L 720 64 L 755 61 L 819 41"
     ]
   },
-  "decompositions": {
-    "⿱甘匹": ["0-4", "5-8"]
-  },
-  "strokeTypes": "h,s,s,h,h,h,p,d,sz"
+  "strokeTypes": "h,s,s,h,h,h,p,d,sz",
+  "decompositions": { "⿱甘匹": ["0-4", "5-8"] },
+  "decompositionStrokeVariance": { "⿱甘匹": [null, "7"] }
 }

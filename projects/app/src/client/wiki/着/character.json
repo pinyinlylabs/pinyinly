@@ -28,11 +28,8 @@
       "M 416 21 L 429 35 L 510 46 L 593 48"
     ]
   },
-  "decompositions": {
-    "⿸羊目": ["0-5", "6-10"]
-  },
-  "mnemonic": {
-    "decomposition": "⿸羊目"
-  },
-  "strokeTypes": "d,p,h,h,h,p,s,hz,h,h,h"
+  "strokeTypes": "d,p,h,h,h,p,s,hz,h,h,h",
+  "decompositions": { "⿸羊目": ["0-5", "6-10"] },
+  "mnemonic": { "decomposition": "⿸羊目" },
+  "decompositionStrokeVariance": { "⿸羊目": ["5", null] }
 }

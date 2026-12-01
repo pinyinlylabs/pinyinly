@@ -30,8 +30,7 @@
       "M 333 6 L 350 21 L 663 52"
     ]
   },
-  "decompositions": {
-    "⿱穴囱": ["0-4", "5-11"]
-  },
-  "strokeTypes": "d,d,hg,p,d,p,s,hz,p,hp,d,h"
+  "strokeTypes": "d,d,hg,p,d,p,s,hz,p,hp,d,h",
+  "decompositions": { "⿱穴囱": ["0-4", "5-11"] },
+  "decompositionStrokeVariance": { "⿱穴囱": ["4", null] }
 }

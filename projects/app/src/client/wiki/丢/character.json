@@ -18,8 +18,7 @@
       "M 631 224 L 746 102 L 763 73 L 775 23"
     ]
   },
-  "decompositions": {
-    "⿱王厶": ["0-3", "4,5"]
-  },
-  "strokeTypes": "p,h,s,h,pz,d"
+  "strokeTypes": "p,h,s,h,pz,d",
+  "decompositions": { "⿱王厶": ["0-3", "4,5"] },
+  "decompositionStrokeVariance": { "⿱王厶": ["0", null] }
 }

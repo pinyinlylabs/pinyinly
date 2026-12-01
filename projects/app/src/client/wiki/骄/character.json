@@ -24,8 +24,7 @@
       "M 691 374 L 720 340 L 719 38 L 733 -38"
     ]
   },
-  "decompositions": {
-    "⿰马乔": ["0-2", "3-8"]
-  },
-  "strokeTypes": "hz,szzg,t,p,h,p,n,p,s"
+  "strokeTypes": "hz,szzg,t,p,h,p,n,p,s",
+  "decompositions": { "⿰马乔": ["0-2", "3-8"] },
+  "decompositionStrokeVariance": { "⿰马乔": ["2", null] }
 }

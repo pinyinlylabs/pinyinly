@@ -34,11 +34,8 @@
       "M 528 232 L 560 204 L 551 -11"
     ]
   },
-  "decompositions": {
-    "⿱雨而": ["0-7", "8-13"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱雨而"
-  },
-  "strokeTypes": "h,d,hg,s,d,d,d,d,h,p,s,hzg,s,s"
+  "strokeTypes": "h,d,hg,s,d,d,d,d,h,p,s,hzg,s,s",
+  "decompositions": { "⿱雨而": ["0-7", "8-13"] },
+  "mnemonic": { "decomposition": "⿱雨而" },
+  "decompositionStrokeVariance": { "⿱雨而": ["1,2", null] }
 }

@@ -42,11 +42,8 @@
       "M 718 248 L 760 255 L 841 336 L 844 347"
     ]
   },
-  "decompositions": {
-    "⿰番羽": ["0-11", "12-17"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰番羽"
-  },
-  "strokeTypes": "p,d,p,h,s,p,d,s,hz,h,s,h,hzg,d,t,hzg,d,t"
+  "strokeTypes": "p,d,p,h,s,p,d,s,hz,h,s,h,hzg,d,t,hzg,d,t",
+  "decompositions": { "⿰番羽": ["0-11", "12-17"] },
+  "mnemonic": { "decomposition": "⿰番羽" },
+  "decompositionStrokeVariance": { "⿰番羽": ["6", null] }
 }

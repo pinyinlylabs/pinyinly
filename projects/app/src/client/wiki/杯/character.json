@@ -22,11 +22,8 @@
       "M 744 345 L 888 249 L 910 223 L 925 189"
     ]
   },
-  "decompositions": {
-    "⿰木不": ["0-3", "4-7"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰木不"
-  },
-  "strokeTypes": "h,s,p,d,h,p,s,d"
+  "strokeTypes": "h,s,p,d,h,p,s,d",
+  "decompositions": { "⿰木不": ["0-3", "4-7"] },
+  "mnemonic": { "decomposition": "⿰木不" },
+  "decompositionStrokeVariance": { "⿰木不": ["3", null] }
 }

@@ -79,9 +79,11 @@ export function WikiHanziCharacterMeaning({
             parseIds(mnemonicDecomposition.ids) as IdsNode<HanziCharacterType>,
           ),
           mnemonicDecomposition.strokeSpecs,
-        ).map(([hanzi, strokeSpec]): MnemonicHanziComponent => ({
+        ).map(([hanzi, strokeSpec], index): MnemonicHanziComponent => ({
           hanzi,
           strokeSpec,
+          variantStrokeSpec:
+            mnemonicDecomposition.variantStrokeSpecs?.[index] ?? null,
         }));
 
   const hanziList: HanziCharacterType[] = [];

@@ -18,8 +18,7 @@
       "M 503 407 L 698 184 L 758 136 L 789 115 L 816 107 L 974 80"
     ]
   },
-  "decompositions": {
-    "⿰土及": ["0-2", "3-5"]
-  },
-  "strokeTypes": "h,s,t,p,hzzp,n"
+  "strokeTypes": "h,s,t,p,hzzp,n",
+  "decompositions": { "⿰土及": ["0-2", "3-5"] },
+  "decompositionStrokeVariance": { "⿰土及": ["2", null] }
 }

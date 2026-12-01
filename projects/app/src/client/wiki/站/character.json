@@ -26,11 +26,8 @@
       "M 566 88 L 579 77 L 591 76 L 746 99 L 800 97 L 826 89"
     ]
   },
-  "decompositions": {
-    "⿰立占": ["0-4", "5-9"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰立占"
-  },
-  "strokeTypes": "d,h,d,p,t,s,h,s,hz,h"
+  "strokeTypes": "d,h,d,p,t,s,h,s,hz,h",
+  "decompositions": { "⿰立占": ["0-4", "5-9"] },
+  "mnemonic": { "decomposition": "⿰立占" },
+  "decompositionStrokeVariance": { "⿰立占": ["4", null] }
 }

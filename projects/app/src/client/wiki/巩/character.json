@@ -18,11 +18,8 @@
       "M 543 481 L 607 415 L 627 364"
     ]
   },
-  "decompositions": {
-    "⿰工凡": ["0-2", "3-5"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰工凡"
-  },
-  "strokeTypes": "h,s,t,p,hxg,d"
+  "strokeTypes": "h,s,t,p,hxg,d",
+  "decompositions": { "⿰工凡": ["0-2", "3-5"] },
+  "mnemonic": { "decomposition": "⿰工凡" },
+  "decompositionStrokeVariance": { "⿰工凡": ["2", "4"] }
 }

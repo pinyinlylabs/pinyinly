@@ -28,11 +28,8 @@
       "M 179 22 L 235 9 L 538 39 L 776 52 L 809 50 L 873 28"
     ]
   },
-  "decompositions": {
-    "⿱⿰亡月王": ["0-2", "3-6", "7-10"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱⿰亡月王"
-  },
-  "strokeTypes": "d,h,st,p,hzg,h,h,h,h,s,h"
+  "strokeTypes": "d,h,st,p,hzg,h,h,h,h,s,h",
+  "decompositions": { "⿱⿰亡月王": ["0-2", "3-6", "7-10"] },
+  "mnemonic": { "decomposition": "⿱⿰亡月王" },
+  "decompositionStrokeVariance": { "⿱⿰亡月王": ["2", null, null] }
 }

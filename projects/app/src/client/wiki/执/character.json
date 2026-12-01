@@ -18,11 +18,8 @@
       "M 442 351 L 568 249 L 590 220 L 599 195"
     ]
   },
-  "decompositions": {
-    "⿰扌丸": ["0-2", "3-5"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰扌丸"
-  },
-  "strokeTypes": "h,sg,t,p,hxg,d"
+  "strokeTypes": "h,sg,t,p,hxg,d",
+  "decompositions": { "⿰扌丸": ["0-2", "3-5"] },
+  "mnemonic": { "decomposition": "⿰扌丸" },
+  "decompositionStrokeVariance": { "⿰扌丸": [null, "4"] }
 }

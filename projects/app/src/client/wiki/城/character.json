@@ -24,11 +24,8 @@
       "M 690 729 L 767 689 L 790 660"
     ]
   },
-  "decompositions": {
-    "⿰土成": ["0-2", "3-8"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰土成"
-  },
-  "strokeTypes": "h,s,t,h,p,hzg,xg,p,d"
+  "strokeTypes": "h,s,t,h,p,hzg,xg,p,d",
+  "decompositions": { "⿰土成": ["0-2", "3-8"] },
+  "mnemonic": { "decomposition": "⿰土成" },
+  "decompositionStrokeVariance": { "⿰土成": ["2", null] }
 }

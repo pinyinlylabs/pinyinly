@@ -24,11 +24,8 @@
       "M 705 160 L 821 52 L 845 14 L 854 -22"
     ]
   },
-  "decompositions": {
-    "⿰工页": ["0-2", "3-8"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰工页"
-  },
-  "strokeTypes": "h,s,t,h,p,s,hz,p,d"
+  "strokeTypes": "h,s,t,h,p,s,hz,p,d",
+  "decompositions": { "⿰工页": ["0-2", "3-8"] },
+  "mnemonic": { "decomposition": "⿰工页" },
+  "decompositionStrokeVariance": { "⿰工页": ["2", null] }
 }

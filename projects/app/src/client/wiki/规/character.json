@@ -22,11 +22,8 @@
       "M 626 364 L 658 310 L 646 222 L 645 158 L 652 98 L 664 70 L 695 50 L 726 42 L 805 39 L 890 51 L 936 72 L 936 227"
     ]
   },
-  "decompositions": {
-    "⿰夫见": ["0-3", "4-7"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰夫见"
-  },
-  "strokeTypes": "h,h,p,d,s,hz,p,swg"
+  "strokeTypes": "h,h,p,d,s,hz,p,swg",
+  "decompositions": { "⿰夫见": ["0-3", "4-7"] },
+  "mnemonic": { "decomposition": "⿰夫见" },
+  "decompositionStrokeVariance": { "⿰夫见": ["3", null] }
 }

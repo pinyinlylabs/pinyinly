@@ -24,11 +24,8 @@
       "M 394 187 L 428 201 L 485 208 L 540 211 L 562 203"
     ]
   },
-  "decompositions": {
-    "⿱北月": ["0-4", "5-8"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱北月"
-  },
-  "strokeTypes": "s,h,t,p,swg,s,hzg,h,h"
+  "strokeTypes": "s,h,t,p,swg,s,hzg,h,h",
+  "decompositions": { "⿱北月": ["0-4", "5-8"] },
+  "mnemonic": { "decomposition": "⿱北月" },
+  "decompositionStrokeVariance": { "⿱北月": [null, "5"] }
 }

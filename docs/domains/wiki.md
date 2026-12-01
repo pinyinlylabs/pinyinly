@@ -69,6 +69,17 @@ stroke orders from
 `strokeTypes` is stored in `character.json` only and is not copied into
 `public/raw/svgs/[hanzi].json`.
 
+Single-character `character.json` files may also define an optional `decompositionStrokeVariance`
+object alongside `decompositions`. It maps each IDS decomposition key with variance to a positional
+array of parent-space `StrokeSpecString | null` entries in DFS leaf order, marking strokes that
+differ from the standalone component's strokes (for example,
+`"decompositionStrokeVariance": { "⿰屯页": ["3", null] }` in `顿`, where stroke `3` of `屯` changes
+from `swg` to `st`). Use `null` for component occurrences whose strokes match the standalone
+component. [`dictionary.test.ts`](../../projects/app/test/dictionary.test.ts)
+(`decompositionStrokeVariance is populated from strokeTypes`) populates and validates this field
+from `strokeTypes` and stroke-count differences while preserving valid manual annotations, and
+copies it into `characters.asset.json` for Wiki UI highlighting.
+
 ## Generated `public/raw` wiki data
 
 `projects/app/public/raw/wiki/` and `projects/app/public/raw/svgs/` are generated per-entry JSON

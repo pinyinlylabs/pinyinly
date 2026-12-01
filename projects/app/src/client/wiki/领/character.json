@@ -29,10 +29,7 @@
     ]
   },
   "strokeTypes": "p,d,d,hg,d,h,p,s,hz,p,d",
-  "decompositions": {
-    "⿰令页": ["0-4", "5-10"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰令页"
-  }
+  "decompositions": { "⿰令页": ["0-4", "5-10"] },
+  "mnemonic": { "decomposition": "⿰令页" },
+  "decompositionStrokeVariance": { "⿰令页": ["1", null] }
 }

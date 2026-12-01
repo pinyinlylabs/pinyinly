@@ -26,11 +26,8 @@
       "M 591 536 L 633 512 L 627 -60"
     ]
   },
-  "decompositions": {
-    "⿰木羊": ["0-3", "4-9"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰木羊"
-  },
-  "strokeTypes": "h,s,p,d,d,p,h,h,h,s"
+  "strokeTypes": "h,s,p,d,d,p,h,h,h,s",
+  "decompositions": { "⿰木羊": ["0-3", "4-9"] },
+  "mnemonic": { "decomposition": "⿰木羊" },
+  "decompositionStrokeVariance": { "⿰木羊": ["3", null] }
 }

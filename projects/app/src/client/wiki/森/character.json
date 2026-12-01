@@ -30,8 +30,7 @@
       "M 675 303 L 682 278 L 725 228 L 845 113 L 985 84"
     ]
   },
-  "decompositions": {
-    "⿱木⿰木木": ["0-3", "4-7", "8-11"]
-  },
-  "strokeTypes": "h,s,p,n,h,s,p,d,h,s,p,n"
+  "strokeTypes": "h,s,p,n,h,s,p,d,h,s,p,n",
+  "decompositions": { "⿱木⿰木木": ["0-3", "4-7", "8-11"] },
+  "decompositionStrokeVariance": { "⿱木⿰木木": [null, "7", null] }
 }

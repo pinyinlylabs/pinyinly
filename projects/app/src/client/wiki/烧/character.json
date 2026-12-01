@@ -26,11 +26,8 @@
       "M 614 310 L 642 294 L 652 271 L 635 149 L 642 79 L 649 61 L 664 46 L 699 31 L 767 22 L 828 24 L 881 31 L 929 49 L 935 81 L 936 203"
     ]
   },
-  "decompositions": {
-    "⿰火尧": ["0-3", "4-9"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰火尧"
-  },
-  "strokeTypes": "d,p,p,d,h,xg,p,h,p,swg"
+  "strokeTypes": "d,p,p,d,h,xg,p,h,p,swg",
+  "decompositions": { "⿰火尧": ["0-3", "4-9"] },
+  "mnemonic": { "decomposition": "⿰火尧" },
+  "decompositionStrokeVariance": { "⿰火尧": ["3", "5"] }
 }
