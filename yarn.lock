@@ -1194,10 +1194,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@electric-sql/pglite@npm:^0.5.0":
-  version: 0.5.17
-  resolution: "@electric-sql/pglite@npm:0.5.17"
-  checksum: 10c0/a109204ae7ad8a2033161f17551c0ae97422262a06b0e2a22352b1b704f0894feea49e44e99412838471fe633e6f56c1f2caa966a716726da35fb52620e5870d
+"@electric-sql/pglite@npm:^0.6.0":
+  version: 0.6.1
+  resolution: "@electric-sql/pglite@npm:0.6.1"
+  checksum: 10c0/4898b81c35fef671c78ea0867097c399f281f99cb2d2c8a4fed246f12a4e079744613d1901393e95efbc97cc89db354ec1cefb0ae3fcf5e303e5f875c38c9c5d
   languageName: node
   linkType: hard
 
@@ -5782,7 +5782,7 @@ __metadata:
     "@aws-sdk/s3-request-presigner": "npm:3.1176.0"
     "@aws-sdk/util-endpoints": "npm:3.996.58"
     "@babel/core": "npm:^7.20.0"
-    "@electric-sql/pglite": "npm:^0.5.0"
+    "@electric-sql/pglite": "npm:^0.6.0"
     "@expo/html-elements": "patch:@expo/html-elements@npm%3A0.13.8#~/.yarn/patches/@expo-html-elements-npm-0.13.8-bd9c25d778.patch"
     "@expo/metro-runtime": "npm:~58.0.15"
     "@floating-ui/react-native": "npm:^0.10.7"
