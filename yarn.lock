@@ -7543,21 +7543,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rive-app/canvas@npm:2.52.0":
-  version: 2.52.0
-  resolution: "@rive-app/canvas@npm:2.52.0"
-  checksum: 10c0/e6c27b6aff0f8a930ad925cbb8cc8c46c27193bfd52d7f46469062e3060ba44f1f82f40ab7e063b3eace69d8fc54c7e164936ae80d632e5cc110335ef169ba76
+"@rive-app/canvas@npm:2.54.0":
+  version: 2.54.0
+  resolution: "@rive-app/canvas@npm:2.54.0"
+  checksum: 10c0/378491dce0812d7bce7bda10e8fce1ca6a8db56dd35884385942b01b8cf94287890b261e025eec6eb3a8d1b1afe9a505e43657880312dbff4820f95f650760c6
   languageName: node
   linkType: hard
 
 "@rive-app/react-canvas@npm:^4.21.4":
-  version: 4.40.0
-  resolution: "@rive-app/react-canvas@npm:4.40.0"
+  version: 4.41.0
+  resolution: "@rive-app/react-canvas@npm:4.41.0"
   dependencies:
-    "@rive-app/canvas": "npm:2.52.0"
+    "@rive-app/canvas": "npm:2.54.0"
   peerDependencies:
     react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0
-  checksum: 10c0/bc6f7a2a9e2e7985cc86588edf4ffe0a37921c4c968806b8b9f86b5711d64b3b4794d6b5c924f2c522a172458c0f383fed2b0f063926f9710fc179e9bb9c7dbe
+  checksum: 10c0/2a2e00da67ff92b6039b83650a4cbbf6a77a897cbaaa81da150227826326d9dcd28f0b19f097fc3dc96122cdd0dbcc02c99f4092af05eb029b512d9b75faf19f
   languageName: node
   linkType: hard
 
