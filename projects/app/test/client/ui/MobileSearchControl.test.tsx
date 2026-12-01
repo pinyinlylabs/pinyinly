@@ -52,9 +52,15 @@ describe(`MobileSearchControl`, () => {
 
     expect(screen.getByRole(`dialog`)).toBeInTheDocument();
     expect(screen.getByText(`Search results`)).toBeInTheDocument();
-    expect(screen.getByLabelText(`Search`)).toHaveFocus();
+    const closeButton = screen.getByLabelText(`Close search`);
+    const searchInput = screen.getByLabelText(`Search`);
+    expect(searchInput).toHaveFocus();
+    expect(
+      closeButton.compareDocumentPosition(searchInput) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
 
-    fireEvent.click(screen.getByLabelText(`Close search`));
+    fireEvent.click(closeButton);
 
     expect(screen.queryByRole(`dialog`)).not.toBeInTheDocument();
     expect(screen.queryByText(`Search results`)).not.toBeInTheDocument();

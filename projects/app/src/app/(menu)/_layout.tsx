@@ -1,7 +1,6 @@
 import { HeaderContext } from "@/client/ui/contexts";
-import { Icon } from "@/client/ui/Icon";
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
-import { MobileNavMenu } from "@/client/ui/MobileNavMenu";
+import { NavMenuTrigger } from "@/client/ui/MobileNavMenu";
 import { BuildTimestampStamp } from "@/client/ui/BuildTimestampStamp";
 import { UserSettingToggleGuard } from "@/client/ui/UserSettingToggleGuard";
 import { navItems } from "@/client/ui/navItems";
@@ -175,11 +174,11 @@ function MenuLayoutContent() {
       <MobileFloatingTitle
         className="sm:hidden"
         isBackgroundVisible={isHeaderBackgroundVisible}
+        leftButton={<NavMenuTrigger closeOnDesktop />}
         rightButton={
           <View className="flex-row items-center gap-2">
-            <HeaderProvider.ActionsSlot />
             <MobileSearchControl />
-            <MobileNavMenuTrigger />
+            <HeaderProvider.ActionsSlot />
           </View>
         }
       />
@@ -357,33 +356,13 @@ const DesktopNavSubtleItem = ({ name, href }: NavItemProps) => {
   );
 };
 
-function MobileNavMenuTrigger() {
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <>
-      <Pressable
-        onPress={() => {
-          setIsOpen((prev) => !prev);
-        }}
-      >
-        <Icon icon="menu" size={32} />
-      </Pressable>
-      <MobileNavMenu
-        isOpen={isOpen}
-        onClose={() => {
-          setIsOpen(false);
-        }}
-      />
-    </>
-  );
-}
-
 function MobileFloatingTitle({
+  leftButton,
   rightButton,
   isBackgroundVisible,
   className,
 }: {
+  leftButton?: ReactNode;
   rightButton?: ReactNode;
   isBackgroundVisible: boolean;
   className?: string;
@@ -419,6 +398,11 @@ function MobileFloatingTitle({
         ) : null}
 
         <View className="pointer-events-none relative h-14 flex-row items-center">
+          {leftButton == null ? null : (
+            <View className="pointer-events-auto shrink-0 flex-row items-center justify-start pr-2">
+              {leftButton}
+            </View>
+          )}
           <View
             className={cn(
               `min-w-0 flex-1 pr-2 transition-opacity duration-150`,
@@ -439,7 +423,7 @@ function MobileFloatingTitle({
               exiting={FadeOut.duration(150)}
               className={cn(
                 `pointer-events-none absolute inset-y-0 items-center justify-center`,
-                hasActions ? `inset-x-28` : `inset-x-18`,
+                hasActions ? `inset-x-28` : `inset-x-14`,
               )}
             >
               <HeaderProvider.TitleText

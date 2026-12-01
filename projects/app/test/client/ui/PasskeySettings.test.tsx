@@ -177,6 +177,20 @@ test(`opens a passkey dialog with an add action and dismisses it`, async () => {
     screen.getByRole(`button`, { name: `Add new passkey` }),
   ).toBeInTheDocument();
 
+  const closeButton = screen.getByLabelText(`Close passkey settings`);
+  const title = screen.getByText(`Manage passkeys`);
+  expect(
+    closeButton.compareDocumentPosition(title) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+
+  fireEvent.click(closeButton);
+  await waitFor(() => {
+    expect(screen.queryByText(`Your passkeys`)).not.toBeInTheDocument();
+  });
+
+  openPasskeySettings();
+  expect(await screen.findByText(`Your passkeys`)).toBeInTheDocument();
   fireEvent.click(screen.getByRole(`button`, { name: `Cancel` }));
   await waitFor(() => {
     expect(screen.queryByText(`Your passkeys`)).not.toBeInTheDocument();

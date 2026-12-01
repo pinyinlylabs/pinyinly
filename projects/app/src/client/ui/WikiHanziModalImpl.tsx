@@ -80,7 +80,9 @@ function Header({
           />
         ) : null}
 
-        <View className="w-20" />
+        <View className="w-20 flex-row items-center justify-start">
+          <CloseButton onPress={onDismiss} />
+        </View>
 
         <View className="flex-1 content-center items-center">
           <HeaderProvider.TitleText className="font-sans text-3xl text-fg-loud" />
@@ -88,7 +90,6 @@ function Header({
 
         <View className="w-20 flex-row items-center justify-end gap-1">
           <HeaderProvider.ActionsSlot />
-          <CloseButton onPress={onDismiss} />
         </View>
       </View>
     </View>

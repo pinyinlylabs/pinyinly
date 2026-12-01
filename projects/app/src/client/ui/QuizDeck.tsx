@@ -20,6 +20,7 @@ import { View } from "@/client/ui/View";
 import Reanimated, { FadeIn, Keyframe } from "react-native-reanimated";
 import { QuizDeckQuestionRenderer } from "./QuizDeckQuestionRenderer";
 import { Suspense } from "./Suspense";
+import { NavMenuTrigger } from "./MobileNavMenu";
 import { QuizProgressBar } from "./QuizProgressBar";
 import { QuizQueueButton } from "./QuizQueueButton";
 import { RectButton } from "./RectButton";
@@ -381,19 +382,25 @@ export const QuizDeck = ({
     <View className={className}>
       {title == null ? null : (
         <View
-          className="
-            mb-3 w-full max-w-screen-sm flex-row items-center justify-between self-center px-4
-          "
+          className="mb-3 w-full max-w-screen-sm flex-row items-center self-center px-4"
         >
-          <Text className="pyly-body-title">{title}</Text>
-          <RectButton href={backHref} variant="bare" iconStart="chevron-left">
-            Back
-          </RectButton>
+          <View className="w-20 shrink flex-row items-center justify-start">
+            <RectButton href={backHref} variant="bare" iconStart="chevron-left">
+              Back
+            </RectButton>
+          </View>
+          <View className="flex-1 items-center">
+            <Text className="pyly-body-title" numberOfLines={1}>
+              {title}
+            </Text>
+          </View>
+          <View className="w-20 shrink" />
         </View>
       )}
       <View
         className={`mb-5 w-full max-w-screen-sm flex-row items-center gap-3 self-center px-4`}
       >
+        {title == null ? <NavMenuTrigger /> : null}
         <QuizProgressBar progress={quizProgress.progress} />
         <QuizQueueButton />
       </View>

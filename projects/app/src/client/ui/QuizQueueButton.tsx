@@ -1,49 +1,13 @@
-import { breakpoints } from "@/client/ui/breakpoints";
 import { QuizQueueLozenge } from "@/client/ui/QuizQueueLozenge";
-import { useVisualViewportSize } from "@/client/ui/hooks/useVisualViewportSize";
-import { MobileNavMenu } from "@/client/ui/MobileNavMenu";
 import { Link } from "expo-router";
-import { useState } from "react";
-import { Pressable } from "react-native";
 import { tv } from "tailwind-variants";
 import { Icon } from "./Icon";
 
 export function QuizQueueButton() {
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
-  const visualViewport = useVisualViewportSize();
-  const isSm = visualViewport != null && visualViewport.width >= breakpoints.sm;
-
-  const buttonContent = (
-    <>
+  return (
+    <Link href="/history" aria-label="History" className={queueButtonClass()}>
       <Icon size={32} className="self-center" icon="inbox-filled" />
       <QuizQueueLozenge className="absolute top-[60%] left-[52%] border-2 border-solid border-bg" />
-    </>
-  );
-
-  if (visualViewport != null && !isSm) {
-    return (
-      <>
-        <Pressable
-          onPress={() => {
-            setIsMobileNavOpen(true);
-          }}
-          className={queueButtonClass()}
-        >
-          {buttonContent}
-        </Pressable>
-        <MobileNavMenu
-          isOpen={isMobileNavOpen}
-          onClose={() => {
-            setIsMobileNavOpen(false);
-          }}
-        />
-      </>
-    );
-  }
-
-  return (
-    <Link href="/history" className={queueButtonClass()}>
-      {buttonContent}
     </Link>
   );
 }
