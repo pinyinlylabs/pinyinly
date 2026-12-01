@@ -39,7 +39,7 @@ export interface BreadcrumbsProps {
 function Breadcrumbs({ children }: BreadcrumbsProps) {
   const items = Children.toArray(children);
   return (
-    <View className="flex-row items-center gap-1">
+    <View className="min-w-0 flex-row items-center gap-1">
       {items.flatMap((item, index) =>
         index === 0
           ? [item]

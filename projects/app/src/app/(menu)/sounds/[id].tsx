@@ -1,5 +1,4 @@
 import type { FloatingMenuModalMenuProps } from "@/client/ui/FloatingMenuModal";
-import { Breadcrumbs } from "@/client/ui/Breadcrumbs";
 import { CompactWordRows } from "@/client/ui/CompactWordRows";
 import { DropdownMenu } from "@/client/ui/DropdownMenu";
 import { InitialSoundTile } from "@/client/ui/InitialSoundTile";
@@ -150,84 +149,86 @@ export default function SoundIdPage() {
   const playSound = useSoundEffect(soundAudioSource);
 
   return (
-    <View className="w-full self-center pt-safe px-safe pb-2">
+    <>
       <Breadcrumb pinyinSoundId={id} />
 
       <HeaderProvider.ScrollTrigger title={label} />
 
-      <View className="my-5 flex-row items-center gap-4">
-        <View className={pinyinPartBox()}>
-          <Text className="text-center font-cursive text-2xl">{label}</Text>
-          {soundAudioSource == null ? null : (
-            <RectButton
-              variant="bare"
-              iconStart="speaker-2"
-              onPressIn={playSound}
-            />
+      <View className="w-full self-center pb-2">
+        <View className="mb-5 flex-row items-center gap-4">
+          <View className={pinyinPartBox()}>
+            <Text className="text-center font-cursive text-2xl">{label}</Text>
+            {soundAudioSource == null ? null : (
+              <RectButton
+                variant="bare"
+                iconStart="speaker-2"
+                onPressIn={playSound}
+              />
+            )}
+          </View>
+          {isToneSound ? (
+            <Text className="pyly-ref pyly-body-subheading">
+              {toneSoundName ?? `Select a set key below`}
+            </Text>
+          ) : isFinalSound ? (
+            <Text className="pyly-ref pyly-body-subheading">
+              {finalDisplayName ?? `Select a location below`}
+            </Text>
+          ) : selectedInitialActor?.name == null ? (
+            <Text className="pyly-ref pyly-body-subheading">
+              Select an actor below
+            </Text>
+          ) : (
+            <Link href={`/actors/${selectedInitialActor.actorId}`}>
+              <Text className="pyly-ref pyly-body-subheading">
+                {selectedInitialActor.name}
+              </Text>
+            </Link>
           )}
         </View>
-        {isToneSound ? (
-          <Text className="pyly-ref pyly-body-subheading">
-            {toneSoundName ?? `Select a set key below`}
-          </Text>
-        ) : isFinalSound ? (
-          <Text className="pyly-ref pyly-body-subheading">
-            {finalDisplayName ?? `Select a location below`}
-          </Text>
-        ) : selectedInitialActor?.name == null ? (
-          <Text className="pyly-ref pyly-body-subheading">
-            Select an actor below
-          </Text>
-        ) : (
-          <Link href={`/actors/${selectedInitialActor.actorId}`}>
-            <Text className="pyly-ref pyly-body-subheading">
-              {selectedInitialActor.name}
-            </Text>
-          </Link>
-        )}
-      </View>
 
-      {examplePinyins.length === 0 ? null : (
-        <View className="my-5 flex-row items-center gap-4">
-          <Text className="pyly-body text-muted-fg">
-            Example pinyin: {examplePinyins.join(`, `)}
-          </Text>
-        </View>
-      )}
-
-      <View className="gap-10">
-        <WikiTitledBox title="Pronunciation">
-          <View className="gap-4 p-4">
-            <Text className="pyly-body">
-              <Pylymark source={defaultPinyinSoundInstructions[id] ?? ``} />
+        {examplePinyins.length === 0 ? null : (
+          <View className="my-5 flex-row items-center gap-4">
+            <Text className="pyly-body text-muted-fg">
+              Example pinyin: {examplePinyins.join(`, `)}
             </Text>
           </View>
-        </WikiTitledBox>
+        )}
 
-        <MnemonicStoryRoleSection pinyinSoundId={id} />
+        <View className="gap-10">
+          <WikiTitledBox title="Pronunciation">
+            <View className="gap-4 p-4">
+              <Text className="pyly-body">
+                <Pylymark source={defaultPinyinSoundInstructions[id] ?? ``} />
+              </Text>
+            </View>
+          </WikiTitledBox>
 
-        {isToneSound && selectedToneSetKey != null ? (
-          <ToneSetKeySection
-            soundId={id}
-            selectedSetKey={selectedToneSetKey}
-            hasCustomValue={hasCustomToneSetKey}
-            onSelectSetKey={(setKey) => {
-              toneSetKeySetting?.setValue({
-                soundId: id,
-                setKey,
-              });
-            }}
-            onReset={() => {
-              toneSetKeySetting?.setValue(null);
-            }}
-          />
-        ) : null}
+          <MnemonicStoryRoleSection pinyinSoundId={id} />
 
-        {isFinalSound && <PinyinFinalToneEditor finalSoundId={id} />}
+          {isToneSound && selectedToneSetKey != null ? (
+            <ToneSetKeySection
+              soundId={id}
+              selectedSetKey={selectedToneSetKey}
+              hasCustomValue={hasCustomToneSetKey}
+              onSelectSetKey={(setKey) => {
+                toneSetKeySetting?.setValue({
+                  soundId: id,
+                  setKey,
+                });
+              }}
+              onReset={() => {
+                toneSetKeySetting?.setValue(null);
+              }}
+            />
+          ) : null}
+
+          {isFinalSound && <PinyinFinalToneEditor finalSoundId={id} />}
+        </View>
+
+        <SoundUsageExamplesSection pinyinSoundId={id} />
       </View>
-
-      <SoundUsageExamplesSection pinyinSoundId={id} />
-    </View>
+    </>
   );
 }
 
@@ -695,24 +696,26 @@ function Breadcrumb({ pinyinSoundId }: { pinyinSoundId: PinyinSoundId }) {
   );
 
   return (
-    <Breadcrumbs>
-      <Breadcrumbs.Item href="/sounds">Sounds</Breadcrumbs.Item>
+    <HeaderProvider.Breadcrumbs>
+      <HeaderProvider.Breadcrumbs.Item href="/sounds">
+        Sounds
+      </HeaderProvider.Breadcrumbs.Item>
 
       {pinyinSoundGroupId == null ? null : (
-        <Breadcrumbs.Item href="/sounds">
+        <HeaderProvider.Breadcrumbs.Item href="/sounds">
           <SettingText
             setting={pinyinSoundGroupNameTextSetting}
             settingKey={{ soundGroupId: pinyinSoundGroupId }}
           />
-        </Breadcrumbs.Item>
+        </HeaderProvider.Breadcrumbs.Item>
       )}
 
       {pinyinSoundGroup == null ? (
-        <Breadcrumbs.Item>
+        <HeaderProvider.Breadcrumbs.Item>
           <PinyinSoundNameText pinyinSoundId={pinyinSoundId} />
-        </Breadcrumbs.Item>
+        </HeaderProvider.Breadcrumbs.Item>
       ) : (
-        <Breadcrumbs.Item
+        <HeaderProvider.Breadcrumbs.Item
           menu={
             <SiblingSoundMenu
               sounds={pinyinSoundGroup.sounds}
@@ -721,9 +724,9 @@ function Breadcrumb({ pinyinSoundId }: { pinyinSoundId: PinyinSoundId }) {
           }
         >
           <PinyinSoundNameText pinyinSoundId={pinyinSoundId} />
-        </Breadcrumbs.Item>
+        </HeaderProvider.Breadcrumbs.Item>
       )}
-    </Breadcrumbs>
+    </HeaderProvider.Breadcrumbs>
   );
 }
 

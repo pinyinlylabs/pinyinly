@@ -12,7 +12,9 @@ import { Platform, Pressable, ScrollView } from "react-native";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import { HeaderProvider } from "./HeaderProvider";
+import { MobileSearchControl } from "./MobileSearchControl";
 import { PageSheetModal } from "./PageSheetModal";
+import { RectButton } from "./RectButton";
 
 interface MobileNavMenuProps {
   isOpen: boolean;
@@ -70,15 +72,21 @@ export function MobileNavMenu({ isOpen, onClose }: MobileNavMenuProps) {
 function NavMenuContent({ dismiss }: { dismiss: () => void }) {
   return (
     <View className="size-full bg-bg">
-      <View className="flex-row px-4 py-3">
-        <View className="w-8 shrink" />
+      <View className="flex-row items-center px-4 py-3">
+        <View className="w-18 shrink" />
         <View className="flex-1 items-center">
           <HeaderProvider.TitleText className={`pyly-body-title`} />
         </View>
-        <View className="w-8 shrink">
-          <Pressable onPress={dismiss}>
-            <Icon icon="close" size={32} />
-          </Pressable>
+        <View className="w-18 shrink flex-row items-center justify-end gap-2">
+          <MobileSearchControl onSelect={dismiss} />
+          <RectButton
+            variant="bare"
+            iconStart="close"
+            iconSize={32}
+            accessibilityLabel="Close menu"
+            onPress={dismiss}
+            className="size-8 p-0"
+          />
         </View>
       </View>
       <ScrollView
