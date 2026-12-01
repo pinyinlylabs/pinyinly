@@ -158,7 +158,5 @@ export function mergeDecompositionStrokeVariance(
     }
   }
 
-  return Object.keys(result).length === 0
-    ? undefined
-    : (result);
+  return Object.keys(result).length === 0 ? undefined : result;
 }
