@@ -1,8 +1,9 @@
-import { trpc } from "@/client/trpc";
+import { useTRPC } from "@/client/trpc";
 import { useAssetImageCacheMutation } from "@/client/ui/hooks/useAssetImageCacheMutation";
 import type { AllowedImageMimeType, AssetId } from "@/data/model";
 import { allowedImageMimeTypeEnum } from "@/data/model";
 import { getArrayBufferAssetId } from "@/util/assetId";
+import { useMutation } from "@tanstack/react-query";
 import type * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
 
@@ -32,7 +33,10 @@ export function useImageUploader({
 }: ImageUploaderOptions) {
   const { setCache, clearCache } = useAssetImageCacheMutation();
   const [uploading, setUploading] = useState(false);
-  const requestUploadUrl = trpc.asset.requestUploadUrl.useMutation();
+  const trpc = useTRPC();
+  const requestUploadUrl = useMutation(
+    trpc.asset.requestUploadUrl.mutationOptions(),
+  );
 
   const uploadImageBlob = async ({
     blob,

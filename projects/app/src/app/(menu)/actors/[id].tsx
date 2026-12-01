@@ -5,7 +5,7 @@ import { InlineEditableSettingImage } from "@/client/ui/InlineEditableSettingIma
 import { InlineEditableSettingJson } from "@/client/ui/InlineEditableSettingJson";
 import { InlineEditableSettingText } from "@/client/ui/InlineEditableSettingText";
 import { confirmDiscardChanges } from "@/client/ui/confirmDiscardChanges";
-import { trpc } from "@/client/trpc";
+import { useTRPC } from "@/client/trpc";
 import { RectButton } from "@/client/ui/RectButton";
 import { WikiTitledBox } from "@/client/ui/WikiTitledBox";
 import { usePinyinSoundActors } from "@/client/ui/hooks/usePinyinSoundActors";
@@ -19,6 +19,7 @@ import {
   actorNameTextSetting,
 } from "@/data/userSettings";
 import { Link, useLocalSearchParams, useRouter } from "expo-router";
+import { useMutation } from "@tanstack/react-query";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import { useState } from "react";
@@ -175,7 +176,10 @@ export default function ActorIdPage() {
 
 function ModelSheetBox({ actorId }: { actorId: ActorId }) {
   const [isEditMode, setIsEditMode] = useState(false);
-  const useAiMutation = trpc.ai.enqueueActorModelSheet.useMutation();
+  const trpc = useTRPC();
+  const useAiMutation = useMutation(
+    trpc.ai.enqueueActorModelSheet.mutationOptions(),
+  );
 
   return (
     <WikiTitledBox title="Model sheet" onEditingChange={setIsEditMode}>
@@ -223,7 +227,10 @@ function MnemonicSpecBox({
   name: string | null;
 }) {
   const [isEditMode, setIsEditMode] = useState(false);
-  const generateActorSpecMutation = trpc.ai.enqueueActorSpec.useMutation();
+  const trpc = useTRPC();
+  const generateActorSpecMutation = useMutation(
+    trpc.ai.enqueueActorSpec.mutationOptions(),
+  );
 
   return (
     <WikiTitledBox title="Mnemonic Spec" onEditingChange={setIsEditMode}>

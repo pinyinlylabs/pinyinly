@@ -1,5 +1,5 @@
 import { Breadcrumbs } from "@/client/ui/Breadcrumbs";
-import { trpc } from "@/client/trpc";
+import { useTRPC } from "@/client/trpc";
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
 import { InlineEditableSettingImage } from "@/client/ui/InlineEditableSettingImage";
 import { InlineEditableSettingJson } from "@/client/ui/InlineEditableSettingJson";
@@ -18,6 +18,7 @@ import {
   locationSetIdentityImageSetting,
   locationThoughtChainsJsonSetting,
 } from "@/data/userSettings";
+import { useMutation } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable } from "react-native";
@@ -29,8 +30,10 @@ export default function LocationIdPage() {
   const { id: rawId } = useLocalSearchParams<`/locations/[id]`>();
   const locationId = (Array.isArray(rawId) ? rawId[0] : rawId) as LocationId;
   const placeDirectory = usePinyinSoundLocations();
-  const generateLocationSetIdentityImagesMutation =
-    trpc.ai.enqueueLocationSetIdentityImages.useMutation();
+  const trpc = useTRPC();
+  const generateLocationSetIdentityImagesMutation = useMutation(
+    trpc.ai.enqueueLocationSetIdentityImages.mutationOptions(),
+  );
 
   const place = placeDirectory.locations.find(
     (entry) => entry.locationId === locationId,
@@ -144,7 +147,10 @@ export function LocationSetBox({
   setKey: LocationSetKey;
 }) {
   const [isEditMode, setIsEditMode] = useState(false);
-  const enqueueLocationSetMutation = trpc.ai.enqueueLocationSet.useMutation();
+  const trpc = useTRPC();
+  const enqueueLocationSetMutation = useMutation(
+    trpc.ai.enqueueLocationSet.mutationOptions(),
+  );
 
   return (
     <WikiTitledBox

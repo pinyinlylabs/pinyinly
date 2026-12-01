@@ -1,7 +1,8 @@
-import { trpc } from "@/client/trpc";
+import { TRPCProvider } from "@/client/trpc";
+import type { AppRouter } from "@/server/routers/_app";
 import { httpSessionHeaderTx } from "@/util/http";
 import type { QueryClient } from "@tanstack/react-query";
-import { httpLink } from "@trpc/client";
+import { createTRPCClient, httpLink } from "@trpc/client";
 import type { HTTPHeaders } from "@trpc/client";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -20,7 +21,7 @@ export const TrpcProvider = ({
   getServerSessionId: () => Promise<string | null>;
 }) => {
   const [trpcClient] = useState(() =>
-    trpc.createClient({
+    createTRPCClient<AppRouter>({
       links: [
         vercelTimeoutRetryLink,
         httpLink({
@@ -57,8 +58,8 @@ export const TrpcProvider = ({
   );
 
   return (
-    <trpc.Provider client={trpcClient} queryClient={queryClient}>
+    <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
       {children}
-    </trpc.Provider>
+    </TRPCProvider>
   );
 };

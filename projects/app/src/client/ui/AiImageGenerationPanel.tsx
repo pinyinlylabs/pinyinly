@@ -3,7 +3,7 @@ import {
   getAiImageStyleConfig,
 } from "@/client/aiImageStyle";
 import type { AiImageStyleKind } from "@/client/aiImageStyle";
-import { trpc } from "@/client/trpc";
+import { useTRPC } from "@/client/trpc";
 import { DropdownMenu } from "@/client/ui/DropdownMenu";
 import type { FloatingMenuModalMenuProps } from "@/client/ui/FloatingMenuModal";
 import { FloatingMenuModal } from "@/client/ui/FloatingMenuModal";
@@ -24,6 +24,7 @@ import type {
 } from "@/data/userSettings";
 import { nanoid } from "@/util/nanoid";
 import { invariant } from "@pinyinly/lib/invariant";
+import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import type { ScrollViewInstance, TextInputInstance } from "react-native";
 import { Pressable, ScrollView } from "react-native";
@@ -336,7 +337,10 @@ export function AiImageGenerationPanel({
       : aiReferenceImage8.label,
   );
 
-  const generateMutation = trpc.ai.generateHintImage.useMutation();
+  const trpc = useTRPC();
+  const generateMutation = useMutation(
+    trpc.ai.generateHintImage.mutationOptions(),
+  );
   const isPointerHoverCapable = usePointerHoverCapability();
   const {
     uploading: isUploadingPastedImage,
