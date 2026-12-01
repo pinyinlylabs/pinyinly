@@ -33,6 +33,12 @@
       groupName: "TanStack Hotkeys",
     },
     {
+      description: "Group oxlint-tsgolint with oxlint monorepo",
+      matchDatasources: ["npm"],
+      matchPackageNames: ["oxlint-tsgolint"],
+      groupName: "oxlint monorepo",
+    },
+    {
       description: "Group React monorepo packages with Expo monorepo",
       extends: ["monorepo:react"],
       groupName: "expo monorepo",

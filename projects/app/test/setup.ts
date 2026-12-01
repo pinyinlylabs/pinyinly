@@ -3,7 +3,7 @@ import { format } from "@pinyinly/lib/jsonfmt";
 import * as matchers from "@testing-library/jest-dom/matchers";
 import * as fs from "@pinyinly/lib/fs";
 import type { Component, PropsWithChildren } from "react";
-import { createElement, Fragment } from "react";
+import { createContext, createElement, Fragment } from "react";
 import { View } from "react-native-web";
 import { expect, vi } from "vitest";
 import isEqual from "lodash/isEqual";
@@ -197,10 +197,33 @@ vi.mock(`react-native-reanimated`, () => {
     Extrapolation: null,
     interpolate: null,
     interpolateColor: null,
+    FadeIn: {
+      duration: () => ({
+        reduceMotion: () => ({}),
+      }),
+      reduceMotion: () => ({}),
+    },
+    ReduceMotion: {
+      System: `system`,
+    },
     default: {
       createAnimatedComponent: (x: Component) => x,
       View,
     },
+  };
+});
+
+vi.mock(`react-native-safe-area-context`, () => {
+  return {
+    SafeAreaInsetsContext: createContext<{
+      top: number;
+      right: number;
+      bottom: number;
+      left: number;
+    } | null>(null),
+    SafeAreaProvider: ({ children }: PropsWithChildren) =>
+      createElement(Fragment, null, children),
+    useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
   };
 });
 
@@ -232,6 +255,7 @@ vi.mock(`@floating-ui/react-native`, () => {
         setFloating: vi.fn(),
       },
       floatingStyles: {},
+      update: vi.fn(),
     }),
     flip: vi.fn(() => ({})),
     shift: vi.fn(() => ({})),
