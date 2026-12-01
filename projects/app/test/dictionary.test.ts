@@ -17,6 +17,7 @@ import {
   isHanziCharacter,
   makeVerticalMergeCharacterIdsTransform,
   parseIds,
+  parseIdsLeafs,
   walkIdsNodeLeafs,
 } from "#data/hanzi.js";
 import { splitHanziText } from "#data/hanzi.ts";
@@ -85,6 +86,10 @@ import { loadCedictDictionary } from "#test/data/cedict.ts";
 import { loadCncharStrokeOrderJian } from "#test/data/cncharOrder.ts";
 import { buildCharactersToCheck } from "#test/data/helpers.ts";
 import { getFonts } from "#test/helpers.ts";
+import {
+  detectLeafStrokeVariance,
+  mergeDecompositionStrokeVariance,
+} from "#util/decompositionVariance.ts";
 import { isCi } from "#util/env.js";
 import {
   extractReferenceStrokeSegment,
@@ -93,6 +98,7 @@ import {
 import type { StrokeSpecAtom } from "#util/strokeSpec.js";
 import {
   flattenStrokeSpecRanges,
+  isStrokeSpecSubset,
   normalizeStrokeSpec,
   parseStrokeSpec,
 } from "#util/strokeSpec.js";
@@ -1941,6 +1947,49 @@ describe(`deepDecomposeHanziWithStrokeSpecs() suite`, () => {
       ]
     `);
   });
+
+  test(`propagates shallow and recursive decomposition stroke variance`, () => {
+    const result = deepDecomposeHanziWithStrokeSpecs(汉字`两`, [
+      {
+        hanzi: 汉字`两`,
+        ids: `⿱一⿻从冂` as HanziIds,
+        strokeSpecs: [`0`, `3-6`, `1,2`] as StrokeSpecString[],
+        variantStrokeSpecs: [null, `6` as StrokeSpecString, null],
+      },
+      {
+        hanzi: 汉字`从`,
+        ids: `⿰人人` as HanziIds,
+        strokeSpecs: [`0,1`, `2,3`] as StrokeSpecString[],
+        variantStrokeSpecs: [`1` as StrokeSpecString, null],
+      },
+    ]);
+
+    expect(result).toEqual([
+      {
+        hanzi: `一`,
+        strokeSpec: `0`,
+      },
+      {
+        hanzi: `从`,
+        strokeSpec: `3-6`,
+        variantStrokeSpec: `6`,
+      },
+      {
+        hanzi: `冂`,
+        strokeSpec: `1,2`,
+      },
+      {
+        hanzi: `人`,
+        strokeSpec: `3,4`,
+        variantStrokeSpec: `4`,
+      },
+      {
+        hanzi: `人`,
+        strokeSpec: `5,6`,
+        variantStrokeSpec: `6`,
+      },
+    ]);
+  });
 });
 
 describe(`character.json files`, async () => {
@@ -2700,6 +2749,141 @@ describe(`character.json files`, async () => {
     }
   });
 
+  test(`decompositionStrokeVariance conformance`, () => {
+    for (const { characterJson, filePath } of characterFiles) {
+      if (characterJson.decompositionStrokeVariance != null) {
+        const decompositionKeys = Object.keys(
+          characterJson.decompositions ?? {},
+        );
+        for (const [ids, varianceSpecs] of Object.entries(
+          characterJson.decompositionStrokeVariance,
+        )) {
+          expect
+            .soft(
+              decompositionKeys,
+              `${filePath} decompositionStrokeVariance key ${ids}`,
+            )
+            .toContain(ids);
+
+          const decompositionSpecs =
+            characterJson.decompositions?.[ids as HanziIds];
+          if (decompositionSpecs == null) {
+            continue;
+          }
+
+          expect
+            .soft(
+              varianceSpecs.length,
+              `${filePath} decompositionStrokeVariance ${ids} length`,
+            )
+            .toBe(decompositionSpecs.length);
+
+          expect
+            .soft(
+              varianceSpecs.some((spec) => spec != null),
+              `${filePath} decompositionStrokeVariance ${ids} must have at least one non-null entry`,
+            )
+            .toBe(true);
+
+          for (const [i, varianceSpec] of varianceSpecs.entries()) {
+            if (varianceSpec == null) {
+              continue;
+            }
+            const leafStrokeSpec = decompositionSpecs[i];
+            if (leafStrokeSpec == null) {
+              continue;
+            }
+
+            expect
+              .soft(
+                normalizeStrokeSpec(varianceSpec),
+                `${filePath} decompositionStrokeVariance ${ids}[${i}] normalized`,
+              )
+              .toBe(varianceSpec);
+
+            expect
+              .soft(
+                isStrokeSpecSubset(varianceSpec, leafStrokeSpec),
+                `${filePath} decompositionStrokeVariance ${ids}[${i}] (${varianceSpec}) must be subset of ${leafStrokeSpec}`,
+              )
+              .toBe(true);
+          }
+        }
+      }
+
+      if (characterJson.decompositions != null) {
+        const parentStrokeTypes =
+          characterJson.strokeTypes == null
+            ? null
+            : parseHanziStrokeTypes(characterJson.strokeTypes);
+        const parentTotalStrokes = characterStrokeCount(characterJson);
+
+        for (const [ids, strokeSpecs] of Object.entries(
+          characterJson.decompositions,
+        )) {
+          const leafs = parseIdsLeafs(ids);
+          for (const [i, leafStrokeSpec] of strokeSpecs.entries()) {
+            const leaf = leafs[i];
+            const componentJson =
+              leaf != null && isHanziCharacter(leaf as HanziText)
+                ? getCharacterJson(leaf)
+                : undefined;
+
+            const detected = detectLeafStrokeVariance({
+              parentStrokeTypes,
+              parentTotalStrokes,
+              leafStrokeSpec,
+              componentJson,
+            });
+            if (detected == null) {
+              continue;
+            }
+
+            const existingVariance =
+              characterJson.decompositionStrokeVariance?.[ids as HanziIds]?.[i];
+            expect
+              .soft(
+                existingVariance != null &&
+                  isStrokeSpecSubset(detected, existingVariance),
+                `${filePath} IDS ${ids}[${i}] (${leaf}) detected stroke variance ${detected} must be recorded in decompositionStrokeVariance (got ${existingVariance ?? `null`})`,
+              )
+              .toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  test(`decompositionStrokeVariance is populated from strokeTypes`, async () => {
+    for (const { characterJson, filePath } of characterFiles) {
+      const nextVariance = mergeDecompositionStrokeVariance(
+        characterJson,
+        getCharacterJson,
+      );
+
+      if (
+        characterJson.decompositionStrokeVariance == null &&
+        nextVariance == null
+      ) {
+        continue;
+      }
+
+      let expected: CharacterJson;
+      if (nextVariance == null) {
+        const { decompositionStrokeVariance: _removed, ...rest } =
+          characterJson;
+        expected = rest;
+      } else {
+        expected = {
+          ...characterJson,
+          decompositionStrokeVariance: nextVariance,
+        };
+      }
+
+      await expect.soft(expected).toMatchJsonFileSnapshot(filePath);
+    }
+  });
+
   test(`.strokes is SVG paths not just a count`, async () => {
     const charactersToCheck = await buildCharactersToCheck();
 
@@ -2988,6 +3172,12 @@ describe(`character.json files`, async () => {
         ...(characterJson.decompositions == null
           ? {}
           : { decompositions: characterJson.decompositions }),
+        ...(characterJson.decompositionStrokeVariance == null
+          ? {}
+          : {
+              decompositionStrokeVariance:
+                characterJson.decompositionStrokeVariance,
+            }),
         ...(characterJson.componentFormOf === undefined
           ? {}
           : { componentFormOf: characterJson.componentFormOf }),

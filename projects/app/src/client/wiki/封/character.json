@@ -24,11 +24,8 @@
       "M 524 396 L 584 337 L 604 295"
     ]
   },
-  "decompositions": {
-    "⿰圭寸": ["0-5", "6-8"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰圭寸"
-  },
-  "strokeTypes": "h,s,h,h,s,t,h,sg,d"
+  "strokeTypes": "h,s,h,h,s,t,h,sg,d",
+  "decompositions": { "⿰圭寸": ["0-5", "6-8"] },
+  "mnemonic": { "decomposition": "⿰圭寸" },
+  "decompositionStrokeVariance": { "⿰圭寸": ["5", null] }
 }

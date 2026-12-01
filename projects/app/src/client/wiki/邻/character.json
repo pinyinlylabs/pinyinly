@@ -21,7 +21,6 @@
     ]
   },
   "strokeTypes": "p,d,d,hg,d,hpwg,s",
-  "decompositions": {
-    "⿰令阝": ["0-4", "5,6"]
-  }
+  "decompositions": { "⿰令阝": ["0-4", "5,6"] },
+  "decompositionStrokeVariance": { "⿰令阝": ["1", null] }
 }

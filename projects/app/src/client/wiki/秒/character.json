@@ -24,8 +24,7 @@
       "M 770 471 L 794 426 L 792 418 L 743 301 L 680 201 L 612 124 L 552 72 L 467 13 L 381 -30"
     ]
   },
-  "decompositions": {
-    "⿰禾少": ["0-4", "5-8"]
-  },
-  "strokeTypes": "p,h,s,p,d,s,p,d,p"
+  "strokeTypes": "p,h,s,p,d,s,p,d,p",
+  "decompositions": { "⿰禾少": ["0-4", "5-8"] },
+  "decompositionStrokeVariance": { "⿰禾少": ["4", null] }
 }

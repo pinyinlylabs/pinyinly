@@ -26,11 +26,8 @@
       "M 472 249 L 535 204 L 563 160"
     ]
   },
-  "decompositions": {
-    "⿰牛寺": ["0-3", "4-9"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰牛寺"
-  },
-  "strokeTypes": "p,h,s,t,h,s,h,h,sg,d"
+  "strokeTypes": "p,h,s,t,h,s,h,h,sg,d",
+  "decompositions": { "⿰牛寺": ["0-3", "4-9"] },
+  "mnemonic": { "decomposition": "⿰牛寺" },
+  "decompositionStrokeVariance": { "⿰牛寺": ["2,3", null] }
 }

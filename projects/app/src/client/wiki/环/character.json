@@ -22,11 +22,8 @@
       "M 734 420 L 817 361 L 893 297 L 933 248 L 945 215"
     ]
   },
-  "decompositions": {
-    "⿰王不": ["0-3", "4-7"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰王不"
-  },
-  "strokeTypes": "h,h,s,t,h,p,s,d"
+  "strokeTypes": "h,h,s,t,h,p,s,d",
+  "decompositions": { "⿰王不": ["0-3", "4-7"] },
+  "mnemonic": { "decomposition": "⿰王不" },
+  "decompositionStrokeVariance": { "⿰王不": ["3", null] }
 }

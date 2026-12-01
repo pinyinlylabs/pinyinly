@@ -26,11 +26,8 @@
       "M 583 358 L 589 348 L 642 319 L 653 301"
     ]
   },
-  "decompositions": {
-    "⿰并瓦": ["0-5", "6-9"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰并瓦"
-  },
-  "strokeTypes": "d,p,h,h,p,s,h,st,hxg,d"
+  "strokeTypes": "d,p,h,h,p,s,h,st,hxg,d",
+  "decompositions": { "⿰并瓦": ["0-5", "6-9"] },
+  "mnemonic": { "decomposition": "⿰并瓦" },
+  "decompositionStrokeVariance": { "⿰并瓦": [null, "8"] }
 }

@@ -18,11 +18,8 @@
       "M 721 761 L 806 715 L 836 679"
     ]
   },
-  "decompositions": {
-    "⿰又戈": ["0,1", "2-5"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰又戈"
-  },
-  "strokeTypes": "hp,d,h,xg,p,d"
+  "strokeTypes": "hp,d,h,xg,p,d",
+  "decompositions": { "⿰又戈": ["0,1", "2-5"] },
+  "mnemonic": { "decomposition": "⿰又戈" },
+  "decompositionStrokeVariance": { "⿰又戈": ["1", null] }
 }

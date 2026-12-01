@@ -18,11 +18,8 @@
       "M 601 146 L 619 146 L 637 137 L 724 77 L 775 24 L 789 -9"
     ]
   },
-  "decompositions": {
-    "⿳亠𠂈人": ["0,1", "2,3", "4,5"]
-  },
-  "mnemonic": {
-    "decomposition": "⿳亠𠂈人"
-  },
-  "strokeTypes": "d,h,pz,p,p,d"
+  "strokeTypes": "d,h,pz,p,p,d",
+  "decompositions": { "⿳亠𠂈人": ["0,1", "2,3", "4,5"] },
+  "mnemonic": { "decomposition": "⿳亠𠂈人" },
+  "decompositionStrokeVariance": { "⿳亠𠂈人": [null, null, "5"] }
 }

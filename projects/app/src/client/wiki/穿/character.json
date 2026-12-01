@@ -24,11 +24,8 @@
       "M 557 306 L 445 184 L 370 124 L 268 64 L 178 31"
     ]
   },
-  "decompositions": {
-    "⿱穴牙": ["0-4", "5-8"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱穴牙"
-  },
-  "strokeTypes": "d,d,hg,p,d,h,pz,sg,p"
+  "strokeTypes": "d,d,hg,p,d,h,pz,sg,p",
+  "decompositions": { "⿱穴牙": ["0-4", "5-8"] },
+  "mnemonic": { "decomposition": "⿱穴牙" },
+  "decompositionStrokeVariance": { "⿱穴牙": ["4", null] }
 }

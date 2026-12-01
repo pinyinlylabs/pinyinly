@@ -28,11 +28,8 @@
       "M 323 93 L 380 83 L 535 105 L 854 131 L 895 127 L 946 110"
     ]
   },
-  "decompositions": {
-    "⿰王里": ["0-3", "4-10"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰王里"
-  },
-  "strokeTypes": "h,h,s,t,s,hz,h,h,s,h,h"
+  "strokeTypes": "h,h,s,t,s,hz,h,h,s,h,h",
+  "decompositions": { "⿰王里": ["0-3", "4-10"] },
+  "mnemonic": { "decomposition": "⿰王里" },
+  "decompositionStrokeVariance": { "⿰王里": ["3", null] }
 }

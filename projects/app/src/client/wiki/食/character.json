@@ -24,11 +24,8 @@
       "M 459 194 L 591 136 L 701 77 L 751 40 L 774 0"
     ]
   },
-  "decompositions": {
-    "⿱人良": ["0,1", "2-8"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱人良"
-  },
-  "strokeTypes": "p,n,d,hz,h,h,st,p,d"
+  "strokeTypes": "p,n,d,hz,h,h,st,p,d",
+  "decompositions": { "⿱人良": ["0,1", "2-8"] },
+  "mnemonic": { "decomposition": "⿱人良" },
+  "decompositionStrokeVariance": { "⿱人良": [null, "8"] }
 }

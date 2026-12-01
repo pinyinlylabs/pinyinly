@@ -24,11 +24,8 @@
       "M 591 129 L 607 145 L 625 149 L 766 162"
     ]
   },
-  "decompositions": {
-    "⿰木目": ["0-3", "4-8"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰木目"
-  },
-  "strokeTypes": "h,s,p,d,s,hz,h,h,h"
+  "strokeTypes": "h,s,p,d,s,hz,h,h,h",
+  "decompositions": { "⿰木目": ["0-3", "4-8"] },
+  "mnemonic": { "decomposition": "⿰木目" },
+  "decompositionStrokeVariance": { "⿰木目": ["3", null] }
 }

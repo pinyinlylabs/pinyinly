@@ -6,7 +6,7 @@ import type {
   StrokeSpecString,
 } from "@/data/model";
 import { useQuery } from "@tanstack/react-query";
-import { strokeSpecFilter } from "@/util/strokeSpec";
+import { strokeSpecFilter, strokeSpecVariantMask } from "@/util/strokeSpec";
 import type { LayoutChangeEvent } from "react-native";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
@@ -17,6 +17,7 @@ import { Icon } from "./Icon";
 export function HanziStrokesTile({
   componentHanzi,
   componentStrokeSpec,
+  componentVariantStrokeSpec,
   componentColor,
   hanzi,
   label,
@@ -28,6 +29,7 @@ export function HanziStrokesTile({
   componentColor?: HanziStrokeColor | null;
   componentHanzi: HanziCharacterType | null;
   componentStrokeSpec: StrokeSpecString | null | undefined;
+  componentVariantStrokeSpec?: StrokeSpecString | null;
   hanzi: HanziCharacterType | null;
   label: string | null;
   labelNumberOfLines?: number;
@@ -52,6 +54,10 @@ export function HanziStrokesTile({
           segmentPathsByAtom ?? null,
           componentStrokeSpec,
         );
+  const fgSvgPathsIsVariant =
+    componentStrokeSpec == null
+      ? undefined
+      : strokeSpecVariantMask(componentStrokeSpec, componentVariantStrokeSpec);
 
   const normalizedLabel = label?.trim() ?? ``;
   const hasNameLabel = normalizedLabel.length > 0;
@@ -73,6 +79,7 @@ export function HanziStrokesTile({
               ${colorClass}
             `}
             fgSvgPaths={fgSvgPaths}
+            fgSvgPathsIsVariant={fgSvgPathsIsVariant}
             bgSvgPaths={strokePaths}
             bold={bold}
           />

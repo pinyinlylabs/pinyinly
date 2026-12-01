@@ -22,11 +22,8 @@
       "M 581 187 L 669 119 L 717 73 L 742 35 L 753 -3"
     ]
   },
-  "decompositions": {
-    "⿳甘一八": ["0-4", "5", "6,7"]
-  },
-  "mnemonic": {
-    "decomposition": "⿳甘一八"
-  },
-  "strokeTypes": "h,s,s,h,h,h,p,d"
+  "strokeTypes": "h,s,s,h,h,h,p,d",
+  "decompositions": { "⿳甘一八": ["0-4", "5", "6,7"] },
+  "mnemonic": { "decomposition": "⿳甘一八" },
+  "decompositionStrokeVariance": { "⿳甘一八": [null, null, "7"] }
 }

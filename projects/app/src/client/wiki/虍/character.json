@@ -18,12 +18,9 @@
       "M 490 457 L 520 419 L 513 187 L 521 116 L 538 64 L 566 38 L 632 15 L 707 10 L 779 19 L 832 39 L 872 72 L 876 199"
     ]
   },
+  "strokeTypes": "s,h,hg,p,h,swg",
   "componentFormOf": "虎",
-  "decompositions": {
-    "⿱⺊⿸厂七": ["0,1", "2,3", "4,5"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱⺊⿸厂七"
-  },
-  "strokeTypes": "s,h,hg,p,h,swg"
+  "decompositions": { "⿱⺊⿸厂七": ["0,1", "2,3", "4,5"] },
+  "mnemonic": { "decomposition": "⿱⺊⿸厂七" },
+  "decompositionStrokeVariance": { "⿱⺊⿸厂七": [null, "2", null] }
 }

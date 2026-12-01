@@ -16,11 +16,8 @@
       "M 492 407 L 575 343 L 600 299"
     ]
   },
-  "decompositions": {
-    "⿰又寸": ["0,1", "2-4"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰又寸"
-  },
-  "strokeTypes": "hp,d,h,sg,d"
+  "strokeTypes": "hp,d,h,sg,d",
+  "decompositions": { "⿰又寸": ["0,1", "2-4"] },
+  "mnemonic": { "decomposition": "⿰又寸" },
+  "decompositionStrokeVariance": { "⿰又寸": ["1", null] }
 }

@@ -22,11 +22,8 @@
       "M 500 304 L 503 279 L 560 209 L 675 87 L 748 28 L 770 15 L 938 -7"
     ]
   },
-  "decompositions": {
-    "⿱火火": ["0-3", "4-7"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱火火"
-  },
-  "strokeTypes": "d,p,p,d,d,p,p,n"
+  "strokeTypes": "d,p,p,d,d,p,p,n",
+  "decompositions": { "⿱火火": ["0-3", "4-7"] },
+  "mnemonic": { "decomposition": "⿱火火" },
+  "decompositionStrokeVariance": { "⿱火火": ["3", null] }
 }

@@ -1,5 +1,6 @@
 import { HanziStrokesTile } from "#client/ui/HanziStrokesTile.tsx";
 import { hanziCharacterSchema, strokeSpecStringSchema } from "#data/model.ts";
+import "#global.css";
 import { render } from "vitest-browser-react";
 import type { PropsWithChildren } from "react";
 import { assert, expect, test, vi } from "vitest";
@@ -59,6 +60,7 @@ test.each([
       .toBeInTheDocument();
   }
   if (state.data?.strokes.length === 1) {
+    await expect.element(page.getByText(`Wood`)).toBeInTheDocument();
     const svg = page.getByTestId(`tile`).element().querySelector(`svg`);
     assert(svg != null);
     const paths = [...svg.querySelectorAll(`g > path`)];
@@ -94,4 +96,36 @@ test(`uses the character fallback when the SVG query is disabled`, async () => {
   assert(slot != null);
   expect(slot.getBoundingClientRect().width).toBe(48);
   expect(slot.getBoundingClientRect().height).toBe(48);
+});
+
+test(`highlights variant component strokes in amber`, async () => {
+  useQueryMock.mockReturnValue({
+    data: {
+      strokes: [
+        `M 100 100 L 900 100 L 900 300 L 100 300 Z`,
+        `M 400 100 L 600 100 L 600 900 L 400 900 Z`,
+      ],
+    },
+    isLoading: false,
+  });
+  await render(
+    <div data-testid="tile">
+      <HanziStrokesTile
+        hanzi={hanzi}
+        componentHanzi={hanzi}
+        componentStrokeSpec={strokeSpecStringSchema.parse(`0,1`)}
+        componentVariantStrokeSpec={strokeSpecStringSchema.parse(`1`)}
+        label="Wood"
+      />
+    </div>,
+  );
+
+  await expect.element(page.getByText(`Wood`)).toBeInTheDocument();
+  const svg = page.getByTestId(`tile`).element().querySelector(`svg`);
+  assert(svg != null);
+  const paths = [...svg.querySelectorAll(`g > path`)];
+  const fgPaths = paths.slice(-2);
+  expect(getComputedStyle(fgPaths[0]!).fill).not.toBe(
+    getComputedStyle(fgPaths[1]!).fill,
+  );
 });

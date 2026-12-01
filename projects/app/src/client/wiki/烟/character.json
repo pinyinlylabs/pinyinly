@@ -26,11 +26,8 @@
       "M 470 74 L 493 90 L 594 104 L 737 122 L 797 117"
     ]
   },
-  "decompositions": {
-    "⿰火因": ["0-3", "4-9"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰火因"
-  },
-  "strokeTypes": "d,p,p,d,s,hz,h,p,d,h"
+  "strokeTypes": "d,p,p,d,s,hz,h,p,d,h",
+  "decompositions": { "⿰火因": ["0-3", "4-9"] },
+  "mnemonic": { "decomposition": "⿰火因" },
+  "decompositionStrokeVariance": { "⿰火因": ["3", null] }
 }

@@ -24,11 +24,8 @@
       "M 103 150 L 146 132 L 251 162 L 288 165 L 339 158 L 602 65 L 746 35 L 815 34 L 925 65"
     ]
   },
-  "decompositions": {
-    "⿺辶艮": ["6-8", "0-5"]
-  },
-  "mnemonic": {
-    "decomposition": "⿺辶艮"
-  },
-  "strokeTypes": "hz,h,h,st,p,d,d,hzzp,n"
+  "strokeTypes": "hz,h,h,st,p,d,d,hzzp,n",
+  "decompositions": { "⿺辶艮": ["6-8", "0-5"] },
+  "mnemonic": { "decomposition": "⿺辶艮" },
+  "decompositionStrokeVariance": { "⿺辶艮": [null, "5"] }
 }

@@ -30,11 +30,8 @@
       "M 733 188 L 849 89 L 876 50 L 886 15"
     ]
   },
-  "decompositions": {
-    "⿳⑤土灬": ["0-4", "5-7", "8-11"]
-  },
-  "mnemonic": {
-    "decomposition": "⿳⑤土灬"
-  },
-  "strokeTypes": "s,hz,d,p,h,s,h,h,d,d,d,d"
+  "strokeTypes": "s,hz,d,p,h,s,h,h,d,d,d,d",
+  "decompositions": { "⿳⑤土灬": ["0-4", "5-7", "8-11"] },
+  "mnemonic": { "decomposition": "⿳⑤土灬" },
+  "decompositionStrokeVariance": { "⿳⑤土灬": [null, "5,6", null] }
 }

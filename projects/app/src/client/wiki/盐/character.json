@@ -26,11 +26,8 @@
       "M 148 21 L 200 10 L 391 33 L 782 59 L 841 54 L 889 37"
     ]
   },
-  "decompositions": {
-    "⿱⿰土卜皿": ["0-2", "3,4", "5-9"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱⿰土卜皿"
-  },
-  "strokeTypes": "h,s,t,s,d,s,hz,s,s,h"
+  "strokeTypes": "h,s,t,s,d,s,hz,s,s,h",
+  "decompositions": { "⿱⿰土卜皿": ["0-2", "3,4", "5-9"] },
+  "mnemonic": { "decomposition": "⿱⿰土卜皿" },
+  "decompositionStrokeVariance": { "⿱⿰土卜皿": ["2", null, null] }
 }

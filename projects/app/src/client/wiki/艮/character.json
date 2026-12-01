@@ -18,11 +18,8 @@
       "M 361 427 L 389 424 L 402 414 L 579 249 L 671 176 L 727 140 L 807 132 L 923 131"
     ]
   },
-  "decompositions": {
-    "⿱日③": ["0-3", "3-5"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱日③"
-  },
-  "strokeTypes": "hz,h,h,st,p,n"
+  "strokeTypes": "hz,h,h,st,p,n",
+  "decompositions": { "⿱日③": ["0-3", "3-5"] },
+  "mnemonic": { "decomposition": "⿱日③" },
+  "decompositionStrokeVariance": { "⿱日③": ["0,1,3", null] }
 }

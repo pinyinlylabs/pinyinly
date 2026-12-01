@@ -26,11 +26,8 @@
       "M 528 321 L 564 302 L 696 152 L 805 63 L 824 53 L 965 36"
     ]
   },
-  "decompositions": {
-    "⿰车交": ["0-3", "4-9"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰车交"
-  },
-  "strokeTypes": "h,pz,s,t,d,h,p,d,p,n"
+  "strokeTypes": "h,pz,s,t,d,h,p,d,p,n",
+  "decompositions": { "⿰车交": ["0-3", "4-9"] },
+  "mnemonic": { "decomposition": "⿰车交" },
+  "decompositionStrokeVariance": { "⿰车交": ["2,3", null] }
 }

@@ -20,8 +20,7 @@
       "M 498 680 L 529 648 L 538 625 L 542 372 L 530 74 L 565 72 L 671 97 L 840 123 L 878 125 L 920 112"
     ]
   },
-  "decompositions": {
-    "⿰扌巨": ["0-2", "3-6"]
-  },
-  "strokeTypes": "h,sg,t,h,hz,h,sw"
+  "strokeTypes": "h,sg,t,h,hz,h,sw",
+  "decompositions": { "⿰扌巨": ["0-2", "3-6"] },
+  "decompositionStrokeVariance": { "⿰扌巨": [null, "6"] }
 }

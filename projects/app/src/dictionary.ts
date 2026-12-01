@@ -1,4 +1,8 @@
-import { mapStrokeSpec } from "@/util/strokeSpec";
+import {
+  intersectStrokeSpecs,
+  mapStrokeSpec,
+  unionStrokeSpecs,
+} from "@/util/strokeSpec";
 import {
   isHanziCharacter,
   parseIds,
@@ -35,7 +39,6 @@ import {
   pinyinUnitNumericToDiacritic,
 } from "@/data/pinyin";
 import {
-  arrayFilterUnique,
   deepReadonly,
   emptyArray,
   mapArrayAdd,
@@ -161,10 +164,13 @@ export const loadBuiltinCharacterDecompositionEntries = memoize0(
       }
 
       for (const [ids, strokeSpecs] of Object.entries(data.decompositions)) {
+        const variantStrokeSpecs =
+          data.decompositionStrokeVariance?.[ids as HanziIds];
         entries.push({
           hanzi: hanzi,
           ids: ids as HanziIds,
           strokeSpecs,
+          ...(variantStrokeSpecs == null ? {} : { variantStrokeSpecs }),
         });
       }
     }
@@ -208,10 +214,13 @@ export const loadBuiltinCharacterDecompositionForMnemonicsEntries = memoize0(
           continue;
         }
 
+        const variantStrokeSpecs =
+          data.decompositionStrokeVariance?.[ids as HanziIds];
         entries.push({
           hanzi,
           ids: ids as HanziIds,
           strokeSpecs,
+          ...(variantStrokeSpecs == null ? {} : { variantStrokeSpecs }),
         });
         break; // only include the first decomposition to avoid duplicates
       }
@@ -684,28 +693,47 @@ export function deepDecomposeHanzi<S extends HanziCharacter>(
   return [...result];
 }
 
+export interface DeepDecomposeHanziStrokeSpecItem {
+  hanzi: HanziCharacter;
+  strokeSpec: StrokeSpecString;
+  variantStrokeSpec?: StrokeSpecString;
+}
+
 export function deepDecomposeHanziWithStrokeSpecs(
   hanziCharacter: HanziCharacter,
   decompositionData: readonly Readonly<CharacterDecompositionRow>[],
-): { hanzi: HanziCharacter; strokeSpec: StrokeSpecString }[] {
+): DeepDecomposeHanziStrokeSpecItem[] {
   const decompositionsByHanzi = groupByHanzi(decompositionData);
 
-  const items: {
-    strokeSpec: StrokeSpecString;
-    hanzi: HanziCharacter;
-  }[] =
+  const items: DeepDecomposeHanziStrokeSpecItem[] =
     decompositionsByHanzi
       .get(hanziCharacter)
       ?.flatMap((d) =>
-        zipStrict(parseIdsLeafs(d.ids) as HanziIdsLeaf[], d.strokeSpecs),
-      )
-      .map(([hanzi, strokeSpec]) =>
-        isHanziStrokeCountChar(hanzi) ? null : { strokeSpec, hanzi },
+        zipStrict(parseIdsLeafs(d.ids) as HanziIdsLeaf[], d.strokeSpecs).map(
+          (
+            [hanzi, strokeSpec],
+            index,
+          ): DeepDecomposeHanziStrokeSpecItem | null => {
+            if (isHanziStrokeCountChar(hanzi)) {
+              return null;
+            }
+            const variantStrokeSpec = d.variantStrokeSpecs?.[index] ?? null;
+            return {
+              strokeSpec,
+              hanzi,
+              ...(variantStrokeSpec == null ? {} : { variantStrokeSpec }),
+            };
+          },
+        ),
       )
       .filter((x) => x != null) ?? [];
 
   for (const item of items) {
-    const { hanzi, strokeSpec } = item;
+    const {
+      hanzi,
+      strokeSpec,
+      variantStrokeSpec: parentVariantStrokeSpec,
+    } = item;
 
     const decompositions = decompositionsByHanzi.get(hanzi);
     if (decompositions == null) {
@@ -713,10 +741,10 @@ export function deepDecomposeHanziWithStrokeSpecs(
     }
 
     for (const decomposition of decompositions) {
-      for (const [idsLeaf, leafStrokeSpec] of zipStrict(
+      for (const [leafIndex, [idsLeaf, leafStrokeSpec]] of zipStrict(
         parseIdsLeafs(decomposition.ids) as HanziIdsLeaf[],
         decomposition.strokeSpecs,
-      )) {
+      ).entries()) {
         if (isHanziStrokeCountChar(hanzi) || !isHanziCharacter(idsLeaf)) {
           continue;
         }
@@ -726,20 +754,55 @@ export function deepDecomposeHanziWithStrokeSpecs(
           continue;
         }
 
+        const leafVariantStrokeSpec =
+          decomposition.variantStrokeSpecs?.[leafIndex] ?? null;
+        const mappedChildVariant =
+          leafVariantStrokeSpec == null
+            ? null
+            : mapStrokeSpec(strokeSpec, leafVariantStrokeSpec);
+        const inheritedParentVariant =
+          parentVariantStrokeSpec == null
+            ? null
+            : intersectStrokeSpecs(mappedStrokeSpec, parentVariantStrokeSpec);
+        const combinedVariant = unionStrokeSpecs(
+          mappedStrokeSpec,
+          mappedChildVariant,
+          inheritedParentVariant,
+        );
+
         items.push({
           hanzi: idsLeaf,
           strokeSpec: mappedStrokeSpec,
+          ...(combinedVariant == null
+            ? {}
+            : { variantStrokeSpec: combinedVariant }),
         });
       }
     }
   }
 
-  return (
-    items
-      // Deduplicate because there could be identical items derived from
-      // multiple different decomposition paths.
-      .filter(arrayFilterUnique((x) => `${x.hanzi}\0${x.strokeSpec}`))
-  );
+  // Deduplicate because there could be identical items derived from multiple
+  // different decomposition paths, preserving variance if any path has it.
+  const deduped = new Map<string, DeepDecomposeHanziStrokeSpecItem>();
+  for (const item of items) {
+    const key = `${item.hanzi}\0${item.strokeSpec}`;
+    const existing = deduped.get(key);
+    if (existing == null) {
+      deduped.set(key, item);
+      continue;
+    }
+
+    const mergedVariant = unionStrokeSpecs(
+      existing.strokeSpec,
+      existing.variantStrokeSpec,
+      item.variantStrokeSpec,
+    );
+    if (mergedVariant != null) {
+      existing.variantStrokeSpec = mergedVariant;
+    }
+  }
+
+  return [...deduped.values()];
 }
 
 export function pinyinOrThrow(

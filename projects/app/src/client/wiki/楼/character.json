@@ -32,11 +32,8 @@
       "M 380 256 L 416 247 L 649 283 L 850 302 L 925 286"
     ]
   },
-  "decompositions": {
-    "⿰木娄": ["0-3", "4-12"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰木娄"
-  },
-  "strokeTypes": "h,s,p,d,d,p,h,s,p,n,pd,p,h"
+  "strokeTypes": "h,s,p,d,d,p,h,s,p,n,pd,p,h",
+  "decompositions": { "⿰木娄": ["0-3", "4-12"] },
+  "mnemonic": { "decomposition": "⿰木娄" },
+  "decompositionStrokeVariance": { "⿰木娄": ["3", null] }
 }

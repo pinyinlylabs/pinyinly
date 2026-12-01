@@ -24,11 +24,8 @@
       "M 405 157 L 417 167 L 509 184 L 555 179"
     ]
   },
-  "decompositions": {
-    "⿱⑤月": ["0-4", "5-8"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱⑤月"
-  },
-  "strokeTypes": "s,hz,hz,d,hg,s,hzg,h,h"
+  "strokeTypes": "s,hz,hz,d,hg,s,hzg,h,h",
+  "decompositions": { "⿱⑤月": ["0-4", "5-8"] },
+  "mnemonic": { "decomposition": "⿱⑤月" },
+  "decompositionStrokeVariance": { "⿱⑤月": [null, "5"] }
 }

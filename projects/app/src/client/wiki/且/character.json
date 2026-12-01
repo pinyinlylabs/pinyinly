@@ -16,11 +16,8 @@
       "M 99 97 L 125 85 L 168 77 L 432 109 L 848 137 L 864 136 L 938 107"
     ]
   },
-  "decompositions": {
-    "⿱月一": ["0-3", "4"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱月一"
-  },
-  "strokeTypes": "s,hz,h,h,h"
+  "strokeTypes": "s,hz,h,h,h",
+  "decompositions": { "⿱月一": ["0-3", "4"] },
+  "mnemonic": { "decomposition": "⿱月一" },
+  "decompositionStrokeVariance": { "⿱月一": ["0,1", null] }
 }

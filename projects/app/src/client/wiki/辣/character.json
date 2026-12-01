@@ -34,11 +34,8 @@
       "M 627 357 L 635 328 L 666 288 L 758 182 L 824 121 L 981 84"
     ]
   },
-  "decompositions": {
-    "⿰辛束": ["0-6", "7-13"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰辛束"
-  },
-  "strokeTypes": "d,h,d,p,h,h,p,h,s,hz,h,s,p,n"
+  "strokeTypes": "d,h,d,p,h,h,p,h,s,hz,h,s,p,n",
+  "decompositions": { "⿰辛束": ["0-6", "7-13"] },
+  "mnemonic": { "decomposition": "⿰辛束" },
+  "decompositionStrokeVariance": { "⿰辛束": ["6", null] }
 }

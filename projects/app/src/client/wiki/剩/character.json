@@ -30,8 +30,7 @@
       "M 805 765 L 822 757 L 854 726 L 849 454 L 858 114 L 852 82 L 836 52 L 772 79 L 734 99 L 732 106 L 721 106"
     ]
   },
-  "decompositions": {
-    "⿰乘刂": ["0-9", "10,11"]
-  },
-  "strokeTypes": "p,h,s,s,h,t,p,swg,p,d,s,sg"
+  "strokeTypes": "p,h,s,s,h,t,p,swg,p,d,s,sg",
+  "decompositions": { "⿰乘刂": ["0-9", "10,11"] },
+  "decompositionStrokeVariance": { "⿰乘刂": ["9", null] }
 }

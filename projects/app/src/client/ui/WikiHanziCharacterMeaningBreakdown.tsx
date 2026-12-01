@@ -68,6 +68,7 @@ export function WikiHanziCharacterMeaningBreakdown({
             hanzi={hanzi}
             componentColor={component.color}
             componentStrokeSpec={component.strokeSpec ?? null}
+            componentVariantStrokeSpec={component.variantStrokeSpec ?? null}
             label={label}
             onVisualLayout={(event) => {
               const centerX =
@@ -239,6 +240,18 @@ export function WikiHanziCharacterMeaningBreakdown({
           })}
         </View>
       </View>
+
+      {showStrokeHighlights &&
+      hanziComponents.some(
+        (component) => component.variantStrokeSpec != null,
+      ) ? (
+        <View className="flex-row items-center gap-1.5 px-6 pt-1">
+          <View className="size-2 rounded-full bg-amber" />
+          <Text className="pyly-body-caption text-muted-fg">
+            Highlighted strokes differ from the standalone component.
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }

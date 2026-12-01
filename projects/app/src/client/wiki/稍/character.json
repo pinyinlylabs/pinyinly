@@ -30,8 +30,7 @@
       "M 568 222 L 600 238 L 669 250 L 704 253 L 727 246"
     ]
   },
-  "decompositions": {
-    "⿰禾肖": ["0-4", "5-11"]
-  },
-  "strokeTypes": "p,h,s,p,d,s,d,p,s,hzg,h,h"
+  "strokeTypes": "p,h,s,p,d,s,d,p,s,hzg,h,h",
+  "decompositions": { "⿰禾肖": ["0-4", "5-11"] },
+  "decompositionStrokeVariance": { "⿰禾肖": ["4", null] }
 }

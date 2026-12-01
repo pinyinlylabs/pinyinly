@@ -20,19 +20,13 @@
       "M 721 359 L 871 244 L 897 210 L 912 170"
     ]
   },
-  "decompositions": {
-    "⿰土不": ["0-2", "3-6"]
-  },
+  "strokeTypes": "h,s,t,h,p,s,d",
+  "decompositions": { "⿰土不": ["0-2", "3-6"] },
   "mnemonic": {
     "decomposition": "⿰土不",
     "components": {
-      "不": {
-        "label": "not"
-      },
-      "土": {
-        "label": "the ground",
-        "color": "amber"
-      }
+      "不": { "label": "not" },
+      "土": { "label": "the ground", "color": "amber" }
     },
     "hints": [
       {
@@ -43,5 +37,5 @@
       }
     ]
   },
-  "strokeTypes": "h,s,t,h,p,s,d"
+  "decompositionStrokeVariance": { "⿰土不": ["2", null] }
 }

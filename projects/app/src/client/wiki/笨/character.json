@@ -28,11 +28,8 @@
       "M 326 152 L 369 144 L 416 146 L 593 179 L 641 176"
     ]
   },
-  "decompositions": {
-    "⿱竹本": ["0-5", "6-10"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱竹本"
-  },
-  "strokeTypes": "p,h,d,p,h,d,h,s,p,n,h"
+  "strokeTypes": "p,h,d,p,h,d,h,s,p,n,h",
+  "decompositions": { "⿱竹本": ["0-5", "6-10"] },
+  "mnemonic": { "decomposition": "⿱竹本" },
+  "decompositionStrokeVariance": { "⿱竹本": ["2,5", null] }
 }

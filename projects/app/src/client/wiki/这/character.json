@@ -20,11 +20,8 @@
       "M 112 153 L 157 141 L 252 176 L 307 179 L 402 157 L 583 87 L 722 52 L 814 48 L 925 76"
     ]
   },
-  "decompositions": {
-    "⿺辶文": ["4-6", "0-3"]
-  },
-  "mnemonic": {
-    "decomposition": "⿺辶文"
-  },
-  "strokeTypes": "d,h,p,d,d,hzzp,n"
+  "strokeTypes": "d,h,p,d,d,hzzp,n",
+  "decompositions": { "⿺辶文": ["4-6", "0-3"] },
+  "mnemonic": { "decomposition": "⿺辶文" },
+  "decompositionStrokeVariance": { "⿺辶文": [null, "3"] }
 }

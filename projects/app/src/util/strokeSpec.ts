@@ -421,3 +421,132 @@ export function strokeSpecFilter(
 
   return result;
 }
+
+function formatFlattenedItem(item: readonly StrokeSpecAtom[]): string {
+  return item.map((atom) => formatAtom(atom)).join(`+`);
+}
+
+/**
+ * Returns a boolean mask aligned 1:1 with the SVG paths emitted by
+ * {@link strokeSpecFilter} for `strokeSpec`, marking strokes covered by
+ * `variantStrokeSpec`. Returns `undefined` when `variantStrokeSpec` is nullish
+ * or empty.
+ */
+export function strokeSpecVariantMask(
+  strokeSpec: StrokeSpecString,
+  variantStrokeSpec: StrokeSpecString | null | undefined,
+): boolean[] | undefined {
+  if (variantStrokeSpec == null || variantStrokeSpec.trim().length === 0) {
+    return undefined;
+  }
+
+  const variantKeys = new Set<string>();
+  for (const item of flattenStrokeSpecRanges(
+    parseStrokeSpec(variantStrokeSpec),
+  )) {
+    variantKeys.add(formatFlattenedItem(item));
+    for (const atom of item) {
+      variantKeys.add(formatAtom(atom));
+    }
+  }
+
+  const mask: boolean[] = [];
+  for (const item of parseStrokeSpec(strokeSpec)) {
+    for (const atom of item) {
+      if (atom.kind === `range`) {
+        for (let i = atom.start; i <= atom.end; i += 1) {
+          mask.push(variantKeys.has(String(i)));
+        }
+      } else {
+        mask.push(
+          variantKeys.has(formatAtom(atom)) ||
+            variantKeys.has(String(atom.stroke)),
+        );
+      }
+    }
+  }
+
+  return mask;
+}
+
+/**
+ * Returns `true` if every flattened item in `subset` also appears in
+ * `superset`.
+ */
+export function isStrokeSpecSubset(
+  subset: StrokeSpecString,
+  superset: StrokeSpecString,
+): boolean {
+  if (subset.trim().length === 0) {
+    return false;
+  }
+
+  const supersetKeys = new Set(
+    flattenStrokeSpecRanges(parseStrokeSpec(superset)).map(formatFlattenedItem),
+  );
+  return flattenStrokeSpecRanges(parseStrokeSpec(subset)).every((item) =>
+    supersetKeys.has(formatFlattenedItem(item)),
+  );
+}
+
+/**
+ * Returns the normalized subset of items in `base` (preserving `base`'s order)
+ * that also appear in `filter`, or `null` if none match.
+ */
+export function intersectStrokeSpecs(
+  base: StrokeSpecString,
+  filter: StrokeSpecString | null | undefined,
+): StrokeSpecString | null {
+  if (
+    base.trim().length === 0 ||
+    filter == null ||
+    filter.trim().length === 0
+  ) {
+    return null;
+  }
+
+  const filterKeys = new Set(
+    flattenStrokeSpecRanges(parseStrokeSpec(filter)).map(formatFlattenedItem),
+  );
+  const kept = flattenStrokeSpecRanges(parseStrokeSpec(base)).filter((item) =>
+    filterKeys.has(formatFlattenedItem(item)),
+  );
+
+  return kept.length === 0 ? null : normalizeStrokeSpec(kept);
+}
+
+/**
+ * Unions items from `a` and `b` within `base`'s stroke items (preserving `base`'s
+ * order), returning a normalized `StrokeSpecString` or `null` if empty.
+ */
+export function unionStrokeSpecs(
+  base: StrokeSpecString,
+  a: StrokeSpecString | null | undefined,
+  b: StrokeSpecString | null | undefined,
+): StrokeSpecString | null {
+  const combinedKeys = new Set<string>();
+  for (const spec of [a, b]) {
+    if (spec == null || spec.trim().length === 0) {
+      continue;
+    }
+    for (const item of flattenStrokeSpecRanges(parseStrokeSpec(spec))) {
+      combinedKeys.add(formatFlattenedItem(item));
+    }
+  }
+
+  if (combinedKeys.size === 0 || base.trim().length === 0) {
+    return null;
+  }
+
+  const seen = new Set<string>();
+  const kept: StrokeSpec = [];
+  for (const item of flattenStrokeSpecRanges(parseStrokeSpec(base))) {
+    const key = formatFlattenedItem(item);
+    if (combinedKeys.has(key) && !seen.has(key)) {
+      seen.add(key);
+      kept.push(item);
+    }
+  }
+
+  return kept.length === 0 ? null : normalizeStrokeSpec(kept);
+}

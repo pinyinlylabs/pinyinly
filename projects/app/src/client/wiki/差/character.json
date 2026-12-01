@@ -24,11 +24,8 @@
       "M 294 29 L 346 17 L 595 42 L 761 49 L 837 26"
     ]
   },
-  "decompositions": {
-    "⿸羊工": ["0-5", "6-8"]
-  },
-  "mnemonic": {
-    "decomposition": "⿸羊工"
-  },
-  "strokeTypes": "d,p,h,h,h,p,h,s,h"
+  "strokeTypes": "d,p,h,h,h,p,h,s,h",
+  "decompositions": { "⿸羊工": ["0-5", "6-8"] },
+  "mnemonic": { "decomposition": "⿸羊工" },
+  "decompositionStrokeVariance": { "⿸羊工": ["5", null] }
 }

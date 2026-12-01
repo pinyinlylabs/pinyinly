@@ -30,11 +30,8 @@
       "M 645 325 L 651 294 L 675 257 L 738 170 L 792 110 L 804 101 L 933 61"
     ]
   },
-  "decompositions": {
-    "⿰耳关": ["0-5", "6-11"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰耳关"
-  },
-  "strokeTypes": "h,s,s,h,h,t,d,p,h,h,p,n"
+  "strokeTypes": "h,s,s,h,h,t,d,p,h,h,p,n",
+  "decompositions": { "⿰耳关": ["0-5", "6-11"] },
+  "mnemonic": { "decomposition": "⿰耳关" },
+  "decompositionStrokeVariance": { "⿰耳关": ["5", null] }
 }

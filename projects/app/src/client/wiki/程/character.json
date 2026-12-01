@@ -30,11 +30,8 @@
       "M 427 109 L 478 99 L 859 139 L 912 131 L 946 118"
     ]
   },
-  "decompositions": {
-    "⿰禾呈": ["0-4", "5-11"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰禾呈"
-  },
-  "strokeTypes": "p,h,s,p,d,s,hz,h,h,h,s,h"
+  "strokeTypes": "p,h,s,p,d,s,hz,h,h,h,s,h",
+  "decompositions": { "⿰禾呈": ["0-4", "5-11"] },
+  "mnemonic": { "decomposition": "⿰禾呈" },
+  "decompositionStrokeVariance": { "⿰禾呈": ["4", null] }
 }

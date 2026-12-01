@@ -12,11 +12,8 @@
       "M 262 75 L 286 91 L 733 120"
     ]
   },
-  "decompositions": {
-    "⿱冂一": ["0,1", "2"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱冂一"
-  },
-  "strokeTypes": "s,hz,h"
+  "strokeTypes": "s,hz,h",
+  "decompositions": { "⿱冂一": ["0,1", "2"] },
+  "mnemonic": { "decomposition": "⿱冂一" },
+  "decompositionStrokeVariance": { "⿱冂一": ["1", null] }
 }

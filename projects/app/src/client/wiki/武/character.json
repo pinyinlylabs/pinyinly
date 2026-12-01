@@ -22,11 +22,8 @@
       "M 670 709 L 768 668 L 803 633"
     ]
   },
-  "decompositions": {
-    "⿹⿶弋一止": ["1,6,7", "0", "2-5"]
-  },
-  "mnemonic": {
-    "decomposition": "⿹⿶弋一止"
-  },
-  "strokeTypes": "h,h,s,h,s,t,xg,d"
+  "strokeTypes": "h,h,s,h,s,t,xg,d",
+  "decompositions": { "⿹⿶弋一止": ["1,6,7", "0", "2-5"] },
+  "mnemonic": { "decomposition": "⿹⿶弋一止" },
+  "decompositionStrokeVariance": { "⿹⿶弋一止": [null, null, "5"] }
 }

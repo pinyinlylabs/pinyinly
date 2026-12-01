@@ -34,11 +34,8 @@
       "M 478 36 L 494 50 L 692 76 L 726 73"
     ]
   },
-  "decompositions": {
-    "⿰土啬": ["0-2", "3-13"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰土啬"
-  },
-  "strokeTypes": "h,s,t,h,s,d,p,h,s,hz,s,hz,h,h"
+  "strokeTypes": "h,s,t,h,s,d,p,h,s,hz,s,hz,h,h",
+  "decompositions": { "⿰土啬": ["0-2", "3-13"] },
+  "mnemonic": { "decomposition": "⿰土啬" },
+  "decompositionStrokeVariance": { "⿰土啬": ["2", null] }
 }

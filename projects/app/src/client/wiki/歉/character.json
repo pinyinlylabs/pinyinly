@@ -34,8 +34,7 @@
       "M 678 265 L 684 243 L 739 172 L 843 61 L 985 21"
     ]
   },
-  "decompositions": {
-    "⿰兼欠": ["0-9", "10-13"]
-  },
-  "strokeTypes": "d,p,h,hz,h,h,s,s,p,d,p,hg,p,n"
+  "strokeTypes": "d,p,h,hz,h,h,s,s,p,d,p,hg,p,n",
+  "decompositions": { "⿰兼欠": ["0-9", "10-13"] },
+  "decompositionStrokeVariance": { "⿰兼欠": ["9", null] }
 }

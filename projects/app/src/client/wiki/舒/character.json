@@ -30,11 +30,8 @@
       "M 661 426 L 687 414 L 699 393 L 704 86 L 699 47 L 679 13 L 634 26 L 556 66"
     ]
   },
-  "decompositions": {
-    "⿰舍予": ["0-7", "8-11"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰舍予"
-  },
-  "strokeTypes": "p,d,h,h,s,s,hz,h,hg,d,hg,sg"
+  "strokeTypes": "p,d,h,h,s,s,hz,h,hg,d,hg,sg",
+  "decompositions": { "⿰舍予": ["0-7", "8-11"] },
+  "mnemonic": { "decomposition": "⿰舍予" },
+  "decompositionStrokeVariance": { "⿰舍予": ["1", null] }
 }
