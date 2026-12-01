@@ -33,6 +33,12 @@
       groupName: "TanStack Hotkeys",
     },
     {
+      description: "Group oxlint-tsgolint with oxlint monorepo",
+      matchDatasources: ["npm"],
+      matchPackageNames: ["oxlint-tsgolint"],
+      groupName: "oxlint monorepo",
+    },
+    {
       description: "tooling deps defaults: automerge, wait 3 days",
       matchDatasources: ["npm", "github-releases"],
       matchDepTypes: ["devDependencies", "packageManager"],
