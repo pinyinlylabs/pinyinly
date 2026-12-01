@@ -13,10 +13,11 @@ When invoked, execute these steps in order:
    intended changes are present. Do not commit secrets, `.env` files, scratch files, or build
    artifacts. If code changes have not yet been verified, run the repository's verification checks
    (such as `moon run ':#ci'`) before committing.
-2. **Ensure a feature branch.** Determine the default branch
-   (`git symbolic-ref --short refs/remotes/origin/HEAD`, falling back to `main` or `master`). If
-   currently on the default branch or a detached `HEAD`, create and switch to a descriptive feature
-   branch (`git checkout -b <type>/<short-slug>`).
+2. **Ensure a feature branch.** Determine the default branch by stripping the `origin/` prefix from
+   `git symbolic-ref --short refs/remotes/origin/HEAD` (falling back to `main` or `master`), and
+   compare it to `git branch --show-current`. If currently on the default branch or a detached
+   `HEAD`, create and switch to a descriptive feature branch
+   (`git checkout -b <type>/<short-slug>`).
 3. **Stage and commit.** Stage only the intended changes (use `git add -A` only when `git status`
    contains exclusively intended files; otherwise stage explicit paths). Create a clear commit
    message matching recent repository history (`git log -n 10 --oneline`).
