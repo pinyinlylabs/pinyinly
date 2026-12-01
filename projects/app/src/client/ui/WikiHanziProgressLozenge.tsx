@@ -2,12 +2,11 @@ import type { HanziWord, Skill, SrsStateType } from "@/data/model";
 import { rankPresentation, rankToWithinLevelProgress } from "@/data/skills";
 import type { RankNumber } from "@/data/skills";
 import { Lozenge } from "./Lozenge";
+import { Popover } from "./Popover";
 import { proficiencyFillProgress, proficiencyStyle } from "./proficiencyStyles";
-import { DropdownMenu2 } from "./DropdownMenu2";
 import { Text } from "./Text";
 import { getHanziWordsProgress } from "./wikiHanziProgress";
 import { WikiHanziSkillLevelBreakdownContent } from "./WikiHanziSkillLevelBreakdown";
-import { ScrollView, useWindowDimensions } from "react-native";
 import { useBookmarkToggle } from "./hooks/useBookmarkToggle";
 
 export function WikiHanziProgressLozenge({
@@ -53,7 +52,6 @@ export function WikiHanziProgressLozengeDisplay({
   hasPinyin?: boolean;
   isBookmarked?: boolean;
 }) {
-  const { height } = useWindowDimensions();
   const baseLevel = rankPresentation[rank];
   const level =
     rank === 0 && isBookmarked
@@ -81,8 +79,8 @@ export function WikiHanziProgressLozengeDisplay({
       : proficiencyFillProgress(badgeProgress);
 
   return (
-    <DropdownMenu2 hideIfEmpty={false}>
-      <DropdownMenu2.Trigger asChild>
+    <Popover placement="bottom-start" sideOffset={6}>
+      <Popover.Trigger asChild>
         <Lozenge
           className={`
             ${style.badgeClass}
@@ -101,39 +99,36 @@ export function WikiHanziProgressLozengeDisplay({
         >
           {level.label}
         </Lozenge>
-      </DropdownMenu2.Trigger>
-      <DropdownMenu2.Content
-        align="start"
-        sideOffset={6}
-        className="w-80 max-w-[90vw] gap-2"
-        onPress={(event) => {
-          event.stopPropagation();
-        }}
+      </Popover.Trigger>
+      <Popover.Content
+        accessibilityLabel={`${level.label} proficiency details`}
+        popoverClassName="w-80"
       >
-        <ScrollView
-          style={{ maxHeight: height * 0.6 }}
-          contentContainerClassName="gap-2"
+        <Text
+          className="
+            font-sans text-lg font-semibold text-fg-loud
+
+            sm:text-sm
+          "
         >
-          <Text className="font-sans text-sm font-semibold text-fg">
-            {level.label}
-          </Text>
-          <Text className="font-sans text-sm text-fg">{level.description}</Text>
-          <Text className="font-sans text-sm text-fg">
-            Each word has its own proficiency level. Remembering it during
-            practice helps it grow; repeated forgetting may lower it. The
-            progress fill shows how close this word is to the next level and
-            resets when it advances. Master is the highest level.
-          </Text>
-          {hanziWord == null || skillSrsStates == null ? null : (
-            <WikiHanziSkillLevelBreakdownContent
-              hanziWord={hanziWord}
-              skillSrsStates={skillSrsStates}
-              hasPinyin={hasPinyin}
-              showOverallSummary={false}
-            />
-          )}
-        </ScrollView>
-      </DropdownMenu2.Content>
-    </DropdownMenu2>
+          {level.label}
+        </Text>
+        <Text className="font-sans text-sm text-fg">{level.description}</Text>
+        <Text className="font-sans text-sm text-muted-fg">
+          Each word has its own proficiency level. Remembering it during
+          practice helps it grow; repeated forgetting may lower it. The progress
+          fill shows how close this word is to the next level and resets when it
+          advances. Master is the highest level.
+        </Text>
+        {hanziWord == null || skillSrsStates == null ? null : (
+          <WikiHanziSkillLevelBreakdownContent
+            hanziWord={hanziWord}
+            skillSrsStates={skillSrsStates}
+            hasPinyin={hasPinyin}
+            showOverallSummary={false}
+          />
+        )}
+      </Popover.Content>
+    </Popover>
   );
 }

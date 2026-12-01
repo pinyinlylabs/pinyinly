@@ -52,6 +52,7 @@ export const demos: Record<string, FunctionComponent> = {
   [`NewWordTutorial`]: lazyDemo(() => import(`../../../client/ui/NewWordTutorial.demo`)),
   [`PageSheetModal`]: lazyDemo(() => import(`../../../client/ui/PageSheetModal.demo`)),
   [`PinyinOptionButton`]: lazyDemo(() => import(`../../../client/ui/PinyinOptionButton.demo`)),
+  [`Popover`]: lazyDemo(() => import(`../../../client/ui/Popover.demo`)),
   [`PylyMdxComponents`]: lazyDemo(() => import(`../../../client/ui/PylyMdxComponents.demo`)),
   [`Pylymark`]: lazyDemo(() => import(`../../../client/ui/Pylymark.demo`)),
   [`PylymarkTypewriter`]: lazyDemo(() => import(`../../../client/ui/PylymarkTypewriter.demo`)),
