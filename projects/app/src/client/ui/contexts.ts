@@ -1,6 +1,6 @@
 import type { Db } from "@/client/db";
 import type { Rizzle } from "@/data/rizzleSchema";
-import type { Skill } from "@/data/model";
+import type { HanziWord, Skill } from "@/data/model";
 import type { SkillReviewQueue } from "@/data/skills";
 import type { QueryClient } from "@tanstack/react-query";
 import { createContext } from "react";
@@ -78,6 +78,7 @@ export type SkillQueueContextValue = DeepReadonly<
       loading: false;
       reviewQueue: SkillReviewQueue;
       targetSkills?: ReadonlySet<Skill>;
+      queuedHanziWords?: ReadonlySet<HanziWord>;
     }
   | {
       loading: true;

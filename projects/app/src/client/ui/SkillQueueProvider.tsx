@@ -1,15 +1,18 @@
 import { charactersJsonQuery, dictionaryQuery } from "@/client/query";
 import { skillReviewQueueHistoryCollection } from "@/client/db";
 import { useDb } from "@/client/ui/hooks/useDb";
-import type { Skill, SrsStateType } from "@/data/model";
+import type { HanziWord, Skill, SrsStateType } from "@/data/model";
 import type {
+  SkillLearningGraph,
   SkillReviewQueueRemediationConfig,
   SkillPracticeCategory,
 } from "@/data/skills";
 import type { StudyListId } from "@/data/studyLists";
 import { hskStudyListIds, studyListHanziWords } from "@/data/studyLists";
 import {
+  hanziWordFromSkill,
   hanziWordToTargetSkills,
+  isHanziWordSkill,
   skillKindFromSkill,
   skillLearningGraph,
   skillPracticeCategories,
@@ -66,6 +69,18 @@ function isPracticeCategoryEnabled(
     skillKindFromSkill(skill),
   );
   return category == null || !excludedPracticeCategories.has(category);
+}
+
+function getHanziWordsInLearningGraph(
+  graph: SkillLearningGraph,
+): Set<HanziWord> {
+  const words = new Set<HanziWord>();
+  for (const skill of graph.keys()) {
+    if (isHanziWordSkill(skill)) {
+      words.add(hanziWordFromSkill(skill));
+    }
+  }
+  return words;
 }
 
 /**
@@ -356,6 +371,8 @@ function SkillQueueProvider({
         : {
             loading: false,
             reviewQueue,
+            queuedHanziWords:
+              graph == null ? new Set() : getHanziWordsInLearningGraph(graph),
             ...(listId == null ? {} : { targetSkills: new Set(graph?.keys()) }),
           },
     [reviewQueue, graph, listId],

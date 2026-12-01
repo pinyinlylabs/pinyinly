@@ -7,7 +7,8 @@ import { proficiencyFillProgress, proficiencyStyle } from "./proficiencyStyles";
 import { Text } from "./Text";
 import { getHanziWordsProgress } from "./wikiHanziProgress";
 import { WikiHanziSkillLevelBreakdownContent } from "./WikiHanziSkillLevelBreakdown";
-import { useBookmarkToggle } from "./hooks/useBookmarkToggle";
+import { use } from "react";
+import { SkillQueueProvider } from "./SkillQueueProvider";
 
 export function WikiHanziProgressLozenge({
   hanziWord,
@@ -18,7 +19,11 @@ export function WikiHanziProgressLozenge({
   skillSrsStates: ReadonlyMap<Skill, SrsStateType>;
   hasPinyin: boolean;
 }) {
-  const { isBookmarked } = useBookmarkToggle(hanziWord);
+  const skillQueue = use(SkillQueueProvider.Context);
+  const isQueued =
+    skillQueue != null &&
+    !skillQueue.loading &&
+    (skillQueue.queuedHanziWords?.has(hanziWord) ?? false);
   const { progress, rank } = getHanziWordsProgress({
     hanziWords: [hanziWord],
     skillSrsStates,
@@ -32,7 +37,7 @@ export function WikiHanziProgressLozenge({
       hanziWord={hanziWord}
       skillSrsStates={skillSrsStates}
       hasPinyin={hasPinyin}
-      isBookmarked={isBookmarked}
+      isQueued={isQueued}
     />
   );
 }
@@ -43,18 +48,18 @@ export function WikiHanziProgressLozengeDisplay({
   hanziWord,
   skillSrsStates,
   hasPinyin = false,
-  isBookmarked = false,
+  isQueued = false,
 }: {
   progress: number;
   rank: RankNumber;
   hanziWord?: HanziWord | null;
   skillSrsStates?: ReadonlyMap<Skill, SrsStateType>;
   hasPinyin?: boolean;
-  isBookmarked?: boolean;
+  isQueued?: boolean;
 }) {
   const baseLevel = rankPresentation[rank];
   const level =
-    rank === 0 && isBookmarked
+    rank === 0 && isQueued
       ? {
           label: `Queued`,
           description: `This word is queued for practice.`,
@@ -62,7 +67,7 @@ export function WikiHanziProgressLozengeDisplay({
         }
       : baseLevel;
   const style =
-    rank === 0 && isBookmarked
+    rank === 0 && isQueued
       ? {
           lozengeColor: `yellow` as const,
           badgeClass: `border-yellow/25 bg-yellow/10`,

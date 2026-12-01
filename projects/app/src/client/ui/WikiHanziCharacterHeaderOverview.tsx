@@ -13,7 +13,7 @@ import { intersperse } from "@/client/react";
 import { arrayFilterUnique } from "@pinyinly/lib/collections";
 import {
   WikiHanziBookmarkMenu,
-  WikiHanziMeaningMenu,
+  WikiHanziMeaningBookmarkButton,
 } from "./WikiHanziBookmarkMenu";
 import { HanziStrokesAnimatedTile } from "./HanziStrokesAnimatedTile";
 import { WikiPageEditModeContext } from "./WikiPageEditModeContext";
@@ -79,7 +79,7 @@ export function WikiHanziCharacterHeaderOverview({
           <HeaderProvider.ActionsPortal>
             <View className="flex-row items-center">
               {hanziWord == null ? null : (
-                <WikiHanziMeaningMenu hanziWord={hanziWord} />
+                <WikiHanziMeaningBookmarkButton hanziWord={hanziWord} />
               )}
               <WikiHanziBookmarkMenu
                 hanzi={hanzi}

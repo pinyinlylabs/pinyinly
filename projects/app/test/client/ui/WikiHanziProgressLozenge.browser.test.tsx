@@ -22,12 +22,12 @@ vi.mock(`expo-router`, () => ({ useRouter: () => ({ push: vi.fn() }) }));
 function Meaning({
   onSelect,
   rank = 1,
-  isBookmarked = false,
+  isQueued = false,
   hanziWord = `觉得:feel`,
 }: {
   onSelect: () => void;
   rank?: 0 | 1;
-  isBookmarked?: boolean;
+  isQueued?: boolean;
   hanziWord?: HanziWord;
 }) {
   return (
@@ -56,7 +56,7 @@ function Meaning({
             hanziWord={hanziWord}
             skillSrsStates={new Map()}
             hasPinyin
-            isBookmarked={isBookmarked}
+            isQueued={isQueued}
           />
         </Pressable>
         <PortalHost name="root" />
@@ -106,7 +106,7 @@ test(`keyboard users can open and dismiss the combined popover without selecting
   expect(onSelect).not.toHaveBeenCalled();
 });
 
-test(`bookmarked rank-zero words are Queued while unbookmarked words are Not Started`, async () => {
+test(`queued rank-zero words are Queued while unqueued words are Not Started`, async () => {
   await render(<Meaning onSelect={vi.fn()} rank={0} />);
   await expect
     .element(
@@ -116,7 +116,7 @@ test(`bookmarked rank-zero words are Queued while unbookmarked words are Not Sta
     )
     .toBeVisible();
 
-  await render(<Meaning onSelect={vi.fn()} rank={0} isBookmarked />);
+  await render(<Meaning onSelect={vi.fn()} rank={0} isQueued />);
   await expect
     .element(
       page.getByRole(`button`, {
