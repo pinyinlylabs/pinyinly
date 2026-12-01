@@ -463,3 +463,86 @@ test(`keeps two review items ready for the quiz`, async ({ rizzle }) => {
 
   unmount();
 });
+
+test(`queuedHanziWords reflects enabled HSK and Bookmark sources across the learning graph`, async ({
+  rizzle,
+}) => {
+  const now = new Date();
+  for (const setting of [
+    studyHsk1UserToggleSetting,
+    studyHsk2UserToggleSetting,
+    studyHsk3UserToggleSetting,
+    studyHsk4UserToggleSetting,
+    studyBookmarksUserToggleSetting,
+  ]) {
+    await rizzle.mutate.setSetting({
+      key: setting.entity.marshalKey({}),
+      value: setting.entity.marshalValue({ enabled: false }),
+      now,
+      skipHistory: false,
+      historyId: undefined,
+    });
+  }
+
+  const { result, unmount } = renderHook(useSkillQueue, {
+    wrapper: testContextProviders({ rizzle }),
+  });
+  await waitFor(() => {
+    invariant(!result.current.loading);
+    expect(result.current.queuedHanziWords?.size).toBe(0);
+  });
+
+  await rizzle.mutate.setSetting({
+    key: studyHsk1UserToggleSetting.entity.marshalKey({}),
+    value: studyHsk1UserToggleSetting.entity.marshalValue({ enabled: true }),
+    now,
+    skipHistory: false,
+    historyId: undefined,
+  });
+  await waitFor(() => {
+    invariant(!result.current.loading);
+    expect(result.current.reviewQueue.items).toHaveLength(2);
+    expect(result.current.queuedHanziWords?.has(`人:person`)).toBe(true);
+    expect(result.current.queuedHanziWords?.has(`一起:together`)).toBe(true);
+  });
+
+  await rizzle.mutate.setSetting({
+    key: studyHsk1UserToggleSetting.entity.marshalKey({}),
+    value: studyHsk1UserToggleSetting.entity.marshalValue({ enabled: false }),
+    now,
+    skipHistory: false,
+    historyId: undefined,
+  });
+
+  const bookmarkedWord = `好:good` as HanziWord;
+  await rizzle.mutate.setSetting({
+    key: studyWordItemSetting.entity.marshalKey({ hanziWord: bookmarkedWord }),
+    value: studyWordItemSetting.entity.marshalValue({
+      hanziWord: bookmarkedWord,
+      createdAt: now,
+    }),
+    now,
+    skipHistory: false,
+    historyId: undefined,
+  });
+  await waitFor(() => {
+    invariant(!result.current.loading);
+    expect(result.current.queuedHanziWords?.has(bookmarkedWord)).toBe(false);
+  });
+
+  await rizzle.mutate.setSetting({
+    key: studyBookmarksUserToggleSetting.entity.marshalKey({}),
+    value: studyBookmarksUserToggleSetting.entity.marshalValue({
+      enabled: true,
+    }),
+    now,
+    skipHistory: false,
+    historyId: undefined,
+  });
+  await waitFor(() => {
+    invariant(!result.current.loading);
+    expect(result.current.queuedHanziWords?.has(bookmarkedWord)).toBe(true);
+  });
+
+  unmount();
+});

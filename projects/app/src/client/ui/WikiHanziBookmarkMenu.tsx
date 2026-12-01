@@ -1,7 +1,6 @@
 import { use } from "react";
 import { useRouter } from "expo-router";
 import { useBookmarkToggle } from "@/client/ui/hooks/useBookmarkToggle";
-import type { UseBookmarkToggleResult } from "@/client/ui/hooks/useBookmarkToggle";
 import type { HanziText, HanziWord } from "@/data/model";
 import { DropdownMenu2 } from "./DropdownMenu2";
 import { RectButton } from "./RectButton";
@@ -58,44 +57,77 @@ export function WikiHanziBookmarkMenu({
   );
 }
 
-function BookmarkMenuItem({ hanziWord }: { hanziWord: HanziWord }) {
-  return <BookmarkMenuItemDisplay {...useBookmarkToggle(hanziWord)} />;
+export function WikiHanziMeaningBookmarkButton({
+  hanziWord,
+}: {
+  hanziWord: HanziWord;
+}) {
+  const { isBookmarked, isLoading, add, remove } = useBookmarkToggle(hanziWord);
+
+  return (
+    <WikiHanziMeaningBookmarkButtonDisplay
+      isBookmarked={isBookmarked}
+      isLoading={isLoading}
+      onAdd={add}
+      onRemove={remove}
+    />
+  );
 }
 
-export function WikiHanziMeaningMenu({ hanziWord }: { hanziWord: HanziWord }) {
+export function WikiHanziMeaningBookmarkButtonDisplay({
+  isBookmarked,
+  isLoading,
+  onAdd,
+  onRemove,
+}: {
+  isBookmarked: boolean;
+  isLoading: boolean;
+  onAdd: () => void;
+  onRemove: () => void;
+}) {
+  if (!isBookmarked) {
+    return (
+      <RectButton
+        variant="bareDim"
+        iconStart="bookmark"
+        iconSize={16}
+        accessibilityLabel="Bookmark"
+        className="size-[28px] p-0"
+        disabled={isLoading}
+        onPress={(event) => {
+          event.stopPropagation();
+          onAdd();
+        }}
+      />
+    );
+  }
+
   return (
     <DropdownMenu2>
-      <DropdownMenu2.Trigger asChild>
+      <DropdownMenu2.Trigger asChild disabled={isLoading}>
         <RectButton
           variant="bare"
-          iconStart="more-horizontal"
+          iconStart="bookmark-filled"
           iconSize={16}
-          accessibilityLabel="More options"
-          className="size-[28px] p-0 text-muted-fg"
+          accessibilityLabel="Bookmarked"
+          className="size-[28px] p-0"
+          disabled={isLoading}
           onPress={(event) => {
             event.stopPropagation();
           }}
         />
       </DropdownMenu2.Trigger>
-      <DropdownMenu2.Content align="end" sideOffset={4}>
-        <BookmarkMenuItem hanziWord={hanziWord} />
+      <DropdownMenu2.Content
+        align="end"
+        sideOffset={4}
+        onPress={(event) => {
+          event.stopPropagation();
+        }}
+      >
+        <DropdownMenu2.Item disabled={isLoading} onPress={onRemove}>
+          <Text>Remove bookmark</Text>
+        </DropdownMenu2.Item>
       </DropdownMenu2.Content>
     </DropdownMenu2>
-  );
-}
-
-export function BookmarkMenuItemDisplay({
-  isBookmarked,
-  isLoading,
-  toggle,
-}: Pick<UseBookmarkToggleResult, `isBookmarked` | `isLoading` | `toggle`>) {
-  return (
-    <DropdownMenu2.CheckboxItem
-      checked={isBookmarked}
-      disabled={isLoading}
-      onCheckedChange={toggle}
-    >
-      <Text>Bookmark</Text>
-    </DropdownMenu2.CheckboxItem>
   );
 }

@@ -26,6 +26,7 @@ import { hanziCharacterToWriting } from "#data/skills.ts";
 import { getHanziWordsProgress } from "#client/ui/wikiHanziProgress.ts";
 import { WikiHanziBookmarkMenu } from "#client/ui/WikiHanziBookmarkMenu.tsx";
 import { DropdownMenu2 } from "#client/ui/DropdownMenu2.tsx";
+import { SkillQueueContext } from "#client/ui/contexts.ts";
 import type { UseUserHanziMeaningOptions } from "#client/ui/hooks/useUserHanziMeaning.ts";
 
 const { useLiveQueryMock, useBookmarkToggleMock } = vi.hoisted(() => ({
@@ -370,7 +371,7 @@ test(`shows a meaning-local lozenge for every character choice`, ({
   ).toBeInTheDocument();
 });
 
-test(`shows Queued instead of Not Started for a bookmarked meaning`, ({
+test(`shows Queued instead of Not Started only for meanings in the learning queue`, ({
   rizzle,
 }) => {
   useLiveQueryMock.mockReturnValue({ data: meanings });
@@ -381,12 +382,87 @@ test(`shows Queued instead of Not Started for a bookmarked meaning`, ({
     add: vi.fn(),
     remove: vi.fn(),
   });
-  render(<TestChooser />, { wrapper: providers(rizzle) });
+  const Wrapper = providers(rizzle);
+  render(
+    <SkillQueueContext.Provider
+      value={{
+        loading: false,
+        reviewQueue: {
+          items: [],
+          blockedCount: 0,
+          retryCount: 0,
+          dueCount: 0,
+          newContentCount: 0,
+          newDifficultyCount: 0,
+          newDueAt: null,
+          newOverDueAt: null,
+          overDueCount: 0,
+        },
+        queuedHanziWords: new Set([meanings[0]!.hanziWord]),
+      }}
+    >
+      <TestChooser />
+    </SkillQueueContext.Provider>,
+    { wrapper: Wrapper },
+  );
   expect(
     screen.getAllByRole(`button`, {
       name: `Queued. Bookmark and proficiency details`,
-    }).length,
-  ).toBeGreaterThan(0);
+    }),
+  ).toHaveLength(1);
+  expect(
+    screen.getAllByRole(`button`, {
+      name: `Not Started. Bookmark and proficiency details`,
+    }),
+  ).toHaveLength(1);
+});
+
+test(`tapping the inline bookmark button in WikiHanziMeaningsPanel bookmarks without selecting the meaning`, ({
+  rizzle,
+}) => {
+  const add = vi.fn();
+  useBookmarkToggleMock.mockReturnValue({
+    isBookmarked: false,
+    isLoading: false,
+    toggle: vi.fn(),
+    add,
+    remove: vi.fn(),
+  });
+  useLiveQueryMock
+    .mockReturnValueOnce({
+      data: meanings.map((meaning) => ({
+        sourceKind: `builtIn`,
+        id: meaning.hanziWord,
+        hanzi,
+        hanziWord: meaning.hanziWord,
+        gloss: meaning.gloss,
+        pinyin: meaning.pinyin,
+        note: null,
+      })),
+    })
+    .mockReturnValueOnce({ data: [] });
+  const onHanziWordSelected = vi.fn();
+
+  render(
+    <WikiHanziMeaningsPanel
+      hanzi={hanzi}
+      selectedHanziWord={null}
+      onHanziWordSelected={onHanziWordSelected}
+      skillSrsStates={new Map()}
+    />,
+    { wrapper: providers(rizzle) },
+  );
+
+  expect(
+    screen.queryByRole(`button`, { name: `More options` }),
+  ).not.toBeInTheDocument();
+  const bookmarkButtons = screen.getAllByRole(`button`, { name: `Bookmark` });
+  expect(bookmarkButtons).toHaveLength(2);
+
+  fireEvent.click(bookmarkButtons[0]!);
+
+  expect(add).toHaveBeenCalledOnce();
+  expect(onHanziWordSelected).not.toHaveBeenCalled();
 });
 
 test(`shows no status lozenge when there are no meanings`, ({ rizzle }) => {

@@ -23,7 +23,7 @@ import { useUserHanziMeaning } from "./hooks/useUserHanziMeaning";
 import { WikiExampleSentence } from "./WikiExampleSentence";
 import { WikiHanziProgressLozenge } from "./WikiHanziProgressLozenge";
 import { HskLozengeWithTooltip } from "./HskLozengeWithTooltip";
-import { WikiHanziMeaningMenu } from "./WikiHanziBookmarkMenu";
+import { WikiHanziMeaningBookmarkButton } from "./WikiHanziBookmarkMenu";
 
 interface WikiHanziMeaningsPanelProps {
   hanzi: HanziText;
@@ -358,7 +358,7 @@ function MeaningCoreText({
           skillSrsStates={skillSrsStates}
           hasPinyin={pinyin != null && pinyin.length > 0}
         />
-        <WikiHanziMeaningMenu hanziWord={hanziWord} />
+        <WikiHanziMeaningBookmarkButton hanziWord={hanziWord} />
       </View>
     </View>
   );
