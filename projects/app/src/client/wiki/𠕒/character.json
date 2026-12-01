@@ -1,10 +1,10 @@
 {
   "decompositions": {
-    "⿻巾⿱丷八": ["0-2", "3,5", "4,6"]
+    "⿻巾⿰⿱丶丶⿱丶丶": ["0-2", "3", "4", "5", "6"]
   },
   "hanzi": "𠕒",
   "mnemonic": {
-    "decomposition": "⿻巾⿱丷八"
+    "decomposition": "⿻巾⿰⿱丶丶⿱丶丶"
   },
   "svg": {
     "medians": [

@@ -17,7 +17,6 @@ import {
   isHanziCharacter,
   makeVerticalMergeCharacterIdsTransform,
   parseIds,
-  walkIdsNode,
   walkIdsNodeLeafs,
 } from "#data/hanzi.js";
 import { splitHanziText } from "#data/hanzi.ts";
@@ -29,7 +28,12 @@ import type {
   HanziText,
   IdsNode,
 } from "#data/model.js";
-import { characterJsonSchema } from "#data/model.js";
+import {
+  characterJsonPuaSourceRegex,
+  characterJsonSchema,
+  IdsOperator,
+  isPuaCharacter,
+} from "#data/model.js";
 import type {
   Dictionary,
   DictionaryJson,
@@ -82,6 +86,10 @@ import { loadCncharStrokeOrderJian } from "#test/data/cncharOrder.ts";
 import { buildCharactersToCheck } from "#test/data/helpers.ts";
 import { getFonts } from "#test/helpers.ts";
 import { isCi } from "#util/env.js";
+import {
+  extractReferenceStrokeSegment,
+  gradeCharacterShape,
+} from "#util/shapeContextGrader.js";
 import type { StrokeSpecAtom } from "#util/strokeSpec.js";
 import {
   flattenStrokeSpecRanges,
@@ -835,7 +843,7 @@ test(`dictionary contains entries for decomposition`, async () => {
       "⺀ via 买[HSK1], 冬, 卖[HSK2], 图[HSK3], 头[HSK2], 实, 尽, 疼[HSK2], 终, 续, 读[HSK1]",
       "⺄ via 九[HSK1], 势, 杂, 热[HSK1], 熟[HSK2], 究",
       "⺆ via 周[HSK2], 察, 擦[HSK4], 然, 肚, 调[HSK3]",
-      "⺈ via 争[HSK3], 你[HSK1], 像[HSK2], 免, 净, 危, 吹[HSK2], 嘴[HSK2], 急[HSK2], 您[HSK1], 换[HSK2], 晚[HSK1], 欠, 次[HSK1], 欢, 歌[HSK1], 确, 称[HSK2], 绝, 色[HSK4], 角[HSK2], 解, 象, 负, 资, 静[HSK3], 饣, 饭[HSK1], 饱[HSK2], 饺, 饼, 饿[HSK1], 馆, 鱼[HSK2], 鲜[HSK4]",
+      "⺈ via 争[HSK3], 你[HSK1], 像[HSK2], 免, 净, 危, 吹[HSK2], 嘴[HSK2], 急[HSK2], 您[HSK1], 换[HSK2], 晚[HSK1], 欠, 次[HSK1], 欢, 歌[HSK1], 确, 称[HSK2], 竹, 笨[HSK4], 绝, 色[HSK4], 角[HSK2], 解, 象, 负, 资, 静[HSK3], 饣, 饭[HSK1], 饱[HSK2], 饺, 饼, 饿[HSK1], 馆, 鱼[HSK2], 鲜[HSK4]",
       "⺧ via 先[HSK1], 告, 洗[HSK1], 选[HSK2], 造[HSK3], 靠[HSK2]",
       "⺮ via 符",
       "⺳ via 深[HSK3]",
@@ -843,13 +851,15 @@ test(`dictionary contains entries for decomposition`, async () => {
       "⺺ via 康, 隶",
       "⺼ via 察, 擦[HSK4], 然, 肚",
       "〢 via 坚, 篮, 紧[HSK3], 蓝[HSK2]",
-      "コ via 争[HSK3], 事[HSK1], 假[HSK2], 健, 净, 妻, 建[HSK3], 彐, 当[HSK2], 录[HSK3], 律, 急[HSK2], 扫[HSK4], 糖[HSK3], 绿[HSK2], 群[HSK3], 聿, 臼, 裙, 雪[HSK2], 静[HSK3], 鼠",
+      "コ via 争[HSK3], 事[HSK1], 假[HSK2], 健, 净, 妻, 官[HSK4], 建[HSK3], 彐, 当[HSK2], 录[HSK3], 律, 急[HSK2], 扫[HSK4], 管[HSK3], 糖[HSK3], 绿[HSK2], 群[HSK3], 聿, 臼, 裙, 追[HSK3], 雪[HSK2], 静[HSK3], 馆, 鼠",
       "ス via 经, 轻[HSK2]",
       "ュ via 候, 决, 块[HSK1], 夬, 年[HSK1], 快[HSK1], 敢[HSK3], 筷, 缺[HSK3]",
-      "㇀ via 七[HSK1], 东[HSK1], 切[HSK4], 毛[HSK1], 笔[HSK2], 虍, 虑, 裤, 车[HSK1], 转[HSK3], 轻[HSK2], 较[HSK3], 辆[HSK2], 输[HSK3], 连[HSK3]",
+      "㇀ via 七[HSK1], 东[HSK1], 切[HSK4], 毛[HSK1], 炼, 笔[HSK2], 虍, 虑, 裤, 车[HSK1], 转[HSK3], 轻[HSK2], 较[HSK3], 辆[HSK2], 输[HSK3], 连[HSK3]",
       "㇂ via 民",
       "㇇ via 今, 冰[HSK4], 原, 念[HSK3], 愿, 水[HSK1], 永, 泉, 泳",
       "㇉ via 丂, 号[HSK1], 巧[HSK3], 考[HSK1]",
+      "㇏ via 乂, 义, 交[HSK2], 使[HSK3], 便, 做[HSK1], 冰[HSK4], 原, 史, 微, 愿, 攵, 收[HSK2], 改[HSK2], 放[HSK1], 故, 效, 救[HSK3], 教[HSK1], 敢[HSK3], 散[HSK4], 数[HSK2], 整[HSK3], 文, 更[HSK2], 校, 水[HSK1], 永, 泉, 泳, 济, 父, 爷, 爸[HSK1], 爻, 警, 议, 败[HSK4], 较[HSK3], 这[HSK1], 饺, 齐[HSK3]",
+      "㇒ via 乎, 乐[HSK3], 乱[HSK3], 些[HSK4], 亥, 任[HSK3], 修[HSK3], 冰[HSK4], 减[HSK4], 划[HSK4], 利, 刻[HSK2], 匕, 北[HSK1], 千[HSK2], 原, 参, 受[HSK3], 吵[HSK3], 呢[HSK1], 呼, 和[HSK1], 咸[HSK4], 喊[HSK2], 嘴[HSK2], 团[HSK3], 城[HSK3], 堵[HSK4], 夭, 季[HSK4], 孩, 它[HSK2], 少[HSK1], 属[HSK3], 币, 庭, 弟[HSK1], 彡, 形, 彩, 影, 感, 愿, 懂[HSK2], 戈, 戋, 戏, 成[HSK2], 我[HSK1], 或[HSK2], 戴[HSK4], 所[HSK3], 才[HSK2], 批[HSK4], 找[HSK1], 指[HSK3], 挺[HSK2], 授, 播, 教[HSK1], 暑, 暖, 材, 桥[HSK3], 梯, 此[HSK4], 死[HSK3], 比[HSK1], 毕, 毛[HSK1], 水[HSK1], 永, 沙, 泉, 泳, 活[HSK3], 烦[HSK4], 爫, 爱[HSK1], 猪[HSK3], 甜[HSK3], 疑, 省[HSK2], 矛, 矮[HSK4], 石, 矿, 码, 研, 破[HSK3], 础, 确, 碗[HSK2], 碰[HSK2], 禾, 秀, 秋, 种[HSK3], 科[HSK2], 租[HSK2], 积, 称[HSK2], 程, 笑[HSK1], 笔[HSK2], 第[HSK1], 系[HSK3], 线[HSK3], 翻[HSK4], 老[HSK1], 耂, 考[HSK1], 者[HSK3], 聚[HSK4], 背[HSK2], 能[HSK1], 舌, 舒, 获[HSK4], 菜[HSK1], 著, 衫, 论, 诚, 话[HSK1], 该[HSK2], 谢, 豸, 越[HSK2], 身, 躺[HSK4], 适, 递, 都[HSK1], 釆, 采, 释, 重[HSK1], 钱[HSK1], 面[HSK2], 页[HSK1], 项[HSK4], 顺, 须, 顾, 顿[HSK3], 预, 领[HSK3], 题[HSK2], 颜, 饿[HSK1], 香[HSK3], 髟, 鬯, 鹿, 黍",
       "㇖ via 楚, 疋, 疑, 蛋[HSK2]",
       "㐄 via 舛, 舞",
       "㐫 via 离[HSK2], 脑",
@@ -860,6 +870,7 @@ test(`dictionary contains entries for decomposition`, async () => {
       "㠯 via 官[HSK4], 管[HSK3], 追[HSK3], 馆",
       "㡀 via 黹",
       "䏍 via 能[HSK1]",
+      "䖝 via 属[HSK3]",
       "丄 via 些[HSK4], 功, 嘴[HSK2], 址, 工, 左[HSK1], 巧[HSK3], 差[HSK1], 式, 恐, 整[HSK3], 止, 正[HSK1], 此[HSK4], 步[HSK3], 武, 江[HSK4], 空[HSK3], 红[HSK2], 经, 证[HSK3], 试[HSK1], 跑[HSK1], 跟[HSK1], 路[HSK1], 跳[HSK3], 轻[HSK2], 靑, 项[HSK4], 齒, 𧾷",
       "丅 via 功, 听[HSK1], 工, 左[HSK1], 巧[HSK3], 差[HSK1], 式, 恐, 所[HSK3], 折[HSK4], 斤[HSK2], 断[HSK3], 新[HSK1], 江[HSK4], 空[HSK3], 红[HSK2], 经, 诉, 试[HSK1], 轻[HSK2], 近[HSK2], 项[HSK4], 鬲",
       "丆 via 团[HSK3], 才[HSK2], 材, 烦[HSK4], 石, 矿, 码, 研, 破[HSK3], 础, 确, 碗[HSK2], 碰[HSK2], 面[HSK2], 页[HSK1], 项[HSK4], 顺, 须, 顾, 顿[HSK3], 预, 领[HSK3], 题[HSK2], 颜",
@@ -871,9 +882,8 @@ test(`dictionary contains entries for decomposition`, async () => {
       "丩 via 叫[HSK1], 收[HSK2]",
       "丬 via 奖[HSK4], 将, 状, 装[HSK2]",
       "临 via 临, 临时[HSK4], 光临[HSK4], 面临[HSK4]",
-      "丷 via 䒑, 乎, 产, 亲[HSK3], 位[HSK2], 倍[HSK4], 关[HSK1], 养[HSK2], 判, 前[HSK1], 半[HSK1], 单[HSK4], 呼, 商, 善, 喜, 垃, 境, 墙[HSK2], 增, 差[HSK1], 平[HSK2], 并[HSK3], 康, 弟[HSK1], 录[HSK3], 总[HSK3], 意, 拉[HSK2], 接[HSK2], 播, 救[HSK3], 数[HSK2], 料, 断[HSK3], 新[HSK1], 旁, 普, 曾[HSK4], 来[HSK1], 样, 梯, 楼[HSK1], 氺, 求[HSK2], 球[HSK1], 瓶[HSK2], 登[HSK4], 着[HSK1], 短[HSK2], 碰[HSK2], 立[HSK5], 站[HSK1], 竟, 章, 童, 米[HSK2], 类[HSK3], 粗[HSK4], 精, 糖[HSK3], 继, 绿[HSK2], 羊[HSK3], 美[HSK3], 群[HSK3], 翻[HSK4], 联, 胖[HSK3], 脱[HSK4], 苹, 评, 说[HSK1], 豆, 辛, 辣[HSK4], 迷[HSK3], 送[HSK1], 递, 道[HSK2], 部[HSK3], 釆, 释, 金[HSK3], 镜, 阅, 隶, 雨[HSK1], 雪[HSK2], 零[HSK1], 需, 音, 颜, 饼, 首[HSK4], 鬲, 鲜[HSK4], 黍, 黹, 鼓",
+      "丷 via 䒑, 乎, 产, 亲[HSK3], 伙[HSK4], 伞[HSK4], 位[HSK2], 倍[HSK4], 关[HSK1], 养[HSK2], 判, 前[HSK1], 半[HSK1], 单[HSK4], 呼, 商, 善, 喜, 垃, 境, 墙[HSK2], 增, 差[HSK1], 平[HSK2], 并[HSK3], 康, 弟[HSK1], 录[HSK3], 总[HSK3], 意, 拉[HSK2], 接[HSK2], 播, 救[HSK3], 数[HSK2], 料, 断[HSK3], 新[HSK1], 旁, 普, 曾[HSK4], 来[HSK1], 样, 梯, 楼[HSK1], 氺, 求[HSK2], 火[HSK3], 灯[HSK2], 炼, 烟[HSK3], 烦[HSK4], 烧[HSK4], 球[HSK1], 瓶[HSK2], 登[HSK4], 着[HSK1], 短[HSK2], 碰[HSK2], 秋, 立[HSK5], 站[HSK1], 竟, 章, 童, 米[HSK2], 类[HSK3], 粗[HSK4], 精, 糖[HSK3], 继, 绿[HSK2], 羊[HSK3], 美[HSK3], 群[HSK3], 翻[HSK4], 联, 胖[HSK3], 脱[HSK4], 苹, 评, 说[HSK1], 谈[HSK3], 豆, 辛, 辣[HSK4], 迷[HSK3], 送[HSK1], 递, 道[HSK2], 部[HSK3], 釆, 释, 金[HSK3], 镜, 阅, 隶, 音, 颜, 饼, 首[HSK4], 鬲, 鲜[HSK4], 黍, 黹, 鼓",
       "丸 via 势, 热[HSK1], 熟[HSK2]",
-      "乀 via 乂, 义, 交[HSK2], 使[HSK3], 便, 做[HSK1], 冰[HSK4], 原, 史, 微, 愿, 攵, 收[HSK2], 改[HSK2], 放[HSK1], 故, 效, 救[HSK3], 教[HSK1], 敢[HSK3], 散[HSK4], 数[HSK2], 整[HSK3], 文, 更[HSK2], 校, 水[HSK1], 永, 泉, 泳, 济, 父, 爷, 爸[HSK1], 爻, 警, 议, 败[HSK4], 较[HSK3], 这[HSK1], 饺, 齐[HSK3]",
       "乁 via 气[HSK2], 汽",
       "乇 via 毛[HSK1], 笔[HSK2]",
       "之 via 之, 之一[HSK4], 之前[HSK4], 之后[HSK4], 之间[HSK4], 分之[HSK4], 总之[HSK4]",
@@ -1074,7 +1084,6 @@ test(`dictionary contains entries for decomposition`, async () => {
       "旨 via 指[HSK3]",
       "昌 via 唱[HSK1]",
       "昏 via 婚",
-      "昜 via 扬",
       "映 via 反映[HSK4], 映",
       "昭 via 照[HSK3]",
       "昷 via 温",
@@ -1086,7 +1095,6 @@ test(`dictionary contains entries for decomposition`, async () => {
       "杲 via 桌",
       "构 via 机构[HSK4], 构, 构成[HSK4], 构造[HSK4], 结构[HSK4]",
       "林 via 林, 树林[HSK4], 梦[HSK4], 楚, 禁, 麻",
-      "柬 via 炼",
       "案 via 图案[HSK4], 方案[HSK4], 案, 答案[HSK4]",
       "梯 via 梯, 楼梯[HSK4], 电梯[HSK4]",
       "植 via 植, 植物[HSK4], 种植[HSK4]",
@@ -1215,7 +1223,7 @@ test(`dictionary contains entries for decomposition`, async () => {
       "限 via 无限[HSK4], 有限[HSK4], 期限[HSK4], 限, 限制[HSK4]",
       "雷 via 打雷[HSK4], 雷",
       "默 via 沉默[HSK4], 默, 默默[HSK4]",
-      "龱 via 卤, 盐[HSK4]",
+      "龱 via 卤",
       "龴 via 令, 冷[HSK1], 勇, 序, 痛[HSK3], 矛, 舒, 通[HSK2], 零[HSK1], 预, 领[HSK3]",
       "龵 via 看[HSK1]",
       "𠀎 via 赛",
@@ -1228,7 +1236,7 @@ test(`dictionary contains entries for decomposition`, async () => {
       "𠂭 via 鬯",
       "𠃊 via 亡, 喝[HSK1], 忘[HSK1], 忙[HSK1], 断[HSK3], 望, 渴[HSK1], 继, 赢[HSK3]",
       "𠃋 via 亥, 刻[HSK2], 孩, 该[HSK2]",
-      "𠃓 via 场[HSK2], 汤[HSK3]",
+      "𠃓 via 场[HSK2], 扬, 汤[HSK3]",
       "𠃜 via 声",
       "𠄎 via 乃, 仍[HSK3], 奶[HSK1], 秀",
       "𠄐 via 序, 矛, 舒, 预",
@@ -1262,17 +1270,19 @@ test(`dictionary contains entries for decomposition`, async () => {
       "𨈑 via 谢, 身, 躺[HSK4]",
       "𪧷 via 将",
       "𫝀 via 五[HSK1], 语",
-      "𫠠 via 代[HSK3], 减[HSK4], 划[HSK4], 咸[HSK4], 喊[HSK2], 城[HSK3], 弋, 式, 感, 戈, 戋, 戏, 成[HSK2], 我[HSK1], 或[HSK2], 戴[HSK4], 找[HSK1], 武, 烧[HSK4], 线[HSK3], 袋[HSK4], 试[HSK1], 诚, 越[HSK2], 钱[HSK1], 饿[HSK1]",
+      "𫠠 via 代[HSK3], 减[HSK4], 划[HSK4], 咸[HSK4], 喊[HSK2], 城[HSK3], 弋, 式, 感, 戈, 戋, 戏, 成[HSK2], 我[HSK1], 或[HSK2], 戴[HSK4], 找[HSK1], 武, 线[HSK3], 袋[HSK4], 试[HSK1], 诚, 越[HSK2], 钱[HSK1], 饿[HSK1]",
       "𫠣 via 练[HSK2]",
       "𫧇 via 能[HSK1]",
       "𫩠 via 堂, 常[HSK1]",
       "𫲸 via 害",
       "𫶧 via 流[HSK2]",
       "𬜯 via 满[HSK2]",
+      "𭠍 via 烧[HSK4]",
       "𭥴 via 增, 曾[HSK4]",
       "𭷔 via 解",
       "𰃮 via 学[HSK1], 觉",
       " via 夜[HSK2]",
+      " via 属[HSK3], 强[HSK3], 虫, 虽, 蛋[HSK2], 遇[HSK4]",
     ]
   `);
 });
@@ -2110,6 +2120,23 @@ describe(`character.json files`, async () => {
     }
   });
 
+  test(`decomposition stroke specs are not empty`, () => {
+    for (const { character, characterJson, filePath } of characterFiles) {
+      for (const [ids, strokeSpecs] of Object.entries(
+        characterJson.decompositions ?? {},
+      )) {
+        for (const [i, strokeSpec] of strokeSpecs.entries()) {
+          expect
+            .soft(
+              strokeSpec,
+              `${filePath} ${character} IDS: ${ids} strokeSpec ${i}`,
+            )
+            .not.toBe(``);
+        }
+      }
+    }
+  });
+
   test(`.mnemonic.decomposition reference exists in .decompositions`, async () => {
     for (const { characterJson, filePath } of characterFiles) {
       if (characterJson.mnemonic?.decomposition == null) {
@@ -2243,6 +2270,200 @@ describe(`character.json files`, async () => {
     }
   });
 
+  function* walkIdsLeafsWithTransforms(
+    node: IdsNode<string>,
+    state?: { flipX: boolean; rotate180: boolean },
+  ): Generator<{ leaf: string; flipX: boolean; rotate180: boolean }> {
+    const resolvedState = state ?? { flipX: false, rotate180: false };
+    if (!Array.isArray(node)) {
+      yield { leaf: node, ...resolvedState };
+      return;
+    }
+
+    if (node[0] === IdsOperator.HorizontalReflection) {
+      yield* walkIdsLeafsWithTransforms(node[1], {
+        ...resolvedState,
+        flipX: !resolvedState.flipX,
+      });
+      return;
+    }
+
+    if (node[0] === IdsOperator.Rotation) {
+      yield* walkIdsLeafsWithTransforms(node[1], {
+        ...resolvedState,
+        rotate180: !resolvedState.rotate180,
+      });
+      return;
+    }
+
+    for (let index = 1; index < node.length; index++) {
+      const child = node[index];
+      if (child != null) {
+        yield* walkIdsLeafsWithTransforms(child, resolvedState);
+      }
+    }
+  }
+
+  test.skipIf(isCi)(
+    `decomposition stroke specs match component median shapes`,
+    { timeout: 120_000 },
+    async () => {
+      const mismatchThreshold = 0.72;
+      const allowedShapeMismatches = new Set([
+        // Flat top pie (平撇) compared against steeper ㇒ median
+        `系 ⿱㇒糸 ㇒ 0`,
+        `禾 ⿱㇒木 ㇒ 0`,
+        `戶 ⿱㇒尸 ㇒ 0`,
+        `币 ⿱㇒巾 ㇒ 0`,
+        `乎 ⿻㇒⿻②丷 ㇒ 0`,
+        `釆 ⿱㇒米 ㇒ 0`,
+        `乑 ⿱㇒⑤ ㇒ 0`,
+        // Calligraphic / positional shape variations
+        `页 ⿱丆贝 丆 0,1`,
+        `事 ⿻⿳一口彐亅 彐 4-6`,
+        `夋 ⿳厶八夂 八 2,3`,
+        `办 ⿻力八 八 2,3`,
+        `爷 ⿱父卩 卩 4,5`,
+        `从 ⿰人人 人 0,1`,
+        `桌 ⿱⺊杲 ⺊ 0,1`,
+        `豸 ⿱爫犭 爫 0-3`,
+        // Structural / stroke-drawing approximations
+        `艮 ⿱日③ 日 0-3`,
+        `臼 ⿰⿾彐彐 彐 0-2`,
+      ]);
+      const matchedAllowlistKeys = new Set<string>();
+      const mismatches: string[] = [];
+
+      for (const { character, characterJson, filePath } of characterFiles) {
+        if (
+          !Array.isArray(characterJson.svg.medians) ||
+          characterJson.svg.medians.length === 0
+        ) {
+          continue;
+        }
+
+        for (const [ids, strokeSpecs] of Object.entries(
+          characterJson.decompositions ?? {},
+        )) {
+          let leafIndex = -1;
+          for (const { leaf, flipX, rotate180 } of walkIdsLeafsWithTransforms(
+            parseIds(ids),
+          )) {
+            leafIndex++;
+            if (!isHanziCharacter(leaf as HanziText)) {
+              continue;
+            }
+            const componentJson = getCharacterJson(leaf);
+            const strokeSpecText = strokeSpecs[leafIndex];
+            if (
+              componentJson == null ||
+              !Array.isArray(componentJson.svg.medians) ||
+              componentJson.svg.medians.length === 0 ||
+              strokeSpecText == null ||
+              strokeSpecText === ``
+            ) {
+              continue;
+            }
+
+            const flattenedSpec = flattenStrokeSpecRanges(
+              parseStrokeSpec(strokeSpecText),
+            );
+            const targetStrokeIndexes: number[] = [];
+            let isWholeStrokeSpec = true;
+            for (const atoms of flattenedSpec) {
+              for (const atom of atoms) {
+                if (
+                  atom.kind !== `slice` ||
+                  atom.from != null ||
+                  atom.to != null
+                ) {
+                  isWholeStrokeSpec = false;
+                  break;
+                }
+                targetStrokeIndexes.push(atom.stroke);
+              }
+              if (!isWholeStrokeSpec) {
+                break;
+              }
+            }
+
+            if (!isWholeStrokeSpec) {
+              continue;
+            }
+            const overrideStrokeCount =
+              characterJson.strokeCountOverrides?.[ids as HanziIds]?.[
+                leafIndex
+              ];
+            if (overrideStrokeCount != null) {
+              if (targetStrokeIndexes.length !== overrideStrokeCount) {
+                mismatches.push(
+                  `${filePath} IDS ${ids} component ${leaf} strokeSpec ${strokeSpecText}: stroke-count mismatch target=${targetStrokeIndexes.length} override=${overrideStrokeCount}`,
+                );
+              }
+              continue;
+            }
+            if (
+              targetStrokeIndexes.length !== componentJson.svg.medians.length
+            ) {
+              mismatches.push(
+                `${filePath} IDS ${ids} component ${leaf} strokeSpec ${strokeSpecText}: stroke-count mismatch target=${targetStrokeIndexes.length} component=${componentJson.svg.medians.length}`,
+              );
+              continue;
+            }
+
+            const targetMedians = targetStrokeIndexes.map(
+              (strokeIndex) => characterJson.svg.medians?.[strokeIndex],
+            );
+            if (targetMedians.some((median) => median == null)) {
+              mismatches.push(
+                `${filePath} IDS ${ids} component ${leaf} strokeSpec ${strokeSpecText}: out-of-range stroke index (max=${characterJson.svg.medians.length - 1})`,
+              );
+              continue;
+            }
+
+            const targetStrokes = targetMedians.map((median) =>
+              extractReferenceStrokeSegment(median!, 0, 1).map((point) => ({
+                x: (flipX ? -point.x : point.x) * (rotate180 ? -1 : 1),
+                y: rotate180 ? -point.y : point.y,
+              })),
+            );
+            if (targetStrokes.some((stroke) => stroke.length === 0)) {
+              continue;
+            }
+
+            const grade = gradeCharacterShape(
+              targetStrokes,
+              componentJson.svg.medians,
+              {},
+              32,
+            );
+            if (grade.shapeSimilarity < mismatchThreshold) {
+              const allowlistKey = `${character} ${ids} ${leaf} ${strokeSpecText}`;
+              if (allowedShapeMismatches.has(allowlistKey)) {
+                matchedAllowlistKeys.add(allowlistKey);
+              } else {
+                mismatches.push(
+                  `${filePath} IDS ${ids} component ${leaf} strokeSpec ${strokeSpecText}: ${grade.shapeSimilarity}`,
+                );
+              }
+            }
+          }
+        }
+      }
+
+      expect(
+        mismatches,
+        `unexpected decomposition median shape mismatches`,
+      ).toEqual([]);
+      expect(
+        [...allowedShapeMismatches].filter(
+          (key) => !matchedAllowlistKeys.has(key),
+        ),
+        `stale entries in allowedShapeMismatches`,
+      ).toEqual([]);
+    },
+  );
+
   test(`decomposition stroke specs are normalized`, async () => {
     for (const { characterJson, filePath } of characterFiles) {
       if (characterJson.decompositions) {
@@ -2343,20 +2564,8 @@ describe(`character.json files`, async () => {
     }
   });
 
-  test(`all strokes are covered by decompositions`, async () => {
-    const charactersToCheck = await buildCharactersToCheck();
-
-    for (const { character, characterJson, filePath } of characterFiles) {
-      if (!charactersToCheck.has(character)) {
-        continue;
-      }
-      if (
-        characterJson.isStructural === true ||
-        characterJson.componentFormOf != null
-      ) {
-        continue;
-      }
-
+  test(`all strokes are covered by decompositions`, () => {
+    for (const { characterJson, filePath } of characterFiles) {
       if (
         characterJson.decompositions == null ||
         Object.keys(characterJson.decompositions).length === 0
@@ -2364,23 +2573,26 @@ describe(`character.json files`, async () => {
         continue;
       }
 
-      const allComponentStrokes = new Set<number>();
-      function processStrokeSpecAtom(atom: StrokeSpecAtom) {
-        switch (atom.kind) {
-          case `range`: {
-            for (let i = atom.start; i <= atom.end; i++) {
-              allComponentStrokes.add(i);
-            }
-            break;
-          }
-          case `slice`: {
-            allComponentStrokes.add(atom.stroke);
-            break;
-          }
-        }
-      }
+      const decompositionEntries = Object.entries(characterJson.decompositions);
+      const totalStrokes = characterStrokeCount(characterJson);
 
-      for (const strokeSpecs of Object.values(characterJson.decompositions)) {
+      for (const [ids, strokeSpecs] of decompositionEntries) {
+        const coveredStrokes = new Set<number>();
+        const processStrokeSpecAtom = (atom: StrokeSpecAtom) => {
+          switch (atom.kind) {
+            case `range`: {
+              for (let i = atom.start; i <= atom.end; i++) {
+                coveredStrokes.add(i);
+              }
+              break;
+            }
+            case `slice`: {
+              coveredStrokes.add(atom.stroke);
+              break;
+            }
+          }
+        };
+
         for (const strokeSpec of strokeSpecs) {
           for (const item of parseStrokeSpec(strokeSpec)) {
             for (const atom of item) {
@@ -2388,68 +2600,56 @@ describe(`character.json files`, async () => {
             }
           }
         }
-      }
 
-      const totalStrokes = characterStrokeCount(characterJson);
-      const expectedStrokes = Array.from({ length: totalStrokes }, (_, i) => i);
-
-      for (const strokeIndex of expectedStrokes) {
-        expect
-          .soft(
-            allComponentStrokes.has(strokeIndex),
-            `${filePath} stroke ${strokeIndex} is not covered by any mnemonic component`,
-          )
-          .toBe(true);
-      }
-    }
-  });
-
-  const idsStrokeCountOverrides: Record<string, number> = {
-    "⿾ュ": 3,
-  };
-
-  const idsLeafStrokeCountOverrides: Record<string, Record<string, number>> = {
-    "⿱㐫禸": { 禸: 4 },
-    "⿰米月": { 月: 5 },
-    "⿱般皿": { 皿: 1 },
-    "⿰卤皿": { 皿: 3 },
-    "⿰火柬": { 柬: 5 },
-    "⿰扌昜": { 昜: 3 },
-    "⿱⿰丬夕大": { 丬: 6, 夕: 3 },
-    "⿰⿸尸巾刂": { 尸: 6, 巾: 2 },
-    "⿻亚厂": { 亚: 6, 厂: 1 },
-    "⿱人十": { 十: 4 },
-    "⿱耳乑": { 乑: 8 },
-    "⿺辶秀": { 辶: 7, 秀: 3 },
-  };
-
-  function getIdsStrokeCountOverrides(ids: string): Map<number, number> {
-    const overrides = new Map<number, number>();
-    let leafIndex = 0;
-
-    for (const node of walkIdsNode(parseIds(ids))) {
-      if (Array.isArray(node)) {
-        const override =
-          idsStrokeCountOverrides[idsNodeToString(node, (x) => x)];
-        if (override != null) {
-          overrides.set(leafIndex, override);
+        for (const strokeIndex of coveredStrokes) {
+          expect
+            .soft(
+              strokeIndex >= 0 && strokeIndex < totalStrokes,
+              `${filePath} IDS ${ids} references out-of-range stroke ${strokeIndex} (total=${totalStrokes})`,
+            )
+            .toBe(true);
         }
-      } else {
-        leafIndex++;
+
+        const isCompoundIds = Array.isArray(parseIds(ids));
+        const isOnlyDecomposition = decompositionEntries.length === 1;
+        const isMnemonicDecomposition =
+          characterJson.mnemonic?.decomposition === ids;
+
+        if (isCompoundIds || isOnlyDecomposition || isMnemonicDecomposition) {
+          for (let strokeIndex = 0; strokeIndex < totalStrokes; strokeIndex++) {
+            expect
+              .soft(
+                coveredStrokes.has(strokeIndex),
+                `${filePath} IDS ${ids} does not cover stroke ${strokeIndex}`,
+              )
+              .toBe(true);
+          }
+        }
       }
     }
-
-    return overrides;
-  }
-
-  test(`horizontal reflection stroke count overrides`, () => {
-    expect(getIdsStrokeCountOverrides(`⿾ュ`)).toEqual(new Map([[0, 3]]));
-    expect(getIdsStrokeCountOverrides(`⿰一⿾ュ`)).toEqual(new Map([[1, 3]]));
-    expect(getIdsStrokeCountOverrides(`ュ`)).toEqual(new Map());
   });
 
   test(`decomposition strokes match the hanzi stroke count`, async () => {
     for (const { characterJson, filePath } of characterFiles) {
+      if (characterJson.strokeCountOverrides != null) {
+        for (const [ids, overrides] of Object.entries(
+          characterJson.strokeCountOverrides,
+        )) {
+          expect
+            .soft(
+              Object.keys(characterJson.decompositions ?? {}),
+              `${filePath} strokeCountOverrides key ${ids}`,
+            )
+            .toContain(ids);
+          expect
+            .soft(
+              overrides.length,
+              `${filePath} strokeCountOverrides ${ids} length`,
+            )
+            .toBe([...walkIdsNodeLeafs(parseIds(ids))].length);
+        }
+      }
+
       if (
         characterJson.decompositions &&
         characterJson.isStructural !== true &&
@@ -2458,7 +2658,6 @@ describe(`character.json files`, async () => {
         for (const [ids, strokeSpecs] of Object.entries(
           characterJson.decompositions,
         )) {
-          const strokeCountOverrides = getIdsStrokeCountOverrides(ids);
           let i = -1;
           for (const leaf of walkIdsNodeLeafs(parseIds(ids))) {
             i++;
@@ -2476,16 +2675,24 @@ describe(`character.json files`, async () => {
                 parseStrokeSpec(strokeSpecText),
               );
 
+              const explicitOverride =
+                characterJson.strokeCountOverrides?.[ids as HanziIds]?.[i];
+              const defaultCount = hanziData.svg.strokes.length;
+              if (explicitOverride != null) {
+                expect
+                  .soft(
+                    explicitOverride,
+                    `${filePath} IDS ${ids} (${leaf}) redundant strokeCountOverrides entry`,
+                  )
+                  .not.toBe(defaultCount);
+              }
+
               expect
                 .soft(
                   strokeSpec.length,
                   `${filePath} IDS ${ids} (${leaf}) stroke count`,
                 )
-                .toEqual(
-                  strokeCountOverrides.get(i) ??
-                    idsLeafStrokeCountOverrides[ids]?.[leaf] ??
-                    hanziData.svg.strokes.length,
-                );
+                .toEqual(explicitOverride ?? defaultCount);
             }
           }
         }
@@ -2620,6 +2827,98 @@ describe(`character.json files`, async () => {
     expect(requiredUpdateCommands, `commands to update font subsets`).toEqual(
       [],
     );
+  });
+
+  test(`PUA characters have valid pua metadata`, () => {
+    for (const { character, characterJson, filePath } of characterFiles) {
+      if (!isPuaCharacter(character)) {
+        expect
+          .soft(
+            characterJson.pua,
+            `${filePath} is not a PUA character and should not have pua metadata`,
+          )
+          .toBeUndefined();
+        continue;
+      }
+
+      expect
+        .soft(
+          characterJson.pua,
+          `${filePath} is a PUA character and requires pua metadata`,
+        )
+        .toBeDefined();
+      if (characterJson.pua == null) {
+        continue;
+      }
+
+      const codePoint = nonNullable(character.codePointAt(0));
+      const expectedCodepoint = `U+${codePoint.toString(16).toUpperCase().padStart(4, `0`)}`;
+      expect
+        .soft(characterJson.pua.codepoint, `${filePath} pua.codepoint`)
+        .toBe(expectedCodepoint);
+
+      const sourceMatch = characterJsonPuaSourceRegex.exec(
+        characterJson.pua.source,
+      );
+      expect.soft(sourceMatch, `${filePath} pua.source format`).not.toBeNull();
+      if (sourceMatch == null) {
+        continue;
+      }
+
+      const [, sourceHanzi, sourceStrokeSpecRaw] = sourceMatch;
+      const sourceStrokeSpec = nonNullable(
+        sourceStrokeSpecRaw,
+      ) as StrokeSpecString;
+      const sourceCharacterJson = getCharacterJson(nonNullable(sourceHanzi));
+      expect
+        .soft(
+          sourceCharacterJson,
+          `${filePath} pua.source references unknown character ${sourceHanzi}`,
+        )
+        .toBeDefined();
+      if (sourceCharacterJson == null) {
+        continue;
+      }
+
+      const parsedSpec = parseStrokeSpec(sourceStrokeSpec);
+      expect
+        .soft(
+          normalizeStrokeSpec(parsedSpec),
+          `${filePath} pua.source stroke spec should be normalized`,
+        )
+        .toBe(sourceStrokeSpec);
+
+      const sourceStrokeCount = characterStrokeCount(sourceCharacterJson);
+      const flattenedSpec = flattenStrokeSpecRanges(parsedSpec);
+      for (const item of flattenedSpec) {
+        for (const atom of item) {
+          if (atom.kind === `slice`) {
+            expect
+              .soft(
+                atom.stroke >= 0 && atom.stroke < sourceStrokeCount,
+                `${filePath} pua.source references out-of-range stroke ${atom.stroke} in ${sourceHanzi} (total=${sourceStrokeCount})`,
+              )
+              .toBe(true);
+          } else {
+            expect
+              .soft(
+                atom.start >= 0 &&
+                  atom.end >= atom.start &&
+                  atom.end < sourceStrokeCount,
+                `${filePath} pua.source references out-of-range range ${atom.start}-${atom.end} in ${sourceHanzi} (total=${sourceStrokeCount})`,
+              )
+              .toBe(true);
+          }
+        }
+      }
+
+      expect
+        .soft(
+          flattenedSpec.length,
+          `${filePath} pua.source stroke count should match character stroke count`,
+        )
+        .toBe(characterStrokeCount(characterJson));
+    }
   });
 
   test.skip(

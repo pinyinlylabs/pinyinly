@@ -937,8 +937,8 @@ export const hanziIdsSchema = z
     // 1. combining characters
     // 2. enclosed alphanumerics
     // 3. Han script
-    // 4. CJK strokes
-    /^(?:[⿰⿱⿲⿳⿴⿵⿶⿷⿼⿸⿹⿺⿽⿻⿾⿿]|[\u2460-\u2473]|\p{Script=Han}|[\u31C0-\u31EFコュス])+$/gu,
+    // 4. CJK strokes, kana component glyphs, and BMP PUA components
+    /^(?:[⿰⿱⿲⿳⿴⿵⿶⿷⿼⿸⿹⿺⿽⿻⿾⿿]|[\u2460-\u2473]|\p{Script=Han}|[\u31C0-\u31EFコュス\uE000-\uF8FF])+$/gu,
   )
   .brand<`HanziIds`, `inout`>();
 true satisfies IsEqual<HanziIds, z.infer<typeof hanziIdsSchema>>;
@@ -1327,13 +1327,59 @@ export const characterJsonSvgSchema = z.strictObject({
 export type CharacterJsonSvg = z.infer<typeof characterJsonSvgSchema>;
 
 /**
+ * Returns `true` if the first code point of `character` is in the Unicode
+ * Basic Multilingual Plane Private Use Area (`U+E000`–`U+F8FF`).
+ */
+export function isPuaCharacter(character: string): boolean {
+  const codePoint = character.codePointAt(0);
+  return codePoint != null && codePoint >= 0xe000 && codePoint <= 0xf8ff;
+}
+
+export const characterJsonPuaCodepointRegex =
+  /^U\+(?:E[0-9A-F]{3}|F[0-8][0-9A-F]{2})$/u;
+
+export const characterJsonPuaSourceRegex =
+  /^(\p{Script=Han}|[\u31C0-\u31EFコュス\uE000-\uF8FF]) \(([\d#[\]:+,%.-]+)\)$/u;
+
+export const characterJsonPuaSchema = z.strictObject({
+  /**
+   * Unicode Private Use Area codepoint (e.g. `U+E001`).
+   */
+  codepoint: z
+    .string()
+    .regex(characterJsonPuaCodepointRegex)
+    .describe(`Unicode PUA codepoint, e.g. "U+E001"`),
+  /**
+   * Example character and stroke spec from which this glyph was derived
+   * (e.g. `虫 (3-5)`).
+   */
+  source: z
+    .string()
+    .regex(characterJsonPuaSourceRegex)
+    .describe(`source character and stroke spec, e.g. "虫 (3-5)"`),
+});
+
+/**
  * Schema for character.json files.
+ *
+ * Intentionally validates structure only (without cross-field refinements)
+ * so tooling and authors can parse and incrementally edit `character.json`
+ * files. Cross-field and dataset invariants (such as PUA metadata
+ * presence/codepoint matching, `strokeCountOverrides` alignment, and
+ * `mnemonic.decomposition` references) are enforced separately in
+ * `test/dictionary.test.ts`.
  */
 export const characterJsonSchema = z.strictObject({
   /**
    * The hanzi character represented by this character (e.g. 看).
    */
   hanzi: hanziCharacterSchema,
+  /**
+   * Metadata for Private Use Area (`U+E000`–`U+F8FF`) component characters.
+   * Presence/absence and codepoint matching are enforced in
+   * `test/dictionary.test.ts` rather than during schema parsing.
+   */
+  pua: characterJsonPuaSchema.optional(),
   /**
    * Characters with similar visual shapes, used for contrastive writing grading.
    */
@@ -1382,6 +1428,20 @@ export const characterJsonSchema = z.strictObject({
       z
         .array(strokeSpecStringSchema)
         .describe(`strokeSpec for each leaf hanzi, in DFS order`),
+    )
+    .optional(),
+  /**
+   * Positional stroke-count overrides per IDS decomposition, in DFS leaf order.
+   * Use `null` for leaves that use their default stroke count.
+   */
+  strokeCountOverrides: z
+    .record(
+      hanziIdsSchema.describe(`IDS decomposition key from decompositions`),
+      z
+        .array(z.number().int().positive().nullable())
+        .describe(
+          `expected stroke count override for each leaf hanzi in DFS order (null for default)`,
+        ),
     )
     .optional(),
   /**
