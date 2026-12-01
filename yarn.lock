@@ -15251,8 +15251,8 @@ __metadata:
   linkType: hard
 
 "inngest@npm:^4.18.0":
-  version: 4.26.2
-  resolution: "inngest@npm:4.26.2"
+  version: 4.27.0
+  resolution: "inngest@npm:4.27.0"
   dependencies:
     "@bufbuild/protobuf": "npm:^2.2.3"
     "@inngest/ai": "npm:^0.1.3"
@@ -15313,7 +15313,7 @@ __metadata:
       optional: true
     typescript:
       optional: true
-  checksum: 10c0/9211ac0caee89c898c1dd632d7d8827b05749595d770de7d81a9982412535c8b6f7ca17316a5ada27e97b3b24ef965fae266bcc3e2204eff14b7fc1764209b86
+  checksum: 10c0/2c8a64f0766ec6e125b810ff25c095fd2a914edc6711eabf66c5cce8aaead9cd473fad2d0ba37fcb6ffabb2b930da4d07273a6c2dfaf0732f33eacfcf7592cfc
   languageName: node
   linkType: hard
 
