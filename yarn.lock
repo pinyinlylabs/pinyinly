@@ -20067,7 +20067,7 @@ __metadata:
 
 "react-native-web@patch:react-native-web@npm%3A0.21.4#~/.yarn/patches/react-native-web-npm-0.21.4-ba3e16f75e.patch":
   version: 0.21.4
-  resolution: "react-native-web@patch:react-native-web@npm%3A0.21.4#~/.yarn/patches/react-native-web-npm-0.21.4-ba3e16f75e.patch::version=0.21.4&hash=484326"
+  resolution: "react-native-web@patch:react-native-web@npm%3A0.21.4#~/.yarn/patches/react-native-web-npm-0.21.4-ba3e16f75e.patch::version=0.21.4&hash=8e4037"
   dependencies:
     "@babel/runtime": "npm:^7.18.6"
     "@react-native/normalize-colors": "npm:^0.74.1"
@@ -20080,7 +20080,7 @@ __metadata:
   peerDependencies:
     react: ^18.0.0 || ^19.0.0
     react-dom: ^18.0.0 || ^19.0.0
-  checksum: 10c0/cf5728f7e067ae3419424a3a9a0dddafbd746d8e993733b984804793a2c8cd46d6bfb4fd4a17179c9a1c30f2428fcdd5b25b0a87377eb5e893f56fc20f1d7c0f
+  checksum: 10c0/d6d7ad5b7a8a9ee16a9df907700edf29c46be807d320f8f42d06d73f965af19c0c45eff03bc5b8e721c1865023fdb43244bc0436d6ad040618159c717c3798b8
   languageName: node
   linkType: hard
 
