@@ -1,5 +1,4 @@
 import { FinalSoundTile } from "@/client/ui/FinalSoundTile";
-import { Breadcrumbs } from "@/client/ui/Breadcrumbs";
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
 import { RectButton } from "@/client/ui/RectButton";
 import { usePinyinSoundLocations } from "@/client/ui/hooks/usePinyinSoundLocations";
@@ -15,68 +14,72 @@ export default function LocationsPage() {
   >(null);
 
   return (
-    <View className="gap-5">
-      <Breadcrumbs>
-        <Breadcrumbs.Item href="/locations">Locations</Breadcrumbs.Item>
-      </Breadcrumbs>
+    <>
+      <HeaderProvider.Breadcrumbs>
+        <HeaderProvider.Breadcrumbs.Item href="/locations">
+          Locations
+        </HeaderProvider.Breadcrumbs.Item>
+      </HeaderProvider.Breadcrumbs>
 
-      <View className="gap-2">
-        <Text className="pyly-body-title">Locations</Text>
-        <HeaderProvider.ScrollTrigger title="Locations" />
-        <Text className="font-sans text-sm text-muted-fg">
-          Reusable location records for pinyin final tone scenes.
-        </Text>
-      </View>
-
-      <View className="flex-row flex-wrap gap-2">
-        <RectButton
-          variant="filled"
-          onPressIn={() => {
-            const locationId = createLocation();
-            setLastCreatedLocationId(locationId);
-          }}
-        >
-          New location
-        </RectButton>
-        {isLoading ? (
-          <Text className="self-center font-sans text-sm text-muted-fg">
-            Loading...
+      <View className="gap-5">
+        <View className="gap-2">
+          <Text className="pyly-body-title">Locations</Text>
+          <HeaderProvider.ScrollTrigger title="Locations" />
+          <Text className="font-sans text-sm text-muted-fg">
+            Reusable location records for pinyin final tone scenes.
           </Text>
-        ) : null}
-      </View>
+        </View>
 
-      {lastCreatedLocationId == null ? null : (
-        <Text className="font-sans text-xs text-muted-fg/70">
-          Created location {lastCreatedLocationId}
-        </Text>
-      )}
-
-      <View className="gap-3">
-        {locations.length === 0 ? (
-          <View className="rounded-lg border border-fg/10 bg-bg-high p-4">
-            <Text className="font-sans text-sm text-muted-fg">
-              No locations yet. Create one to start building the directory.
+        <View className="flex-row flex-wrap gap-2">
+          <RectButton
+            variant="filled"
+            onPressIn={() => {
+              const locationId = createLocation();
+              setLastCreatedLocationId(locationId);
+            }}
+          >
+            New location
+          </RectButton>
+          {isLoading ? (
+            <Text className="self-center font-sans text-sm text-muted-fg">
+              Loading...
             </Text>
-          </View>
-        ) : null}
+          ) : null}
+        </View>
 
-        <View className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-x-3.5 gap-y-6">
-          {locations.map((location) => {
-            return (
-              <Link
-                key={location.locationId}
-                href={`/locations/${location.locationId}`}
-                asChild
-              >
-                <FinalSoundTile
-                  name={location.name}
-                  image={location.identityImage}
-                />
-              </Link>
-            );
-          })}
+        {lastCreatedLocationId == null ? null : (
+          <Text className="font-sans text-xs text-muted-fg/70">
+            Created location {lastCreatedLocationId}
+          </Text>
+        )}
+
+        <View className="gap-3">
+          {locations.length === 0 ? (
+            <View className="rounded-lg border border-fg/10 bg-bg-high p-4">
+              <Text className="font-sans text-sm text-muted-fg">
+                No locations yet. Create one to start building the directory.
+              </Text>
+            </View>
+          ) : null}
+
+          <View className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-x-3.5 gap-y-6">
+            {locations.map((location) => {
+              return (
+                <Link
+                  key={location.locationId}
+                  href={`/locations/${location.locationId}`}
+                  asChild
+                >
+                  <FinalSoundTile
+                    name={location.name}
+                    image={location.identityImage}
+                  />
+                </Link>
+              );
+            })}
+          </View>
         </View>
       </View>
-    </View>
+    </>
   );
 }

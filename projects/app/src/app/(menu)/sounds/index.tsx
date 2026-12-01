@@ -1,4 +1,3 @@
-import { Breadcrumbs } from "@/client/ui/Breadcrumbs";
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
 import { FinalSoundTile } from "@/client/ui/FinalSoundTile";
 import { usePinyinSoundActors } from "@/client/ui/hooks/usePinyinSoundActors";
@@ -222,79 +221,85 @@ export default function SoundsPage() {
   );
 
   return (
-    <View className="gap-10">
-      <Breadcrumbs>
-        <Breadcrumbs.Item href="/sounds">Sounds</Breadcrumbs.Item>
-      </Breadcrumbs>
+    <>
+      <HeaderProvider.Breadcrumbs>
+        <HeaderProvider.Breadcrumbs.Item href="/sounds">
+          Sounds
+        </HeaderProvider.Breadcrumbs.Item>
+      </HeaderProvider.Breadcrumbs>
 
-      <View>
-        <Text className="pyly-body-title">Sounds</Text>
-        <HeaderProvider.ScrollTrigger title="Sounds" />
-      </View>
+      <View className="gap-10">
+        <View>
+          <Text className="pyly-body-title">Sounds</Text>
+          <HeaderProvider.ScrollTrigger title="Sounds" />
+        </View>
 
-      <View className="flex-row flex-wrap gap-2">
-        <RectButton href="/actors" variant="outline">
-          Actors
-        </RectButton>
-        <RectButton href="/locations" variant="outline">
-          Places
-        </RectButton>
-      </View>
+        <View className="flex-row flex-wrap gap-2">
+          <RectButton href="/actors" variant="outline">
+            Actors
+          </RectButton>
+          <RectButton href="/locations" variant="outline">
+            Places
+          </RectButton>
+        </View>
 
-      {pinyinSoundGroupsQuery.data.map(({ id, sounds }) => {
-        const firstSoundId = sounds[0];
-        const gridClass =
-          firstSoundId != null && isFinalSoundId(firstSoundId)
-            ? `grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5`
-            : `grid grid-cols-[repeat(auto-fit,minmax(112px,1fr))] gap-x-3.5 gap-y-6`;
-        return (
-          <View key={id} className="gap-4">
-            <View className="flex-row items-center gap-2">
-              <InlineEditableSettingText
-                setting={pinyinSoundGroupNameTextSetting}
-                settingKey={{ soundGroupId: id }}
-                placeholder="Group name"
-                textClassName="font-sans text-lg font-bold"
-              />
-              <Text className="font-sans text-muted-fg">({sounds.length})</Text>
-              <InlineEditableSettingText
-                setting={pinyinSoundGroupThemeTextSetting}
-                settingKey={{ soundGroupId: id }}
-                placeholder="Theme"
-                textClassName="font-sans text-lg font-bold"
-              />
+        {pinyinSoundGroupsQuery.data.map(({ id, sounds }) => {
+          const firstSoundId = sounds[0];
+          const gridClass =
+            firstSoundId != null && isFinalSoundId(firstSoundId)
+              ? `grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5`
+              : `grid grid-cols-[repeat(auto-fit,minmax(112px,1fr))] gap-x-3.5 gap-y-6`;
+          return (
+            <View key={id} className="gap-4">
+              <View className="flex-row items-center gap-2">
+                <InlineEditableSettingText
+                  setting={pinyinSoundGroupNameTextSetting}
+                  settingKey={{ soundGroupId: id }}
+                  placeholder="Group name"
+                  textClassName="font-sans text-lg font-bold"
+                />
+                <Text className="font-sans text-muted-fg">
+                  ({sounds.length})
+                </Text>
+                <InlineEditableSettingText
+                  setting={pinyinSoundGroupThemeTextSetting}
+                  settingKey={{ soundGroupId: id }}
+                  placeholder="Theme"
+                  textClassName="font-sans text-lg font-bold"
+                />
+              </View>
+              <View className={gridClass}>
+                {sounds.map((soundId) => {
+                  const sound = pinyinSounds.get(soundId);
+                  return sound == null ? null : (
+                    <Link key={soundId} href={`/sounds/${soundId}`} asChild>
+                      {isInitialSoundId(soundId) ? (
+                        <InitialSoundTile
+                          badge={sound.badge}
+                          name={sound.name}
+                          image={sound.image}
+                        />
+                      ) : isFinalSoundId(soundId) ? (
+                        <FinalSoundTile
+                          badge={sound.badge}
+                          name={sound.name}
+                          image={sound.image}
+                        />
+                      ) : (
+                        <ToneSoundTile
+                          soundId={soundId}
+                          name={sound.name}
+                          image={sound.image}
+                        />
+                      )}
+                    </Link>
+                  );
+                })}
+              </View>
             </View>
-            <View className={gridClass}>
-              {sounds.map((soundId) => {
-                const sound = pinyinSounds.get(soundId);
-                return sound == null ? null : (
-                  <Link key={soundId} href={`/sounds/${soundId}`} asChild>
-                    {isInitialSoundId(soundId) ? (
-                      <InitialSoundTile
-                        badge={sound.badge}
-                        name={sound.name}
-                        image={sound.image}
-                      />
-                    ) : isFinalSoundId(soundId) ? (
-                      <FinalSoundTile
-                        badge={sound.badge}
-                        name={sound.name}
-                        image={sound.image}
-                      />
-                    ) : (
-                      <ToneSoundTile
-                        soundId={soundId}
-                        name={sound.name}
-                        image={sound.image}
-                      />
-                    )}
-                  </Link>
-                );
-              })}
-            </View>
-          </View>
-        );
-      })}
-    </View>
+          );
+        })}
+      </View>
+    </>
   );
 }

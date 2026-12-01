@@ -1,4 +1,3 @@
-import { Breadcrumbs } from "@/client/ui/Breadcrumbs";
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
 import { historyPageCollection, historyPageData } from "@/client/db";
 import { useDb } from "@/client/ui/hooks/useDb";
@@ -29,14 +28,13 @@ export default function HistoryPage() {
   const transformedData = historyPageData(data);
 
   return (
-    <View className="gap-5">
-      {/* Header */}
-      <View className="gap-1">
-        <Breadcrumbs>
-          <Breadcrumbs.Item href="/history">History</Breadcrumbs.Item>
-        </Breadcrumbs>
-        <HeaderProvider.ScrollTrigger title="History" />
-      </View>
+    <>
+      <HeaderProvider.Breadcrumbs>
+        <HeaderProvider.Breadcrumbs.Item href="/history">
+          History
+        </HeaderProvider.Breadcrumbs.Item>
+      </HeaderProvider.Breadcrumbs>
+      <HeaderProvider.ScrollTrigger title="History" />
 
       <View className="gap-5">
         {transformedData.map((session, i) => (
@@ -97,6 +95,6 @@ export default function HistoryPage() {
           </View>
         ))}
       </View>
-    </View>
+    </>
   );
 }

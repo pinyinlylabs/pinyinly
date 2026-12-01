@@ -96,7 +96,13 @@ vi.mock(`#client/ui/AiImageStyleSettingControl.tsx`, () => ({
 }));
 
 vi.mock(`#client/ui/HeaderProvider.tsx`, () => ({
-  HeaderProvider: { ScrollTrigger: () => null },
+  HeaderProvider: {
+    ScrollTrigger: () => null,
+    Breadcrumbs: Object.assign(
+      ({ children }: PropsWithChildren) => <>{children}</>,
+      { Item: ({ children }: PropsWithChildren) => <>{children}</> },
+    ),
+  },
 }));
 
 let queryClient: QueryClient;
