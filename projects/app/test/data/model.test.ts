@@ -494,14 +494,20 @@ describe(`PinyinlyObjectId round-trip conversions`, () => {
 });
 
 describe(`hanziIdsSchema`, () => {
-  test.for([`一`, `⿱一𠃌`, `⿱一⿰丿𠃌`, `①`, `⿱㇖龰`, `コュス`])(
-    `$1 is valid`,
-    (hanziIds) => {
-      expect(() =>
-        hanziIdsSchema.parse(hanziIds, { reportInput: true }),
-      ).not.toThrow();
-    },
-  );
+  test.for([
+    `一`,
+    `⿱一𠃌`,
+    `⿱一⿰丿𠃌`,
+    `①`,
+    `⿱㇖龰`,
+    `コュス`,
+    `\uE002`,
+    `\uF8FF`,
+  ])(`$1 is valid`, (hanziIds) => {
+    expect(() =>
+      hanziIdsSchema.parse(hanziIds, { reportInput: true }),
+    ).not.toThrow();
+  });
 
   test.for([`⿱ab`])(`$1 is invalid`, (hanziIds) => {
     expect(() =>
@@ -514,6 +520,7 @@ describe(`characterJsonPuaSchema`, () => {
   test.for([
     { codepoint: `U+E000`, source: `夜 (4-7)` },
     { codepoint: `U+E001`, source: `虫 (3-5)` },
+    { codepoint: `U+E002`, source: ` (0-3)` },
     { codepoint: `U+F8FF`, source: `𠚕 (0,1)` },
   ])(`accepts $codepoint / $source`, (pua) => {
     expect(() =>

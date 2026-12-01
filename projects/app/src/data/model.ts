@@ -937,8 +937,8 @@ export const hanziIdsSchema = z
     // 1. combining characters
     // 2. enclosed alphanumerics
     // 3. Han script
-    // 4. CJK strokes
-    /^(?:[⿰⿱⿲⿳⿴⿵⿶⿷⿼⿸⿹⿺⿽⿻⿾⿿]|[\u2460-\u2473]|\p{Script=Han}|[\u31C0-\u31EFコュス])+$/gu,
+    // 4. CJK strokes, kana component glyphs, and BMP PUA components
+    /^(?:[⿰⿱⿲⿳⿴⿵⿶⿷⿼⿸⿹⿺⿽⿻⿾⿿]|[\u2460-\u2473]|\p{Script=Han}|[\u31C0-\u31EFコュス\uE000-\uF8FF])+$/gu,
   )
   .brand<`HanziIds`, `inout`>();
 true satisfies IsEqual<HanziIds, z.infer<typeof hanziIdsSchema>>;
@@ -1339,7 +1339,7 @@ export const characterJsonPuaCodepointRegex =
   /^U\+(?:E[0-9A-F]{3}|F[0-8][0-9A-F]{2})$/u;
 
 export const characterJsonPuaSourceRegex =
-  /^(\p{Script=Han}) \(([\d#[\]:+,%.-]+)\)$/u;
+  /^(\p{Script=Han}|[\u31C0-\u31EFコュス\uE000-\uF8FF]) \(([\d#[\]:+,%.-]+)\)$/u;
 
 export const characterJsonPuaSchema = z.strictObject({
   /**
@@ -1361,6 +1361,13 @@ export const characterJsonPuaSchema = z.strictObject({
 
 /**
  * Schema for character.json files.
+ *
+ * Intentionally validates structure only (without cross-field refinements)
+ * so tooling and authors can parse and incrementally edit `character.json`
+ * files. Cross-field and dataset invariants (such as PUA metadata
+ * presence/codepoint matching, `strokeCountOverrides` alignment, and
+ * `mnemonic.decomposition` references) are enforced separately in
+ * `test/dictionary.test.ts`.
  */
 export const characterJsonSchema = z.strictObject({
   /**
@@ -1369,7 +1376,8 @@ export const characterJsonSchema = z.strictObject({
   hanzi: hanziCharacterSchema,
   /**
    * Metadata for Private Use Area (`U+E000`–`U+F8FF`) component characters.
-   * Required for PUA characters and disallowed for standard characters.
+   * Presence/absence and codepoint matching are enforced in
+   * `test/dictionary.test.ts` rather than during schema parsing.
    */
   pua: characterJsonPuaSchema.optional(),
   /**
