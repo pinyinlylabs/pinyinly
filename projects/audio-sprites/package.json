@@ -14,7 +14,7 @@
   },
   "private": true,
   "dependencies": {
-    "@babel/core": "^7.20.0",
+    "@babel/core": "^8.0.0",
     "chalk": "^5.5.0",
     "debug": "^4.3.7",
     "execa": "^9.6.0",

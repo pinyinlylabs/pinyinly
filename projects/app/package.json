@@ -141,7 +141,7 @@
     "@types/react-native-web": "*"
   },
   "devDependencies": {
-    "@babel/core": "^7.20.0",
+    "@babel/core": "^8.0.0",
     "@electric-sql/pglite": "^0.6.0",
     "@inngest/test": "^1.0.0",
     "@pinyinly/oxlint-rules": "workspace:*",
