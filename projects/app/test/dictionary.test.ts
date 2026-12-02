@@ -106,7 +106,9 @@ import { buildStrokeSpecSegmentPaths } from "#util/strokeSpecSvgProcessor.js";
 import {
   formatHanziStrokeTypes,
   parseHanziStrokeTypes,
+  parseMedianPolyline,
   resolveAndVerifyCharacterStrokeTypes,
+  verifyStrokeTypeAgainstMedian,
 } from "#util/strokeType.ts";
 import {
   arrayFilterUnique,
@@ -2248,10 +2250,6 @@ describe(`character.json files`, async () => {
 
   test(`strokeTypes conformance`, () => {
     for (const { character, characterJson } of characterFiles) {
-      if (characterJson.strokeTypes == null) {
-        continue;
-      }
-
       const strokeTypes = parseHanziStrokeTypes(characterJson.strokeTypes);
 
       expect
@@ -2282,6 +2280,28 @@ describe(`character.json files`, async () => {
             `${character} strokeTypes length must match medians length`,
           )
           .toBe(characterJson.svg.medians.length);
+
+        const pairCount = Math.min(
+          strokeTypes.length,
+          characterJson.svg.medians.length,
+        );
+        for (let i = 0; i < pairCount; i += 1) {
+          const strokeType = strokeTypes[i];
+          const medianPath = characterJson.svg.medians[i];
+          if (strokeType == null || medianPath == null) {
+            continue;
+          }
+          const verification = verifyStrokeTypeAgainstMedian(
+            strokeType,
+            parseMedianPolyline(medianPath),
+          );
+          expect
+            .soft(
+              verification.ok,
+              `${character}[${i}] strokeType "${strokeType}" failed median verification: ${verification.ok ? `` : verification.reason}`,
+            )
+            .toBe(true);
+        }
       }
     }
   });
@@ -2307,6 +2327,12 @@ describe(`character.json files`, async () => {
         cncharOrder,
         characterJson.svg.medians,
       );
+      expect
+        .soft(
+          result.ok,
+          `${character} cnchar stroke order failed: ${result.ok ? `` : result.reason}`,
+        )
+        .toBe(true);
       if (!result.ok) {
         continue;
       }
@@ -2812,10 +2838,9 @@ describe(`character.json files`, async () => {
       }
 
       if (characterJson.decompositions != null) {
-        const parentStrokeTypes =
-          characterJson.strokeTypes == null
-            ? null
-            : parseHanziStrokeTypes(characterJson.strokeTypes);
+        const parentStrokeTypes = parseHanziStrokeTypes(
+          characterJson.strokeTypes,
+        );
         const parentTotalStrokes = characterStrokeCount(characterJson);
 
         for (const [ids, strokeSpecs] of Object.entries(

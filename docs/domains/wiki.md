@@ -57,17 +57,22 @@ For a concrete example, see
 imports and transforms character stroke graphics is
 [`generateWikiCharacterStrokes.ts`](../../projects/app/bin/generateWikiCharacterStrokes.ts).
 
-Single-character `character.json` files may also define an optional top-level comma-separated
-`strokeTypes` string of abbreviated standard CJK stroke codes (`U+31C0`–`U+31E5`, for example
-`"hz,szzg,h"` for 马) in `svg.strokes` order. Segment breakdowns and metadata for each code live in
-[`strokeType.ts`](../../projects/app/src/util/strokeType.ts), and
+Single-character `character.json` files must also define a top-level comma-separated `strokeTypes`
+string of abbreviated standard CJK stroke codes (`U+31C0`–`U+31E5`, for example `"hz,szzg,h"` for
+马) in `svg.strokes` order. Segment breakdowns and metadata for each code live in
+[`strokeType.ts`](../../projects/app/src/util/strokeType.ts). Where available,
 [`dictionary.test.ts`](../../projects/app/test/dictionary.test.ts)
-(`strokeTypes is populated from cnchar`, updated via `moon run app:test -- dictionary.test.ts -u`)
-populates and verifies them against `svg.medians`, applying local overrides to upstream `cnchar`
-stroke orders from
+(`strokeTypes is populated from cnchar`, updated via
+`moon run app:test -- test/dictionary.test.ts -u`) populates and verifies them against `svg.medians`
+using local overrides in
 [`cnchar-stroke-order-jian.edits.json`](../../projects/app/test/data/cnchar-stroke-order-jian.edits.json).
-`strokeTypes` is stored in `character.json` only and is not copied into
-`public/raw/svgs/[hanzi].json`.
+Remaining characters (such as traditional forms, standalone components, CJK stroke characters, and
+uncommon variants) are supplemented from vendored
+[KanjiVG](../../projects/app/test/vendor/kanjivg/pyly-vendor.json) data (`r20260714`, Copyright ©
+Ulrich Apel, CC BY-SA 3.0), decomposition transfer, and manual curation, and every stroke across all
+`character.json` files is verified against `svg.medians` by `strokeTypes conformance` in
+[`dictionary.test.ts`](../../projects/app/test/dictionary.test.ts). `strokeTypes` is stored in
+`character.json` only and is not copied into `public/raw/svgs/[hanzi].json`.
 
 Single-character `character.json` files may also define an optional `decompositionStrokeVariance`
 object alongside `decompositions`. It maps each IDS decomposition key with variance to a positional

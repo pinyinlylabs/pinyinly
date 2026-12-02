@@ -30,6 +30,6 @@
   },
   "strokeTypes": "d,p,h,s,p,d,sw,p,p,h,s",
   "decompositions": { "⿰⿺𠃊米斤": ["6", "0-5", "7-10"] },
-  "mnemonic": { "decomposition": "⿰⿺𠃊米斤" },
-  "decompositionStrokeVariance": { "⿰⿺𠃊米斤": [null, "5", null] }
+  "decompositionStrokeVariance": { "⿰⿺𠃊米斤": ["6", "5", null] },
+  "mnemonic": { "decomposition": "⿰⿺𠃊米斤" }
 }

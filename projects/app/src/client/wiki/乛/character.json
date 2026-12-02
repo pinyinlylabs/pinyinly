@@ -9,5 +9,8 @@
     ]
   },
   "componentFormOf": "乙",
-  "decompositions": { "①": ["0"] }
+  "decompositions": {
+    "①": ["0"]
+  },
+  "strokeTypes": "hg"
 }

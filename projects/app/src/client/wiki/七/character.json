@@ -10,11 +10,8 @@
       "M 364 750 L 397 734 L 424 701 L 407 327 L 414 194 L 431 131 L 477 103 L 544 91 L 658 97 L 747 116 L 784 112"
     ]
   },
-  "decompositions": {
-    "⿻㇀乚": ["0", "1"]
-  },
-  "mnemonic": {
-    "decomposition": "⿻㇀乚"
-  },
-  "strokeTypes": "h,swg"
+  "strokeTypes": "h,swg",
+  "decompositions": { "⿻㇀乚": ["0", "1"] },
+  "mnemonic": { "decomposition": "⿻㇀乚" },
+  "decompositionStrokeVariance": { "⿻㇀乚": ["0", null] }
 }

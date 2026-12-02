@@ -220,7 +220,8 @@ for (const character of allCharacters) {
   }
 
   const dataFile = path.join(characterWikiDir, `character.json`);
-  const existingData: CharacterJson = existsSync(dataFile)
+  const existingData: Partial<CharacterJson> &
+    Pick<CharacterJson, `hanzi` | `svg`> = existsSync(dataFile)
     ? jsonCodec(characterJsonSchema).parse(readFileSync(dataFile, `utf-8`))
     : {
         hanzi: character,

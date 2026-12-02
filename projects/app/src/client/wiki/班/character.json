@@ -31,6 +31,9 @@
     "⿲王刂王": ["0-3", "4,5", "6-9"],
     "⿴玨刂": ["0-3,6-9", "4,5"]
   },
-  "mnemonic": { "decomposition": "⿴玨刂" },
-  "decompositionStrokeVariance": { "⿲王刂王": ["3", null, null] }
+  "decompositionStrokeVariance": {
+    "⿲王刂王": ["3", "4,5", null],
+    "⿴玨刂": [null, "4,5"]
+  },
+  "mnemonic": { "decomposition": "⿴玨刂" }
 }

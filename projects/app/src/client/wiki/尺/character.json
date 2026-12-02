@@ -14,11 +14,8 @@
       "M 376 451 L 401 445 L 414 433 L 596 214 L 710 111 L 759 90 L 936 51 L 963 51"
     ]
   },
-  "decompositions": {
-    "⿸尸乚": ["0-2", "3"]
-  },
-  "mnemonic": {
-    "decomposition": "⿸尸乚"
-  },
-  "strokeTypes": "hz,h,p,n"
+  "strokeTypes": "hz,h,p,n",
+  "decompositions": { "⿸尸乚": ["0-2", "3"] },
+  "mnemonic": { "decomposition": "⿸尸乚" },
+  "decompositionStrokeVariance": { "⿸尸乚": [null, "3"] }
 }

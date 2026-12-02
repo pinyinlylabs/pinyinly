@@ -23,5 +23,8 @@
     ]
   },
   "componentFormOf": "金",
-  "decompositions": { "⑧": ["0-7"] }
+  "decompositions": {
+    "⑧": ["0-7"]
+  },
+  "strokeTypes": "p,d,h,h,s,d,p,t"
 }
