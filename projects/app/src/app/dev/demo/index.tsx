@@ -43,6 +43,9 @@ export const demos: Record<string, FunctionComponent> = {
   [`InlineEditableSettingImage`]: lazyDemo(() => import(`../../../client/ui/InlineEditableSettingImage.demo`)),
   [`InlineEditableSettingText`]: lazyDemo(() => import(`../../../client/ui/InlineEditableSettingText.demo`)),
   [`Kbd`]: lazyDemo(() => import(`../../../client/ui/Kbd.demo`)),
+  [`LibraryHanziCharacterMeaning`]: lazyDemo(() => import(`../../../client/ui/LibraryHanziCharacterMeaning.demo`)),
+  [`LibraryHanziModal`]: lazyDemo(() => import(`../../../client/ui/LibraryHanziModal.demo`)),
+  [`LibraryHanziProgressLozenge`]: lazyDemo(() => import(`../../../client/ui/LibraryHanziProgressLozenge.demo`)),
   [`Lozenge`]: lazyDemo(() => import(`../../../client/ui/Lozenge.demo`)),
   [`NewSkillModal`]: lazyDemo(() => import(`../../../client/ui/NewSkillModal.demo`)),
   [`NewSkillModalContentNewPronunciation`]: lazyDemo(() => import(`../../../client/ui/NewSkillModalContentNewPronunciation.demo`)),
@@ -85,8 +88,5 @@ export const demos: Record<string, FunctionComponent> = {
   [`Tooltip`]: lazyDemo(() => import(`../../../client/ui/Tooltip.demo`)),
   [`TutorialDialogBox`]: lazyDemo(() => import(`../../../client/ui/TutorialDialogBox.demo`)),
   [`Typography`]: lazyDemo(() => import(`../../../client/ui/Typography.demo`)),
-  [`WikiHanziCharacterMeaning`]: lazyDemo(() => import(`../../../client/ui/WikiHanziCharacterMeaning.demo`)),
-  [`WikiHanziModal`]: lazyDemo(() => import(`../../../client/ui/WikiHanziModal.demo`)),
-  [`WikiHanziProgressLozenge`]: lazyDemo(() => import(`../../../client/ui/WikiHanziProgressLozenge.demo`)),
 // </pyly-glob-template>
 };

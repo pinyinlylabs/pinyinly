@@ -5,7 +5,7 @@ import { useNewQueryClient } from "#client/ui/hooks/useNewQueryClient.ts";
 import { QuickSearchResults } from "#client/ui/QuickSearchResults.tsx";
 import { RizzleProvider } from "#client/ui/RizzleProvider.tsx";
 import { TrpcProvider } from "#client/ui/TrpcProvider.tsx";
-import { WikiDictionarySearch } from "#client/ui/WikiDictionarySearch.tsx";
+import { LibraryDictionarySearch } from "#client/ui/LibraryDictionarySearch.tsx";
 import { hanziWordPinyinlyObjectId } from "#data/model.ts";
 import type { Rizzle } from "#data/rizzleSchema.ts";
 import {
@@ -110,7 +110,7 @@ test(`overlay search results show bookmark toggles and toggle without dismissing
         .getAllByRole(`link`)
         .find(
           (el) =>
-            el.getAttribute(`href`) === `/wiki/%E5%A5%BD` &&
+            el.getAttribute(`href`) === `/library/%E5%A5%BD` &&
             el.textContent.includes(`hǎo`),
         ),
     ).toBeTruthy();
@@ -120,7 +120,7 @@ test(`overlay search results show bookmark toggles and toggle without dismissing
     .getAllByRole(`link`)
     .find(
       (el) =>
-        el.getAttribute(`href`) === `/wiki/%E5%A5%BD` &&
+        el.getAttribute(`href`) === `/library/%E5%A5%BD` &&
         el.textContent.includes(`hǎo`),
     );
   expect(link).toBeTruthy();
@@ -267,7 +267,7 @@ test(`unmatched query renders clickable Try searching for suggestions`, async ({
   });
 });
 
-test(`WikiDictionarySearch shows idle prompt, card results, suggestions, and records picks`, async ({
+test(`LibraryDictionarySearch shows idle prompt, card results, suggestions, and records picks`, async ({
   rizzle,
 }) => {
   await rizzle.mutate.setSetting({
@@ -280,13 +280,13 @@ test(`WikiDictionarySearch shows idle prompt, card results, suggestions, and rec
     now: new Date(2026, 9, 3, 11),
   });
 
-  const rendered = render(<WikiDictionarySearch />, {
+  const rendered = render(<LibraryDictionarySearch />, {
     wrapper: providers(rizzle),
   });
 
   expect(
     rendered.getByText(
-      `Try a character, word, or meaning to jump into the wiki.`,
+      `Try a character, word, or meaning to jump into the library.`,
     ),
   ).toBeTruthy();
   expect(rendered.queryByText(`Recent`)).toBeNull();
@@ -310,7 +310,7 @@ test(`WikiDictionarySearch shows idle prompt, card results, suggestions, and rec
 
   const link = rendered
     .getAllByRole(`link`)
-    .find((el) => el.getAttribute(`href`) === `/wiki/%E5%A5%BD`);
+    .find((el) => el.getAttribute(`href`) === `/library/%E5%A5%BD`);
   expect(link).toBeTruthy();
   const row = link?.parentElement;
   expect(row).toBeTruthy();

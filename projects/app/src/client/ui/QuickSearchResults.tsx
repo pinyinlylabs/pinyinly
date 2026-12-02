@@ -47,7 +47,7 @@ function quickSearchObjectIdForResult(
     case `hanziWord`:
       return hanziWordPinyinlyObjectId(result.hanziWord);
 
-    case `wikiDirect`:
+    case `libraryDirect`:
       return null;
 
     case `pinyinSound`:
@@ -131,8 +131,8 @@ export function QuickSearchResults({
         {displayResults.map((result) => (
           <SearchResultItem
             key={
-              result.kind === `wikiDirect`
-                ? `wikiDirect:${result.hanzi}`
+              result.kind === `libraryDirect`
+                ? `libraryDirect:${result.hanzi}`
                 : result.hanziWord
             }
             result={result}
@@ -168,7 +168,7 @@ function SearchResultItem({
       return (
         <SearchResultRow
           variant={variant}
-          href={`/wiki/${encodeURIComponent(result.hanzi)}`}
+          href={`/library/${encodeURIComponent(result.hanzi)}`}
           onPress={() => {
             onSelect(result);
           }}
@@ -180,11 +180,11 @@ function SearchResultItem({
         </SearchResultRow>
       );
 
-    case `wikiDirect`:
+    case `libraryDirect`:
       return (
         <SearchResultRow
           variant={variant}
-          href={`/wiki/${encodeURIComponent(result.hanzi)}`}
+          href={`/library/${encodeURIComponent(result.hanzi)}`}
           onPress={() => {
             onSelect(result);
           }}
@@ -193,7 +193,7 @@ function SearchResultItem({
             {result.hanzi}
           </Text>
           <View className="min-w-0 flex-1">
-            <Text className="font-sans text-sm">Open wiki page</Text>
+            <Text className="font-sans text-sm">Open library page</Text>
           </View>
         </SearchResultRow>
       );
@@ -313,7 +313,7 @@ function RecentQueries({
                 key={item.id}
                 variant={variant}
                 onPress={onSelect}
-                href={`/wiki/${encodeURIComponent(hanziFromHanziWord(hanziWord))}`}
+                href={`/library/${encodeURIComponent(hanziFromHanziWord(hanziWord))}`}
                 trailingAction={
                   <SearchResultBookmarkButton hanziWord={hanziWord} />
                 }

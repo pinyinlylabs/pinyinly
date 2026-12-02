@@ -18,8 +18,8 @@ import {
   soundMnemonicsUserToggleSetting,
   hanziWritingIssuesUserToggleSetting,
   quizResultTooSlowUserToggleSetting,
-  wikiAiExplanationUserToggleSetting,
-  wikiPageEditingUserToggleSetting,
+  libraryAiExplanationUserToggleSetting,
+  libraryPageEditingUserToggleSetting,
 } from "@/data/userSettings";
 import { slowQueriesSetting } from "@/util/devtools";
 import { Link } from "expo-router";
@@ -112,7 +112,8 @@ export default function DeveloperSettingsPage() {
             <View className="flex-1">
               <Text className="pyly-body-heading">Sound mnemonics</Text>
               <Text className="pyly-body-caption">
-                Show the Sounds page and pronunciation mnemonics on wiki pages.
+                Show the Sounds page and pronunciation mnemonics on library
+                pages.
               </Text>
             </View>
             <View>
@@ -166,30 +167,30 @@ export default function DeveloperSettingsPage() {
           </View>
           <View className="flex-row items-center gap-4">
             <View className="flex-1">
-              <Text className="pyly-body-heading">Wiki page editing</Text>
+              <Text className="pyly-body-heading">Library page editing</Text>
               <Text className="pyly-body-caption">
                 Allow the Edit page menu option to show section edit buttons on
-                wiki pages.
+                library pages.
               </Text>
             </View>
             <View>
               <UserSettingToggleButton
-                entity={wikiPageEditingUserToggleSetting}
-                accessibilityLabel="Wiki page editing"
+                entity={libraryPageEditingUserToggleSetting}
+                accessibilityLabel="Library page editing"
               />
             </View>
           </View>
           <View className="flex-row items-center gap-4">
             <View className="flex-1">
-              <Text className="pyly-body-heading">Wiki AI explanation</Text>
+              <Text className="pyly-body-heading">Library AI explanation</Text>
               <Text className="pyly-body-caption">
-                Show the AI explanation box on wiki pages.
+                Show the AI explanation box on library pages.
               </Text>
             </View>
             <View>
               <UserSettingToggleButton
-                entity={wikiAiExplanationUserToggleSetting}
-                accessibilityLabel="Wiki AI explanation"
+                entity={libraryAiExplanationUserToggleSetting}
+                accessibilityLabel="Library AI explanation"
               />
             </View>
           </View>

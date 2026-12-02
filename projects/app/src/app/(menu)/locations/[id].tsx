@@ -3,7 +3,7 @@ import { HeaderProvider } from "@/client/ui/HeaderProvider";
 import { InlineEditableSettingImage } from "@/client/ui/InlineEditableSettingImage";
 import { InlineEditableSettingJson } from "@/client/ui/InlineEditableSettingJson";
 import { InlineEditableSettingText } from "@/client/ui/InlineEditableSettingText";
-import { WikiTitledBox } from "@/client/ui/WikiTitledBox";
+import { LibraryTitledBox } from "@/client/ui/LibraryTitledBox";
 import { usePinyinSoundLocations } from "@/client/ui/hooks/usePinyinSoundLocations";
 import { locationSetKeys } from "@/data/model";
 import type { LocationId, LocationSetKey } from "@/data/model";
@@ -95,7 +95,7 @@ export default function LocationIdPage() {
           })}
         </View>
 
-        <WikiTitledBox title="Location specification JSON">
+        <LibraryTitledBox title="Location specification JSON">
           <View className="gap-3 p-4">
             <InlineEditableSettingJson
               setting={locationSpecJsonSetting}
@@ -123,9 +123,9 @@ export default function LocationIdPage() {
               </Text>
             </Pressable>
           </View>
-        </WikiTitledBox>
+        </LibraryTitledBox>
 
-        <WikiTitledBox
+        <LibraryTitledBox
           title="Thought chains"
           bottomCaption="Store candidates by final sound key, for example -ong. The highest score for the current sound is shown in sound location pickers."
         >
@@ -138,7 +138,7 @@ export default function LocationIdPage() {
               autoResizeMinHeight={180}
             />
           </View>
-        </WikiTitledBox>
+        </LibraryTitledBox>
       </View>
     </>
   );
@@ -158,7 +158,7 @@ export function LocationSetBox({
   );
 
   return (
-    <WikiTitledBox
+    <LibraryTitledBox
       title={getLocationSetName(setKey)}
       onEditingChange={setIsEditMode}
     >
@@ -201,6 +201,6 @@ export function LocationSetBox({
           </RectButton>
         </View>
       ) : null}
-    </WikiTitledBox>
+    </LibraryTitledBox>
   );
 }

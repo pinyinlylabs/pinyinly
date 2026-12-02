@@ -35,7 +35,7 @@ export function GroupedHanziWords({
     <View className="gap-2">
       {filteredRows.map((entry) => (
         <Link
-          href={`/wiki/${encodeURIComponent(entry.hanzi)}`}
+          href={`/library/${encodeURIComponent(entry.hanzi)}`}
           asChild
           key={entry.hanziWord}
         >

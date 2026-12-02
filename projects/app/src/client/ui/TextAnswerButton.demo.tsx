@@ -6,7 +6,7 @@ import shuffle from "lodash/shuffle";
 import { useState } from "react";
 import { View } from "@/client/ui/View";
 
-const noopWikiModal = () => null;
+const noopLibraryModal = () => null;
 
 export default () => (
   <View className="flex-1">
@@ -18,36 +18,39 @@ export default () => (
         <TextAnswerButton state="success" text="success" />
       </ExampleStack>
 
-      <ExampleStack title="state + renderWikiModal" childrenClassName="gap-1">
+      <ExampleStack
+        title="state + renderLibraryModal"
+        childrenClassName="gap-1"
+      >
         <TextAnswerButton
           state="default"
           text="default"
-          renderWikiModal={noopWikiModal}
+          renderLibraryModal={noopLibraryModal}
         />
         <TextAnswerButton
           state="dimmed"
           text="dimmed"
-          renderWikiModal={noopWikiModal}
+          renderLibraryModal={noopLibraryModal}
         />
         <TextAnswerButton
           state="selected"
           text="selected"
-          renderWikiModal={noopWikiModal}
+          renderLibraryModal={noopLibraryModal}
         />
         <TextAnswerButton
           state="success"
           text="success"
-          renderWikiModal={noopWikiModal}
+          renderLibraryModal={noopLibraryModal}
         />
         <TextAnswerButton
           state="error"
           text="error"
-          renderWikiModal={noopWikiModal}
+          renderLibraryModal={noopLibraryModal}
         />
         <TextAnswerButton
           state="warning"
           text="warning"
-          renderWikiModal={noopWikiModal}
+          renderLibraryModal={noopLibraryModal}
         />
       </ExampleStack>
 
@@ -274,14 +277,14 @@ export default () => (
             state="error"
             fontSize={fontSize}
             text="你好"
-            renderWikiModal={() => null}
+            renderLibraryModal={() => null}
             className={`flex-1`}
           />
           <TextAnswerButton
             state="error"
             fontSize={fontSize}
             text="你好 你好 你好 你好 你好 你好 你好 你好 你好"
-            renderWikiModal={() => null}
+            renderLibraryModal={() => null}
             className={`flex-1`}
           />
         </ExampleStack>
@@ -294,7 +297,7 @@ export default () => (
       state="error"
       fontSize="lg"
       text="𫶧"
-      renderWikiModal={() => null}
+      renderLibraryModal={() => null}
     />
   </View>
 );
