@@ -22,7 +22,7 @@
     "@expo/html-elements": "patch:@expo/html-elements@npm%3A0.13.8#~/.yarn/patches/@expo-html-elements-npm-0.13.8-bd9c25d778.patch",
     "@expo/metro-runtime": "~58.0.15",
     "@floating-ui/react-native": "^0.10.7",
-    "@formatjs/intl-segmenter": "^11.7.12",
+    "@formatjs/intl-segmenter": "^12.0.0",
     "@google/genai": "^3.0.0",
     "@inngest/middleware-sentry": "^1.0.0",
     "@lucia-auth/adapter-drizzle": "^1.1.0",
