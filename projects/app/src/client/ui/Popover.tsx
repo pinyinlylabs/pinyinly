@@ -6,6 +6,8 @@ import { useEventCallback } from "@/client/ui/hooks/useEventCallback";
 import { useVisualViewportSize } from "@/client/ui/hooks/useVisualViewportSize";
 import { KeyboardShortcutModalScope } from "@/client/ui/KeyboardShortcutProvider";
 import { NativeOnlyAnimatedView } from "@/client/ui/NativeOnlyAnimatedView";
+import { OverlayBackdrop } from "@/client/ui/OverlayBackdrop";
+import { overlaySurfaceClass } from "@/client/ui/overlayStyles";
 import { Portal } from "@/client/ui/Portal";
 import { Text } from "@/client/ui/Text";
 import { Theme } from "@/client/ui/Theme";
@@ -408,9 +410,9 @@ function PopoverContent({
         accessibilityLabel={accessibilityLabel}
         style={{ maxHeight: maxModalHeight }}
         className={cn(
+          overlaySurfaceClass({ kind: `modal` }),
           `
-            relative z-10 w-full max-w-[380px] overflow-hidden rounded-3xl border border-fg/10
-            bg-bg-high shadow-[0_24px_64px_rgba(0,0,0,0.45)]
+            relative z-10 w-full max-w-[380px] overflow-hidden border border-fg/10 bg-bg-high
 
             web:duration-150 web:animate-in web:fade-in-0 web:zoom-in-95
           `,
@@ -455,18 +457,9 @@ function PopoverContent({
         paddingRight: safeAreaInsets.right + 24,
       }}
     >
-      <Pressable
+      <OverlayBackdrop
         testID="popover-backdrop"
-        accessible={false}
-        focusable={false}
-        tabIndex={-1}
-        className="
-          absolute inset-0 bg-black/60
-
-          web:duration-150 web:animate-in web:fade-in-0
-        "
-        onPress={(event) => {
-          event.stopPropagation();
+        onPress={() => {
           close();
         }}
       />
@@ -486,9 +479,9 @@ function PopoverContent({
       accessibilityLabel={accessibilityLabel}
       style={[floatingStyles, { maxHeight: maxDesktopHeight }]}
       className={cn(
+        overlaySurfaceClass({ kind: `floating` }),
         `
-          z-50 w-80 max-w-[calc(100vw-24px)] overflow-hidden rounded-xl border border-border
-          bg-bg-high shadow-[0_12px_36px_rgba(0,0,0,0.2)]
+          z-50 w-80 max-w-[calc(100vw-24px)] overflow-hidden border border-border bg-bg-high
 
           web:bg-bg-high/95 web:backdrop-blur-md web:duration-150 web:animate-in web:fade-in-0
           web:zoom-in-95
@@ -524,14 +517,9 @@ function PopoverContent({
       className={Platform.OS === `web` ? `fixed inset-0 z-40` : `flex-1`}
       pointerEvents="box-none"
     >
-      <Pressable
+      <OverlayBackdrop
         testID="popover-backdrop"
-        accessible={false}
-        focusable={false}
-        tabIndex={-1}
-        className="absolute inset-0 cursor-default bg-transparent"
-        onPress={(event) => {
-          event.stopPropagation();
+        onPress={() => {
           close();
         }}
       />
@@ -558,7 +546,7 @@ function PopoverContent({
   return (
     <Modal
       transparent
-      animationType={isModalPresentation ? `fade` : `none`}
+      animationType="fade"
       statusBarTranslucent
       visible={isOpen}
       onRequestClose={() => {

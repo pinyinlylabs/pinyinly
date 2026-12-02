@@ -166,11 +166,38 @@ test.for([`light`, `dark`] as const)(
     await trigger.click();
     expect(triggerElement.getAttribute(`aria-expanded`)).toBe(`true`);
     expect(chevronContainer.classList.contains(`rotate-180`)).toBe(true);
-    await expect(page).toMatchScreenshot(`${theme}-trigger-open`);
 
     const menu = page.getByRole(`listbox`);
     await expect.element(menu).toBeVisible();
-    const checkIcon = menu.element().querySelector(`svg`);
+    const menuElement = menu.element();
+    const wrapper = menuElement.closest(`[data-radix-popper-content-wrapper]`);
+    expect(wrapper).not.toBeNull();
+    if (wrapper == null) {
+      throw new Error(`Expected a positioned select popper wrapper`);
+    }
+    await expect.poll(() => getComputedStyle(wrapper).zIndex).toBe(`50`);
+    await expect
+      .poll(() => {
+        const backdrop = document.querySelector(`.bg-backdrop`);
+        return backdrop == null
+          ? null
+          : getComputedStyle(backdrop).backgroundColor;
+      })
+      .toBe(`rgba(0, 0, 0, 0.6)`);
+    await expect
+      .poll(() => {
+        const rect = menuElement.getBoundingClientRect();
+        return menuElement.contains(
+          document.elementFromPoint(
+            rect.x + rect.width / 2,
+            rect.y + rect.height / 2,
+          ),
+        );
+      })
+      .toBe(true);
+
+    await expect(page).toMatchScreenshot(`${theme}-trigger-open`);
+    const checkIcon = menuElement.querySelector(`svg`);
     if (checkIcon == null) {
       throw new Error(`Expected the selected option checkmark`);
     }

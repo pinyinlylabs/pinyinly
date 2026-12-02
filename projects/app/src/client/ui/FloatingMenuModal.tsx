@@ -1,9 +1,11 @@
 import { mergeProps } from "@/client/react";
 import { KeyboardShortcutModalScope } from "@/client/ui/KeyboardShortcutProvider";
+import { OverlayBackdrop } from "@/client/ui/OverlayBackdrop";
+import { Theme } from "@/client/ui/Theme";
 import { flip, offset, shift, useFloating } from "@floating-ui/react-native";
 import { cloneElement, useState } from "react";
 import type { ReactElement, RefAttributes } from "react";
-import { Modal, TouchableOpacity } from "react-native";
+import { Modal } from "react-native";
 import { View } from "@/client/ui/View";
 import type { PressableProps } from "react-native";
 
@@ -59,21 +61,16 @@ export function FloatingMenuModal(props: {
       <Modal
         collapsable={false}
         transparent
+        animationType="fade"
         visible={isOpen}
         onRequestClose={handleDismiss}
       >
-        <TouchableOpacity
-          className="shrink-0 grow bg-bg/50"
-          onPress={handleDismiss}
-          activeOpacity={1}
-          testID="tooltip-modal-backdrop"
-        >
-          <TouchableOpacity
-            activeOpacity={1}
-            onPress={(event) => {
-              event.stopPropagation();
-            }}
-          >
+        <Theme theme="default">
+          <View className="flex-1">
+            <OverlayBackdrop
+              testID="tooltip-modal-backdrop"
+              onPress={handleDismiss}
+            />
             <View
               ref={setFloating}
               collapsable={false}
@@ -89,8 +86,8 @@ export function FloatingMenuModal(props: {
                 )}
               </KeyboardShortcutModalScope>
             </View>
-          </TouchableOpacity>
-        </TouchableOpacity>
+          </View>
+        </Theme>
       </Modal>
     </>
   );
