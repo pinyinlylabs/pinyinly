@@ -21,10 +21,10 @@
       enabled: false,
     },
     {
-      description: "Expo's Babel preset and plugins require Babel 7, so hold Babel majors until Expo supports Babel 8",
+      description: "Disable Renovate for Babel: Expo's Babel preset determines the supported Babel version, so let Expo upgrades pull in Babel updates",
       matchDatasources: ["npm"],
       matchPackageNames: ["@babel/*"],
-      allowedVersions: "<8",
+      enabled: false,
     },
     {
       description: "Don't let @types/* packages get ahead of the actual package it's providing types for.",
@@ -59,12 +59,6 @@
         "@types/react-is",
       ],
       groupName: "expo monorepo",
-    },
-    {
-      description: "Group Babel monorepo packages with Expo monorepo, since Expo's Babel preset determines the supported Babel version",
-      extends: ["monorepo:babel"],
-      groupName: "expo monorepo",
-      matchUpdateTypes: ["digest", "patch", "minor", "major"],
     },
     {
       description: "tooling deps defaults (including major updates): automerge, wait 3 days",
