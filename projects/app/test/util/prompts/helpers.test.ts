@@ -1,4 +1,4 @@
-// pyly-not-src-test
+// pyly-not-src-test
 import { describe, test, expect } from "vitest";
 import { assertOpenAiCompatibleJsonSchema } from "./helpers.ts";
 import { z } from "zod";

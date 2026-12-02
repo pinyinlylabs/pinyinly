@@ -18,7 +18,7 @@ test(`lib.dom.d.ts patches`, () => {
 
 test(`banned CommonJS globals, use import.meta.* instead`, () => {
   // oxlint-disable-next-line no-restricted-globals
-  void __dirname;
+  expect(() => __dirname);
   // oxlint-disable-next-line no-restricted-globals
-  void __filename;
+  expect(() => __filename);
 });

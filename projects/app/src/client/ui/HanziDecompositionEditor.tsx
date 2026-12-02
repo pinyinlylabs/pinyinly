@@ -1441,7 +1441,10 @@ import type { HanziText } from "@/data/model";
 //   );
 // }
 
-export function HanziDecompositionEditor({ hanzi }: { hanzi: HanziText }) {
-  void hanzi;
+export function HanziDecompositionEditor({
+  hanzi: _hanzi,
+}: {
+  hanzi: HanziText;
+}) {
   return null;
 }

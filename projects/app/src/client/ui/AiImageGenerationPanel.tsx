@@ -203,7 +203,7 @@ export function AiImageGenerationPanel({
       playgroundSettingText,
       initialPrompt,
     );
-    // oxlint-disable-next-line react/react-compiler
+    // oxlint-disable-next-line react/set-state-in-effect
     setPlaygroundState(parsed);
     setIsLoadedFromSetting(true);
   }, [initialPrompt, playgroundSettingLoading, playgroundSettingText]);
@@ -509,12 +509,12 @@ export function AiImageGenerationPanel({
   };
 
   useEffect(() => {
-    // oxlint-disable-next-line react/react-compiler
+    // oxlint-disable-next-line react/set-state-in-effect
     resetReferenceSelection();
   }, [activeThreadId]);
 
   useEffect(() => {
-    // oxlint-disable-next-line react/react-compiler
+    // oxlint-disable-next-line react/set-state-in-effect
     resetOneTimeTimelineContextSelection();
   }, [activeThreadId]);
 

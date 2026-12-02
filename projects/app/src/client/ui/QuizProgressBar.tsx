@@ -92,7 +92,7 @@ export const QuizProgressBar = ({ progress }: { progress: number }) => {
         Math.trunc((progress - 1) / milestoneInterval) * milestoneInterval,
         0,
       );
-      // oxlint-disable-next-line react/react-compiler
+      // oxlint-disable-next-line react/set-state-in-effect
       setNStart(newNStart);
     }
   }, [metrics, progress, nStart]);
