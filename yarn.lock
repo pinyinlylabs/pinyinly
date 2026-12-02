@@ -5783,11 +5783,11 @@ __metadata:
     "@tailwindcss/vite": "npm:^4.3.3"
     "@tanstack/db": "npm:^0.15.2"
     "@tanstack/eslint-plugin-query": "npm:^5.104.1"
-    "@tanstack/hotkeys": "npm:^0.30.0"
+    "@tanstack/hotkeys": "npm:^0.33.0"
     "@tanstack/query-core": "npm:^5.104.1"
     "@tanstack/query-db-collection": "npm:^1.4.8"
     "@tanstack/react-db": "npm:^0.5.4"
-    "@tanstack/react-hotkeys": "npm:^0.25.0"
+    "@tanstack/react-hotkeys": "npm:^0.27.0"
     "@tanstack/react-query": "npm:^5.104.1"
     "@tanstack/react-query-devtools": "npm:^5.104.1"
     "@testing-library/dom": "npm:^10.4.0"
@@ -9000,10 +9000,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/hotkeys@npm:0.30.0, @tanstack/hotkeys@npm:^0.30.0":
-  version: 0.30.0
-  resolution: "@tanstack/hotkeys@npm:0.30.0"
-  checksum: 10c0/7620658a546fd4b3a743136f55884dd6f50ab2d07b223c651c6fd32c9e947389fc168123c5e20b06fc17f8e42b6b45924edbfad797c7066704a70856cd31009f
+"@tanstack/hotkeys@npm:0.36.0":
+  version: 0.36.0
+  resolution: "@tanstack/hotkeys@npm:0.36.0"
+  checksum: 10c0/bc2f0b14bbb932fb7495cb39a52a308ab068c1eff34350c54c11593fea5ae87ae8f643f913456a25d1ccd77582957eaa5c0bf41ab7276ae93ff8088eb727f9a8
+  languageName: node
+  linkType: hard
+
+"@tanstack/hotkeys@npm:^0.33.0":
+  version: 0.33.1
+  resolution: "@tanstack/hotkeys@npm:0.33.1"
+  checksum: 10c0/2c4b4cab810555d0db7c6f01872b1dbb3db60e242fe626fd6e38ae0f6cc7d9de889ea6dc615ac1044e3a10ce33977e2f9d32f924927fe7447788f1915c03b266
   languageName: node
   linkType: hard
 
@@ -9072,15 +9079,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/react-hotkeys@npm:^0.25.0":
-  version: 0.25.1
-  resolution: "@tanstack/react-hotkeys@npm:0.25.1"
+"@tanstack/react-hotkeys@npm:^0.27.0":
+  version: 0.27.5
+  resolution: "@tanstack/react-hotkeys@npm:0.27.5"
   dependencies:
-    "@tanstack/hotkeys": "npm:0.30.0"
+    "@tanstack/hotkeys": "npm:0.36.0"
   peerDependencies:
     react: ">=18.0.0"
     react-dom: ">=18.0.0"
-  checksum: 10c0/2bc86db981dbf5fb26c5fe57597ef1cd044aefcdb0a14948e467b5db07b6507caac7a86a99cf497cea88101bf2253529a0425202cef164ef249f24ced187d655
+  checksum: 10c0/ca1c65f243984020c66251c7705c32a74b4c043c08ca724adf1df6ba6bca90ea7ab7ebcc6f46032db0e11438fb32ce2580f776d5382f17f9b0fb92737e8cf8a9
   languageName: node
   linkType: hard
 
