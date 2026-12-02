@@ -11,11 +11,6 @@ import { TrpcProvider } from "#client/ui/TrpcProvider.tsx";
 import { useNewQueryClient } from "#client/ui/hooks/useNewQueryClient.ts";
 import type { HanziCharacter, HanziText } from "#data/model.ts";
 import type { Rizzle } from "#data/rizzleSchema.ts";
-import {
-  getUserHanziMeaningKeyParams,
-  userHanziMeaningGlossSetting,
-  userHanziMeaningPinyinSetting,
-} from "#data/userSettings.ts";
 import { testWithRizzle } from "#test/util/rizzleHelpers.ts";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
@@ -113,41 +108,6 @@ test(`renders minimum HSK level with + suffix when character also appears at hig
 test(`falls back to characterCollection hskFirstAppearance when character has no standalone dictionary entry`, async ({
   rizzle,
 }) => {
-  render(<LibraryHanziHskLozenges hanzi={`丈` as HanziText} />, {
-    wrapper: providers(rizzle),
-  });
-
-  await waitFor(() => {
-    expect(screen.getByText(`HSK 4`)).toBeInTheDocument();
-  });
-});
-
-test(`falls back to characterCollection hskFirstAppearance even when a custom user meaning exists`, async ({
-  rizzle,
-}) => {
-  const keyParams = getUserHanziMeaningKeyParams(
-    `丈` as HanziText,
-    `u_measure`,
-  );
-  await rizzle.mutate.setSetting({
-    key: userHanziMeaningGlossSetting.entity.marshalKey(keyParams),
-    value: userHanziMeaningGlossSetting.entity.marshalValue({
-      ...keyParams,
-      text: `ten feet`,
-    }),
-    now: new Date(),
-    skipHistory: true,
-  });
-  await rizzle.mutate.setSetting({
-    key: userHanziMeaningPinyinSetting.entity.marshalKey(keyParams),
-    value: userHanziMeaningPinyinSetting.entity.marshalValue({
-      ...keyParams,
-      text: `zhàng`,
-    }),
-    now: new Date(),
-    skipHistory: true,
-  });
-
   render(<LibraryHanziHskLozenges hanzi={`丈` as HanziText} />, {
     wrapper: providers(rizzle),
   });

@@ -1,11 +1,13 @@
 // pyly-not-src-test
 
 import { projectRoot } from "#bin/util/paths.ts";
+import { isHanziCharacter } from "#data/hanzi.ts";
 import type {
   CharacterJson,
   CharacterCurriculumMeaningExample,
+  WikiCurriculumMeaning,
 } from "#data/model.js";
-import { characterJsonSchema } from "#data/model.js";
+import { characterJsonSchema, wordJsonSchema } from "#data/model.js";
 import {
   existsSync,
   glob,
@@ -35,15 +37,9 @@ test(`compiled wiki json is up to date`, { timeout: Infinity }, async () => {
     ]),
   );
 
-  type CharacterCurriculumMeanings = NonNullable<
-    CharacterJson[`curriculumMeanings`]
-  >;
   type VisuallySimilar = NonNullable<CharacterJson[`visuallySimilar`]>;
   type StrokeTypes = CharacterJson[`strokeTypes`];
-  const curriculumMeaningsByHanzi = new Map<
-    string,
-    CharacterCurriculumMeanings
-  >();
+  const curriculumMeaningsByHanzi = new Map<string, WikiCurriculumMeaning[]>();
   const visuallySimilarByHanzi = new Map<string, VisuallySimilar>();
   const strokeTypesByHanzi = new Map<string, StrokeTypes>();
   const characterJsonFiles = await glob(
@@ -56,7 +52,9 @@ test(`compiled wiki json is up to date`, { timeout: Infinity }, async () => {
     if (characterJson.curriculumMeanings != null) {
       curriculumMeaningsByHanzi.set(
         characterJson.hanzi,
-        characterJson.curriculumMeanings,
+        characterJson.curriculumMeanings.map(
+          ({ cedict: _cedict, ...meaning }) => meaning,
+        ),
       );
     }
     if (characterJson.visuallySimilar != null) {
@@ -66,6 +64,30 @@ test(`compiled wiki json is up to date`, { timeout: Infinity }, async () => {
       );
     }
     strokeTypesByHanzi.set(characterJson.hanzi, characterJson.strokeTypes);
+  }
+
+  const wordJsonFiles = await glob(
+    path.join(projectRoot, `src/client/wiki/*/word.json`),
+  );
+  for (const filePath of wordJsonFiles) {
+    const wordJson = wordJsonSchema.parse(
+      JSON.parse(await readFile(filePath, `utf8`)) as unknown,
+    );
+    expect(
+      isHanziCharacter(wordJson.hanzi),
+      `${filePath} should describe a multi-character word`,
+    ).toBe(false);
+    expect(path.basename(path.dirname(filePath))).toBe(wordJson.hanzi);
+    expect(
+      curriculumMeaningsByHanzi.has(wordJson.hanzi),
+      `${filePath} conflicts with character.json for ${wordJson.hanzi}`,
+    ).toBe(false);
+    curriculumMeaningsByHanzi.set(
+      wordJson.hanzi,
+      wordJson.curriculumMeanings.map(
+        ({ cedict: _cedict, ...meaning }) => meaning,
+      ),
+    );
   }
 
   const processor = createMdxAstProcessor();
@@ -78,7 +100,7 @@ test(`compiled wiki json is up to date`, { timeout: Infinity }, async () => {
   for (const hanzi of hanziEntries) {
     const payload: {
       mdast?: unknown;
-      curriculumMeanings?: CharacterCurriculumMeanings;
+      curriculumMeanings?: WikiCurriculumMeaning[];
       visuallySimilar?: VisuallySimilar;
       strokeTypes?: StrokeTypes;
       curriculumMeaningExamples?: CharacterCurriculumMeaningExample[];
