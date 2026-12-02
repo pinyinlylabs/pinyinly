@@ -20,7 +20,7 @@ import { SettingText } from "@/client/ui/SettingText";
 import { useDb } from "@/client/ui/hooks/useDb";
 import { useUserSetting } from "@/client/ui/hooks/useUserSetting";
 import { pickSoundUsageExamplesForEntries } from "@/client/ui/soundUsageExamples";
-import { WikiTitledBox } from "@/client/ui/WikiTitledBox";
+import { LibraryTitledBox } from "@/client/ui/LibraryTitledBox";
 import type { LocationSetKey, PinyinSoundId } from "@/data/model";
 import { locationSetKeys } from "@/data/model";
 import {
@@ -196,13 +196,13 @@ export default function SoundIdPage() {
         )}
 
         <View className="gap-10">
-          <WikiTitledBox title="Pronunciation">
+          <LibraryTitledBox title="Pronunciation">
             <View className="gap-4 p-4">
               <Text className="pyly-body">
                 <Pylymark source={defaultPinyinSoundInstructions[id] ?? ``} />
               </Text>
             </View>
-          </WikiTitledBox>
+          </LibraryTitledBox>
 
           <MnemonicStoryRoleSection pinyinSoundId={id} />
 
@@ -344,7 +344,7 @@ function MnemonicStoryRoleSection({
     : selectedActor != null;
 
   return (
-    <WikiTitledBox
+    <LibraryTitledBox
       title="Mnemonic identity"
       onEditingChange={handleEditingChange}
     >
@@ -630,7 +630,7 @@ function MnemonicStoryRoleSection({
           </>
         )}
       </View>
-    </WikiTitledBox>
+    </LibraryTitledBox>
   );
 }
 
@@ -670,7 +670,7 @@ function SoundUsageExamplesSection({
   }
 
   return usageExamples.length === 0 ? null : (
-    <WikiTitledBox title="Usage examples" className="mt-10">
+    <LibraryTitledBox title="Usage examples" className="mt-10">
       <View className="p-4">
         <CompactWordRows
           dictionaryEntries={usageExamples.map((entry) => ({
@@ -681,7 +681,7 @@ function SoundUsageExamplesSection({
           }))}
         />
       </View>
-    </WikiTitledBox>
+    </LibraryTitledBox>
   );
 }
 
@@ -771,7 +771,7 @@ function ToneSetKeySection({
   onReset: () => void;
 }) {
   return (
-    <WikiTitledBox title="Tone location set key">
+    <LibraryTitledBox title="Tone location set key">
       <View className="gap-3 p-4">
         <Text className="pyly-body text-muted-fg">
           Tone {soundId} uses the{` `}
@@ -809,7 +809,7 @@ function ToneSetKeySection({
           </Text>
         )}
       </View>
-    </WikiTitledBox>
+    </LibraryTitledBox>
   );
 }
 

@@ -28,11 +28,8 @@
       "M 580 328 L 605 299 L 601 169 L 612 86 L 633 46 L 693 12 L 761 -2 L 815 0 L 856 9 L 897 28 L 922 53 L 943 195"
     ]
   },
-  "decompositions": {
-    "⿸广⿱覀比": ["0-2", "1-6", "7-10"]
-  },
-  "mnemonic": {
-    "decomposition": "⿸广⿱覀比"
-  },
-  "strokeTypes": "d,h,p,hz,s,s,h,h,st,p,swg"
+  "strokeTypes": "d,h,p,hz,s,s,h,h,st,p,swg",
+  "decompositions": { "⿸广⿱覀比": ["0-2", "1-6", "7-10"] },
+  "mnemonic": { "decomposition": "⿸广⿱覀比" },
+  "decompositionStrokeVariance": { "⿸广⿱覀比": [null, "2", null] }
 }

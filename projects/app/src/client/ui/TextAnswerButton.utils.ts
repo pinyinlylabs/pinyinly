@@ -24,7 +24,7 @@ export type TextAnswerButtonProps = {
   fontSize?: TextAnswerButtonFontSize;
   state?: TextAnswerButtonState;
   className?: string;
-  renderWikiModal?: (onDismiss: () => void) => ReactNode;
+  renderLibraryModal?: (onDismiss: () => void) => ReactNode;
   inFlexRowParent?: boolean;
   textClassName?: string;
   disabled?: boolean;

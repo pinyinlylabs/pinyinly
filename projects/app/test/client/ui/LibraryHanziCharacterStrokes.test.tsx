@@ -1,0 +1,205 @@
+// @vitest-environment happy-dom
+
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { LibraryHanziCharacterStrokes } from "#client/ui/LibraryHanziCharacterStrokes.tsx";
+import { hanziCharacterSchema } from "#data/model.ts";
+
+const { useQueryMock } = vi.hoisted(() => ({
+  useQueryMock: vi.fn(),
+}));
+
+vi.mock(`@tanstack/react-query`, async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
+
+  return {
+    ...actual,
+    useQuery: useQueryMock,
+  };
+});
+
+vi.mock(`#client/ui/HanziGraphic.tsx`, () => ({
+  HanziGraphic: ({
+    bgSvgPaths,
+    fgSvgPaths,
+    fgSvgPathsMedians,
+    accessibilityLabel,
+  }: {
+    bgSvgPaths?: string[];
+    fgSvgPaths?: string[];
+    fgSvgPathsMedians?: string[];
+    accessibilityLabel?: string;
+  }) => (
+    <div
+      role="img"
+      aria-label={accessibilityLabel}
+      data-bg={JSON.stringify(bgSvgPaths ?? [])}
+      data-fg={JSON.stringify(fgSvgPaths ?? [])}
+      data-medians={
+        fgSvgPathsMedians == null
+          ? undefined
+          : JSON.stringify(fgSvgPathsMedians)
+      }
+    />
+  ),
+}));
+
+const hanzi = hanziCharacterSchema.parse(`马`);
+const strokes = [`M 0 0 L 10 0`, `M 10 0 L 10 10`, `M 0 10 L 10 10`];
+const medians = [`M 1 1 L 9 1`, `M 9 1 L 9 9`, `M 1 9 L 9 9`];
+const strokeTypes = `hz,szzg,h`;
+
+function mockQueries({
+  libraryPayload,
+  svgData,
+}: {
+  libraryPayload: unknown;
+  svgData: unknown;
+}) {
+  useQueryMock.mockImplementation((options: { queryKey?: unknown[] }) => {
+    const key = options.queryKey?.[0];
+    if (key === `libraryPayload`) {
+      return { data: libraryPayload };
+    }
+    if (key === `hanziSvgPaths`) {
+      return { data: svgData };
+    }
+    return { data: null };
+  });
+}
+
+describe(`LibraryHanziCharacterStrokes`, () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  test(`renders nothing when library payload or strokeTypes is missing`, () => {
+    mockQueries({
+      libraryPayload: null,
+      svgData: { strokes, medians },
+    });
+
+    const { container, rerender } = render(
+      <LibraryHanziCharacterStrokes hanzi={hanzi} />,
+    );
+    expect(container).toBeEmptyDOMElement();
+
+    mockQueries({
+      libraryPayload: { visuallySimilar: [] },
+      svgData: { strokes, medians },
+    });
+    rerender(<LibraryHanziCharacterStrokes hanzi={hanzi} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  test(`renders nothing when SVG strokes are missing or length mismatches strokeTypes`, () => {
+    mockQueries({
+      libraryPayload: { strokeTypes },
+      svgData: null,
+    });
+
+    const { container, rerender } = render(
+      <LibraryHanziCharacterStrokes hanzi={hanzi} />,
+    );
+    expect(container).toBeEmptyDOMElement();
+
+    mockQueries({
+      libraryPayload: { strokeTypes },
+      svgData: { strokes: strokes.slice(0, 2), medians: medians.slice(0, 2) },
+    });
+    rerender(<LibraryHanziCharacterStrokes hanzi={hanzi} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  test(`renders numbered strokes with Chinese names, pinyin, and single-stroke highlights`, () => {
+    mockQueries({
+      libraryPayload: { strokeTypes },
+      svgData: { strokes, medians },
+    });
+
+    render(<LibraryHanziCharacterStrokes hanzi={hanzi} />);
+
+    expect(screen.getByText(`Strokes`)).toBeInTheDocument();
+    expect(screen.getByText(`1`)).toBeInTheDocument();
+    expect(screen.getByText(`2`)).toBeInTheDocument();
+    expect(screen.getByText(`3`)).toBeInTheDocument();
+
+    expect(screen.getByText(`横折`)).toBeInTheDocument();
+    expect(screen.getByText(`héng zhé`)).toBeInTheDocument();
+    expect(screen.getByText(`竖折折钩`)).toBeInTheDocument();
+    expect(screen.getByText(`shù zhé zhé gōu`)).toBeInTheDocument();
+    expect(screen.getByText(`横`)).toBeInTheDocument();
+    expect(screen.getByText(`héng`)).toBeInTheDocument();
+
+    const graphics = screen.getAllByRole(`img`);
+    expect(graphics).toHaveLength(3);
+    expect(graphics[0]).toHaveAttribute(
+      `aria-label`,
+      `Stroke 1 of ${hanzi}: 横折 (héng zhé)`,
+    );
+    expect(graphics[0]).toHaveAttribute(`data-bg`, JSON.stringify(strokes));
+    expect(graphics[0]).toHaveAttribute(
+      `data-fg`,
+      JSON.stringify([strokes[0]]),
+    );
+    expect(graphics[1]).toHaveAttribute(
+      `data-fg`,
+      JSON.stringify([strokes[1]]),
+    );
+    expect(graphics[2]).toHaveAttribute(
+      `data-fg`,
+      JSON.stringify([strokes[2]]),
+    );
+  });
+
+  test(`animates only the tapped stroke and updates its button label to Replay`, () => {
+    mockQueries({
+      libraryPayload: { strokeTypes },
+      svgData: { strokes, medians },
+    });
+
+    render(<LibraryHanziCharacterStrokes hanzi={hanzi} />);
+
+    const buttons = screen.getAllByRole(`button`);
+    expect(buttons).toHaveLength(3);
+    expect(
+      screen.getByRole(`button`, { name: `Animate stroke 2 of ${hanzi}` }),
+    ).toBeInTheDocument();
+
+    let graphics = screen.getAllByRole(`img`);
+    expect(graphics[0]).not.toHaveAttribute(`data-medians`);
+    expect(graphics[1]).not.toHaveAttribute(`data-medians`);
+    expect(graphics[2]).not.toHaveAttribute(`data-medians`);
+
+    fireEvent.click(
+      screen.getByRole(`button`, { name: `Animate stroke 2 of ${hanzi}` }),
+    );
+
+    expect(
+      screen.getByRole(`button`, { name: `Replay stroke 2 of ${hanzi}` }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole(`button`, { name: `Animate stroke 1 of ${hanzi}` }),
+    ).toBeInTheDocument();
+
+    graphics = screen.getAllByRole(`img`);
+    expect(graphics[0]).not.toHaveAttribute(`data-medians`);
+    expect(graphics[1]).toHaveAttribute(
+      `data-medians`,
+      JSON.stringify([medians[1]]),
+    );
+    expect(graphics[2]).not.toHaveAttribute(`data-medians`);
+  });
+
+  test(`renders static non-button tiles when medians are absent`, () => {
+    mockQueries({
+      libraryPayload: { strokeTypes },
+      svgData: { strokes },
+    });
+
+    render(<LibraryHanziCharacterStrokes hanzi={hanzi} />);
+
+    expect(screen.queryAllByRole(`button`)).toHaveLength(0);
+    expect(screen.getAllByRole(`img`)).toHaveLength(3);
+  });
+});

@@ -90,7 +90,8 @@
     ui-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --font-sans: NationalPark, MiSans, MiSansL3, LXGWWenKaiGB, PinyinlyComponents;
+  --font-sans:
+    NationalPark, MiSans, MiSansL3, NotoSansSC, PinyinlyComponents, PlangothicP2;
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     "Courier New", monospace;
@@ -292,6 +293,7 @@
   --color-fg-bg90: color-mix(in oklab, var(--color-fg) 90%, var(--color-bg));
   --color-fg-bg95: color-mix(in oklab, var(--color-fg) 95%, var(--color-bg));
   --color-fg-bg100: color-mix(in oklab, var(--color-fg) 100%, var(--color-bg));
+  --color-fg-hover: color-mix(in oklab, white 10%, var(--color-fg));
 }
 
 @utility pyly-ref-xs {
@@ -565,8 +567,8 @@
       --color-accent-fg: #1c9cf0;
       --color-accent: #061622;
       --color-backdrop: rgba(0, 0, 0, 0.6);
-      --color-bg-high: #413435;
-      --color-bg: #2d3031;
+      --color-bg-high: #4a2a2d;
+      --color-bg: #361f21;
       --color-border: #242628;
       --color-destructive-fg: oklch(0.985 0 0);
       --color-destructive: oklch(0.704 0.191 22.216);
@@ -687,12 +689,12 @@
       --color-accent-fg: #1e9df1;
       --color-accent: #e3ecf6;
       --color-backdrop: rgba(0, 0, 0, 0.6);
-      --color-bg-high: #e5d6d7;
-      --color-bg: #e7e8e8;
+      --color-bg-high: #f8d7d8;
+      --color-bg: #fdecec;
       --color-border: #e1eaef;
       --color-destructive-fg: oklch(1 0 0);
       --color-destructive: oklch(0.577 0.245 27.325);
-      --color-fg-loud: #d82128;
+      --color-fg-loud: #b91c22;
       --color-fg: #d8373d;
       --color-muted-fg: #d55f63;
       --color-muted: #e5e5e6;
@@ -732,14 +734,14 @@
       --color-accent-fg: #1e9df1;
       --color-accent: #e3ecf6;
       --color-backdrop: rgba(0, 0, 0, 0.6);
-      --color-bg-high: #cef1d0;
-      --color-bg: #e5f9e7;
+      --color-bg-high: #d4f7d6;
+      --color-bg: #ebfde9;
       --color-border: #e1eaef;
       --color-destructive-fg: oklch(1 0 0);
       --color-destructive: oklch(0.577 0.245 27.325);
-      --color-fg-loud: #008e00;
-      --color-fg: #00ab00;
-      --color-muted-fg: #48b948;
+      --color-fg-loud: #00750a;
+      --color-fg: #00a814;
+      --color-muted-fg: #45c452;
       --color-muted: #e5e5e6;
     }
 
@@ -1290,8 +1292,10 @@ body {
   --color-stone: var(--color-stone-light);
   --color-cloud: var(--color-cloud-light);
 
-  --color-success: light-dark(#00c410, #13f042);
-  --color-danger: light-dark(#d8373d, #f46368);
+  /* Keep in sync with light/dark-{success,danger}-panel --color-fg
+     (direct literals are required by ScopedVariables and Rive color parsing). */
+  --color-success: light-dark(#00a814, #13f042);
+  --color-danger: light-dark(#d8373d, #f2555a);
   --color-warning: light-dark(#ff8904, #ffb900);
 
   --color-lozenge-emerald-bg: rgb(from var(--color-emerald) r g b / 0.05);

@@ -41,7 +41,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
 import { useMemo } from "react";
 import { Platform } from "react-native";
-import type { SkillQueueContextValue } from "./contexts";
+import type { EmptySkillQueueReason, SkillQueueContextValue } from "./contexts";
 import { SkillQueueContext } from "./contexts";
 import { useUserSetting } from "./hooks/useUserSetting";
 
@@ -160,6 +160,21 @@ function SkillQueueProvider({
   const pronunciationEnabled =
     pronunciationPracticeSetting.value?.enabled ?? true;
   const writingEnabled = writingPracticeSetting.value?.enabled ?? true;
+  const allPracticeCategoriesDisabled =
+    !meaningEnabled && !pronunciationEnabled && !writingEnabled;
+  const allStudySourcesDisabled =
+    listId == null &&
+    !bookmarksEnabled &&
+    !hsk1Enabled &&
+    !hsk2Enabled &&
+    !hsk3Enabled &&
+    !hsk4Enabled;
+  const emptyQueueReason: EmptySkillQueueReason | undefined =
+    allPracticeCategoriesDisabled
+      ? `noPracticeCategories`
+      : allStudySourcesDisabled
+        ? `noStudySources`
+        : undefined;
   const writingSuccessfulAttempts =
     writingWeakWordRepeatSetting.value?.count ??
     defaultWritingWeakWordRepeatCount;
@@ -367,15 +382,36 @@ function SkillQueueProvider({
   const skillQueue: SkillQueueContextValue = useMemo(
     () =>
       reviewQueue == null
-        ? { loading: true }
+        ? { loading: true, ...(listId == null ? {} : { listId }) }
         : {
             loading: false,
             reviewQueue,
             queuedHanziWords:
               graph == null ? new Set() : getHanziWordsInLearningGraph(graph),
-            ...(listId == null ? {} : { targetSkills: new Set(graph?.keys()) }),
+            ...(listId == null
+              ? {}
+              : { listId, targetSkills: new Set(graph?.keys()) }),
+            ...(emptyQueueReason == null ? {} : { emptyQueueReason }),
+            isSkillEligible: (skill: Skill) => {
+              if (
+                !isPracticeCategoryEnabled(skill, excludedPracticeCategories)
+              ) {
+                return false;
+              }
+              if (listId == null && allStudySourcesEnabled) {
+                return true;
+              }
+              return graph?.has(skill) ?? false;
+            },
           },
-    [reviewQueue, graph, listId],
+    [
+      reviewQueue,
+      graph,
+      listId,
+      emptyQueueReason,
+      excludedPracticeCategories,
+      allStudySourcesEnabled,
+    ],
   );
 
   return (

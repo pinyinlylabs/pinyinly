@@ -15,5 +15,8 @@
     ]
   },
   "componentFormOf": "火",
-  "decompositions": { "④": ["0-3"] }
+  "decompositions": {
+    "④": ["0-3"]
+  },
+  "strokeTypes": "d,d,d,d"
 }

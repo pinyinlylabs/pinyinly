@@ -248,6 +248,7 @@ const WebImpl = ({
             {dismissing || disableBackgroundDismiss ? null : (
               <Pressable
                 testID="page-sheet-modal-backdrop"
+                tabIndex={-1}
                 className="absolute inset-0 cursor-auto"
                 onPress={requestDismiss}
               />

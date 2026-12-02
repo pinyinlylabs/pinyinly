@@ -1,15 +1,24 @@
 diff --git a/dist/cjs/exports/Modal/ModalAnimation.js b/dist/cjs/exports/Modal/ModalAnimation.js
-index 2076e856e91cd2a8ade4b41369a648d1022db72f..f7a144eb1ceca100d9ce90bbbae069b41db1906d 100644
+index 2076e856e91cd2a8ade4b41369a648d1022db72f..9e9126ae83dad06cf2fdf5bb7d587953c622dd96 100644
 --- a/dist/cjs/exports/Modal/ModalAnimation.js
 +++ b/dist/cjs/exports/Modal/ModalAnimation.js
-@@ -32,6 +32,7 @@ function ModalAnimation(props) {
+@@ -32,13 +32,14 @@ function ModalAnimation(props) {
      children = props.children,
      onDismiss = props.onDismiss,
      onShow = props.onShow,
 +    pointerEvents = props.pointerEvents,
      visible = props.visible;
-   var _React$useState = React.useState(false),
+-  var _React$useState = React.useState(false),
++  var isAnimated = animationType && animationType !== 'none';
++  var _React$useState = React.useState(() => Boolean(visible && !isAnimated)),
      isRendering = _React$useState[0],
+     setIsRendering = _React$useState[1];
+   var wasVisible = React.useRef(false);
+   var wasRendering = React.useRef(false);
+-  var isAnimated = animationType && animationType !== 'none';
+   var animationEndCallback = React.useCallback(e => {
+     if (e && e.currentTarget !== e.target) {
+       // If the event was generated for something NOT this element we
 @@ -70,6 +71,7 @@ function ModalAnimation(props) {
      wasVisible.current = visible;
    }, [isAnimated, visible, animationEndCallback]);
@@ -18,6 +27,50 @@ index 2076e856e91cd2a8ade4b41369a648d1022db72f..f7a144eb1ceca100d9ce90bbbae069b4
      style: isRendering ? getAnimationStyle(animationType, visible) : styles.hidden,
      onAnimationEnd: animationEndCallback,
      children
+diff --git a/dist/cjs/exports/Modal/ModalFocusTrap.js b/dist/cjs/exports/Modal/ModalFocusTrap.js
+index fb82e304cf7f2e92d8779bd7c81124383f48ae91..88ce060c0ea07b4a32c84174b92036e5d0ae7b2b 100644
+--- a/dist/cjs/exports/Modal/ModalFocusTrap.js
++++ b/dist/cjs/exports/Modal/ModalFocusTrap.js
+@@ -85,6 +85,10 @@ var ModalFocusTrap = _ref => {
+         try {
+           focusRef.current.trapFocusInProgress = true;
+           if (document.activeElement instanceof Node && !trapElementRef.current.contains(document.activeElement)) {
++            var activeModal = document.activeElement instanceof Element ? document.activeElement.closest('[aria-modal="true"]') : null;
++            if (activeModal && !trapElementRef.current.contains(activeModal)) {
++              return;
++            }
+             // To handle keyboard focusing we can make an assumption here.
+             // If you're tabbing through the focusable elements, the previously
+             // active element will either be the first or the last.
+diff --git a/dist/cjs/exports/Modal/ModalPortal.js b/dist/cjs/exports/Modal/ModalPortal.js
+index f94b0aa4f56db7d21b730cdaacc6c73e22d3bce0..729c7237769ece4b4c567e2d29aa83541669418d 100644
+--- a/dist/cjs/exports/Modal/ModalPortal.js
++++ b/dist/cjs/exports/Modal/ModalPortal.js
+@@ -27,16 +27,18 @@ function ModalPortal(props) {
+       elementRef.current = element;
+     }
+   }
+-  React.useEffect(() => {
+-    if (_canUseDom.default) {
++  React.useLayoutEffect(() => {
++    if (elementRef.current) {
++      if (document.body && !elementRef.current.parentElement) {
++        document.body.appendChild(elementRef.current);
++      }
+       return () => {
+-        if (document.body && elementRef.current) {
+-          document.body.removeChild(elementRef.current);
+-          elementRef.current = null;
++        if (elementRef.current.parentElement) {
++          elementRef.current.parentElement.removeChild(elementRef.current);
+         }
+       };
+     }
+-  }, []);
++  }, [elementRef.current]);
+   return elementRef.current && _canUseDom.default ? /*#__PURE__*/(0, _reactDom.createPortal)(children, elementRef.current) : null;
+ }
+ var _default = exports.default = ModalPortal;
 diff --git a/dist/cjs/exports/Modal/index.js b/dist/cjs/exports/Modal/index.js
 index 32936529aae490b8d3dfc04254c3992881e4a3fe..3ac67d7e6ff97953f66203eca0d8c0a6e415a1f8 100644
 --- a/dist/cjs/exports/Modal/index.js
@@ -31,17 +84,26 @@ index 32936529aae490b8d3dfc04254c3992881e4a3fe..3ac67d7e6ff97953f66203eca0d8c0a6
    }, /*#__PURE__*/React.createElement(_ModalFocusTrap.default, {
      active: isActive
 diff --git a/dist/exports/Modal/ModalAnimation.js b/dist/exports/Modal/ModalAnimation.js
-index 2017707659aa99438183cc12fb8f388b91f75357..50fccd63bd9e9c46f844b156d11fac14b7602330 100644
+index 2017707659aa99438183cc12fb8f388b91f75357..82cdffc83f6b49e05b91014106d4c06823f2b8e5 100644
 --- a/dist/exports/Modal/ModalAnimation.js
 +++ b/dist/exports/Modal/ModalAnimation.js
-@@ -26,6 +26,7 @@ function ModalAnimation(props) {
+@@ -26,13 +26,14 @@ function ModalAnimation(props) {
      children = props.children,
      onDismiss = props.onDismiss,
      onShow = props.onShow,
 +    pointerEvents = props.pointerEvents,
      visible = props.visible;
-   var _React$useState = React.useState(false),
+-  var _React$useState = React.useState(false),
++  var isAnimated = animationType && animationType !== 'none';
++  var _React$useState = React.useState(() => Boolean(visible && !isAnimated)),
      isRendering = _React$useState[0],
+     setIsRendering = _React$useState[1];
+   var wasVisible = React.useRef(false);
+   var wasRendering = React.useRef(false);
+-  var isAnimated = animationType && animationType !== 'none';
+   var animationEndCallback = React.useCallback(e => {
+     if (e && e.currentTarget !== e.target) {
+       // If the event was generated for something NOT this element we
 @@ -64,6 +65,7 @@ function ModalAnimation(props) {
      wasVisible.current = visible;
    }, [isAnimated, visible, animationEndCallback]);
@@ -50,26 +112,34 @@ index 2017707659aa99438183cc12fb8f388b91f75357..50fccd63bd9e9c46f844b156d11fac14
      style: isRendering ? getAnimationStyle(animationType, visible) : styles.hidden,
      onAnimationEnd: animationEndCallback,
      children
+diff --git a/dist/exports/Modal/ModalFocusTrap.js b/dist/exports/Modal/ModalFocusTrap.js
+index b6d4e1c011bae8e70d335b7d27dccce69d243cdf..8336b5722b9ec01597c1840919eb085c0a7a2976 100644
+--- a/dist/exports/Modal/ModalFocusTrap.js
++++ b/dist/exports/Modal/ModalFocusTrap.js
+@@ -80,6 +80,10 @@ var ModalFocusTrap = _ref => {
+         try {
+           focusRef.current.trapFocusInProgress = true;
+           if (document.activeElement instanceof Node && !trapElementRef.current.contains(document.activeElement)) {
++            var activeModal = document.activeElement instanceof Element ? document.activeElement.closest('[aria-modal="true"]') : null;
++            if (activeModal && !trapElementRef.current.contains(activeModal)) {
++              return;
++            }
+             // To handle keyboard focusing we can make an assumption here.
+             // If you're tabbing through the focusable elements, the previously
+             // active element will either be the first or the last.
 diff --git a/dist/exports/Modal/ModalPortal.js b/dist/exports/Modal/ModalPortal.js
-index df3bcbbd4dee13c614466ca30af52f10bf20398c..dc6cfd520a6d66c6415f741f5e01d9c07d5d0859 100644
+index df3bcbbd4dee13c614466ca30af52f10bf20398c..10b914b6552ad0fd7356efe0bc9fc48857c2ddc1 100644
 --- a/dist/exports/Modal/ModalPortal.js
 +++ b/dist/exports/Modal/ModalPortal.js
-@@ -15,22 +15,20 @@ function ModalPortal(props) {
-   var children = props.children;
-   var elementRef = React.useRef(null);
-   if (canUseDOM && !elementRef.current) {
--    var element = document.createElement('div');
--    if (element && document.body) {
--      document.body.appendChild(element);
--      elementRef.current = element;
--    }
-+    elementRef.current = document.createElement('div');
+@@ -21,16 +21,18 @@ function ModalPortal(props) {
+       elementRef.current = element;
+     }
    }
 -  React.useEffect(() => {
 -    if (canUseDOM) {
 +  React.useLayoutEffect(() => {
 +    if (elementRef.current) {
-+      if (!elementRef.current.parentElement) {
++      if (document.body && !elementRef.current.parentElement) {
 +        document.body.appendChild(elementRef.current);
 +      }
        return () => {

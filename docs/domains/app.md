@@ -65,8 +65,8 @@ Test files are located in the `tests/` directory. The directory structure mirror
 directory. For example a source file at `src/util/date.ts` would have its tests at
 `tests/util/date.test.ts`.
 
-# Wiki content structure
+# Library content structure
 
-The wiki content is stored in MDX files within the `src/client/wiki/` directory. There is a
-directory for each HanziWord, inside of which is a `meaning.mdx` file and `character.json` for
-single-character hanzi.
+The Library content is stored in MDX files within the `src/client/wiki/` directory (retaining the
+legacy `wiki` directory name on disk). There is a directory for each HanziWord, inside of which is a
+`meaning.mdx` file and `character.json` for single-character hanzi.

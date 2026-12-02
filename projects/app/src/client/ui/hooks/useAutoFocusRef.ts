@@ -22,10 +22,13 @@ const useAutoFocusRefWeb: UseAutoFocusRef = (autoFocus) => {
     const expiration = Date.now() + ms(`5s`);
 
     function focusOrRetry() {
-      if (inputRef.current == null) {
+      const input = inputRef.current;
+      if (input == null) {
         schedule();
-      } else {
-        inputRef.current.focus();
+      } else if (
+        !(input instanceof HTMLElement && document.activeElement === input)
+      ) {
+        input.focus();
       }
     }
 
@@ -37,6 +40,18 @@ const useAutoFocusRefWeb: UseAutoFocusRef = (autoFocus) => {
     }
 
     if (autoFocus === true) {
+      const input = inputRef.current;
+      if (input instanceof HTMLElement) {
+        if (document.activeElement === input) {
+          return;
+        }
+        if (input.isConnected) {
+          input.focus();
+          if (document.activeElement === input) {
+            return;
+          }
+        }
+      }
       schedule();
     }
 

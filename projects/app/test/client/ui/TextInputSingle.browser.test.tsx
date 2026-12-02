@@ -148,7 +148,10 @@ test(`flat TextInputSingle and TextAnswerInputSingle focus behavior`, async () =
     .querySelector(`input`);
   expect(successElement).not.toBeNull();
   const successStyle = getComputedStyle(successElement!);
+  expect(successStyle.backgroundColor).toBe(`rgb(235, 253, 233)`);
+  expect(successStyle.color).toBe(`rgb(0, 117, 10)`);
   expect(successStyle.boxShadow).toContain(`inset`);
   expect(successStyle.boxShadow).toContain(`3px`);
+  expect(successStyle.boxShadow).toContain(`rgb(0, 168, 20)`);
   expect(successStyle.boxShadow).not.toBe(answerStyle.boxShadow);
 });

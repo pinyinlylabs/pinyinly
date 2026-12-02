@@ -14,7 +14,10 @@ import {
 import { useLiveQuery } from "@tanstack/react-db";
 import { useDb } from "./useDb";
 
-export type QuickSearchResultKind = `hanziWord` | `wikiDirect` | `pinyinSound`;
+export type QuickSearchResultKind =
+  | `hanziWord`
+  | `libraryDirect`
+  | `pinyinSound`;
 
 export type QuickSearchDictionaryResultSourceKind = `builtIn` | `user`;
 
@@ -28,8 +31,8 @@ export type QuickSearchHanziWordResult = {
   score: number;
 };
 
-export type QuickSearchWikiDirectResult = {
-  kind: `wikiDirect`;
+export type QuickSearchLibraryDirectResult = {
+  kind: `libraryDirect`;
   hanzi: HanziText;
   sortKey: string;
   score: number;
@@ -44,7 +47,7 @@ export type QuickSearchPinyinSoundResult = {
 
 export type QuickSearchResult =
   | QuickSearchHanziWordResult
-  | QuickSearchWikiDirectResult
+  | QuickSearchLibraryDirectResult
   | QuickSearchPinyinSoundResult;
 
 type QuickSearchOptions = {
@@ -85,14 +88,14 @@ export function quickSearch(
       (result) => result.hanzi === trimmedQuery && result.score <= 1,
     )
   ) {
-    const wikiDirectResult: QuickSearchWikiDirectResult = {
-      kind: `wikiDirect`,
+    const libraryDirectResult: QuickSearchLibraryDirectResult = {
+      kind: `libraryDirect`,
       hanzi: trimmedQuery as HanziText,
       sortKey: trimmedQuery,
       score: 2,
     };
 
-    return [wikiDirectResult, ...results].slice(0, limit);
+    return [libraryDirectResult, ...results].slice(0, limit);
   }
 
   return results;

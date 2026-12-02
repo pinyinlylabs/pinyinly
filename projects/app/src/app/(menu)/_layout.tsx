@@ -70,7 +70,7 @@ function MenuLayoutContent() {
         contentContainerClassName={`
           flex-row px-safe-or-4
 
-          ${pathname.startsWith(`/wiki/`) ? `pt-safe-offset-2` : `pt-safe-offset-16`}
+          ${pathname.startsWith(`/library/`) ? `pt-safe-offset-2` : `pt-safe-offset-16`}
 
           sm:py-safe-offset-5
         `}
