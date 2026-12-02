@@ -1293,6 +1293,7 @@ export interface CharacterCollectionRow {
   isComponent: boolean;
   strokes: number;
   componentFormOf: HanziCharacter | null;
+  hskFirstAppearance?: Hsk30Level;
 }
 
 export interface MnemonicHanziComponent {
