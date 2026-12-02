@@ -399,4 +399,68 @@ describe(`gradeHanziCharacterWritingQuestion`, () => {
       rejectionCondition: `sustainedTangentMismatch`,
     });
   });
+
+  test(`rejects extra strokes, missing hooks, and misplaced strokes with explicit failure reasons`, () => {
+    const extraResult = gradeHanziCharacterWritingQuestion(
+      question,
+      [
+        [
+          { x: 100, y: 100 },
+          { x: 500, y: 100 },
+        ],
+        [
+          { x: 100, y: 600 },
+          { x: 500, y: 600 },
+        ],
+      ],
+      [expectedPath],
+      1000,
+    );
+    expect(extraResult).toMatchObject({
+      correct: false,
+      failure: `extra-stroke`,
+      rating: Rating.Again,
+    });
+
+    const hookResult = gradeHanziCharacterWritingQuestion(
+      question,
+      [
+        [
+          { x: 500, y: 100 },
+          { x: 500, y: 800 },
+        ],
+      ],
+      [`M 500 100 L 500 800 L 380 700`],
+      1000,
+      [],
+      false,
+      [`sg`],
+    );
+    expect(hookResult).toMatchObject({
+      correct: false,
+      failure: `hook`,
+      rating: Rating.Again,
+    });
+
+    const misplacedResult = gradeHanziCharacterWritingQuestion(
+      question,
+      [
+        [
+          { x: 100, y: 200 },
+          { x: 900, y: 200 },
+        ],
+        [
+          { x: 500, y: 500 },
+          { x: 500, y: 900 },
+        ],
+      ],
+      [`M 100 200 L 900 200`, `M 500 50 L 500 900`],
+      1000,
+    );
+    expect(misplacedResult).toMatchObject({
+      correct: false,
+      failure: `misplaced-stroke`,
+      rating: Rating.Again,
+    });
+  });
 });

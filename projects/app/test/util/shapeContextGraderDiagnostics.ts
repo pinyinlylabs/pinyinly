@@ -1970,16 +1970,26 @@ function renderContrastiveAcceptancePanel({
         : `PASS`
       : `FAIL`
     : `NOT RUN (${check.skippedReason})`;
-  const rejectionLabel =
-    acceptance.rejectionCondition === `missingReferenceStroke`
-      ? `missing reference stroke`
-      : acceptance.rejectionCondition === `primaryShapeThresholdFailed`
-        ? `primary shape threshold not met`
-        : acceptance.rejectionCondition === `candidateShapeSimilarityNotLower`
-          ? `candidate shape similarity was not lower`
-          : acceptance.rejectionCondition === `sustainedTangentMismatch`
-            ? `sustained tangent mismatch`
-            : `none`;
+  const rejectionLabel = (() => {
+    switch (acceptance.rejectionCondition) {
+      case `missingReferenceStroke`:
+        return `missing reference stroke`;
+      case `extraHandwritingStroke`:
+        return `extra handwriting stroke`;
+      case `primaryShapeThresholdFailed`:
+        return `primary shape threshold not met`;
+      case `candidateShapeSimilarityNotLower`:
+        return `candidate shape similarity was not lower`;
+      case `sustainedTangentMismatch`:
+        return `sustained tangent mismatch`;
+      case `terminalHookMismatch`:
+        return `terminal hook mismatch`;
+      case `misplacedStroke`:
+        return `misplaced stroke`;
+      case null:
+        return `none`;
+    }
+  })();
   const marginText =
     check.observedMargin == null
       ? `no candidate margin`
@@ -2111,6 +2121,12 @@ function writingIssueLabel(kind: WritingIssue[`kind`]): string {
       return `Reversed stroke`;
     case `wrong-stroke-order`:
       return `Wrong stroke order`;
+    case `missing-hook`:
+      return `Missing hook`;
+    case `wrong-hook-direction`:
+      return `Wrong hook direction`;
+    case `misplaced-stroke`:
+      return `Misplaced stroke`;
   }
 }
 
