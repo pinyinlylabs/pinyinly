@@ -175,7 +175,7 @@
     "@vitest/browser-playwright": "^5.0.5",
     "@vitest/ui": "^5.0.5",
     "babel-plugin-react-compiler": "^1.0.0",
-    "babel-plugin-transform-import-meta": "^2.3.3",
+    "babel-plugin-transform-import-meta": "^3.0.0",
     "chalk": "^5.5.0",
     "debug": "^4.3.7",
     "drizzle-kit": "^0.31.0",
