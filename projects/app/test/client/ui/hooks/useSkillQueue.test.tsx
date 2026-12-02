@@ -8,8 +8,9 @@ import { RizzleProvider } from "#client/ui/RizzleProvider.tsx";
 import { TrpcProvider } from "#client/ui/TrpcProvider.tsx";
 import { SkillQueueProvider } from "#client/ui/SkillQueueProvider.tsx";
 import { QuestionFlagKind } from "#data/model.js";
-import type { HanziWord } from "#data/model.js";
+import type { HanziCharacter, HanziWord } from "#data/model.js";
 import {
+  hanziCharacterToWriting,
   hanziWordToGloss,
   hanziWordToGlossTyped,
   hanziWordToPinyinTyped,
@@ -545,4 +546,103 @@ test(`queuedHanziWords reflects enabled HSK and Bookmark sources across the lear
   });
 
   unmount();
+});
+
+test(`exposes listId, isSkillEligible, and emptyQueueReason`, async ({
+  rizzle,
+}) => {
+  const now = new Date();
+  for (const setting of [
+    practiceMeaningUserToggleSetting,
+    practicePronunciationUserToggleSetting,
+    practiceWritingUserToggleSetting,
+  ]) {
+    await rizzle.mutate.setSetting({
+      key: setting.entity.marshalKey({}),
+      value: setting.entity.marshalValue({ enabled: false }),
+      now,
+      skipHistory: false,
+      historyId: undefined,
+    });
+  }
+
+  const { result: scopedResult, unmount: unmountScoped } = renderHook(
+    useSkillQueue,
+    {
+      wrapper: testContextProviders({ rizzle, listId: `hsk-1` }),
+    },
+  );
+  expect(scopedResult.current.listId).toBe(`hsk-1`);
+
+  await waitFor(() => {
+    invariant(!scopedResult.current.loading);
+    expect(scopedResult.current.listId).toBe(`hsk-1`);
+    expect(scopedResult.current.emptyQueueReason).toBe(`noPracticeCategories`);
+    expect(scopedResult.current.reviewQueue.items).toEqual([]);
+    expect(
+      scopedResult.current.isSkillEligible?.(hanziWordToGloss(`人:person`)),
+    ).toBe(false);
+  });
+
+  await rizzle.mutate.setSetting({
+    key: practiceMeaningUserToggleSetting.entity.marshalKey({}),
+    value: practiceMeaningUserToggleSetting.entity.marshalValue({
+      enabled: true,
+    }),
+    now,
+    skipHistory: false,
+    historyId: undefined,
+  });
+
+  await waitFor(() => {
+    invariant(!scopedResult.current.loading);
+    expect(scopedResult.current.emptyQueueReason).toBeUndefined();
+    expect(
+      scopedResult.current.isSkillEligible?.(
+        hanziWordToGlossTyped(`人:person`),
+      ),
+    ).toBe(true);
+    expect(
+      scopedResult.current.isSkillEligible?.(
+        hanziCharacterToWriting(`人` as HanziCharacter),
+      ),
+    ).toBe(false);
+  });
+
+  unmountScoped();
+
+  for (const setting of [
+    studyBookmarksUserToggleSetting,
+    studyHsk1UserToggleSetting,
+    studyHsk2UserToggleSetting,
+    studyHsk3UserToggleSetting,
+    studyHsk4UserToggleSetting,
+  ]) {
+    await rizzle.mutate.setSetting({
+      key: setting.entity.marshalKey({}),
+      value: setting.entity.marshalValue({ enabled: false }),
+      now,
+      skipHistory: false,
+      historyId: undefined,
+    });
+  }
+
+  const { result: globalResult, unmount: unmountGlobal } = renderHook(
+    useSkillQueue,
+    {
+      wrapper: testContextProviders({ rizzle }),
+    },
+  );
+
+  await waitFor(() => {
+    invariant(!globalResult.current.loading);
+    expect(globalResult.current.listId).toBeUndefined();
+    expect(globalResult.current.emptyQueueReason).toBe(`noStudySources`);
+    expect(globalResult.current.reviewQueue.items).toEqual([]);
+    expect(
+      globalResult.current.isSkillEligible?.(hanziWordToGloss(`人:person`)),
+    ).toBe(false);
+  });
+
+  unmountGlobal();
 });
