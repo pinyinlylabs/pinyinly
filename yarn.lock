@@ -21743,11 +21743,11 @@ __metadata:
   linkType: hard
 
 "svg-path-commander@npm:^2.3.0":
-  version: 2.3.5
-  resolution: "svg-path-commander@npm:2.3.5"
+  version: 2.4.0
+  resolution: "svg-path-commander@npm:2.4.0"
   dependencies:
     "@thednp/dommatrix": "npm:^3.1.4"
-  checksum: 10c0/94fc5085cbfa158cd406f8aee72914240ca08da0b05dd212d528e616ab9ef63d320a9f7d1d2b733d55857ed17dc04b4944c1a5e6d54b6a348515ef64a4bc55ab
+  checksum: 10c0/5e5340401d7fbec2bad473ea2e05ab62e944c57d38a73180927a447637eae48ce7a13c7a5367a108f7c4d71e360163a835ac78d89dd44c90c4d5845797a8e49a
   languageName: node
   linkType: hard
 
