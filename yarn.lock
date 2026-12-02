@@ -2669,20 +2669,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@google/genai@npm:^1.52.0":
-  version: 1.52.0
-  resolution: "@google/genai@npm:1.52.0"
+"@google/genai@npm:^3.0.0":
+  version: 3.6.1
+  resolution: "@google/genai@npm:3.6.1"
   dependencies:
     google-auth-library: "npm:^10.3.0"
     p-retry: "npm:^4.6.2"
-    protobufjs: "npm:^7.5.4"
-    ws: "npm:^8.18.0"
+    protobufjs: "npm:^7.6.5"
+    ws: "npm:^8.21.0"
   peerDependencies:
     "@modelcontextprotocol/sdk": ^1.25.2
   peerDependenciesMeta:
     "@modelcontextprotocol/sdk":
       optional: true
-  checksum: 10c0/2d22f6bd4baa915a402289dae4797410acbd5c5add1ed0c8d1bedef3ac7871fe1f04640d0612aa793fe7055f086719487491f55474a5b21597addfdea8631fa6
+  checksum: 10c0/abb90952d03be0999c2bcf843e817ca05913be1e0acc65b5019963104687cf2775daa39aae390bdfa31dd9321c092c052bf5c30df4af702689a95abb7b79d57b
   languageName: node
   linkType: hard
 
@@ -5747,7 +5747,7 @@ __metadata:
     "@expo/metro-runtime": "npm:~58.0.15"
     "@floating-ui/react-native": "npm:^0.10.7"
     "@formatjs/intl-segmenter": "npm:^11.7.12"
-    "@google/genai": "npm:^1.52.0"
+    "@google/genai": "npm:^3.0.0"
     "@inngest/middleware-sentry": "npm:^1.0.0"
     "@inngest/test": "npm:^1.0.0"
     "@lucia-auth/adapter-drizzle": "npm:^1.1.0"
@@ -19710,9 +19710,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"protobufjs@npm:^7.2.4, protobufjs@npm:^7.5.4, protobufjs@npm:^7.5.5":
-  version: 7.6.5
-  resolution: "protobufjs@npm:7.6.5"
+"protobufjs@npm:^7.2.4, protobufjs@npm:^7.5.5, protobufjs@npm:^7.6.5":
+  version: 7.6.6
+  resolution: "protobufjs@npm:7.6.6"
   dependencies:
     "@protobufjs/aspromise": "npm:^1.1.2"
     "@protobufjs/base64": "npm:^1.1.2"
@@ -19725,7 +19725,7 @@ __metadata:
     "@protobufjs/utf8": "npm:^1.1.1"
     "@types/node": "npm:>=13.7.0"
     long: "npm:^5.3.2"
-  checksum: 10c0/863eaca9c6f45bfcfb8787c545f53e9c6696507e328e3981b4643c12d35df7f2826021c10e3fd30bef342c13a8e9d306547bac9c0849ee3bf50f770a12f01dc5
+  checksum: 10c0/6c0dc6d4a2801825e39417bc116297d5261c0cf28892a5e28adafc13432331c0cb75603bbe50ad6f2715f3b0a9ce2896591ad6b51fdc8eae2d05b9ac2e4a8ec1
   languageName: node
   linkType: hard
 
@@ -23064,7 +23064,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ws@npm:^8.12.1, ws@npm:^8.17.0, ws@npm:^8.17.1, ws@npm:^8.18.0, ws@npm:^8.21.0, ws@npm:^8.23.0":
+"ws@npm:^8.12.1, ws@npm:^8.17.0, ws@npm:^8.17.1, ws@npm:^8.21.0, ws@npm:^8.23.0":
   version: 8.23.1
   resolution: "ws@npm:8.23.1"
   peerDependencies:
