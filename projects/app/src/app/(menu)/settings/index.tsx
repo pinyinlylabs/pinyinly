@@ -9,11 +9,17 @@ import {
 import { DeviceStoreSelect } from "@/client/ui/DeviceStoreSelect";
 import { UserSettingToggleButton } from "@/client/ui/UserSettingToggleButton";
 import { Select } from "@/client/ui/Select";
+import { ToggleButton } from "@/client/ui/ToggleButton";
+import { useStudyLists } from "@/client/ui/hooks/useStudyLists";
 import { useUserSetting } from "@/client/ui/hooks/useUserSetting";
 import {
   practiceCategorySettings,
   studySourceSettings,
 } from "@/client/ui/quizSettingsConfig";
+import {
+  getNextSubtreeToggleEnabled,
+  getSubtreeToggleState,
+} from "@/data/studyLists";
 import {
   autoCheckUserToggleSetting,
   soundEffectsUserToggleSetting,
@@ -23,6 +29,7 @@ import {
   pronunciationWeakWordRepeatCountSetting,
   defaultWritingWeakWordRepeatCount,
   soundMnemonicsUserToggleSetting,
+  studyIncludeOtherDueReviewsUserToggleSetting,
   writingWeakWordRepeatCountSetting,
 } from "@/data/userSettings";
 import { RectButton } from "@/client/ui/RectButton";
@@ -53,6 +60,8 @@ export default function SettingsPage() {
   const pronunciationWeakWordRepeatSetting = useUserSetting({
     setting: pronunciationWeakWordRepeatCountSetting,
   });
+  const { lists, flatTree, enabledByListId, setSubtreeStudyEnabled } =
+    useStudyLists();
 
   return (
     <>
@@ -235,6 +244,65 @@ export default function SettingsPage() {
               </View>
             </View>
           ))}
+          {flatTree.map((node) => {
+            const { state, enabledCount, totalCount } = getSubtreeToggleState(
+              node.list.listId,
+              lists,
+              enabledByListId,
+            );
+            return (
+              <View
+                key={node.list.listId}
+                className="flex-row items-center gap-4"
+                style={
+                  node.depth > 0 ? { paddingLeft: node.depth * 20 } : undefined
+                }
+              >
+                <View className="min-w-0 flex-1">
+                  <Text
+                    className="pyly-body-heading text-fg-loud"
+                    numberOfLines={1}
+                  >
+                    {node.list.name}
+                  </Text>
+                  {state === `some` ? (
+                    <Text className="pyly-body-caption text-muted-fg">
+                      {enabledCount} of {totalCount} lists enabled
+                    </Text>
+                  ) : null}
+                </View>
+                <View>
+                  <ToggleButton
+                    isActive={state === `all`}
+                    onPress={() => {
+                      setSubtreeStudyEnabled(
+                        node.list.listId,
+                        getNextSubtreeToggleEnabled(state),
+                      );
+                    }}
+                    accessibilityLabel={node.path}
+                  />
+                </View>
+              </View>
+            );
+          })}
+          <View className="flex-row items-center gap-4 pt-2">
+            <View className="flex-1">
+              <Text className="pyly-body-heading text-fg-loud">
+                Include due reviews from other lists
+              </Text>
+              <Text className="pyly-body-caption text-muted-fg">
+                Still review due and overdue words outside your selected study
+                lists.
+              </Text>
+            </View>
+            <View>
+              <UserSettingToggleButton
+                entity={studyIncludeOtherDueReviewsUserToggleSetting}
+                accessibilityLabel="Include due reviews from other lists"
+              />
+            </View>
+          </View>
         </View>
 
         <UserSettingToggleGuard setting={soundMnemonicsUserToggleSetting}>

@@ -8,6 +8,7 @@ import { z } from "zod";
 import type {
   ActorId,
   AssetId,
+  CustomStudyListId,
   HanziText,
   HanziWord,
   LocationId,
@@ -91,6 +92,7 @@ export const rAssetId = brandedString<AssetId>;
 export const rPinyinSoundId = brandedString<PinyinSoundId>;
 export const rPinyinlyObjectId = brandedString<PinyinlyObjectId>;
 export const rPinyinSoundGroupId = brandedString<PinyinSoundGroupId>;
+export const rCustomStudyListId = brandedString<CustomStudyListId>;
 
 export const rSpaceSeparatedString = memoize0(function rSpaceSeparatedString() {
   return RizzleCustom.create<readonly string[], string, readonly string[]>(

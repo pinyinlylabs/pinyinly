@@ -91,6 +91,25 @@ vi.mock(`#client/ui/hooks/useUserSetting.ts`, () => ({
   }),
 }));
 
+vi.mock(`#client/ui/hooks/useStudyLists.ts`, () => ({
+  useStudyLists: () => ({
+    lists: [],
+    words: [],
+    tree: [],
+    flatTree: [],
+    enabledByListId: new Map(),
+    lastBookmarkListId: null,
+    isLoading: false,
+    createList: vi.fn(),
+    updateList: vi.fn(),
+    deleteList: vi.fn(),
+    addWordToList: vi.fn(),
+    removeWordFromList: vi.fn(),
+    setSubtreeStudyEnabled: vi.fn(),
+    enableAllStudySources: vi.fn(),
+  }),
+}));
+
 vi.mock(`#client/ui/AiImageStyleSettingControl.tsx`, () => ({
   AiImageStyleSettingControl: () => null,
 }));

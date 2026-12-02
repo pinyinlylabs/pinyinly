@@ -2,7 +2,9 @@
 
 import type { SkillQueueContextValue } from "#client/ui/contexts.ts";
 import { QuizQueueButton } from "#client/ui/QuizQueueButton.tsx";
+import type { CustomStudyListId } from "#data/model.ts";
 import type { SkillReviewQueue } from "#data/skills.ts";
+import { buildStudyListTree, flattenStudyListTree } from "#data/studyLists.ts";
 import {
   practiceMeaningUserToggleSetting,
   practicePronunciationUserToggleSetting,
@@ -13,6 +15,7 @@ import {
   studyHsk2UserToggleSetting,
   studyHsk3UserToggleSetting,
   studyHsk4UserToggleSetting,
+  studyIncludeOtherDueReviewsUserToggleSetting,
 } from "#data/userSettings.ts";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { PropsWithChildren, ReactElement } from "react";
@@ -23,6 +26,14 @@ const mocks = vi.hoisted(() => ({
   skillQueue: undefined as unknown as SkillQueueContextValue,
   settingState: new Map<unknown, { enabled: boolean; isLoading?: boolean }>(),
   setEnabledBySetting: new Map<unknown, ReturnType<typeof vi.fn>>(),
+  studyLists: {
+    lists: [] as ReturnType<typeof buildStudyListTree>[number][`list`][],
+    tree: [] as ReturnType<typeof buildStudyListTree>,
+    flatTree: [] as ReturnType<typeof flattenStudyListTree>,
+    enabledByListId: new Map<CustomStudyListId, boolean>(),
+    setSubtreeStudyEnabled: vi.fn(),
+    enableAllStudySources: vi.fn(),
+  },
 }));
 
 vi.mock(`expo-router`, () => ({
@@ -31,6 +42,10 @@ vi.mock(`expo-router`, () => ({
 
 vi.mock(`#client/ui/hooks/useSkillQueue.ts`, () => ({
   useSkillQueue: () => mocks.skillQueue,
+}));
+
+vi.mock(`#client/ui/hooks/useStudyLists.ts`, () => ({
+  useStudyLists: () => mocks.studyLists,
 }));
 
 vi.mock(`#client/ui/hooks/useUserSettingToggle.ts`, () => ({
@@ -120,11 +135,13 @@ vi.mock(`#client/ui/DropdownMenu2.tsx`, async () => {
   function CheckboxItem({
     children,
     checked,
+    indeterminate,
     disabled,
     closeOnPress = true,
     onCheckedChange,
   }: PropsWithChildren<{
     checked?: boolean;
+    indeterminate?: boolean;
     disabled?: boolean;
     closeOnPress?: boolean;
     onCheckedChange?: (checked: boolean) => void;
@@ -134,7 +151,7 @@ vi.mock(`#client/ui/DropdownMenu2.tsx`, async () => {
       <button
         type="button"
         role="menuitemcheckbox"
-        aria-checked={checked}
+        aria-checked={indeterminate ? `mixed` : checked}
         data-close-on-press={String(closeOnPress)}
         disabled={disabled}
         onClick={() => {
@@ -205,6 +222,17 @@ beforeEach(() => {
   mocks.push.mockReset();
   mocks.settingState.clear();
   mocks.setEnabledBySetting.clear();
+  mocks.studyLists = {
+    lists: [],
+    tree: [],
+    flatTree: [],
+    enabledByListId: new Map(),
+    setSubtreeStudyEnabled: vi.fn(),
+    enableAllStudySources: vi.fn(),
+  };
+  mocks.settingState.set(studyIncludeOtherDueReviewsUserToggleSetting, {
+    enabled: false,
+  });
   mocks.skillQueue = {
     loading: false,
     reviewQueue: createReviewQueue(),
@@ -337,5 +365,93 @@ describe(`QuizQueueButton`, () => {
     fireEvent.click(screen.getByRole(`button`, { name: `Quiz queue` }));
     fireEvent.click(screen.getByRole(`menuitem`, { name: `All settings` }));
     expect(mocks.push).toHaveBeenCalledWith(`/settings`);
+  });
+
+  test(`shows custom study list tree with tri-state toggles, Enable all, and Include other due reviews`, () => {
+    const bookId = `book` as CustomStudyListId;
+    const ch1Id = `ch1` as CustomStudyListId;
+    const ch2Id = `ch2` as CustomStudyListId;
+    const lists = [
+      {
+        listId: bookId,
+        name: `Textbook`,
+        parentId: null,
+        createdAt: new Date(2026, 0, 1),
+      },
+      {
+        listId: ch1Id,
+        name: `Chapter 1`,
+        parentId: bookId,
+        createdAt: new Date(2026, 0, 2),
+      },
+      {
+        listId: ch2Id,
+        name: `Chapter 2`,
+        parentId: bookId,
+        createdAt: new Date(2026, 0, 3),
+      },
+    ];
+    const tree = buildStudyListTree(lists, []);
+    const flatTree = flattenStudyListTree(tree);
+
+    for (const setting of [
+      studyBookmarksUserToggleSetting,
+      studyHsk1UserToggleSetting,
+      studyHsk2UserToggleSetting,
+      studyHsk3UserToggleSetting,
+      studyHsk4UserToggleSetting,
+    ]) {
+      mocks.settingState.set(setting, { enabled: false });
+    }
+
+    mocks.studyLists = {
+      lists,
+      tree,
+      flatTree,
+      enabledByListId: new Map([
+        [bookId, false],
+        [ch1Id, true],
+        [ch2Id, false],
+      ]),
+      setSubtreeStudyEnabled: vi.fn(),
+      enableAllStudySources: vi.fn(),
+    };
+
+    render(<QuizQueueButton />);
+    fireEvent.click(screen.getByRole(`button`, { name: `Quiz queue` }));
+
+    expect(screen.getByText(`Study sources`)).toBeInTheDocument();
+    expect(
+      screen.getByRole(`menuitem`, { name: /Study sources.*Chapter 1/u }),
+    ).toBeInTheDocument();
+
+    const textbookCheckbox = screen.getByRole(`menuitemcheckbox`, {
+      name: `Textbook`,
+    });
+    const ch1Checkbox = screen.getByRole(`menuitemcheckbox`, {
+      name: `Chapter 1`,
+    });
+    expect(textbookCheckbox).toHaveAttribute(`aria-checked`, `mixed`);
+    expect(ch1Checkbox).toHaveAttribute(`aria-checked`, `true`);
+
+    fireEvent.click(textbookCheckbox);
+    expect(mocks.studyLists.setSubtreeStudyEnabled).toHaveBeenCalledWith(
+      bookId,
+      true,
+    );
+
+    const includeDueItem = screen.getByRole(`menuitemcheckbox`, {
+      name: `Include other due reviews`,
+    });
+    expect(includeDueItem).toHaveAttribute(`aria-checked`, `false`);
+    fireEvent.click(includeDueItem);
+    expect(
+      mocks.setEnabledBySetting.get(
+        studyIncludeOtherDueReviewsUserToggleSetting,
+      ),
+    ).toHaveBeenCalledWith(true);
+
+    fireEvent.click(screen.getByRole(`menuitem`, { name: `Enable all` }));
+    expect(mocks.studyLists.enableAllStudySources).toHaveBeenCalledOnce();
   });
 });

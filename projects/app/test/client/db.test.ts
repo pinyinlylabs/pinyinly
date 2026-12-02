@@ -3,9 +3,16 @@ import { seedSkillReviews, 汉 } from "#test/data/helpers.ts";
 import { formatTimeOffset, ratingToEmoji } from "#test/helpers.ts";
 import { matchAllHanziCharacters } from "#data/hanzi.ts";
 import {
+  customStudyListSetting,
+  customStudyListWordSetting,
+  getCustomStudyListKeyParams,
+  getCustomStudyListWordKeyParams,
+  getStudyCustomListToggleKeyParams,
   getStudyWordKeyParams,
+  studyCustomListUserToggleSetting,
   studyWordItemSetting,
 } from "#data/userSettings.ts";
+import type { CustomStudyListId, HanziWord } from "#data/model.ts";
 import { loadDictionary } from "#dictionary.js";
 import { testWithDb, testWithRizzle } from "#test/util/rizzleHelpers.ts";
 import { nonNullable } from "@pinyinly/lib/invariant";
@@ -245,6 +252,121 @@ describe(`bookmarkedWordsCollection`, () => {
         ),
       ).toEqual([]);
     });
+  });
+});
+
+describe(`customStudyLists collections`, () => {
+  const test = testWithDb;
+
+  test(`decodes custom study lists, word memberships across multiple lists, and toggles`, async ({
+    db,
+    rizzle,
+  }) => {
+    const now = new Date();
+    const list1 = `list_1` as CustomStudyListId;
+    const list2 = `list_2` as CustomStudyListId;
+    const word = `你好:hello` as HanziWord;
+
+    for (const [listId, name, parentId] of [
+      [list1, `Textbook`, null],
+      [list2, `Chapter 1`, list1],
+    ] as const) {
+      const keyParams = getCustomStudyListKeyParams(listId);
+      await rizzle.mutate.setSetting({
+        key: customStudyListSetting.entity.marshalKey(keyParams),
+        value: customStudyListSetting.encodeStoredValue(keyParams, {
+          ...keyParams,
+          name,
+          parentId,
+          createdAt: now,
+        }),
+        now,
+        skipHistory: true,
+      });
+    }
+
+    for (const listId of [list1, list2]) {
+      const keyParams = getCustomStudyListWordKeyParams(listId, word);
+      await rizzle.mutate.setSetting({
+        key: customStudyListWordSetting.entity.marshalKey(keyParams),
+        value: customStudyListWordSetting.encodeStoredValue(keyParams, {
+          ...keyParams,
+          createdAt: now,
+        }),
+        now,
+        skipHistory: true,
+      });
+    }
+
+    const toggleKeyParams = getStudyCustomListToggleKeyParams(list2);
+    await rizzle.mutate.setSetting({
+      key: studyCustomListUserToggleSetting.entity.marshalKey(toggleKeyParams),
+      value: studyCustomListUserToggleSetting.encodeStoredValue(
+        toggleKeyParams,
+        {
+          ...toggleKeyParams,
+          enabled: false,
+        },
+      ),
+      now,
+      skipHistory: true,
+    });
+
+    await db.customStudyListsCollection.preload();
+    await db.customStudyListWordsCollection.preload();
+    await db.customStudyListHanziWordsCollection.preload();
+    await db.customStudyListToggleSettingsCollection.preload();
+
+    await vi.waitFor(() => {
+      expect(db.customStudyListsCollection.toArray).toHaveLength(2);
+      expect(db.customStudyListHanziWordsCollection.toArray).toHaveLength(2);
+      expect(db.customStudyListToggleSettingsCollection.toArray).toEqual([
+        expect.objectContaining({ listId: list2, enabled: false }),
+      ]);
+    });
+
+    await rizzle.mutate.setSetting({
+      key: customStudyListSetting.entity.marshalKey(
+        getCustomStudyListKeyParams(list2),
+      ),
+      value: null,
+      now,
+      skipHistory: true,
+    });
+
+    await vi.waitFor(() => {
+      expect(
+        db.customStudyListsCollection.toArray.map((l) => l.listId),
+      ).toEqual([list1]);
+    });
+  });
+
+  test(`ignores invalid keys for sl/ and sli/ prefixes`, async ({
+    db,
+    rizzle,
+  }) => {
+    for (const key of [
+      `sl/`,
+      `sl/bad:id`,
+      `sli/bad:id/你好:hello`,
+      `sli/list1/你好`,
+      `studyList/bad:id`,
+    ]) {
+      await rizzle.mutate.setSetting({
+        key,
+        value: {},
+        now: new Date(),
+        skipHistory: true,
+      });
+    }
+
+    await db.customStudyListsCollection.preload();
+    await db.customStudyListWordsCollection.preload();
+    await db.customStudyListToggleSettingsCollection.preload();
+
+    expect(db.customStudyListsCollection.toArray).toEqual([]);
+    expect(db.customStudyListWordsCollection.toArray).toEqual([]);
+    expect(db.customStudyListToggleSettingsCollection.toArray).toEqual([]);
   });
 });
 
