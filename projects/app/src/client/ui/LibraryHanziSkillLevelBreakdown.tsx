@@ -1,13 +1,12 @@
 import type { HanziWord, Skill, SrsStateType } from "@/data/model";
 import type { RankNumber } from "@/data/skills";
 import { rankPresentation } from "@/data/skills";
-import { eq, useLiveQuery } from "@tanstack/react-db";
-import { Lozenge } from "./Lozenge";
+import { useState } from "react";
+import { Pressable } from "react-native";
+import { Icon } from "./Icon";
 import { Text } from "./Text";
 import { View } from "./View";
-import { LibraryTitledBox } from "./LibraryTitledBox";
-import { useDb } from "./hooks/useDb";
-import { proficiencyFillProgress, proficiencyStyle } from "./proficiencyStyles";
+import { proficiencyStyle } from "./proficiencyStyles";
 import type { HanziWordSkillBreakdownItem } from "./libraryHanziProgress";
 import { getHanziWordSkillBreakdown } from "./libraryHanziProgress";
 
@@ -43,181 +42,82 @@ const thresholdAxisTicks: readonly {
 
 const thresholdGridLines: readonly {
   rank: RankNumber;
-  positionStyle: { left?: `${number}%`; right?: number };
+  positionStyle: { left: `${number}%` };
 }[] = [
   { rank: 2, positionStyle: { left: `33.333%` } },
   { rank: 3, positionStyle: { left: `66.667%` } },
-  { rank: 4, positionStyle: { right: 0 } },
 ];
-
-export function LibraryHanziSkillLevelBreakdownBox({
-  hanziWord,
-  skillSrsStates,
-}: {
-  hanziWord: HanziWord;
-  skillSrsStates: ReadonlyMap<Skill, SrsStateType>;
-}) {
-  const db = useDb();
-  const { data: builtInMeaning } = useLiveQuery({
-    query: (q) =>
-      q
-        .from({ entry: db.dictionaryCollection })
-        .where(({ entry }) => eq(entry.hanziWord, hanziWord))
-        .findOne(),
-  });
-  const hasPinyin = builtInMeaning?.pinyin?.[0] != null;
-
-  return (
-    <LibraryTitledBox
-      title="Proficiency"
-      bottomCaption="Overall proficiency matches the lowest level across core skills. Dashed lines mark each level threshold."
-    >
-      <LibraryHanziSkillLevelBreakdownContent
-        hanziWord={hanziWord}
-        skillSrsStates={skillSrsStates}
-        hasPinyin={hasPinyin}
-      />
-    </LibraryTitledBox>
-  );
-}
 
 export function LibraryHanziSkillLevelBreakdownContent({
   hanziWord,
   skillSrsStates,
   hasPinyin,
-  showOverallSummary = true,
 }: {
   hanziWord: HanziWord;
   skillSrsStates: ReadonlyMap<Skill, SrsStateType>;
   hasPinyin: boolean;
-  showOverallSummary?: boolean;
 }) {
+  const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
   const breakdown = getHanziWordSkillBreakdown({
     hanziWord,
     skillSrsStates,
     hasPinyin,
   });
-  const coreItems = breakdown.items.filter(
-    (item) => item.contributesToWordLevel,
-  );
-  const separateItems = breakdown.items.filter(
-    (item) => !item.contributesToWordLevel,
-  );
-  const overallLevel = rankPresentation[breakdown.overallRank];
-  const overallStyle = proficiencyStyle[overallLevel.color];
-  const nextTargetRank =
-    breakdown.overallRank >= 1 && breakdown.overallRank <= 3
-      ? ((breakdown.overallRank + 1) as RankNumber)
-      : null;
+
+  function toggleExpanded(id: string) {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  }
 
   return (
-    <View className="gap-3 p-3">
-      {showOverallSummary ? (
-        <View className="flex-row items-center justify-between gap-2 border-b border-fg/10 pb-3">
-          <View className="flex-row items-center gap-2">
-            <Text className="font-sans text-sm font-medium text-muted-fg">
-              Overall
-            </Text>
-            <Lozenge
-              className={overallStyle.badgeClass}
-              size="md"
-              color={overallStyle.lozengeColor}
-              progress={
-                breakdown.overallRank === 0 || breakdown.overallRank === 4
-                  ? undefined
-                  : proficiencyFillProgress(breakdown.overallCompletion)
-              }
-              progressClassName={overallStyle.badgeProgressClass}
-            >
-              {overallLevel.label}
-            </Lozenge>
-          </View>
-          {nextTargetRank == null ? (
-            breakdown.overallRank === 4 ? (
-              <Text className="font-sans text-xs text-muted-fg">
-                All core skills mastered
-              </Text>
-            ) : null
-          ) : (
-            <Text className="font-sans text-xs text-muted-fg">
-              {`Next: ${rankPresentation[nextTargetRank].label}`}
-            </Text>
-          )}
-        </View>
-      ) : null}
+    <View className="gap-2 pt-1">
+      <View className="relative h-4">
+        {thresholdAxisTicks.map((tick) => (
+          <Text
+            key={tick.rank}
+            className={`
+              absolute font-sans text-[11px] text-muted-fg
 
-      <View className="gap-2">
-        <View className="relative h-4">
-          {thresholdAxisTicks.map((tick) => {
-            const isNextTarget = tick.rank === nextTargetRank;
-            return (
-              <Text
-                key={tick.rank}
-                className={`
-                  absolute font-sans text-[11px]
+              ${tick.extraClassName ?? ``}
+            `}
+            style={tick.positionStyle}
+          >
+            {tick.label}
+          </Text>
+        ))}
+      </View>
 
-                  ${tick.extraClassName ?? ``}
-                  ${
-                    isNextTarget
-                      ? `font-semibold text-fg-loud`
-                      : `text-muted-fg`
-                  }
-                `}
-                style={tick.positionStyle}
-              >
-                {tick.label}
-              </Text>
-            );
-          })}
+      <View className="relative gap-3">
+        <View className="pointer-events-none absolute inset-0 z-0">
+          {thresholdGridLines.map((line) => (
+            <View
+              key={line.rank}
+              className="absolute inset-y-0 border-l border-dashed border-fg/15"
+              style={line.positionStyle}
+            />
+          ))}
         </View>
 
-        <View className="relative gap-3">
-          <View className="pointer-events-none absolute inset-0 z-0">
-            {thresholdGridLines.map((line) => {
-              const isNextTarget = line.rank === nextTargetRank;
-              const lineColorClass = isNextTarget
-                ? proficiencyStyle[rankPresentation[line.rank].color]
-                    .thresholdLineClass
-                : `border-fg/15`;
-              return (
-                <View
-                  key={line.rank}
-                  className={`
-                    absolute inset-y-0 border-l border-dashed
-
-                    ${lineColorClass}
-                  `}
-                  style={line.positionStyle}
-                />
-              );
-            })}
-          </View>
-
-          <View className="relative z-10 gap-3">
-            {coreItems.map((item) => (
-              <SkillThresholdBarRow key={item.id} item={item} />
-            ))}
-          </View>
-
-          {separateItems.length === 0 ? null : (
-            <View className="relative z-10 mt-1 gap-3 border-t border-fg/10 pt-3">
-              <View className="flex-row items-baseline justify-between gap-2">
-                <Text className="font-sans text-xs font-medium text-muted-fg">
-                  Tracked separately
-                </Text>
-                <Text className="font-sans text-xs text-muted-fg/80">
-                  Does not affect overall level
-                </Text>
-              </View>
-              {separateItems.map((item) => (
-                <SkillThresholdBarRow
-                  key={item.id}
-                  item={item}
-                  className="opacity-85"
-                />
-              ))}
-            </View>
-          )}
+        <View className="relative z-10 gap-3">
+          {breakdown.items.map((item) => (
+            <SkillThresholdBarRow
+              key={item.id}
+              item={item}
+              isExpanded={expandedIds.has(item.id)}
+              onToggle={() => {
+                toggleExpanded(item.id);
+              }}
+            />
+          ))}
         </View>
       </View>
     </View>
@@ -226,75 +126,135 @@ export function LibraryHanziSkillLevelBreakdownContent({
 
 function SkillThresholdBarRow({
   item,
-  className,
+  isExpanded,
+  onToggle,
 }: {
   item: HanziWordSkillBreakdownItem;
-  className?: string;
+  isExpanded: boolean;
+  onToggle: () => void;
+}) {
+  const hasChildren = item.children.length > 0;
+  const labelNode = (
+    <Text
+      className={`
+        font-sans text-sm
+
+        ${item.holdingBack ? `font-medium text-fg-loud` : `text-fg`}
+      `}
+    >
+      {item.label}
+    </Text>
+  );
+
+  if (!hasChildren) {
+    return (
+      <View className="gap-1">
+        {labelNode}
+        <SkillProgressBar
+          item={item}
+          accessibilityLabel={`${item.label} proficiency`}
+        />
+      </View>
+    );
+  }
+
+  return (
+    <View className="gap-2">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: isExpanded }}
+        aria-expanded={isExpanded}
+        className="
+          gap-1
+
+          active:opacity-75
+
+          web:cursor-pointer
+        "
+        onPress={onToggle}
+      >
+        <View className="flex-row items-center gap-1">
+          {labelNode}
+          <Icon
+            icon={isExpanded ? `chevron-down` : `chevron-right`}
+            size={12}
+            tintColorClassName="accent-muted-fg"
+          />
+        </View>
+        <SkillProgressBar
+          item={item}
+          accessibilityLabel={`${item.label} proficiency`}
+        />
+      </Pressable>
+
+      {isExpanded ? (
+        <View className="gap-2 pt-0.5">
+          <Text className="pl-3 font-sans text-[11px] text-muted-fg">
+            Does not affect overall level
+          </Text>
+          {item.children.map((child) => (
+            <View key={child.id} className="gap-1">
+              <Text className="pl-3 font-sans text-xs text-muted-fg">
+                {child.label}
+              </Text>
+              <SkillProgressBar
+                item={child}
+                accessibilityLabel={`${item.label} ${child.label.toLowerCase()} proficiency`}
+                trackClassName="h-1.5"
+                barClassName="h-1.5 opacity-85"
+              />
+            </View>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function SkillProgressBar({
+  item,
+  accessibilityLabel,
+  trackClassName = `h-2`,
+  barClassName = `h-2`,
+}: {
+  item: HanziWordSkillBreakdownItem;
+  accessibilityLabel: string;
+  trackClassName?: string;
+  barClassName?: string;
 }) {
   const level = rankPresentation[item.rank];
   const style = proficiencyStyle[level.color];
 
   return (
     <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityValue={{
+        min: 0,
+        max: 100,
+        now: Math.round(item.chartPosition * 100),
+        text: level.label,
+      }}
       className={`
-        gap-1
+        relative w-full overflow-hidden rounded-full bg-fg/10
 
-        ${className ?? ``}
+        ${trackClassName}
       `}
     >
-      <View className="flex-row items-baseline justify-between gap-2">
-        <View className="flex-row items-baseline gap-1.5">
-          <Text
-            className={`
-              font-sans text-sm
-
-              ${item.holdingBack ? `font-medium text-fg-loud` : `text-fg`}
-            `}
-          >
-            {item.label}
-          </Text>
-          {item.stageLabel == null ? null : (
-            <Text className="font-sans text-xs text-muted-fg">
-              {`· ${item.stageLabel}`}
-            </Text>
-          )}
-        </View>
-        <Text
+      {item.rank === 0 ? null : (
+        <View
           className={`
-            font-sans text-xs
+            rounded-full
 
-            ${style.textClass}
-            ${item.holdingBack ? `font-medium` : ``}
+            ${barClassName}
+            ${style.barProgressClass}
           `}
-        >
-          {level.label}
-        </Text>
-      </View>
-      <View
-        accessible
-        accessibilityRole="progressbar"
-        accessibilityLabel={`${item.label} proficiency`}
-        accessibilityValue={{
-          min: 0,
-          max: 100,
-          now: Math.round(item.chartPosition * 100),
-          text: level.label,
-        }}
-        className="relative h-2 w-full overflow-hidden rounded-full bg-fg/10"
-      >
-        {item.rank === 0 ? null : (
-          <View
-            className={`
-              h-2 rounded-full
-
-              ${style.barProgressClass}
-            `}
-            style={{
-              width: `${Math.max(0.03, item.chartPosition) * 100}%`,
-            }}
-          />
-        )}
-      </View>
+          style={{
+            width: `${item.chartPosition * 100}%`,
+          }}
+        />
+      )}
     </View>
   );
 }

@@ -154,7 +154,9 @@ test(`proficiency details open as a centered scrollable modal inside a narrow vi
       })
       .toBe(true);
 
-    const lastSkill = page.getByText(`Pronunciation tone`, { exact: true });
+    await page.getByText(`Pronunciation`, { exact: true }).click();
+    const lastSkill = page.getByText(`Tone`, { exact: true });
+    await expect.element(lastSkill).toBeVisible();
     lastSkill.element().scrollIntoView({ block: `nearest` });
     await expect
       .poll(() => {

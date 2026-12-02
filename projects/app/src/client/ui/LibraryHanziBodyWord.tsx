@@ -9,7 +9,6 @@ import { LibraryHanziSamePronunciation } from "./LibraryHanziSamePronunciation";
 import { LibraryHanziWordHeaderOverview } from "./LibraryHanziWordHeaderOverview";
 import { LibraryHanziWordCharacters } from "./LibraryHanziWordCharacters";
 import { useSkillSrsStates } from "./hooks/useSkillSrsStates";
-import { LibraryHanziSkillLevelBreakdownBox } from "./LibraryHanziSkillLevelBreakdown";
 
 export function LibraryHanziBodyWord({
   hanzi,
@@ -39,13 +38,6 @@ export function LibraryHanziBodyWord({
         <LibraryHanziSamePronunciation hanzi={hanzi} />
 
         <LibraryAiExplanation hanzi={hanzi} />
-
-        {studyHanziWord == null ? null : (
-          <LibraryHanziSkillLevelBreakdownBox
-            hanziWord={studyHanziWord}
-            skillSrsStates={skillSrsStates}
-          />
-        )}
 
         <LibraryHanziExternalResources hanzi={hanzi} />
       </View>

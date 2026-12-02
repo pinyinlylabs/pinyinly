@@ -135,7 +135,6 @@ export function LibraryHanziProgressLozengeDisplay({
             hanziWord={hanziWord}
             skillSrsStates={skillSrsStates}
             hasPinyin={hasPinyin}
-            showOverallSummary={false}
           />
         )}
       </Popover.Content>

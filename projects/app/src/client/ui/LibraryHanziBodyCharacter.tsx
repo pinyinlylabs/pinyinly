@@ -16,7 +16,6 @@ import { eq, useLiveQuery } from "@tanstack/react-db";
 import { useDb } from "./hooks/useDb";
 import { LibraryHanziCharacterMultipleMeaningsHeaderOverview } from "./LibraryHanziCharacterMultipleMeaningsHeaderOverview";
 import { useSkillSrsStates } from "./hooks/useSkillSrsStates";
-import { LibraryHanziSkillLevelBreakdownBox } from "./LibraryHanziSkillLevelBreakdown";
 
 export function LibraryHanziBodyCharacter({
   hanzi,
@@ -69,13 +68,6 @@ export function LibraryHanziBodyCharacter({
         <LibraryHanziSamePronunciation hanzi={hanzi} />
 
         <LibraryAiExplanation hanzi={hanzi} />
-
-        {hanziWord == null ? null : (
-          <LibraryHanziSkillLevelBreakdownBox
-            hanziWord={hanziWord}
-            skillSrsStates={skillSrsStates}
-          />
-        )}
 
         <LibraryHanziExternalResources hanzi={hanzi} />
       </View>

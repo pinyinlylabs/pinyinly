@@ -15,7 +15,6 @@ import { LibraryHanziCharacterHeaderOverview } from "./LibraryHanziCharacterHead
 import { LibraryHanziCharacterChooseAMeaning } from "./LibraryHanziCharacterChooseAMeaning";
 import { useState } from "react";
 import { useSkillSrsStates } from "./hooks/useSkillSrsStates";
-import { LibraryHanziSkillLevelBreakdownBox } from "./LibraryHanziSkillLevelBreakdown";
 
 export function LibraryHanziBodyCharacterMultipleMeanings({
   hanzi,
@@ -63,13 +62,6 @@ export function LibraryHanziBodyCharacterMultipleMeanings({
         <LibraryHanziSamePronunciation hanzi={hanzi} />
 
         <LibraryAiExplanation hanzi={hanzi} />
-
-        {hanziWord == null ? null : (
-          <LibraryHanziSkillLevelBreakdownBox
-            hanziWord={hanziWord}
-            skillSrsStates={skillSrsStates}
-          />
-        )}
 
         <LibraryHanziExternalResources hanzi={hanzi} />
       </View>
