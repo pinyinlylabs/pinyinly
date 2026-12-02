@@ -10,6 +10,7 @@ import {
   characterCurriculumMeaningExampleSchema,
   characterJsonSchema,
   hanziCharacterSchema,
+  hanziStrokeTypesSpecSchema,
 } from "@/data/model";
 import type { RankedHanziWord } from "@/data/skills";
 import { getHanziWordRank } from "@/data/skills";
@@ -140,6 +141,7 @@ export const libraryPayloadSchema = z
     mdast: libraryMdastRootSchema.optional(),
     curriculumMeanings: z.array(characterCurriculumMeaningSchema).optional(),
     visuallySimilar: z.array(hanziCharacterSchema).optional(),
+    strokeTypes: hanziStrokeTypesSpecSchema.optional(),
     curriculumMeaningExamples: z
       .array(characterCurriculumMeaningExampleSchema)
       .optional(),
@@ -149,11 +151,13 @@ export const libraryPayloadSchema = z
       mdast,
       curriculumMeanings,
       visuallySimilar,
+      strokeTypes,
       curriculumMeaningExamples,
     }) =>
       mdast != null ||
       (curriculumMeanings != null && curriculumMeanings.length > 0) ||
       (visuallySimilar != null && visuallySimilar.length > 0) ||
+      strokeTypes != null ||
       (curriculumMeaningExamples != null &&
         curriculumMeaningExamples.length > 0),
   );

@@ -72,8 +72,9 @@ uncommon variants) are supplemented from vendored
 [KanjiVG](../../projects/app/test/vendor/kanjivg/pyly-vendor.json) data (`r20260714`, Copyright ©
 Ulrich Apel, CC BY-SA 3.0), decomposition transfer, and manual curation, and every stroke across all
 `character.json` files is verified against `svg.medians` by `strokeTypes conformance` in
-[`dictionary.test.ts`](../../projects/app/test/dictionary.test.ts). `strokeTypes` is stored in
-`character.json` only and is not copied into `public/raw/svgs/[hanzi].json`.
+[`dictionary.test.ts`](../../projects/app/test/dictionary.test.ts). `strokeTypes` is copied into
+`public/raw/wiki/[hanzi].json` for the character Library's Strokes section, and is not copied into
+`public/raw/svgs/[hanzi].json`.
 
 Single-character `character.json` files may also define an optional `decompositionStrokeVariance`
 object alongside `decompositions`. It maps each IDS decomposition key with variance to a positional
@@ -93,9 +94,9 @@ data used by the web app at runtime (retaining the legacy `public/raw/wiki/` pat
 from the source files under `src/client/wiki/`:
 
 - `public/raw/wiki/[hanzi].json` contains the compiled Markdown AST in `mdast` when an article
-  exists and, where present, character `curriculumMeanings` and `curriculumMeaningExamples` from
-  `src/client/wiki/[hanzi]/character.json`. The payload also exists for entries with curriculum
-  meanings but no MDX article.
+  exists and, where present, character `curriculumMeanings`, `curriculumMeaningExamples`,
+  `visuallySimilar`, and `strokeTypes` from `src/client/wiki/[hanzi]/character.json`. The payload
+  also exists for entries with any of those fields but no MDX article.
 - `public/raw/svgs/[hanzi].json` contains the `svg` stroke data from
   `src/client/wiki/[hanzi]/character.json` for entries with stroke path arrays.
 
