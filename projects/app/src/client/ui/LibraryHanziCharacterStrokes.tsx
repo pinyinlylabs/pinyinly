@@ -8,7 +8,6 @@ import {
 } from "@/util/strokeType";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Pressable } from "react-native";
 import { HanziGraphic } from "./HanziGraphic";
 import { LibraryTitledBox } from "./LibraryTitledBox";
 
@@ -120,20 +119,12 @@ function LibraryHanziCharacterStrokeTile({
   medianPath: string | undefined;
   allStrokePaths: string[];
 }) {
-  const [animationStarted, setAnimationStarted] = useState(false);
-  const [animationKey, setAnimationKey] = useState(0);
-
   const detail = getHanziStrokeTypeDetail(strokeType);
   const strokeNumber = index + 1;
   const canAnimate = medianPath != null && medianPath.trim().length > 0;
 
-  function handlePress() {
-    setAnimationStarted(true);
-    setAnimationKey((prev) => prev + 1);
-  }
-
-  const content = (
-    <>
+  return (
+    <View className="w-full items-center gap-1">
       <Text className="font-sans text-xs font-medium text-muted-fg tabular-nums">
         {strokeNumber}
       </Text>
@@ -145,14 +136,14 @@ function LibraryHanziCharacterStrokeTile({
         "
       >
         <HanziGraphic
-          key={animationKey}
           className="size-12 text-fg"
           bgSvgPaths={allStrokePaths}
           fgSvgPaths={[strokePath]}
-          fgSvgPathsMedians={
-            canAnimate && animationStarted ? [medianPath] : undefined
-          }
+          fgSvgPathsMedians={canAnimate ? [medianPath] : undefined}
+          autoPlay={false}
           accessibilityLabel={`Stroke ${strokeNumber} of ${hanzi}: ${detail.chineseName} (${detail.pinyin})`}
+          animateAccessibilityLabel={`Animate stroke ${strokeNumber} of ${hanzi}`}
+          replayAccessibilityLabel={`Replay stroke ${strokeNumber} of ${hanzi}`}
         />
       </View>
 
@@ -164,21 +155,6 @@ function LibraryHanziCharacterStrokeTile({
           {detail.pinyin}
         </Text>
       </View>
-    </>
-  );
-
-  if (!canAnimate) {
-    return <View className="w-full items-center gap-1">{content}</View>;
-  }
-
-  return (
-    <Pressable
-      accessibilityLabel={`${animationStarted ? `Replay` : `Animate`} stroke ${strokeNumber} of ${hanzi}`}
-      accessibilityRole="button"
-      className="w-full items-center gap-1"
-      onPress={handlePress}
-    >
-      {content}
-    </Pressable>
+    </View>
   );
 }

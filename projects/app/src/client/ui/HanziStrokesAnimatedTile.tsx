@@ -6,8 +6,6 @@ import type {
   StrokeSpecString,
 } from "@/data/model";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { Pressable } from "react-native";
 import type { LayoutChangeEvent } from "react-native";
 import {
   strokeSpecFilter,
@@ -65,8 +63,6 @@ export function HanziStrokesAnimatedTile({
       ? skipQuery<HanziSvgData | null>()
       : hanziSvgPathsQuery(hanzi),
   );
-  const [animationStarted, setAnimationStarted] = useState(autoPlay);
-  const [animationKey, setAnimationKey] = useState(0);
 
   const strokePaths = strokesData?.strokes ?? [];
   const fgSvgPaths =
@@ -110,18 +106,12 @@ export function HanziStrokesAnimatedTile({
   const colorClass = colorTextClass[componentColor ?? `fg`];
   const isComponentTile = componentStrokeSpec !== undefined;
   const strokeOrderHanzi = hanzi ?? `character`;
-  const replayAction = animationStarted ? `Replay` : `Animate`;
-  const replayLabel = `${replayAction} stroke order for ${strokeOrderHanzi}`;
-
-  function handlePress() {
-    setAnimationStarted(true);
-    setAnimationKey((previous) => previous + 1);
-  }
 
   const graphic = (
     <HanziGraphic
-      key={animationKey}
       className={`
+        shrink-0
+
         ${isComponentTile ? `size-12` : `size-14`}
         ${colorClass}
       `}
@@ -129,31 +119,19 @@ export function HanziStrokesAnimatedTile({
       fgSvgPathsIsVariant={fgSvgPathsIsVariant}
       hideFgWhenIdle={hideFgWhenIdle}
       bgSvgPaths={strokePaths}
-      fgSvgPathsMedians={
-        canAnimate && animationStarted ? validMedianPaths : undefined
-      }
+      fgSvgPathsMedians={canAnimate ? validMedianPaths : undefined}
+      autoPlay={autoPlay}
       bold={bold}
       accessibilityLabel={
         canAnimate ? `${strokeOrderHanzi} stroke order` : undefined
       }
+      animateAccessibilityLabel={`Animate stroke order for ${strokeOrderHanzi}`}
+      replayAccessibilityLabel={`Replay stroke order for ${strokeOrderHanzi}`}
     />
   );
 
   if (!isComponentTile) {
-    if (!canAnimate) {
-      return null;
-    }
-
-    return (
-      <Pressable
-        accessibilityLabel={replayLabel}
-        accessibilityRole="button"
-        className="shrink-0"
-        onPress={handlePress}
-      >
-        {graphic}
-      </Pressable>
-    );
+    return canAnimate ? graphic : null;
   }
 
   return (
@@ -164,16 +142,7 @@ export function HanziStrokesAnimatedTile({
         className="size-12 items-center justify-center"
         onLayout={onVisualLayout}
       >
-        {isLoading ? null : canAnimate ? (
-          <Pressable
-            accessibilityLabel={replayLabel}
-            accessibilityRole="button"
-            className="shrink-0"
-            onPress={handlePress}
-          >
-            {graphic}
-          </Pressable>
-        ) : fgSvgPaths.length > 0 ? (
+        {isLoading ? null : fgSvgPaths.length > 0 ? (
           graphic
         ) : componentHanzi == null ? (
           <View accessibilityLabel="Character graphic unavailable" role="img">

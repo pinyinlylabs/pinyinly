@@ -1,5 +1,3 @@
-import { useState } from "react";
-import { Pressable } from "react-native";
 import { ExampleStack } from "@/client/ui/demo/components";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
@@ -29,8 +27,6 @@ const xueMedians = [
 ];
 
 export default function HanziGraphicDemo() {
-  const [animationKey, setAnimationKey] = useState(0);
-
   return (
     <>
       <View className="w-full items-center gap-2">
@@ -40,16 +36,8 @@ export default function HanziGraphicDemo() {
           bgSvgPaths={xueStrokes}
           fgSvgPaths={xueStrokes}
           fgSvgPathsMedians={xueMedians}
-          key={animationKey}
         />
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            setAnimationKey((previous) => previous + 1);
-          }}
-        >
-          <Text className="text-sm">Replay stroke order</Text>
-        </Pressable>
+        <Text className="text-sm text-muted-fg">Tap to replay</Text>
       </View>
       <View className="w-full flex-row gap-2">
         <ExampleStack title="Fingers">
