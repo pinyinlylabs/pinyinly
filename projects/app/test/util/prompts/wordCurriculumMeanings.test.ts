@@ -81,7 +81,7 @@ describe(`buildWordCurriculumMeaningsPrompt`, () => {
 
       - Prefer the **minimum number of meanings** needed to cover genuinely distinct, commonly learned uses of the word.
       - Keep separate pronunciations or fundamentally different senses separate; group close synonyms into one meaning using \`altGlosses\`.
-      - If \`existingEntries\` already defines a matching meaning, **reuse its exact \`meaningKey\`** (the part after \`:\`) so existing learner progress stays stable.
+      - If \`existingEntries\` is non-empty, every entry in \`existingEntries\` must be preserved with its exact \`meaningKey\` (the part after \`:\`) so existing learner progress stays stable; you may refine its gloss/description or add new meanings, but never rename or drop an existing \`meaningKey\`.
       - \`meaningKey\` must be alphanumeric camelCase only (\`^[a-zA-Z0-9]+$\`, no punctuation or spaces), capturing the core meaning.
       - \`gloss\` is the primary quiz answer: concise (1–5 words), lowercase unless a proper noun, no commas, no semicolons, and no meta labels like "measure word", "radical", or "particle".
       - \`altGlosses\` lists natural English synonym answers accepted in typed quizzes (no commas or semicolons, lowercase unless proper noun; empty array if none).
@@ -451,5 +451,61 @@ describe(`buildWordCurriculumMeaningsPrompt`, () => {
         ],
       }),
     ).toThrow(`not found in supplied CEDICT entries`);
+
+    expect(() =>
+      prompt.transform({
+        meanings: [
+          {
+            meaningKey: `trade`,
+            gloss: `trade`,
+            altGlosses: [],
+            pinyin: `hángyè`,
+            altPinyin: [],
+            partOfSpeech: null,
+            description: ``,
+            exampleSentence: null,
+            charSenses: [`行:line`, `业:profession`],
+            cedictSenseIds: [`MTl5Y`],
+          },
+        ],
+      }),
+    ).toThrow(`Missing existing meaning id(s) for 行业: 行业:industry`);
+  });
+
+  test(`allows adding a new meaning while preserving existingEntries IDs`, () => {
+    const prompt = buildWordCurriculumMeaningsPrompt(sampleInput);
+    const result = prompt.transform({
+      meanings: [
+        {
+          meaningKey: `industry`,
+          gloss: `industry`,
+          altGlosses: [],
+          pinyin: `hángyè`,
+          altPinyin: [],
+          partOfSpeech: PartOfSpeechName.Noun,
+          description: ``,
+          exampleSentence: null,
+          charSenses: [`行:line`, `业:profession`],
+          cedictSenseIds: [`MTl5Y`],
+        },
+        {
+          meaningKey: `profession`,
+          gloss: `profession`,
+          altGlosses: [],
+          pinyin: `hángyè`,
+          altPinyin: [],
+          partOfSpeech: PartOfSpeechName.Noun,
+          description: ``,
+          exampleSentence: null,
+          charSenses: [`行:line`, `业:profession`],
+          cedictSenseIds: [`MTl5Y`],
+        },
+      ],
+    });
+
+    expect(result.map((m) => m.id)).toEqual([
+      `行业:industry`,
+      `行业:profession`,
+    ]);
   });
 });

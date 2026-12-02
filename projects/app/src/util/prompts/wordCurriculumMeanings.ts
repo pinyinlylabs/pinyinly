@@ -103,7 +103,7 @@ The goal is **not** to copy raw dictionary entries verbatim, but to give languag
 
 - Prefer the **minimum number of meanings** needed to cover genuinely distinct, commonly learned uses of the word.
 - Keep separate pronunciations or fundamentally different senses separate; group close synonyms into one meaning using \`altGlosses\`.
-- If \`existingEntries\` already defines a matching meaning, **reuse its exact \`meaningKey\`** (the part after \`:\`) so existing learner progress stays stable.
+- If \`existingEntries\` is non-empty, every entry in \`existingEntries\` must be preserved with its exact \`meaningKey\` (the part after \`:\`) so existing learner progress stays stable; you may refine its gloss/description or add new meanings, but never rename or drop an existing \`meaningKey\`.
 - \`meaningKey\` must be alphanumeric camelCase only (\`^[a-zA-Z0-9]+$\`, no punctuation or spaces), capturing the core meaning.
 - \`gloss\` is the primary quiz answer: concise (1–5 words), lowercase unless a proper noun, no commas, no semicolons, and no meta labels like "measure word", "radical", or "particle".
 - \`altGlosses\` lists natural English synonym answers accepted in typed quizzes (no commas or semicolons, lowercase unless proper noun; empty array if none).
@@ -168,7 +168,7 @@ The goal is **not** to copy raw dictionary entries verbatim, but to give languag
 
       const seenIds = new Set<HanziWord>();
 
-      return data.meanings.map((raw): WordCurriculumMeaning => {
+      const meanings = data.meanings.map((raw): WordCurriculumMeaning => {
         invariant(
           /^[a-zA-Z0-9]+$/u.test(raw.meaningKey),
           `Invalid meaningKey "${raw.meaningKey}" for ${input.word}`,
@@ -263,6 +263,16 @@ The goal is **not** to copy raw dictionary entries verbatim, but to give languag
           ...(cedict.length > 0 ? { cedict } : {}),
         };
       });
+
+      const missingExistingIds = input.existingEntries
+        .map((entry) => entry.id)
+        .filter((existingId) => !seenIds.has(existingId));
+      invariant(
+        missingExistingIds.length === 0,
+        `Missing existing meaning id(s) for ${input.word}: ${missingExistingIds.join(`, `)}`,
+      );
+
+      return meanings;
     },
   };
 }
