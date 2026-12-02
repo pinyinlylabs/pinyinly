@@ -2956,7 +2956,7 @@ describe(`character.json files`, async () => {
   test(`has font glyph`, async () => {
     const fonts = await getFonts();
     const sourceFontUsage = new Map<(typeof fonts)[number], string[]>();
-    const subsetFontMissingChars = new Map<(typeof fonts)[number], string[]>();
+    const fontsNeedingSubsetUpdate = new Set<(typeof fonts)[number]>();
 
     for (const { character } of characterFiles) {
       const codePoint = nonNullable(character.codePointAt(0));
@@ -2972,9 +2972,7 @@ describe(`character.json files`, async () => {
 
           const subsetHasGlyph = font.subset?.hasGlyphForCodePoint(codePoint);
           if (subsetHasGlyph !== true) {
-            const missing = subsetFontMissingChars.get(font) ?? [];
-            missing.push(character);
-            subsetFontMissingChars.set(font, missing);
+            fontsNeedingSubsetUpdate.add(font);
           }
 
           expect
@@ -2991,22 +2989,95 @@ describe(`character.json files`, async () => {
       expect.soft(hasFontGlyph, codePointHuman).toBe(true);
     }
 
-    const fontsByUsage = [...sourceFontUsage.entries()].sort(
-      sortComparatorNumber(([_, chars]) => -chars.length),
+    for (const font of fonts) {
+      const assignedChars = sourceFontUsage.get(font) ?? [];
+      expect(
+        assignedChars.length,
+        `${font.name} (${font.cssFamily}) should supply at least one wiki character`,
+      ).toBeGreaterThan(0);
+
+      const assignedCodePoints = new Set(
+        assignedChars.map((char) => nonNullable(char.codePointAt(0))),
+      );
+      const extraCodePoints = (font.subset?.characterSet ?? []).filter(
+        (codePoint) =>
+          // cmap format 4 includes a 0xFFFF sentinel mapped to glyph 0 (.notdef).
+          font.subset?.hasGlyphForCodePoint(codePoint) === true &&
+          !assignedCodePoints.has(codePoint),
+      );
+      if (extraCodePoints.length > 0) {
+        fontsNeedingSubsetUpdate.add(font);
+      }
+
+      const sampleExtras = extraCodePoints
+        .slice(0, 10)
+        .map(
+          (codePoint) =>
+            `${String.fromCodePoint(codePoint)} (U+${codePoint.toString(16).toUpperCase()})`,
+        )
+        .join(`, `);
+
+      expect
+        .soft(
+          extraCodePoints.length,
+          `${font.subsetPath} has ${extraCodePoints.length} unexpected extra glyph(s): ${sampleExtras}`,
+        )
+        .toBe(0);
+    }
+
+    const fallbackAssignments = Object.fromEntries(
+      fonts
+        .filter(
+          (font) =>
+            font.cssFamily !== `MiSans` && font.cssFamily !== `MiSansL3`,
+        )
+        .map((font) => [
+          font.cssFamily,
+          (sourceFontUsage.get(font) ?? [])
+            .toSorted(
+              sortComparatorNumber((char) => nonNullable(char.codePointAt(0))),
+            )
+            .map((char) => {
+              const codePoint = nonNullable(char.codePointAt(0));
+              return `${char} (U+${codePoint.toString(16).toUpperCase()})`;
+            }),
+        ]),
     );
 
-    // Make sure the font usage is in descending order.
-    expect(
-      fontsByUsage.map(([{ name }]) => name),
-      `font order should match usage`,
-    ).toEqual(fonts.map(({ name }) => name));
+    expect(fallbackAssignments).toMatchInlineSnapshot(`
+      {
+        "NotoSansSC": [
+          "⺀ (U+2E80)",
+          "⺆ (U+2E86)",
+          "⺊ (U+2E8A)",
+          "⺍ (U+2E8D)",
+          "⺺ (U+2EBA)",
+          "⺼ (U+2EBC)",
+          "㇀ (U+31C0)",
+          "㇂ (U+31C2)",
+          "㇆ (U+31C6)",
+          "㇇ (U+31C7)",
+          "㇉ (U+31C9)",
+          "㇏ (U+31CF)",
+          "㇒ (U+31D2)",
+          "㇖ (U+31D6)",
+          "㇗ (U+31D7)",
+          "㇚ (U+31DA)",
+        ],
+        "PinyinlyComponents": [
+          " (U+E000)",
+          " (U+E001)",
+        ],
+        "PlangothicP2": [
+          "𰃮 (U+300EE)",
+        ],
+      }
+    `);
 
-    const requiredUpdateCommands = [...subsetFontMissingChars.keys()].map(
-      (font) => {
-        const chars = nonNullable(sourceFontUsage.get(font));
-        return `fonttools subset '${font.sourcePath}' --unicodes='${chars.map((c) => nonNullable(c.codePointAt(0)).toString(16)).join(`,`)}'`;
-      },
-    );
+    const requiredUpdateCommands = [...fontsNeedingSubsetUpdate].map((font) => {
+      const chars = nonNullable(sourceFontUsage.get(font));
+      return `fonttools subset '${font.sourcePath}' --unicodes='${chars.map((c) => nonNullable(c.codePointAt(0)).toString(16)).join(`,`)}' --output-file='${font.subsetPath}'`;
+    });
 
     expect(requiredUpdateCommands, `commands to update font subsets`).toEqual(
       [],
