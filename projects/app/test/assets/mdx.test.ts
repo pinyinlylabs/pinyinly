@@ -39,7 +39,7 @@ test(`compiled wiki json is up to date`, { timeout: Infinity }, async () => {
     CharacterJson[`curriculumMeanings`]
   >;
   type VisuallySimilar = NonNullable<CharacterJson[`visuallySimilar`]>;
-  type StrokeTypes = NonNullable<CharacterJson[`strokeTypes`]>;
+  type StrokeTypes = CharacterJson[`strokeTypes`];
   const curriculumMeaningsByHanzi = new Map<
     string,
     CharacterCurriculumMeanings
@@ -65,9 +65,7 @@ test(`compiled wiki json is up to date`, { timeout: Infinity }, async () => {
         characterJson.visuallySimilar,
       );
     }
-    if (characterJson.strokeTypes != null) {
-      strokeTypesByHanzi.set(characterJson.hanzi, characterJson.strokeTypes);
-    }
+    strokeTypesByHanzi.set(characterJson.hanzi, characterJson.strokeTypes);
   }
 
   const processor = createMdxAstProcessor();

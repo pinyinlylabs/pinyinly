@@ -27,7 +27,7 @@ export function detectLeafStrokeVariance({
   leafStrokeSpec,
   componentJson,
 }: {
-  parentStrokeTypes: readonly HanziStrokeType[] | null;
+  parentStrokeTypes: readonly HanziStrokeType[];
   parentTotalStrokes: number;
   leafStrokeSpec: StrokeSpecString;
   componentJson: CharacterJson | null | undefined;
@@ -57,10 +57,6 @@ export function detectLeafStrokeVariance({
     flattened.length !== componentJson.svg.strokes.length
   ) {
     return normalizeStrokeSpec(flattened);
-  }
-
-  if (parentStrokeTypes == null || componentJson.strokeTypes == null) {
-    return null;
   }
 
   const componentStrokeTypes = parseHanziStrokeTypes(componentJson.strokeTypes);
@@ -106,10 +102,7 @@ export function mergeDecompositionStrokeVariance(
     return undefined;
   }
 
-  const parentStrokeTypes =
-    characterJson.strokeTypes == null
-      ? null
-      : parseHanziStrokeTypes(characterJson.strokeTypes);
+  const parentStrokeTypes = parseHanziStrokeTypes(characterJson.strokeTypes);
   const parentTotalStrokes = Array.isArray(characterJson.svg.strokes)
     ? characterJson.svg.strokes.length
     : characterJson.svg.strokes;

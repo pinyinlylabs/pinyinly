@@ -43,5 +43,8 @@
     ]
   },
   "simplifiedForm": "龟",
-  "decompositions": { "⑱": ["0-17"] }
+  "decompositions": {
+    "⑱": ["0-17"]
+  },
+  "strokeTypes": "p,hp,s,hz,h,h,s,swg,hz,h,h,hz,h,h,hz,p,d,h"
 }

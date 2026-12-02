@@ -28,12 +28,11 @@
       "5[:4]": "M 438.17 427.42 C 440.78 432.95 443.39 438.47 446 444 C 446 444 384.06 419.11 384.06 419.11 C 402.1 421.88 420.13 424.65 438.17 427.42 Z"
     }
   },
+  "strokeTypes": "d,p,h,h,h,p,n,p,s",
   "decompositions": {
     "⿱⺶介": ["0-5", "5[4:],6-8"],
     "⿱𦍌介": ["0-4,5[:4]", "5[4:],6-8"]
   },
-  "mnemonic": {
-    "decomposition": "⿱⺶介"
-  },
-  "strokeTypes": "d,p,h,h,h,p,n,p,s"
+  "mnemonic": { "decomposition": "⿱⺶介" },
+  "decompositionStrokeVariance": { "⿱𦍌介": ["4", null] }
 }

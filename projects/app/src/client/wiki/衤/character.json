@@ -17,5 +17,8 @@
     ]
   },
   "componentFormOf": "衣",
-  "decompositions": { "⑤": ["0-4"] }
+  "decompositions": {
+    "⑤": ["0-4"]
+  },
+  "strokeTypes": "d,hp,s,p,d"
 }
