@@ -1,8 +1,7 @@
 import type { HanziWord, Skill, SrsStateType } from "@/data/model";
 import type { RankNumber } from "@/data/skills";
 import { rankPresentation } from "@/data/skills";
-import { hanziFromHanziWord, meaningKeyFromHanziWord } from "@/dictionary";
-import { and, eq, useLiveQuery } from "@tanstack/react-db";
+import { eq, useLiveQuery } from "@tanstack/react-db";
 import { Lozenge } from "./Lozenge";
 import { Text } from "./Text";
 import { View } from "./View";
@@ -59,8 +58,6 @@ export function LibraryHanziSkillLevelBreakdownBox({
   skillSrsStates: ReadonlyMap<Skill, SrsStateType>;
 }) {
   const db = useDb();
-  const hanzi = hanziFromHanziWord(hanziWord);
-  const meaningKey = meaningKeyFromHanziWord(hanziWord);
   const { data: builtInMeaning } = useLiveQuery({
     query: (q) =>
       q
@@ -68,20 +65,7 @@ export function LibraryHanziSkillLevelBreakdownBox({
         .where(({ entry }) => eq(entry.hanziWord, hanziWord))
         .findOne(),
   });
-  const { data: userMeaning } = useLiveQuery({
-    query: (q) =>
-      q
-        .from({ dictionary: db.userDictionary })
-        .where(({ dictionary }) =>
-          and(
-            eq(dictionary.hanzi, hanzi),
-            eq(dictionary.meaningKey, meaningKey),
-          ),
-        )
-        .findOne(),
-  });
-  const hasPinyin =
-    builtInMeaning?.pinyin?.[0] != null || userMeaning?.pinyin != null;
+  const hasPinyin = builtInMeaning?.pinyin?.[0] != null;
 
   return (
     <LibraryTitledBox

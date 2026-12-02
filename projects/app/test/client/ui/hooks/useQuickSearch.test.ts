@@ -58,7 +58,6 @@ function makeEntry({
 
   return {
     id: `builtIn:${hanziWord}`,
-    sourceKind: `builtIn`,
     hanzi,
     meaningKey,
     hanziWord,

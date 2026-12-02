@@ -2,8 +2,7 @@ import { matchAllPinyinUnits } from "@/data/pinyin";
 import { splitHanziText } from "@/data/hanzi";
 import {
   hanziTextSchema,
-  PartOfSpeechAbbr,
-  PartOfSpeechName,
+  partOfSpeechAbbreviationByName,
   partOfSpeechNameSchema,
   pinyinTextSchema,
   pinyinUnitSchema,
@@ -13,7 +12,6 @@ import type {
   HanziCharacter,
   HanziText,
   PinyinText,
-  partOfSpeechAbbreviationSchema,
 } from "@/data/model";
 import type { ChatPrompt, ChatPromptMessage } from "@/server/lib/ai";
 import { renderPromptTemplate } from "@/util/prompts/shared";
@@ -22,37 +20,6 @@ import type { DeepReadonly } from "ts-essentials";
 import { z } from "zod";
 import isEqual from "lodash/isEqual";
 import { buildHanziWord } from "@/dictionary";
-
-const partOfSpeechAbbreviationByName = {
-  [PartOfSpeechName.Noun]: PartOfSpeechAbbr.Noun,
-  [PartOfSpeechName.Pronoun]: PartOfSpeechAbbr.Pronoun,
-  [PartOfSpeechName.Numeral]: PartOfSpeechAbbr.Numeral,
-  [PartOfSpeechName.MeasureWord]: PartOfSpeechAbbr.MeasureWord,
-  [PartOfSpeechName.Quantifier]: PartOfSpeechAbbr.Quantifier,
-  [PartOfSpeechName.Verb]: PartOfSpeechAbbr.Verb,
-  [PartOfSpeechName.Auxiliary]: PartOfSpeechAbbr.Auxiliary,
-  [PartOfSpeechName.Adjective]: PartOfSpeechAbbr.Adjective,
-  [PartOfSpeechName.Adverb]: PartOfSpeechAbbr.Adverb,
-  [PartOfSpeechName.Preposition]: PartOfSpeechAbbr.Preposition,
-  [PartOfSpeechName.Conjunction]: PartOfSpeechAbbr.Conjunction,
-  [PartOfSpeechName.Particle]: PartOfSpeechAbbr.Particle,
-  [PartOfSpeechName.Onomatopoeia]: PartOfSpeechAbbr.Onomatopoeia,
-  [PartOfSpeechName.Interjection]: PartOfSpeechAbbr.Interjection,
-  [PartOfSpeechName.Prefix]: PartOfSpeechAbbr.Prefix,
-  [PartOfSpeechName.Suffix]: PartOfSpeechAbbr.Suffix,
-  [PartOfSpeechName.Idiom]: PartOfSpeechAbbr.Idiom,
-  [PartOfSpeechName.Subject]: PartOfSpeechAbbr.Subject,
-  [PartOfSpeechName.Predicate]: PartOfSpeechAbbr.Predicate,
-  [PartOfSpeechName.Object]: PartOfSpeechAbbr.Object,
-  [PartOfSpeechName.Complement]: PartOfSpeechAbbr.Complement,
-  [PartOfSpeechName.VerbObject]: PartOfSpeechAbbr.VerbObject,
-  [PartOfSpeechName.VerbComplement]: PartOfSpeechAbbr.VerbComplement,
-  [PartOfSpeechName.VerbalPhrase]: PartOfSpeechAbbr.VerbalPhrase,
-  [PartOfSpeechName.AdjectivePhrase]: PartOfSpeechAbbr.AdjectivePhrase,
-} satisfies Record<
-  z.infer<typeof partOfSpeechNameSchema>,
-  z.infer<typeof partOfSpeechAbbreviationSchema>
->;
 
 export type CharacterCoreMeaningsSpecInputType = {
   character: HanziCharacter;
