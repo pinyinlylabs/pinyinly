@@ -5794,7 +5794,7 @@ __metadata:
     "@tailwindcss/vite": "npm:^4.3.3"
     "@tanstack/db": "npm:^0.15.2"
     "@tanstack/eslint-plugin-query": "npm:^5.104.1"
-    "@tanstack/hotkeys": "npm:^0.33.0"
+    "@tanstack/hotkeys": "npm:^0.36.0"
     "@tanstack/query-core": "npm:^5.104.1"
     "@tanstack/query-db-collection": "npm:^1.4.8"
     "@tanstack/react-db": "npm:^0.5.4"
@@ -9011,17 +9011,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/hotkeys@npm:0.36.0":
+"@tanstack/hotkeys@npm:0.36.0, @tanstack/hotkeys@npm:^0.36.0":
   version: 0.36.0
   resolution: "@tanstack/hotkeys@npm:0.36.0"
   checksum: 10c0/bc2f0b14bbb932fb7495cb39a52a308ab068c1eff34350c54c11593fea5ae87ae8f643f913456a25d1ccd77582957eaa5c0bf41ab7276ae93ff8088eb727f9a8
-  languageName: node
-  linkType: hard
-
-"@tanstack/hotkeys@npm:^0.33.0":
-  version: 0.33.1
-  resolution: "@tanstack/hotkeys@npm:0.33.1"
-  checksum: 10c0/2c4b4cab810555d0db7c6f01872b1dbb3db60e242fe626fd6e38ae0f6cc7d9de889ea6dc615ac1044e3a10ce33977e2f9d32f924927fe7447788f1915c03b266
   languageName: node
   linkType: hard
 
