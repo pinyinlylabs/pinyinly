@@ -28,11 +28,8 @@
       "M 710 299 L 798 220 L 858 156 L 881 116 L 889 78"
     ]
   },
-  "decompositions": {
-    "⿰耳只": ["0-5", "6-10"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰耳只"
-  },
-  "strokeTypes": "h,s,s,h,h,t,s,hz,h,p,d"
+  "strokeTypes": "h,s,s,h,h,t,s,hz,h,p,d",
+  "decompositions": { "⿰耳只": ["0-5", "6-10"] },
+  "mnemonic": { "decomposition": "⿰耳只" },
+  "decompositionStrokeVariance": { "⿰耳只": ["5", null] }
 }

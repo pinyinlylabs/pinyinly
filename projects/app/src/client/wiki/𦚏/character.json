@@ -1,7 +1,4 @@
 {
-  "decompositions": {
-    "⿱立月": ["", ""]
-  },
   "hanzi": "𦚏",
   "svg": {
     "strokes": [
@@ -26,5 +23,8 @@
       "M412 257L533 282L560 281",
       "M404 147L417 155L508 171L570 174"
     ]
-  }
+  },
+  "strokeTypes": "d,h,d,p,h,s,hzg,h,h",
+  "decompositions": { "⿱立月": ["0-4", "5-8"] },
+  "decompositionStrokeVariance": { "⿱立月": [null, "5"] }
 }

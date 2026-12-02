@@ -26,11 +26,8 @@
       "M 690 167 L 805 69 L 832 31 L 843 -6"
     ]
   },
-  "decompositions": {
-    "⿰屯页": ["0-3", "4-9"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰屯页"
-  },
-  "strokeTypes": "h,sz,s,st,h,p,s,hz,p,d"
+  "strokeTypes": "h,sz,s,st,h,p,s,hz,p,d",
+  "decompositions": { "⿰屯页": ["0-3", "4-9"] },
+  "mnemonic": { "decomposition": "⿰屯页" },
+  "decompositionStrokeVariance": { "⿰屯页": ["3", null] }
 }

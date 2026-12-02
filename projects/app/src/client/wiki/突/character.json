@@ -24,11 +24,8 @@
       "M 753 450 L 832 394 L 847 360"
     ]
   },
-  "decompositions": {
-    "⿱穴犬": ["0-4", "5-8"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱穴犬"
-  },
-  "strokeTypes": "d,d,hg,p,d,h,p,n,d"
+  "strokeTypes": "d,d,hg,p,d,h,p,n,d",
+  "decompositions": { "⿱穴犬": ["0-4", "5-8"] },
+  "mnemonic": { "decomposition": "⿱穴犬" },
+  "decompositionStrokeVariance": { "⿱穴犬": ["4", null] }
 }

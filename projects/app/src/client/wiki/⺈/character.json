@@ -11,5 +11,8 @@
     ]
   },
   "componentFormOf": "𠂊",
-  "decompositions": { "②": ["0,1"] }
+  "decompositions": {
+    "②": ["0,1"]
+  },
+  "strokeTypes": "p,hp"
 }

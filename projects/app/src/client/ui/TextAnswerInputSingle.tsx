@@ -118,10 +118,18 @@ export const TextAnswerInputSingle = ({
 };
 
 const inputClass = tv({
-  base: `self-stretch border-[3px] border-transparent`,
+  base: `self-stretch`,
   variants: {
     styled: {
-      true: `border-fg bg-fg/10 text-fg`,
+      true: `
+        bg-bg text-fg-loud inset-ring-3 inset-ring-fg
+
+        focus:inset-ring-fg
+
+        dark:inset-ring-fg
+
+        dark:focus:bg-bg
+      `,
     },
   },
 });

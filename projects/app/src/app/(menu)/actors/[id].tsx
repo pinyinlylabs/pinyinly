@@ -1,13 +1,12 @@
-import { Breadcrumbs } from "@/client/ui/Breadcrumbs";
 import { DropdownMenu2 } from "@/client/ui/DropdownMenu2";
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
 import { InlineEditableSettingImage } from "@/client/ui/InlineEditableSettingImage";
 import { InlineEditableSettingJson } from "@/client/ui/InlineEditableSettingJson";
 import { InlineEditableSettingText } from "@/client/ui/InlineEditableSettingText";
 import { confirmDiscardChanges } from "@/client/ui/confirmDiscardChanges";
-import { trpc } from "@/client/trpc";
+import { useTRPC } from "@/client/trpc";
 import { RectButton } from "@/client/ui/RectButton";
-import { WikiTitledBox } from "@/client/ui/WikiTitledBox";
+import { LibraryTitledBox } from "@/client/ui/LibraryTitledBox";
 import { usePinyinSoundActors } from "@/client/ui/hooks/usePinyinSoundActors";
 import { useUserSetting } from "@/client/ui/hooks/useUserSetting";
 import type { ActorId, PinyinSoundId } from "@/data/model";
@@ -19,6 +18,7 @@ import {
   actorNameTextSetting,
 } from "@/data/userSettings";
 import { Link, useLocalSearchParams, useRouter } from "expo-router";
+import { useMutation } from "@tanstack/react-query";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import { useState } from "react";
@@ -60,12 +60,17 @@ export default function ActorIdPage() {
   linkedSoundIds.sort();
 
   return (
-    <View className="w-full gap-6 self-center pt-safe px-safe pb-2">
-      <View className="flex-row items-center justify-between">
-        <Breadcrumbs>
-          <Breadcrumbs.Item href="/actors">Actors</Breadcrumbs.Item>
-          <Breadcrumbs.Item>{title}</Breadcrumbs.Item>
-        </Breadcrumbs>
+    <>
+      <HeaderProvider.Breadcrumbs>
+        <HeaderProvider.Breadcrumbs.Item href="/actors">
+          Actors
+        </HeaderProvider.Breadcrumbs.Item>
+        <HeaderProvider.Breadcrumbs.Item>
+          {title}
+        </HeaderProvider.Breadcrumbs.Item>
+      </HeaderProvider.Breadcrumbs>
+
+      <HeaderProvider.ActionsPortal>
         <DropdownMenu2>
           <DropdownMenu2.Trigger asChild>
             <RectButton
@@ -105,80 +110,86 @@ export default function ActorIdPage() {
             </DropdownMenu2.Item>
           </DropdownMenu2.Content>
         </DropdownMenu2>
-      </View>
-      {deleteError ? (
-        <Text
-          accessibilityRole="alert"
-          className="pyly-body-caption text-destructive-fg"
-        >
-          Could not delete actor. Please try again.
-        </Text>
-      ) : null}
+      </HeaderProvider.ActionsPortal>
 
       <HeaderProvider.ScrollTrigger title={title} />
 
-      <View className="items-center">
-        <InlineEditableSettingImage
-          setting={actorIdentityImageSetting}
-          settingKey={{ actorId }}
-          enableAiGeneration
-          frameShape="circle"
-          aspectRatio="1:1"
-          previewHeight={180}
-          tileSize={64}
-          className="w-full max-w-[260px]"
-        />
-      </View>
+      <View className="w-full gap-6 self-center pb-2">
+        {deleteError ? (
+          <Text
+            accessibilityRole="alert"
+            className="pyly-body-caption text-destructive-fg"
+          >
+            Could not delete actor. Please try again.
+          </Text>
+        ) : null}
 
-      <View className="gap-3">
-        <View className="flex-row items-center gap-2 self-start">
-          <InlineEditableSettingText
-            textClassName="pyly-body-title"
-            setting={actorNameTextSetting}
+        <View className="items-center">
+          <InlineEditableSettingImage
+            setting={actorIdentityImageSetting}
             settingKey={{ actorId }}
-            placeholder="Actor name"
+            enableAiGeneration
+            frameShape="circle"
+            aspectRatio="1:1"
+            previewHeight={180}
+            tileSize={64}
+            className="w-full max-w-[260px]"
           />
         </View>
 
-        <InlineEditableSettingText
-          setting={actorDescriptionTextSetting}
-          settingKey={{ actorId }}
-          placeholder="Actor description"
-          multiline
-        />
-      </View>
+        <View className="gap-3">
+          <View className="flex-row items-center gap-2 self-start">
+            <InlineEditableSettingText
+              textClassName="pyly-body-title"
+              setting={actorNameTextSetting}
+              settingKey={{ actorId }}
+              placeholder="Actor name"
+            />
+          </View>
 
-      <ModelSheetBox actorId={actorId} />
-
-      <MnemonicSpecBox actorId={actorId} name={name} />
-
-      <WikiTitledBox title="Used by sounds">
-        <View className="p-4">
-          {linkedSoundIds.length === 0 ? (
-            <Text className="pyly-body-caption text-muted-fg">
-              Not currently selected by any sound.
-            </Text>
-          ) : (
-            <View className="flex-row flex-wrap gap-2">
-              {linkedSoundIds.map((soundId) => (
-                <Link key={soundId} href={`/sounds/${soundId}`} asChild>
-                  <RectButton variant="option">{soundId}</RectButton>
-                </Link>
-              ))}
-            </View>
-          )}
+          <InlineEditableSettingText
+            setting={actorDescriptionTextSetting}
+            settingKey={{ actorId }}
+            placeholder="Actor description"
+            multiline
+          />
         </View>
-      </WikiTitledBox>
-    </View>
+
+        <ModelSheetBox actorId={actorId} />
+
+        <MnemonicSpecBox actorId={actorId} name={name} />
+
+        <LibraryTitledBox title="Used by sounds">
+          <View className="p-4">
+            {linkedSoundIds.length === 0 ? (
+              <Text className="pyly-body-caption text-muted-fg">
+                Not currently selected by any sound.
+              </Text>
+            ) : (
+              <View className="flex-row flex-wrap gap-2">
+                {linkedSoundIds.map((soundId) => (
+                  <Link key={soundId} href={`/sounds/${soundId}`} asChild>
+                    <RectButton variant="option">{soundId}</RectButton>
+                  </Link>
+                ))}
+              </View>
+            )}
+          </View>
+        </LibraryTitledBox>
+      </View>
+    </>
   );
 }
 
 function ModelSheetBox({ actorId }: { actorId: ActorId }) {
   const [isEditMode, setIsEditMode] = useState(false);
-  const useAiMutation = trpc.ai.enqueueActorModelSheet.useMutation();
+  const trpc = useTRPC();
+  const useAiMutation = useMutation(
+    trpc.ai.enqueueActorModelSheet.mutationOptions(),
+  );
 
   return (
-    <WikiTitledBox title="Model sheet" onEditingChange={setIsEditMode}>
+    <LibraryTitledBox title="Model sheet" onEditingChange={setIsEditMode}>
       <View className="gap-3 py-4">
         <View className="px-4">
           <InlineEditableSettingImage
@@ -211,7 +222,7 @@ function ModelSheetBox({ actorId }: { actorId: ActorId }) {
           </View>
         ) : null}
       </View>
-    </WikiTitledBox>
+    </LibraryTitledBox>
   );
 }
 
@@ -223,10 +234,13 @@ function MnemonicSpecBox({
   name: string | null;
 }) {
   const [isEditMode, setIsEditMode] = useState(false);
-  const generateActorSpecMutation = trpc.ai.enqueueActorSpec.useMutation();
+  const trpc = useTRPC();
+  const generateActorSpecMutation = useMutation(
+    trpc.ai.enqueueActorSpec.mutationOptions(),
+  );
 
   return (
-    <WikiTitledBox title="Mnemonic Spec" onEditingChange={setIsEditMode}>
+    <LibraryTitledBox title="Mnemonic Spec" onEditingChange={setIsEditMode}>
       <View className="gap-3 py-4">
         <View className="px-4">
           <InlineEditableSettingJson
@@ -258,6 +272,6 @@ function MnemonicSpecBox({
           </View>
         ) : null}
       </View>
-    </WikiTitledBox>
+    </LibraryTitledBox>
   );
 }

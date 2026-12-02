@@ -26,11 +26,8 @@
       "M 535 415 L 592 352 L 697 253 L 817 160 L 835 150 L 868 144 L 985 140"
     ]
   },
-  "decompositions": {
-    "⿰木艮": ["0-3", "4-9"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰木艮"
-  },
-  "strokeTypes": "h,s,p,d,hz,h,h,st,p,n"
+  "strokeTypes": "h,s,p,d,hz,h,h,st,p,n",
+  "decompositions": { "⿰木艮": ["0-3", "4-9"] },
+  "mnemonic": { "decomposition": "⿰木艮" },
+  "decompositionStrokeVariance": { "⿰木艮": ["3", null] }
 }

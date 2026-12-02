@@ -1,18 +1,24 @@
-import { trpc } from "@/client/trpc";
+import { useTRPC } from "@/client/trpc";
 import { RectButton } from "@/client/ui/RectButton";
 import { View } from "@/client/ui/View";
+import { useMutation } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function DevApiPage() {
   const insets = useSafeAreaInsets();
-  const { mutateAsync: anonymousThrowError } =
-    trpc.debug.anonymousThrowError.useMutation();
-  const { mutateAsync: authedThrowError } =
-    trpc.debug.authedThrowError.useMutation();
-  const { mutateAsync: anonymousLogError } =
-    trpc.debug.anonymousLogError.useMutation();
-  const { mutateAsync: authedLogError } =
-    trpc.debug.authedLogError.useMutation();
+  const trpc = useTRPC();
+  const { mutateAsync: anonymousThrowError } = useMutation(
+    trpc.debug.anonymousThrowError.mutationOptions(),
+  );
+  const { mutateAsync: authedThrowError } = useMutation(
+    trpc.debug.authedThrowError.mutationOptions(),
+  );
+  const { mutateAsync: anonymousLogError } = useMutation(
+    trpc.debug.anonymousLogError.mutationOptions(),
+  );
+  const { mutateAsync: authedLogError } = useMutation(
+    trpc.debug.authedLogError.mutationOptions(),
+  );
 
   return (
     <View style={{ flex: 1, paddingTop: insets.top }}>

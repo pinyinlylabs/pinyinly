@@ -34,7 +34,7 @@ import {
   ratingReasonToButtonState,
   textAnswerButtonFontSize,
 } from "./TextAnswerButton.utils";
-import { WikiHanziModal } from "./WikiHanziModal";
+import { LibraryHanziModal } from "./LibraryHanziModal";
 import { RatingReason } from "./QuizDeckRatingReason";
 
 const buttonThickness = 4;
@@ -262,7 +262,7 @@ const ChoiceButton = ({
   answered: boolean;
   onPress: (choice: OneCorrectPairQuestionChoice) => void;
 }) => {
-  const shouldShowWikiModal = answered && choice.kind === `hanzi`;
+  const shouldShowLibraryModal = answered && choice.kind === `hanzi`;
 
   return (
     <TextAnswerButton
@@ -273,10 +273,10 @@ const ChoiceButton = ({
       state={state}
       className="flex-1"
       text={oneCorrectPairChoiceText(choice)}
-      renderWikiModal={
-        shouldShowWikiModal
+      renderLibraryModal={
+        shouldShowLibraryModal
           ? (onDismiss) => (
-              <WikiHanziModal hanzi={choice.value} onDismiss={onDismiss} />
+              <LibraryHanziModal hanzi={choice.value} onDismiss={onDismiss} />
             )
           : undefined
       }

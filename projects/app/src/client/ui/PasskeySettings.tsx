@@ -1,12 +1,14 @@
 import { passkeyErrorMessage, useSupportsPasskeys } from "@/client/passkey";
-import { trpc } from "@/client/trpc";
+import { useTRPC } from "@/client/trpc";
 import { startRegistration } from "@simplewebauthn/browser";
 import type { PublicKeyCredentialCreationOptionsJSON } from "@simplewebauthn/browser";
 import { useLiveQuery } from "@tanstack/react-db";
+import { useMutation } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { ScrollView } from "react-native";
 import { formatRelativeTime } from "@/util/date";
 import { useDb } from "./hooks/useDb";
+import { CloseButton } from "./CloseButton";
 import { DropdownMenu2 } from "./DropdownMenu2";
 import { PageSheetModal } from "./PageSheetModal";
 import { RectButton } from "./RectButton";
@@ -25,12 +27,13 @@ export function PasskeySettings() {
     name: string | null;
   } | null>(null);
   const db = useDb();
+  const trpc = useTRPC();
   const passkeysQuery = useLiveQuery(db.passkeyCollection);
   const passkeys = passkeysQuery.data;
-  const start = trpc.auth.startAddPasskey.useMutation();
-  const complete = trpc.auth.completeAddPasskey.useMutation();
-  const rename = trpc.auth.renamePasskey.useMutation();
-  const remove = trpc.auth.removePasskey.useMutation();
+  const start = useMutation(trpc.auth.startAddPasskey.mutationOptions());
+  const complete = useMutation(trpc.auth.completeAddPasskey.mutationOptions());
+  const rename = useMutation(trpc.auth.renamePasskey.mutationOptions());
+  const remove = useMutation(trpc.auth.removePasskey.mutationOptions());
 
   async function run(action: () => Promise<unknown>) {
     if (pendingRef.current) {
@@ -94,21 +97,24 @@ export function PasskeySettings() {
                 sm:p-6
               "
             >
-              <View className="flex-row items-start justify-between gap-4">
-                <View className="flex-1 gap-2">
-                  <Text className="pyly-body-title">Manage passkeys</Text>
-                  <Text className="text-muted-fg">
-                    Use your device&apos;s built-in security, such as a
-                    fingerprint, face recognition, or screen lock, to sign in.
-                  </Text>
+              <View className="gap-2">
+                <View className="flex-row items-center">
+                  <View className="w-10 shrink flex-row items-center justify-start">
+                    <CloseButton
+                      accessibilityLabel="Close passkey settings"
+                      disabled={pending}
+                      onPress={dismiss}
+                    />
+                  </View>
+                  <View className="flex-1 items-center">
+                    <Text className="pyly-body-title">Manage passkeys</Text>
+                  </View>
+                  <View className="w-10 shrink" />
                 </View>
-                <RectButton
-                  variant="bare"
-                  iconStart="close"
-                  accessibilityLabel="Close passkey settings"
-                  disabled={pending}
-                  onPress={dismiss}
-                />
+                <Text className="text-muted-fg">
+                  Use your device&apos;s built-in security, such as a
+                  fingerprint, face recognition, or screen lock, to sign in.
+                </Text>
               </View>
               <ScrollView className="min-h-0 flex-1">
                 <View className="gap-2">

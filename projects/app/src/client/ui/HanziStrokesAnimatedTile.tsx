@@ -9,7 +9,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pressable } from "react-native";
 import type { LayoutChangeEvent } from "react-native";
-import { strokeSpecFilter, parseStrokeSpec } from "@/util/strokeSpec";
+import {
+  strokeSpecFilter,
+  strokeSpecVariantMask,
+  parseStrokeSpec,
+} from "@/util/strokeSpec";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import { HanziLink } from "./HanziLink";
@@ -33,6 +37,7 @@ export function HanziStrokesAnimatedTile({
   hanzi,
   componentHanzi = null,
   componentStrokeSpec,
+  componentVariantStrokeSpec,
   componentColor,
   label = null,
   labelNumberOfLines,
@@ -45,6 +50,7 @@ export function HanziStrokesAnimatedTile({
   hanzi: HanziCharacter | null;
   componentHanzi?: HanziCharacter | null;
   componentStrokeSpec?: StrokeSpecString | null;
+  componentVariantStrokeSpec?: StrokeSpecString | null;
   componentColor?: HanziStrokeColor | null;
   label?: string | null;
   labelNumberOfLines?: number;
@@ -73,6 +79,10 @@ export function HanziStrokesAnimatedTile({
             strokesData.segments ?? null,
             componentStrokeSpec,
           );
+  const fgSvgPathsIsVariant =
+    componentStrokeSpec == null
+      ? undefined
+      : strokeSpecVariantMask(componentStrokeSpec, componentVariantStrokeSpec);
   const selectedStrokeIndices =
     componentStrokeSpec === undefined
       ? strokePaths.map((_, index) => index)
@@ -116,6 +126,7 @@ export function HanziStrokesAnimatedTile({
         ${colorClass}
       `}
       fgSvgPaths={fgSvgPaths}
+      fgSvgPathsIsVariant={fgSvgPathsIsVariant}
       hideFgWhenIdle={hideFgWhenIdle}
       bgSvgPaths={strokePaths}
       fgSvgPathsMedians={

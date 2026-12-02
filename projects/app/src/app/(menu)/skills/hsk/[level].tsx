@@ -1,5 +1,4 @@
 import { dictionaryQuery } from "@/client/query";
-import { Breadcrumbs } from "@/client/ui/Breadcrumbs";
 import { DropdownMenu } from "@/client/ui/DropdownMenu";
 import { SkillWordRows } from "@/client/ui/SkillWordRows";
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
@@ -23,24 +22,30 @@ export default function SkillsHskLevelRoutePage() {
   }
 
   return (
-    <View className="gap-5">
-      <Breadcrumbs>
-        <Breadcrumbs.Item href="/skills">Skills</Breadcrumbs.Item>
-        <Breadcrumbs.Item menu={<HskLevelMenu currentLevel={parsedLevel} />}>
+    <>
+      <HeaderProvider.Breadcrumbs>
+        <HeaderProvider.Breadcrumbs.Item href="/skills">
+          Skills
+        </HeaderProvider.Breadcrumbs.Item>
+        <HeaderProvider.Breadcrumbs.Item
+          menu={<HskLevelMenu currentLevel={parsedLevel} />}
+        >
           {`HSK ${parsedLevel}`}
-        </Breadcrumbs.Item>
-      </Breadcrumbs>
+        </HeaderProvider.Breadcrumbs.Item>
+      </HeaderProvider.Breadcrumbs>
 
-      <View>
-        <Text className="pyly-body-title">{`HSK ${parsedLevel}`}</Text>
-        <HeaderProvider.ScrollTrigger title={`HSK ${parsedLevel}`} />
+      <View className="gap-5">
+        <View>
+          <Text className="pyly-body-title">{`HSK ${parsedLevel}`}</Text>
+          <HeaderProvider.ScrollTrigger title={`HSK ${parsedLevel}`} />
+        </View>
+
+        <SkillWordRows
+          hanziWords={hskWordsFromDictionary(dictionary, parsedLevel)}
+          showHskLozenges={false}
+        />
       </View>
-
-      <SkillWordRows
-        hanziWords={hskWordsFromDictionary(dictionary, parsedLevel)}
-        showHskLozenges={false}
-      />
-    </View>
+    </>
   );
 }
 

@@ -28,11 +28,8 @@
       "M 742 517 L 784 495 L 779 -32"
     ]
   },
-  "decompositions": {
-    "⿰⿺𠃊米斤": ["6", "0-5", "7-10"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰⿺𠃊米斤"
-  },
-  "strokeTypes": "d,p,h,s,p,d,sw,p,p,h,s"
+  "strokeTypes": "d,p,h,s,p,d,sw,p,p,h,s",
+  "decompositions": { "⿰⿺𠃊米斤": ["6", "0-5", "7-10"] },
+  "decompositionStrokeVariance": { "⿰⿺𠃊米斤": ["6", "5", null] },
+  "mnemonic": { "decomposition": "⿰⿺𠃊米斤" }
 }

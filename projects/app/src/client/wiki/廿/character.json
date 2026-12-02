@@ -14,11 +14,8 @@
       "M 410 126 L 429 144 L 558 166 L 633 168 L 665 157"
     ]
   },
-  "decompositions": {
-    "⿻廾一": ["0-2", "3"]
-  },
-  "mnemonic": {
-    "decomposition": "⿻廾一"
-  },
-  "strokeTypes": "h,s,s,h"
+  "strokeTypes": "h,s,s,h",
+  "decompositions": { "⿻廾一": ["0-2", "3"] },
+  "mnemonic": { "decomposition": "⿻廾一" },
+  "decompositionStrokeVariance": { "⿻廾一": ["1", null] }
 }

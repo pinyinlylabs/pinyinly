@@ -22,11 +22,8 @@
       "M 171 58 L 225 46 L 453 75 L 774 99 L 809 94 L 861 76"
     ]
   },
-  "decompositions": {
-    "⿱穴工": ["0-4", "5-7"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱穴工"
-  },
-  "strokeTypes": "d,d,hg,p,d,h,s,h"
+  "strokeTypes": "d,d,hg,p,d,h,s,h",
+  "decompositions": { "⿱穴工": ["0-4", "5-7"] },
+  "mnemonic": { "decomposition": "⿱穴工" },
+  "decompositionStrokeVariance": { "⿱穴工": ["4", null] }
 }

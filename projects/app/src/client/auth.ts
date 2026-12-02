@@ -1,4 +1,4 @@
-import { trpc } from "@/client/trpc";
+import { useTRPC } from "@/client/trpc";
 import type { RizzleEntityOutput } from "@/util/rizzle";
 import { r } from "@/util/rizzle";
 import { invariant } from "@pinyinly/lib/invariant";
@@ -11,6 +11,7 @@ import type {
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
 } from "@simplewebauthn/browser";
+import { useMutation } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DeepReadonly } from "ts-essentials";
 import { z } from "zod";
@@ -87,19 +88,26 @@ type AuthApi = {
 export function useAuth(): AuthApi {
   // Step 1. Try to read the current version of the auth state from local storage.
   const authState = useDeviceStore(authStateSetting);
+  const trpc = useTRPC();
 
-  const { mutateAsync: createPasskeyAccountMutate } =
-    trpc.auth.createPasskeyAccount.useMutation();
-  const { mutateAsync: startAddPasskeyMutate } =
-    trpc.auth.startAddPasskey.useMutation();
-  const { mutateAsync: completeAddPasskeyMutate } =
-    trpc.auth.completeAddPasskey.useMutation();
-  const { mutateAsync: startPasskeyAuthenticationMutate } =
-    trpc.auth.startPasskeyAuthentication.useMutation();
-  const { mutateAsync: completePasskeyAuthenticationMutate } =
-    trpc.auth.completePasskeyAuthentication.useMutation();
-  const { mutateAsync: signInWithAppleMutate } =
-    trpc.auth.signInWithApple.useMutation();
+  const { mutateAsync: createPasskeyAccountMutate } = useMutation(
+    trpc.auth.createPasskeyAccount.mutationOptions(),
+  );
+  const { mutateAsync: startAddPasskeyMutate } = useMutation(
+    trpc.auth.startAddPasskey.mutationOptions(),
+  );
+  const { mutateAsync: completeAddPasskeyMutate } = useMutation(
+    trpc.auth.completeAddPasskey.mutationOptions(),
+  );
+  const { mutateAsync: startPasskeyAuthenticationMutate } = useMutation(
+    trpc.auth.startPasskeyAuthentication.mutationOptions(),
+  );
+  const { mutateAsync: completePasskeyAuthenticationMutate } = useMutation(
+    trpc.auth.completePasskeyAuthentication.mutationOptions(),
+  );
+  const { mutateAsync: signInWithAppleMutate } = useMutation(
+    trpc.auth.signInWithApple.mutationOptions(),
+  );
 
   // Helps ensure data is only migrated once to avoid race conditions.
   const [initComplete, setInitComplete] = useState(false);

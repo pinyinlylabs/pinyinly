@@ -14,12 +14,9 @@
       "M 399 368 L 413 375 L 535 394 L 588 392"
     ]
   },
+  "strokeTypes": "p,hzg,h,h",
   "componentFormOf": "肉",
-  "decompositions": {
-    "⿵冂二": ["0,1", "2,3"]
-  },
-  "mnemonic": {
-    "decomposition": "⿵冂二"
-  },
-  "strokeTypes": "p,hzg,h,h"
+  "decompositions": { "⿵冂二": ["0,1", "2,3"] },
+  "mnemonic": { "decomposition": "⿵冂二" },
+  "decompositionStrokeVariance": { "⿵冂二": ["0", null] }
 }

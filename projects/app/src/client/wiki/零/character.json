@@ -32,11 +32,8 @@
       "M 410 98 L 512 39 L 538 9 L 553 -22"
     ]
   },
-  "decompositions": {
-    "⿱雨令": ["0-7", "8-12"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱雨令"
-  },
-  "strokeTypes": "h,d,hg,s,d,d,d,d,p,n,d,hg,d"
+  "strokeTypes": "h,d,hg,s,d,d,d,d,p,n,d,hg,d",
+  "decompositions": { "⿱雨令": ["0-7", "8-12"] },
+  "mnemonic": { "decomposition": "⿱雨令" },
+  "decompositionStrokeVariance": { "⿱雨令": ["1,2", null] }
 }

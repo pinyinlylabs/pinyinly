@@ -24,6 +24,7 @@ export function TextInputMulti({
 }: TextInputMultiProps) {
   const inputRef = useRef<TextInputInstance>(null);
   const autoResizeMinHeight = props.autoResizeMinHeight ?? 60;
+  const isEditable = props.editable !== false && props.disabled !== true;
 
   const adjustHeight = useCallback(() => {
     if (typeof window === `undefined`) {
@@ -79,6 +80,7 @@ export function TextInputMulti({
       style={[props.style, { overflow: `visible` }]}
       className={inputClass({
         textAlign: props.textAlign,
+        editable: isEditable,
         className: props.className,
         variant,
       })}
@@ -106,6 +108,10 @@ const inputClass = tv({
     web:block
   `,
   variants: {
+    editable: {
+      true: ``,
+      false: ``,
+    },
     textAlign: {
       left: `text-left`,
       center: `text-center`,
@@ -116,12 +122,21 @@ const inputClass = tv({
     variant: {
       bare: `font-sans text-fg outline-none`,
       flat: `
-        rounded-xl border border-fg/7 bg-bg-high px-4 py-3 pyly-body-input outline-transparent
+        rounded-xl bg-bg-high px-4 py-3 pyly-body-input inset-ring inset-ring-fg/7 outline-none
 
-        focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue/50
-
-        dark:border-transparent
+        dark:inset-ring-transparent
       `,
     },
   },
+  compoundVariants: [
+    {
+      variant: `flat`,
+      editable: true,
+      class: `
+        focus:inset-ring-3 focus:inset-ring-blue
+
+        dark:focus:bg-bg
+      `,
+    },
+  ],
 });

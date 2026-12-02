@@ -53,6 +53,8 @@ describe(`hanziStrokeTypeDetails`, () => {
       seenUnicode.add(detail.unicode);
       expect(detail.unicodeName).toMatch(/^CJK STROKE [A-Z]+$/u);
       expect(detail.chineseName.length).toBeGreaterThan(0);
+      expect(detail.pinyin.length).toBeGreaterThan(0);
+      expect(detail.pinyin.split(` `)).toHaveLength(detail.chineseName.length);
       expect(detail.segments.length).toBeGreaterThan(0);
       expect(getHanziStrokeSegments(code)).toEqual(detail.segments);
     }
@@ -62,7 +64,12 @@ describe(`hanziStrokeTypeDetails`, () => {
       unicode: `㇉`,
       unicodeName: `CJK STROKE SZWG`,
       chineseName: `竖折折钩`,
+      pinyin: `shù zhé zhé gōu`,
       segments: [`shu`, `zhe`, `zhe`, `gou`],
+    });
+    expect(getHanziStrokeTypeDetail(`bxg`)).toMatchObject({
+      chineseName: `卧钩`,
+      pinyin: `wò gōu`,
     });
   });
 });

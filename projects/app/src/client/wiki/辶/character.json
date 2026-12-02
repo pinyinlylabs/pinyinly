@@ -13,5 +13,8 @@
     ]
   },
   "componentFormOf": "辵",
-  "decompositions": { "③": ["0-2"] }
+  "decompositions": {
+    "③": ["0-2"]
+  },
+  "strokeTypes": "d,hzzp,n"
 }

@@ -22,8 +22,7 @@
       "M 617 117 L 732 35 L 755 10 L 774 -35"
     ]
   },
-  "decompositions": {
-    "⿸厂⿱十贝": ["0,1", "2,3", "4-7"]
-  },
-  "strokeTypes": "p,p,h,s,s,hz,p,d"
+  "strokeTypes": "p,p,h,s,s,hz,p,d",
+  "decompositions": { "⿸厂⿱十贝": ["0,1", "2,3", "4-7"] },
+  "decompositionStrokeVariance": { "⿸厂⿱十贝": ["0", null, null] }
 }

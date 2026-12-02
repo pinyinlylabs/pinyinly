@@ -24,11 +24,8 @@
       "M 623 398 L 693 329 L 702 298"
     ]
   },
-  "decompositions": {
-    "⿰木对": ["0-3", "4-8"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰木对"
-  },
-  "strokeTypes": "h,s,p,d,hp,d,h,sg,d"
+  "strokeTypes": "h,s,p,d,hp,d,h,sg,d",
+  "decompositions": { "⿰木对": ["0-3", "4-8"] },
+  "mnemonic": { "decomposition": "⿰木对" },
+  "decompositionStrokeVariance": { "⿰木对": ["3", null] }
 }

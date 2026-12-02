@@ -32,11 +32,8 @@
       "M 404 279 L 442 271 L 629 303 L 861 326 L 884 326 L 943 311"
     ]
   },
-  "decompositions": {
-    "⿰矢委": ["0-4", "5-12"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰矢委"
-  },
-  "strokeTypes": "p,h,h,p,d,p,h,s,p,n,pd,p,h"
+  "strokeTypes": "p,h,h,p,d,p,h,s,p,n,pd,p,h",
+  "decompositions": { "⿰矢委": ["0-4", "5-12"] },
+  "mnemonic": { "decomposition": "⿰矢委" },
+  "decompositionStrokeVariance": { "⿰矢委": ["4", null] }
 }

@@ -24,11 +24,8 @@
       "M 720 161 L 740 160 L 844 85 L 870 56 L 890 14"
     ]
   },
-  "decompositions": {
-    "⿰子亥": ["0-2", "3-8"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰子亥"
-  },
-  "strokeTypes": "hg,sg,t,d,h,pz,p,p,d"
+  "strokeTypes": "hg,sg,t,d,h,pz,p,p,d",
+  "decompositions": { "⿰子亥": ["0-2", "3-8"] },
+  "mnemonic": { "decomposition": "⿰子亥" },
+  "decompositionStrokeVariance": { "⿰子亥": ["2", null] }
 }

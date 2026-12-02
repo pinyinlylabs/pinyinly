@@ -24,12 +24,14 @@
       "M 473 453 L 493 442 L 514 416 L 503 -62"
     ]
   },
+  "strokeTypes": "d,d,p,h,p,n,h,h,s",
   "decompositions": {
     "⿱兴⿻二丨": ["0-5", "6,7", "8"],
     "⿱兴③": ["0-5", "6-8"]
   },
-  "mnemonic": {
-    "decomposition": "⿱兴③"
-  },
-  "strokeTypes": "d,d,p,h,p,n,h,h,s"
+  "mnemonic": { "decomposition": "⿱兴③" },
+  "decompositionStrokeVariance": {
+    "⿱兴⿻二丨": ["5", null, null],
+    "⿱兴③": ["5", null]
+  }
 }

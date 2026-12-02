@@ -28,11 +28,8 @@
       "M 730 753 L 806 712 L 839 672"
     ]
   },
-  "decompositions": {
-    "⿰王求": ["0-3", "4-10"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰王求"
-  },
-  "strokeTypes": "h,h,s,t,h,sg,d,t,p,n,d"
+  "strokeTypes": "h,h,s,t,h,sg,d,t,p,n,d",
+  "decompositions": { "⿰王求": ["0-3", "4-10"] },
+  "mnemonic": { "decomposition": "⿰王求" },
+  "decompositionStrokeVariance": { "⿰王求": ["3", null] }
 }

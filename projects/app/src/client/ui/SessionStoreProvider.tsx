@@ -36,11 +36,11 @@ export function SessionStoreProvider({
   const queryClient = useNewQueryClient();
 
   return (
-    <TrpcProvider
-      queryClient={queryClient}
-      getServerSessionId={getServerSessionId}
-    >
-      <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={queryClient}>
+      <TrpcProvider
+        queryClient={queryClient}
+        getServerSessionId={getServerSessionId}
+      >
         <RizzleProvider dbName={dbName} serverSessionId={serverSessionId}>
           <DbProvider>
             <ErrorBoundary>
@@ -57,7 +57,7 @@ export function SessionStoreProvider({
             </ErrorBoundary>
           </DbProvider>
         </RizzleProvider>
-      </QueryClientProvider>
-    </TrpcProvider>
+      </TrpcProvider>
+    </QueryClientProvider>
   );
 }

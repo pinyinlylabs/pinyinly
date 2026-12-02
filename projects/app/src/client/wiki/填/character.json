@@ -32,11 +32,8 @@
       "M 669 148 L 776 55 L 797 23 L 806 -10"
     ]
   },
-  "decompositions": {
-    "⿰土真": ["0-2", "3-12"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰土真"
-  },
-  "strokeTypes": "h,s,t,h,s,s,hz,h,h,h,h,p,d"
+  "strokeTypes": "h,s,t,h,s,s,hz,h,h,h,h,p,d",
+  "decompositions": { "⿰土真": ["0-2", "3-12"] },
+  "mnemonic": { "decomposition": "⿰土真" },
+  "decompositionStrokeVariance": { "⿰土真": ["2", null] }
 }

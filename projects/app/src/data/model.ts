@@ -927,6 +927,11 @@ true satisfies IsEqual<
   z.infer<typeof strokeSpecStringSchema>
 >;
 
+const nonEmptyStrokeSpecStringSchema = strokeSpecStringSchema.refine(
+  (value) => value.trim().length > 0,
+  `Stroke spec must not be empty`,
+);
+
 /**
  * A Hanzi IDS string.
  */
@@ -937,11 +942,20 @@ export const hanziIdsSchema = z
     // 1. combining characters
     // 2. enclosed alphanumerics
     // 3. Han script
-    // 4. CJK strokes
-    /^(?:[⿰⿱⿲⿳⿴⿵⿶⿷⿼⿸⿹⿺⿽⿻⿾⿿]|[\u2460-\u2473]|\p{Script=Han}|[\u31C0-\u31EFコュス])+$/gu,
+    // 4. CJK strokes, kana component glyphs, and BMP PUA components
+    /^(?:[⿰⿱⿲⿳⿴⿵⿶⿷⿼⿸⿹⿺⿽⿻⿾⿿]|[\u2460-\u2473]|\p{Script=Han}|[\u31C0-\u31EFコュス\uE000-\uF8FF])+$/gu,
   )
   .brand<`HanziIds`, `inout`>();
 true satisfies IsEqual<HanziIds, z.infer<typeof hanziIdsSchema>>;
+
+export const decompositionStrokeVarianceSchema = z.record(
+  hanziIdsSchema.describe(`IDS decomposition key from decompositions`),
+  z
+    .array(nonEmptyStrokeSpecStringSchema.nullable())
+    .describe(
+      `parent-space strokeSpec of altered strokes for each leaf hanzi in DFS order (null if unchanged)`,
+    ),
+);
 
 export const idsOperatorSchema = z.enum({
   LeftToRight: `⿰`,
@@ -1260,6 +1274,7 @@ export interface CharacterDecompositionRow {
   hanzi: HanziCharacter;
   ids: HanziIds;
   strokeSpecs: readonly StrokeSpecString[];
+  variantStrokeSpecs?: readonly (StrokeSpecString | null)[];
 }
 
 export interface CharacterComponentUsageRow {
@@ -1278,6 +1293,7 @@ export interface CharacterCollectionRow {
   isComponent: boolean;
   strokes: number;
   componentFormOf: HanziCharacter | null;
+  hskFirstAppearance?: Hsk30Level;
 }
 
 export interface MnemonicHanziComponent {
@@ -1288,6 +1304,7 @@ export interface MnemonicHanziComponent {
    */
   hanzi: HanziCharacter | null;
   strokeSpec?: StrokeSpecString | null;
+  variantStrokeSpec?: StrokeSpecString | null;
   label?: string | null;
   color?: HanziStrokeColor | null;
 }
@@ -1327,13 +1344,59 @@ export const characterJsonSvgSchema = z.strictObject({
 export type CharacterJsonSvg = z.infer<typeof characterJsonSvgSchema>;
 
 /**
+ * Returns `true` if the first code point of `character` is in the Unicode
+ * Basic Multilingual Plane Private Use Area (`U+E000`–`U+F8FF`).
+ */
+export function isPuaCharacter(character: string): boolean {
+  const codePoint = character.codePointAt(0);
+  return codePoint != null && codePoint >= 0xe000 && codePoint <= 0xf8ff;
+}
+
+export const characterJsonPuaCodepointRegex =
+  /^U\+(?:E[0-9A-F]{3}|F[0-8][0-9A-F]{2})$/u;
+
+export const characterJsonPuaSourceRegex =
+  /^(\p{Script=Han}|[\u31C0-\u31EFコュス\uE000-\uF8FF]) \(([\d#[\]:+,%.-]+)\)$/u;
+
+export const characterJsonPuaSchema = z.strictObject({
+  /**
+   * Unicode Private Use Area codepoint (e.g. `U+E001`).
+   */
+  codepoint: z
+    .string()
+    .regex(characterJsonPuaCodepointRegex)
+    .describe(`Unicode PUA codepoint, e.g. "U+E001"`),
+  /**
+   * Example character and stroke spec from which this glyph was derived
+   * (e.g. `虫 (3-5)`).
+   */
+  source: z
+    .string()
+    .regex(characterJsonPuaSourceRegex)
+    .describe(`source character and stroke spec, e.g. "虫 (3-5)"`),
+});
+
+/**
  * Schema for character.json files.
+ *
+ * Intentionally validates structure only (without cross-field refinements)
+ * so tooling and authors can parse and incrementally edit `character.json`
+ * files. Cross-field and dataset invariants (such as PUA metadata
+ * presence/codepoint matching, `strokeCountOverrides` alignment, and
+ * `mnemonic.decomposition` references) are enforced separately in
+ * `test/dictionary.test.ts`.
  */
 export const characterJsonSchema = z.strictObject({
   /**
    * The hanzi character represented by this character (e.g. 看).
    */
   hanzi: hanziCharacterSchema,
+  /**
+   * Metadata for Private Use Area (`U+E000`–`U+F8FF`) component characters.
+   * Presence/absence and codepoint matching are enforced in
+   * `test/dictionary.test.ts` rather than during schema parsing.
+   */
+  pua: characterJsonPuaSchema.optional(),
   /**
    * Characters with similar visual shapes, used for contrastive writing grading.
    */
@@ -1346,7 +1409,7 @@ export const characterJsonSchema = z.strictObject({
    * Comma-separated standard CJK stroke type codes for each stroke in
    * `svg.strokes` order (e.g. `hz,szzg,h` for 马).
    */
-  strokeTypes: hanziStrokeTypesSpecSchema.optional(),
+  strokeTypes: hanziStrokeTypesSpecSchema,
   /**
    * The simplified form of this character, if it is a traditional form.
    *
@@ -1384,6 +1447,27 @@ export const characterJsonSchema = z.strictObject({
         .describe(`strokeSpec for each leaf hanzi, in DFS order`),
     )
     .optional(),
+  /**
+   * Positional stroke-count overrides per IDS decomposition, in DFS leaf order.
+   * Use `null` for leaves that use their default stroke count.
+   */
+  strokeCountOverrides: z
+    .record(
+      hanziIdsSchema.describe(`IDS decomposition key from decompositions`),
+      z
+        .array(z.number().int().positive().nullable())
+        .describe(
+          `expected stroke count override for each leaf hanzi in DFS order (null for default)`,
+        ),
+    )
+    .optional(),
+  /**
+   * Positional parent-space stroke specs per IDS decomposition, in DFS leaf
+   * order, identifying strokes that differ from the standalone component's
+   * strokes (e.g. `["3", null]` for `⿰屯页` in `顿`). Use `null` for leaves
+   * whose strokes match the standalone component.
+   */
+  decompositionStrokeVariance: decompositionStrokeVarianceSchema.optional(),
   /**
    * The meaning mnemonic for the character. This doesn't necessarily correspond
    * to the etymological components, and their meanings can differ too. It's
@@ -1456,6 +1540,7 @@ export const charactersJsonSchema = z.array(
         )
         .describe(`all IDS decompositions`)
         .optional(),
+      decompositionStrokeVariance: decompositionStrokeVarianceSchema.optional(),
       componentFormOf: hanziCharacterSchema
         .describe(
           `the primary form of this hanzi (only relevant for component-form hanzi)`,

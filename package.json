@@ -1,6 +1,6 @@
 {
   "name": "pinyinly",
-  "packageManager": "yarn@4.18.1",
+  "packageManager": "yarn@4.19.0",
   "workspaces": [
     "projects/*"
   ],
@@ -8,14 +8,14 @@
     "@types/semver": "7.5.x",
     "@yarnpkg/parsers": "^3.0.3",
     "@yarnpkg/types": "^4.0.1",
-    "oxfmt": "^0.79.0",
+    "oxfmt": "^0.80.0",
     "semver": "^7.5.0",
     "tsx": "^4.21.0",
     "typescript": "^6.0.3",
     "yaml": "^2.7.0"
   },
   "engines": {
-    "node": "24.11.0"
+    "node": "24.23.0"
   },
   "resolutions": {
     "@testing-library/user-event@npm:14.3.0": "npm:@testing-library/user-event@^14.5.0",

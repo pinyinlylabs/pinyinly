@@ -1,11 +1,10 @@
 import { useEventCallback } from "@/client/ui/hooks/useEventCallback";
 import { KeyboardShortcutModalScope } from "@/client/ui/KeyboardShortcutProvider";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { Modal, Platform } from "react-native";
+import { Modal, Platform, Pressable } from "react-native";
 import { PortalProvider } from "react-native-teleport";
 import { View } from "@/client/ui/View";
-import type { PressableProps } from "react-native";
 import Reanimated, {
   Easing,
   Extrapolation,
@@ -17,7 +16,6 @@ import Reanimated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { ReanimatedPressable } from "./ReanimatedPressable";
 import { Suspense } from "./Suspense";
 import { Theme } from "./Theme";
 
@@ -98,7 +96,6 @@ const WebImpl = ({
   const backgroundAnimation = useSharedValue(0);
   const contentAnimation = useSharedValue(0);
   const [dismissing, setDismissing] = useState(false);
-  const startedOnBackgroundRef = useRef(false);
 
   const api = {
     dismiss: () => {
@@ -112,27 +109,6 @@ const WebImpl = ({
       return;
     }
     api.dismiss();
-  });
-
-  const onBackgroundPressIn = useEventCallback<
-    NonNullable<PressableProps[`onPressIn`]>
-  >((e) => {
-    startedOnBackgroundRef.current = e.target === e.currentTarget;
-  });
-
-  const onBackgroundPress = useEventCallback<
-    NonNullable<PressableProps[`onPress`]>
-  >((e) => {
-    const startedOnBackground = startedOnBackgroundRef.current;
-    startedOnBackgroundRef.current = false;
-    // Don't trigger on any bubbling events.
-    if (
-      !disableBackgroundDismiss &&
-      startedOnBackground &&
-      e.target === e.currentTarget
-    ) {
-      requestDismiss();
-    }
   });
 
   useEffect(() => {
@@ -243,21 +219,32 @@ const WebImpl = ({
     <Modal
       presentationStyle="fullScreen"
       transparent={true}
+      pointerEvents={dismissing ? `none` : undefined}
       onRequestClose={requestDismiss}
     >
       <PortalProvider>
-        <ReanimatedPressable
+        <View
           className={`
-            absolute size-full cursor-auto items-center justify-start pt-5
+            absolute size-full items-center justify-start pt-5
 
             ${webTopAligned ? `sm:px-4 sm:pb-4` : `sm:justify-center sm:p-4`}
           `}
-          style={[animatedBackgroundStyle]}
-          onPressIn={onBackgroundPressIn}
-          onPress={onBackgroundPress}
         >
+          <Reanimated.View
+            pointerEvents="none"
+            className="pointer-events-none absolute inset-0"
+            style={[animatedBackgroundStyle]}
+          />
+          {dismissing || disableBackgroundDismiss ? null : (
+            <Pressable
+              testID="page-sheet-modal-backdrop"
+              tabIndex={-1}
+              className="absolute inset-0 cursor-auto"
+              onPress={requestDismiss}
+            />
+          )}
           {content}
-        </ReanimatedPressable>
+        </View>
       </PortalProvider>
     </Modal>
   );

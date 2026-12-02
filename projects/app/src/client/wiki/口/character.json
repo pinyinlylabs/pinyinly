@@ -12,8 +12,7 @@
       "M 369 185 L 394 203 L 651 238 L 710 236 L 744 224"
     ]
   },
-  "decompositions": {
-    "⿱冂一": ["0,1", "2"]
-  },
-  "strokeTypes": "s,hz,h"
+  "strokeTypes": "s,hz,h",
+  "decompositions": { "⿱冂一": ["0,1", "2"] },
+  "decompositionStrokeVariance": { "⿱冂一": ["1", null] }
 }

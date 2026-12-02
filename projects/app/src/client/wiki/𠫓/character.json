@@ -1,10 +1,10 @@
 {
   "decompositions": {
-    "⿻一厶": ["", ""]
+    "⿻亠厶": ["0,1", "2,3"]
   },
   "hanzi": "𠫓",
   "mnemonic": {
-    "decomposition": "⿻一厶"
+    "decomposition": "⿻亠厶"
   },
   "svg": {
     "strokes": [
@@ -19,5 +19,6 @@
       "M506 422L461 415L404 333L327 249L316 217L368 214L589 257L624 262L640 256",
       "M589 361L688 260L709 206"
     ]
-  }
+  },
+  "strokeTypes": "d,h,pz,d"
 }

@@ -1,11 +1,13 @@
 import { projectRoot } from "#bin/util/paths.ts";
 import { Rating } from "#util/fsrs.js";
+import * as fs from "@pinyinly/lib/fs";
 import { invariant, nonNullable } from "@pinyinly/lib/invariant";
 import type * as fontkit from "fontkit";
 import path from "node:path";
 import { vi } from "vitest";
 
-interface TestFont {
+export interface TestFont {
+  cssFamily: string;
   name: string;
   subset: fontkit.Font | null;
   source: fontkit.Font;
@@ -28,7 +30,10 @@ export async function getFonts(): Promise<TestFont[]> {
     return font;
   }
 
-  async function getTestFont(relativeBasePath: string): Promise<TestFont> {
+  async function getTestFont(
+    cssFamily: string,
+    relativeBasePath: string,
+  ): Promise<TestFont> {
     const basePath = path.join(
       projectRoot,
       `src/assets/fonts`,
@@ -38,6 +43,7 @@ export async function getFonts(): Promise<TestFont[]> {
     const subsetPath = `${basePath}.subset.ttf`;
 
     return {
+      cssFamily,
       name: path.basename(relativeBasePath),
       subset: await openTtf(subsetPath),
       subsetPath,
@@ -46,13 +52,55 @@ export async function getFonts(): Promise<TestFont[]> {
     };
   }
 
+  // Must match the fallback order of --font-sans in src/global.css (after NationalPark).
   return [
-    await getTestFont(`MiSansVF/MiSansVF`),
-    await getTestFont(`MiSansL3/MiSansL3`),
-    await getTestFont(`NotoSansSC/NotoSansSC-VariableFont_wght`),
-    await getTestFont(`LXGW_WenKai_GB/LXGWWenKaiGB-Regular`),
-    await getTestFont(`PinyinlyComponents/PinyinlyComponentsVF`),
+    await getTestFont(`MiSans`, `MiSansVF/MiSansVF`),
+    await getTestFont(`MiSansL3`, `MiSansL3/MiSansL3`),
+    await getTestFont(`NotoSansSC`, `NotoSansSC/NotoSansSC-VariableFont_wght`),
+    await getTestFont(
+      `PinyinlyComponents`,
+      `PinyinlyComponents/PinyinlyComponentsVF`,
+    ),
+    await getTestFont(`PlangothicP2`, `Plangothic/PlangothicP2-Regular`),
   ];
+}
+
+export async function parseRuntimeFontSansCascade(): Promise<string[]> {
+  const cssPath = path.join(projectRoot, `src/global.css`);
+  const css = await fs.readFile(cssPath, `utf8`);
+  const match = /--font-sans\s*:\s*([^;]+);/u.exec(css);
+  invariant(match?.[1] != null, `Could not find --font-sans in ${cssPath}`);
+  return match[1]
+    .split(`,`)
+    .map((family) => family.trim())
+    .filter((family) => family.length > 0);
+}
+
+export async function parseSplashScreenRegisteredFonts(): Promise<
+  Map<string, string>
+> {
+  const splashScreenPath = path.join(
+    projectRoot,
+    `src/client/ui/SplashScreen.tsx`,
+  );
+  const source = await fs.readFile(splashScreenPath, `utf8`);
+  const useFontsMatch = /useFonts\(\s*\{([\s\S]*?)\}\s*\)/u.exec(source);
+  invariant(
+    useFontsMatch?.[1] != null,
+    `Could not find useFonts({...}) in ${splashScreenPath}`,
+  );
+
+  const registered = new Map<string, string>();
+  const entryRegex = /\[`([^`]+)`\]\s*:\s*require\(\s*`([^`]+)`\s*,?\s*\)/gu;
+  for (const entryMatch of useFontsMatch[1].matchAll(entryRegex)) {
+    const family = nonNullable(entryMatch[1]);
+    const relativeAssetPath = nonNullable(entryMatch[2]);
+    registered.set(
+      family,
+      path.resolve(path.dirname(splashScreenPath), relativeAssetPath),
+    );
+  }
+  return registered;
 }
 
 export function ratingToEmoji(rating: Rating): string {

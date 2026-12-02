@@ -240,13 +240,24 @@ test(`shows a loading fallback while the current question suspends`, async () =>
 vi.mock(`#client/ui/QuizDeckHanziCharacterWritingQuestion.tsx`, () => ({
   QuizDeckHanziCharacterWritingQuestion: () => null,
 }));
+vi.mock(`#client/ui/MobileNavMenu.tsx`, () => ({
+  NavMenuTrigger: () => (
+    <button type="button" data-testid="nav-menu-trigger">
+      Open menu
+    </button>
+  ),
+}));
 vi.mock(`#client/ui/QuizProgressBar.tsx`, () => ({
-  QuizProgressBar: () => null,
+  QuizProgressBar: () => <div data-testid="quiz-progress-bar" />,
 }));
 vi.mock(`#client/ui/QuizQueueButton.tsx`, () => ({
-  QuizQueueButton: () => null,
+  QuizQueueButton: () => <div data-testid="quiz-queue-button" />,
 }));
-vi.mock(`#client/ui/RectButton.tsx`, () => ({ RectButton: () => null }));
+vi.mock(`#client/ui/RectButton.tsx`, () => ({
+  RectButton: ({ children }: { children?: ReactNode }) => (
+    <button type="button">{children}</button>
+  ),
+}));
 
 const firstSkill = hanziWordToGlossTyped(`你好:hello`);
 const secondSkill = hanziWordToGlossTyped(`好:good`);
@@ -286,7 +297,13 @@ test(`loads the next question in a hidden Activity without blocking the current 
   view.unmount();
 });
 
-function skillQueue(skills: Skill[]) {
+function skillQueue(
+  skills: Skill[],
+  extra?: {
+    emptyQueueReason?: `noPracticeCategories` | `noStudySources`;
+    isSkillEligible?: (skill: Skill) => boolean;
+  },
+) {
   return {
     loading: false,
     reviewQueue: {
@@ -300,6 +317,7 @@ function skillQueue(skills: Skill[]) {
       newOverDueAt: null,
       overDueCount: 0,
     },
+    ...extra,
   };
 }
 
@@ -395,6 +413,189 @@ test(`waits for the original review save before undoing a reported review`, asyn
   expect(mocks.undoReview.mock.invocationCallOrder[0]).toBeGreaterThan(
     mocks.rateSkill.mock.invocationCallOrder[0] ?? Infinity,
   );
+
+  view.unmount();
+});
+
+test(`renders NavMenuTrigger on the top-left of main practice`, () => {
+  mocks.skillQueue = skillQueue([firstSkill]);
+  const view = render(<QuizDeck />);
+
+  const trigger = screen.getByTestId(`nav-menu-trigger`);
+  const progressBar = screen.getByTestId(`quiz-progress-bar`);
+  const queueButton = screen.getByTestId(`quiz-queue-button`);
+
+  expect(
+    trigger.compareDocumentPosition(progressBar) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(
+    progressBar.compareDocumentPosition(queueButton) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+
+  view.unmount();
+});
+
+test(`renders Back on the top-left before title without NavMenuTrigger in list practice`, () => {
+  mocks.skillQueue = skillQueue([firstSkill]);
+  const view = render(<QuizDeck title="HSK 1" backHref="/skills/hsk/1" />);
+
+  expect(screen.queryByTestId(`nav-menu-trigger`)).not.toBeInTheDocument();
+
+  const backButton = screen.getByRole(`button`, { name: `Back` });
+  const title = screen.getByText(`HSK 1`);
+
+  expect(
+    backButton.compareDocumentPosition(title) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+
+  view.unmount();
+});
+
+test(`immediately promotes eligible nextQuestion when the current unanswered question becomes ineligible`, async () => {
+  mocks.skillQueue = skillQueue([firstSkill, secondSkill], {
+    isSkillEligible: () => true,
+  });
+  const view = render(<QuizDeck />);
+
+  await waitFor(() => {
+    expect(screen.getByRole(`button`, { name: `Continue` })).toHaveAttribute(
+      `data-skill`,
+      firstSkill,
+    );
+    expect(mocks.generateQuestion).toHaveBeenCalledWith(secondSkill, null);
+  });
+
+  mocks.skillQueue = skillQueue([secondSkill, thirdSkill], {
+    isSkillEligible: (skill) => skill !== firstSkill,
+  });
+  view.rerender(<QuizDeck />);
+
+  await waitFor(() => {
+    expect(screen.getByRole(`button`, { name: `Continue` })).toHaveAttribute(
+      `data-skill`,
+      secondSkill,
+    );
+  });
+  expect(mocks.mountQuestion).toHaveBeenCalledWith(secondSkill);
+
+  view.unmount();
+});
+
+test(`regenerates when both current unanswered and preloaded nextQuestion become ineligible`, async () => {
+  mocks.skillQueue = skillQueue([firstSkill, secondSkill], {
+    isSkillEligible: () => true,
+  });
+  const view = render(<QuizDeck />);
+
+  await waitFor(() => {
+    expect(screen.getByRole(`button`, { name: `Continue` })).toHaveAttribute(
+      `data-skill`,
+      firstSkill,
+    );
+    expect(mocks.generateQuestion).toHaveBeenCalledWith(secondSkill, null);
+  });
+
+  mocks.skillQueue = skillQueue([thirdSkill], {
+    isSkillEligible: (skill) => skill === thirdSkill,
+  });
+  view.rerender(<QuizDeck />);
+
+  await waitFor(() => {
+    expect(screen.getByRole(`button`, { name: `Continue` })).toHaveAttribute(
+      `data-skill`,
+      thirdSkill,
+    );
+  });
+
+  view.unmount();
+});
+
+test(`keeps an answered question visible when its skill becomes ineligible while refreshing nextQuestion`, async () => {
+  mocks.skillQueue = skillQueue([firstSkill, secondSkill], {
+    isSkillEligible: () => true,
+  });
+  const view = render(<QuizDeck />);
+
+  await waitFor(() => {
+    expect(screen.getByRole(`button`, { name: `Continue` })).toHaveAttribute(
+      `data-skill`,
+      firstSkill,
+    );
+    expect(mocks.generateQuestion).toHaveBeenCalledWith(secondSkill, null);
+  });
+
+  fireEvent.click(
+    screen.getByRole(`button`, { name: `Record incorrect rating` }),
+  );
+  await waitFor(() => {
+    expect(mocks.rateSkill).toHaveBeenCalledTimes(1);
+  });
+
+  mocks.skillQueue = skillQueue([thirdSkill], {
+    isSkillEligible: (skill) => skill === thirdSkill,
+  });
+  view.rerender(<QuizDeck />);
+
+  await waitFor(() => {
+    expect(mocks.generateQuestion).toHaveBeenCalledWith(thirdSkill, null);
+  });
+  expect(screen.getByRole(`button`, { name: `Continue` })).toHaveAttribute(
+    `data-skill`,
+    firstSkill,
+  );
+
+  fireEvent.click(screen.getByRole(`button`, { name: `Continue` }));
+  await waitFor(() => {
+    expect(screen.getByRole(`button`, { name: `Continue` })).toHaveAttribute(
+      `data-skill`,
+      thirdSkill,
+    );
+  });
+
+  view.unmount();
+});
+
+test(`renders tailored empty states and resumes when skills or study sources are re-enabled`, async () => {
+  mocks.skillQueue = skillQueue([], {
+    emptyQueueReason: `noPracticeCategories`,
+    isSkillEligible: () => false,
+  });
+  const view = render(<QuizDeck />);
+
+  expect(screen.getByText(`No skills selected`)).toBeInTheDocument();
+  expect(
+    screen.getByText(
+      `Turn on Meaning, Pronunciation, or Writing in the queue menu to keep practicing.`,
+    ),
+  ).toBeInTheDocument();
+
+  mocks.skillQueue = skillQueue([], {
+    emptyQueueReason: `noStudySources`,
+    isSkillEligible: () => false,
+  });
+  view.rerender(<QuizDeck />);
+
+  expect(screen.getByText(`No study sources selected`)).toBeInTheDocument();
+  expect(
+    screen.getByText(
+      `Turn on Bookmarks or an HSK level in the queue menu to keep practicing.`,
+    ),
+  ).toBeInTheDocument();
+
+  mocks.skillQueue = skillQueue([firstSkill], {
+    isSkillEligible: () => true,
+  });
+  view.rerender(<QuizDeck />);
+
+  await waitFor(() => {
+    expect(screen.getByRole(`button`, { name: `Continue` })).toHaveAttribute(
+      `data-skill`,
+      firstSkill,
+    );
+  });
 
   view.unmount();
 });

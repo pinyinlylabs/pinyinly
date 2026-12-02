@@ -38,11 +38,8 @@
       "M 598 27 L 628 40 L 756 59 L 810 61 L 830 53"
     ]
   },
-  "decompositions": {
-    "⿰米唐": ["0-5", "6-15"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰米唐"
-  },
-  "strokeTypes": "d,p,h,s,p,d,d,h,p,hz,h,h,s,s,hz,h"
+  "strokeTypes": "d,p,h,s,p,d,d,h,p,hz,h,h,s,s,hz,h",
+  "decompositions": { "⿰米唐": ["0-5", "6-15"] },
+  "mnemonic": { "decomposition": "⿰米唐" },
+  "decompositionStrokeVariance": { "⿰米唐": ["5", null] }
 }

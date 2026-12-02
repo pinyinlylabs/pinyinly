@@ -16,11 +16,8 @@
       "M 263 216 L 285 201 L 651 229 L 697 224 L 706 211"
     ]
   },
-  "decompositions": {
-    "⿴囗儿": ["0-2", "3,4"]
-  },
-  "mnemonic": {
-    "decomposition": "⿴囗儿"
-  },
-  "strokeTypes": "s,hz,p,sw,h"
+  "strokeTypes": "s,hz,p,sw,h",
+  "decompositions": { "⿴囗儿": ["0,1,4", "2,3"] },
+  "mnemonic": { "decomposition": "⿴囗儿" },
+  "decompositionStrokeVariance": { "⿴囗儿": [null, "3"] }
 }

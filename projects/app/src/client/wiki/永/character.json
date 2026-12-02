@@ -16,11 +16,8 @@
       "M 532 441 L 551 399 L 568 378 L 678 259 L 750 194 L 801 163 L 954 145"
     ]
   },
-  "decompositions": {
-    "⿱①水": ["0", "1-4"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱①水"
-  },
-  "strokeTypes": "d,hzg,hp,p,n"
+  "strokeTypes": "d,hzg,hp,p,n",
+  "decompositions": { "⿱①水": ["0", "1-4"] },
+  "mnemonic": { "decomposition": "⿱①水" },
+  "decompositionStrokeVariance": { "⿱①水": [null, "1"] }
 }

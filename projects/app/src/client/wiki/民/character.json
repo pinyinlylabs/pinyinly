@@ -16,11 +16,8 @@
       "M 463 562 L 506 543 L 525 524 L 534 467 L 561 380 L 621 267 L 684 181 L 778 88 L 863 38 L 909 32 L 926 87 L 940 209"
     ]
   },
-  "decompositions": {
-    "⿻巳⿻一㇂": ["0-2", "3", "4"]
-  },
-  "mnemonic": {
-    "decomposition": "⿻巳⿻一㇂"
-  },
-  "strokeTypes": "hz,h,st,h,xg"
+  "strokeTypes": "hz,h,st,h,xg",
+  "decompositions": { "⿻巳⿻一㇂": ["0-2", "3", "4"] },
+  "mnemonic": { "decomposition": "⿻巳⿻一㇂" },
+  "decompositionStrokeVariance": { "⿻巳⿻一㇂": ["2", null, null] }
 }

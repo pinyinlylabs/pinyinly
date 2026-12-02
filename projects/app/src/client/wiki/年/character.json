@@ -18,8 +18,8 @@
       "M 490 668 L 536 641 L 544 630 L 531 -76"
     ]
   },
-  "decompositions": {
-    "⿱𠂉⿻⿾ュ十": ["0,1", "2-4", "4,5"]
-  },
-  "strokeTypes": "p,h,h,s,h,s"
+  "strokeTypes": "p,h,h,s,h,s",
+  "decompositions": { "⿱𠂉⿻⿾ュ十": ["0,1", "2-4", "4,5"] },
+  "strokeCountOverrides": { "⿱𠂉⿻⿾ュ十": [null, 3, null] },
+  "decompositionStrokeVariance": { "⿱𠂉⿻⿾ュ十": [null, "2-4", null] }
 }

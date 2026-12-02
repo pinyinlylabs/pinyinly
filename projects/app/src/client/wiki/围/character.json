@@ -21,7 +21,7 @@
     ]
   },
   "decompositions": {
-    "⿴囗韦": ["0-2", "3-6"]
+    "⿴囗韦": ["0,1,6", "2-5"]
   },
   "mnemonic": {
     "decomposition": "⿴囗韦"

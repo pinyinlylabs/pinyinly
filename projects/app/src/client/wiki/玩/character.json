@@ -22,11 +22,8 @@
       "M 619 490 L 652 467 L 643 266 L 651 187 L 671 132 L 697 109 L 736 93 L 812 84 L 853 89 L 906 111 L 929 135 L 944 283"
     ]
   },
-  "decompositions": {
-    "⿰王元": ["0-3", "4-7"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰王元"
-  },
-  "strokeTypes": "h,h,s,t,h,h,p,swg"
+  "strokeTypes": "h,h,s,t,h,h,p,swg",
+  "decompositions": { "⿰王元": ["0-3", "4-7"] },
+  "mnemonic": { "decomposition": "⿰王元" },
+  "decompositionStrokeVariance": { "⿰王元": ["3", null] }
 }

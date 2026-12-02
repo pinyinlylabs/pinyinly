@@ -1,3 +1,4 @@
+import { TextAnswerInputSingle } from "#client/ui/TextAnswerInputSingle.tsx";
 import { TextInputSingle } from "#client/ui/TextInputSingle.tsx";
 import { Theme } from "#client/ui/Theme.tsx";
 import { View } from "#client/ui/View.tsx";
@@ -40,10 +41,27 @@ test.for(snapshotCases)(
 
     const input = page.getByTestId(`text-input`);
     await expect.element(input).toBeInTheDocument();
-    input.element().blur();
+    const inputElement = input.element() as HTMLInputElement;
+    inputElement.blur();
+
     if (focusState === `focused`) {
-      await forcePseudoStateByTestId(`text-input`, [`focus-visible`]);
-      expect(input.element().matches(`:focus-visible`)).toBe(true);
+      await forcePseudoStateByTestId(`text-input`, [`focus`, `focus-visible`]);
+      expect(inputElement.matches(`:focus`)).toBe(true);
+      expect(inputElement.matches(`:focus-visible`)).toBe(true);
+      if (variant === `flat`) {
+        const style = getComputedStyle(inputElement);
+        expect(style.outlineStyle).toBe(`none`);
+        expect(style.boxShadow).toContain(`inset`);
+        expect(style.boxShadow).toContain(`3px`);
+        if (theme === `dark`) {
+          const containerBg = getComputedStyle(
+            page.getByTestId(`pyly-snapshot`).element(),
+          ).backgroundColor;
+          expect(style.backgroundColor).toBe(containerBg);
+        } else {
+          expect(style.backgroundColor).toBe(`rgb(255, 255, 255)`);
+        }
+      }
     }
 
     const snapshotName = theme === `default` ? variant : `${theme}-${variant}`;
@@ -52,3 +70,88 @@ test.for(snapshotCases)(
     );
   },
 );
+
+test(`flat TextInputSingle and TextAnswerInputSingle focus behavior`, async () => {
+  await render(
+    <Theme theme="default">
+      <View className="w-64 gap-4 p-4">
+        <TextInputSingle
+          className="w-full"
+          placeholder="Flat input"
+          testID="flat-input"
+          variant="flat"
+        />
+        <TextInputSingle
+          className="w-full"
+          editable={false}
+          placeholder="Readonly flat input"
+          testID="readonly-input"
+          variant="flat"
+        />
+        <TextAnswerInputSingle
+          onChangeValue={() => {}}
+          onSubmit={() => {}}
+          placeholder="Answer"
+          state="default"
+        />
+        <View testID="answer-success-wrap">
+          <TextAnswerInputSingle
+            editable={false}
+            initialValue="hello"
+            onChangeValue={() => {}}
+            onSubmit={() => {}}
+            placeholder="Success answer"
+            state="success"
+          />
+        </View>
+      </View>
+    </Theme>,
+  );
+
+  const flatLocator = page.getByTestId(`flat-input`);
+  await expect.element(flatLocator).toBeInTheDocument();
+  const flatElement = flatLocator.element() as HTMLInputElement;
+  flatElement.blur();
+  const initialRect = flatElement.getBoundingClientRect();
+
+  // 1. :focus + :focus-visible: 3px inner ring, no outer outline, zero layout shift.
+  await forcePseudoStateByTestId(`flat-input`, [`focus`, `focus-visible`]);
+  const focusStyle = getComputedStyle(flatElement);
+  expect(focusStyle.outlineStyle).toBe(`none`);
+  expect(focusStyle.boxShadow).toContain(`inset`);
+  expect(focusStyle.boxShadow).toContain(`3px`);
+  const focusRect = flatElement.getBoundingClientRect();
+  expect(focusRect.width).toBe(initialRect.width);
+  expect(focusRect.height).toBe(initialRect.height);
+
+  // 2. editable={false} flat input does not get the 3px inner ring on :focus.
+  const readonlyElement = page
+    .getByTestId(`readonly-input`)
+    .element() as HTMLInputElement;
+  await forcePseudoStateByTestId(`readonly-input`, [`focus`, `focus-visible`]);
+  const readonlyStyle = getComputedStyle(readonlyElement);
+  expect(readonlyStyle.outlineStyle).toBe(`none`);
+  expect(readonlyStyle.boxShadow).not.toContain(`3px`);
+
+  // 3. TextAnswerInputSingle gets 3px blue inner ring (and no outer outline) when focused in default state,
+  //    and retains its themed success ring (not blue) in state="success".
+  const answerLocator = page.getByPlaceholder(`Answer`);
+  await answerLocator.click();
+  const answerStyle = getComputedStyle(answerLocator.element());
+  expect(answerStyle.outlineStyle).toBe(`none`);
+  expect(answerStyle.boxShadow).toContain(`inset`);
+  expect(answerStyle.boxShadow).toContain(`3px`);
+
+  const successElement = page
+    .getByTestId(`answer-success-wrap`)
+    .element()
+    .querySelector(`input`);
+  expect(successElement).not.toBeNull();
+  const successStyle = getComputedStyle(successElement!);
+  expect(successStyle.backgroundColor).toBe(`rgb(235, 253, 233)`);
+  expect(successStyle.color).toBe(`rgb(0, 117, 10)`);
+  expect(successStyle.boxShadow).toContain(`inset`);
+  expect(successStyle.boxShadow).toContain(`3px`);
+  expect(successStyle.boxShadow).toContain(`rgb(0, 168, 20)`);
+  expect(successStyle.boxShadow).not.toBe(answerStyle.boxShadow);
+});

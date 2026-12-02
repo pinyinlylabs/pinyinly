@@ -32,11 +32,8 @@
       "M 772 463 L 801 429 L 808 59 L 799 30 L 786 12 L 753 21 L 691 54"
     ]
   },
-  "decompositions": {
-    "⿰车俞": ["0-3", "4-12"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰车俞"
-  },
-  "strokeTypes": "h,pz,s,t,p,n,h,s,hzg,h,h,s,sg"
+  "strokeTypes": "h,pz,s,t,p,n,h,s,hzg,h,h,s,sg",
+  "decompositions": { "⿰车俞": ["0-3", "4-12"] },
+  "mnemonic": { "decomposition": "⿰车俞" },
+  "decompositionStrokeVariance": { "⿰车俞": ["2,3", null] }
 }

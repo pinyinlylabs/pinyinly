@@ -19,5 +19,8 @@
     ]
   },
   "isStructural": true,
-  "decompositions": { "⿱丿⑤": ["0", "1-5"] }
+  "decompositions": {
+    "⿱㇒⑤": ["0", "1-5"]
+  },
+  "strokeTypes": "p,s,p,p,p,n"
 }

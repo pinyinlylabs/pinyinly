@@ -19,10 +19,10 @@
     ]
   },
   "decompositions": {
-    "⿱人十": ["0,1", "2-5"]
+    "⿱人⿱丷十": ["0,1", "2,3", "4,5"]
   },
   "mnemonic": {
-    "decomposition": "⿱人十"
+    "decomposition": "⿱人⿱丷十"
   },
   "strokeTypes": "p,n,d,p,h,s"
 }

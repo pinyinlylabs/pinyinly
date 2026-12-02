@@ -26,11 +26,8 @@
       "M 495 338 L 534 319 L 655 175 L 716 115 L 767 76 L 810 54 L 950 36"
     ]
   },
-  "decompositions": {
-    "⿰木交": ["0-3", "4-9"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰木交"
-  },
-  "strokeTypes": "h,s,p,d,d,h,p,d,p,n"
+  "strokeTypes": "h,s,p,d,d,h,p,d,p,n",
+  "decompositions": { "⿰木交": ["0-3", "4-9"] },
+  "mnemonic": { "decomposition": "⿰木交" },
+  "decompositionStrokeVariance": { "⿰木交": ["3", null] }
 }

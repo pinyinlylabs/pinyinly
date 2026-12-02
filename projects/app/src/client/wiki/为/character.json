@@ -14,12 +14,14 @@
       "M 480 365 L 555 303 L 581 260"
     ]
   },
+  "strokeTypes": "d,p,hzg,d",
   "decompositions": {
     "⿻⿻力丶丶": ["1,2", "0", "3"],
     "⿻丶⿴力丶": ["0", "1,2", "3"]
   },
-  "mnemonic": {
-    "decomposition": "⿻丶⿴力丶"
-  },
-  "strokeTypes": "d,p,hzg,d"
+  "mnemonic": { "decomposition": "⿻丶⿴力丶" },
+  "decompositionStrokeVariance": {
+    "⿻⿻力丶丶": ["1,2", null, null],
+    "⿻丶⿴力丶": [null, "1,2", null]
+  }
 }

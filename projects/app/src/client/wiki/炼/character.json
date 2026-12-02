@@ -24,8 +24,7 @@
       "M 765 264 L 876 171 L 892 145 L 902 111"
     ]
   },
-  "decompositions": {
-    "⿰火柬": ["0-3", "4-8"]
-  },
-  "strokeTypes": "d,p,p,d,h,pz,hzg,p,d"
+  "strokeTypes": "d,p,p,d,h,pz,hzg,p,d",
+  "decompositions": { "⿰火东": ["0-3", "4-8"] },
+  "decompositionStrokeVariance": { "⿰火东": ["3", "6"] }
 }

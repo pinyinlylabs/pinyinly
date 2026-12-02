@@ -28,11 +28,8 @@
       "M 510 346 L 638 240 L 663 208 L 672 179"
     ]
   },
-  "decompositions": {
-    "⿰享丸": ["0-7", "8-10"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰享丸"
-  },
-  "strokeTypes": "d,h,s,hz,h,hg,sg,t,p,hxg,d"
+  "strokeTypes": "d,h,s,hz,h,hg,sg,t,p,hxg,d",
+  "decompositions": { "⿰享丸": ["0-7", "8-10"] },
+  "mnemonic": { "decomposition": "⿰享丸" },
+  "decompositionStrokeVariance": { "⿰享丸": ["7", "9"] }
 }

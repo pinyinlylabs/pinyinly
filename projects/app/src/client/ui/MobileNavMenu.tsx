@@ -7,16 +7,20 @@ import { navItems } from "@/client/ui/navItems";
 import type { Href } from "expo-router";
 import { Link, usePathname } from "expo-router";
 import type { ReactNode } from "react";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView } from "react-native";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
+import { CloseButton } from "./CloseButton";
 import { HeaderProvider } from "./HeaderProvider";
+import { MobileSearchControl } from "./MobileSearchControl";
 import { PageSheetModal } from "./PageSheetModal";
+import { RectButton } from "./RectButton";
 
 interface MobileNavMenuProps {
   isOpen: boolean;
   onClose: () => void;
+  closeOnDesktop?: boolean;
 }
 
 /**
@@ -33,7 +37,41 @@ function isNavItemActive(pathname: string, href: string): boolean {
   return false;
 }
 
-export function MobileNavMenu({ isOpen, onClose }: MobileNavMenuProps) {
+export function NavMenuTrigger({
+  closeOnDesktop = false,
+}: {
+  closeOnDesktop?: boolean;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <RectButton
+        variant="bare"
+        iconStart="menu"
+        iconSize={32}
+        accessibilityLabel="Open menu"
+        onPress={() => {
+          setIsOpen((prev) => !prev);
+        }}
+        className="size-8 p-0"
+      />
+      <MobileNavMenu
+        isOpen={isOpen}
+        closeOnDesktop={closeOnDesktop}
+        onClose={() => {
+          setIsOpen(false);
+        }}
+      />
+    </>
+  );
+}
+
+export function MobileNavMenu({
+  isOpen,
+  onClose,
+  closeOnDesktop = false,
+}: MobileNavMenuProps) {
   const pathName = usePathname();
   const previousPathNameRef = useRef(pathName);
 
@@ -41,10 +79,10 @@ export function MobileNavMenu({ isOpen, onClose }: MobileNavMenuProps) {
   const isSm = visualViewport != null && visualViewport.width >= breakpoints.sm;
 
   useLayoutEffect(() => {
-    if (isOpen && isSm) {
+    if (closeOnDesktop && isOpen && isSm) {
       onClose();
     }
-  }, [isOpen, isSm, onClose]);
+  }, [closeOnDesktop, isOpen, isSm, onClose]);
 
   useLayoutEffect(() => {
     if (isOpen && previousPathNameRef.current !== pathName) {
@@ -69,20 +107,20 @@ export function MobileNavMenu({ isOpen, onClose }: MobileNavMenuProps) {
 
 function NavMenuContent({ dismiss }: { dismiss: () => void }) {
   return (
-    <View className="size-full bg-bg">
-      <View className="flex-row px-4 py-3">
-        <View className="w-8 shrink" />
+    <View className="flex-1 bg-bg">
+      <View className="flex-row items-center px-4 py-3">
+        <View className="w-10 shrink flex-row items-center justify-start">
+          <CloseButton accessibilityLabel="Close menu" onPress={dismiss} />
+        </View>
         <View className="flex-1 items-center">
           <HeaderProvider.TitleText className={`pyly-body-title`} />
         </View>
-        <View className="w-8 shrink">
-          <Pressable onPress={dismiss}>
-            <Icon icon="close" size={32} />
-          </Pressable>
+        <View className="w-10 shrink flex-row items-center justify-end">
+          <MobileSearchControl onSelect={dismiss} />
         </View>
       </View>
       <ScrollView
-        className="flex-1"
+        className="min-h-0 flex-1"
         contentContainerClassName="items-stretch gap-8 px-4 pt-4 pb-6"
         keyboardShouldPersistTaps="handled"
       >

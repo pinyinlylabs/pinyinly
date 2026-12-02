@@ -34,11 +34,8 @@
       "M 600 254 L 624 239 L 631 225 L 622 102 L 627 46 L 650 13 L 700 -9 L 773 -17 L 828 -13 L 877 1 L 906 20 L 915 31 L 908 167"
     ]
   },
-  "decompositions": {
-    "⿰土竟": ["0-2", "3-13"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰土竟"
-  },
-  "strokeTypes": "h,s,t,d,h,d,p,h,s,hz,h,h,p,swg"
+  "strokeTypes": "h,s,t,d,h,d,p,h,s,hz,h,h,p,swg",
+  "decompositions": { "⿰土竟": ["0-2", "3-13"] },
+  "mnemonic": { "decomposition": "⿰土竟" },
+  "decompositionStrokeVariance": { "⿰土竟": ["2", null] }
 }

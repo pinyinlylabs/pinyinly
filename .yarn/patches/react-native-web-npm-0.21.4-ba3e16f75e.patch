@@ -1,31 +1,145 @@
-diff --git a/dist/index.js b/dist/index.js
---- a/dist/index.js
-+++ b/dist/index.js
-@@ -1,3 +1,4 @@
-+export * as TurboModuleRegistry from './vendor/react-native/TurboModule/TurboModuleRegistry';
- export { default as unstable_createElement } from './exports/createElement';
- export { default as findNodeHandle } from './exports/findNodeHandle';
- export { default as processColor } from './exports/processColor';
+diff --git a/dist/cjs/exports/Modal/ModalAnimation.js b/dist/cjs/exports/Modal/ModalAnimation.js
+index 2076e856e91cd2a8ade4b41369a648d1022db72f..9e9126ae83dad06cf2fdf5bb7d587953c622dd96 100644
+--- a/dist/cjs/exports/Modal/ModalAnimation.js
++++ b/dist/cjs/exports/Modal/ModalAnimation.js
+@@ -32,13 +32,14 @@ function ModalAnimation(props) {
+     children = props.children,
+     onDismiss = props.onDismiss,
+     onShow = props.onShow,
++    pointerEvents = props.pointerEvents,
+     visible = props.visible;
+-  var _React$useState = React.useState(false),
++  var isAnimated = animationType && animationType !== 'none';
++  var _React$useState = React.useState(() => Boolean(visible && !isAnimated)),
+     isRendering = _React$useState[0],
+     setIsRendering = _React$useState[1];
+   var wasVisible = React.useRef(false);
+   var wasRendering = React.useRef(false);
+-  var isAnimated = animationType && animationType !== 'none';
+   var animationEndCallback = React.useCallback(e => {
+     if (e && e.currentTarget !== e.target) {
+       // If the event was generated for something NOT this element we
+@@ -70,6 +71,7 @@ function ModalAnimation(props) {
+     wasVisible.current = visible;
+   }, [isAnimated, visible, animationEndCallback]);
+   return isRendering || visible ? (0, _createElement.default)('div', {
++    pointerEvents: pointerEvents,
+     style: isRendering ? getAnimationStyle(animationType, visible) : styles.hidden,
+     onAnimationEnd: animationEndCallback,
+     children
+diff --git a/dist/cjs/exports/Modal/ModalFocusTrap.js b/dist/cjs/exports/Modal/ModalFocusTrap.js
+index fb82e304cf7f2e92d8779bd7c81124383f48ae91..88ce060c0ea07b4a32c84174b92036e5d0ae7b2b 100644
+--- a/dist/cjs/exports/Modal/ModalFocusTrap.js
++++ b/dist/cjs/exports/Modal/ModalFocusTrap.js
+@@ -85,6 +85,10 @@ var ModalFocusTrap = _ref => {
+         try {
+           focusRef.current.trapFocusInProgress = true;
+           if (document.activeElement instanceof Node && !trapElementRef.current.contains(document.activeElement)) {
++            var activeModal = document.activeElement instanceof Element ? document.activeElement.closest('[aria-modal="true"]') : null;
++            if (activeModal && !trapElementRef.current.contains(activeModal)) {
++              return;
++            }
+             // To handle keyboard focusing we can make an assumption here.
+             // If you're tabbing through the focusable elements, the previously
+             // active element will either be the first or the last.
+diff --git a/dist/cjs/exports/Modal/ModalPortal.js b/dist/cjs/exports/Modal/ModalPortal.js
+index f94b0aa4f56db7d21b730cdaacc6c73e22d3bce0..729c7237769ece4b4c567e2d29aa83541669418d 100644
+--- a/dist/cjs/exports/Modal/ModalPortal.js
++++ b/dist/cjs/exports/Modal/ModalPortal.js
+@@ -27,16 +27,18 @@ function ModalPortal(props) {
+       elementRef.current = element;
+     }
+   }
+-  React.useEffect(() => {
+-    if (_canUseDom.default) {
++  React.useLayoutEffect(() => {
++    if (elementRef.current) {
++      if (document.body && !elementRef.current.parentElement) {
++        document.body.appendChild(elementRef.current);
++      }
+       return () => {
+-        if (document.body && elementRef.current) {
+-          document.body.removeChild(elementRef.current);
+-          elementRef.current = null;
++        if (elementRef.current.parentElement) {
++          elementRef.current.parentElement.removeChild(elementRef.current);
+         }
+       };
+     }
+-  }, []);
++  }, [elementRef.current]);
+   return elementRef.current && _canUseDom.default ? /*#__PURE__*/(0, _reactDom.createPortal)(children, elementRef.current) : null;
+ }
+ var _default = exports.default = ModalPortal;
+diff --git a/dist/cjs/exports/Modal/index.js b/dist/cjs/exports/Modal/index.js
+index 32936529aae490b8d3dfc04254c3992881e4a3fe..3ac67d7e6ff97953f66203eca0d8c0a6e415a1f8 100644
+--- a/dist/cjs/exports/Modal/index.js
++++ b/dist/cjs/exports/Modal/index.js
+@@ -92,6 +92,7 @@ var Modal = /*#__PURE__*/React.forwardRef((props, forwardedRef) => {
+     animationType: animationType,
+     onDismiss: onDismissCallback,
+     onShow: onShowCallback,
++    pointerEvents: props.pointerEvents,
+     visible: visible
+   }, /*#__PURE__*/React.createElement(_ModalFocusTrap.default, {
+     active: isActive
+diff --git a/dist/exports/Modal/ModalAnimation.js b/dist/exports/Modal/ModalAnimation.js
+index 2017707659aa99438183cc12fb8f388b91f75357..82cdffc83f6b49e05b91014106d4c06823f2b8e5 100644
+--- a/dist/exports/Modal/ModalAnimation.js
++++ b/dist/exports/Modal/ModalAnimation.js
+@@ -26,13 +26,14 @@ function ModalAnimation(props) {
+     children = props.children,
+     onDismiss = props.onDismiss,
+     onShow = props.onShow,
++    pointerEvents = props.pointerEvents,
+     visible = props.visible;
+-  var _React$useState = React.useState(false),
++  var isAnimated = animationType && animationType !== 'none';
++  var _React$useState = React.useState(() => Boolean(visible && !isAnimated)),
+     isRendering = _React$useState[0],
+     setIsRendering = _React$useState[1];
+   var wasVisible = React.useRef(false);
+   var wasRendering = React.useRef(false);
+-  var isAnimated = animationType && animationType !== 'none';
+   var animationEndCallback = React.useCallback(e => {
+     if (e && e.currentTarget !== e.target) {
+       // If the event was generated for something NOT this element we
+@@ -64,6 +65,7 @@ function ModalAnimation(props) {
+     wasVisible.current = visible;
+   }, [isAnimated, visible, animationEndCallback]);
+   return isRendering || visible ? createElement('div', {
++    pointerEvents: pointerEvents,
+     style: isRendering ? getAnimationStyle(animationType, visible) : styles.hidden,
+     onAnimationEnd: animationEndCallback,
+     children
+diff --git a/dist/exports/Modal/ModalFocusTrap.js b/dist/exports/Modal/ModalFocusTrap.js
+index b6d4e1c011bae8e70d335b7d27dccce69d243cdf..8336b5722b9ec01597c1840919eb085c0a7a2976 100644
+--- a/dist/exports/Modal/ModalFocusTrap.js
++++ b/dist/exports/Modal/ModalFocusTrap.js
+@@ -80,6 +80,10 @@ var ModalFocusTrap = _ref => {
+         try {
+           focusRef.current.trapFocusInProgress = true;
+           if (document.activeElement instanceof Node && !trapElementRef.current.contains(document.activeElement)) {
++            var activeModal = document.activeElement instanceof Element ? document.activeElement.closest('[aria-modal="true"]') : null;
++            if (activeModal && !trapElementRef.current.contains(activeModal)) {
++              return;
++            }
+             // To handle keyboard focusing we can make an assumption here.
+             // If you're tabbing through the focusable elements, the previously
+             // active element will either be the first or the last.
 diff --git a/dist/exports/Modal/ModalPortal.js b/dist/exports/Modal/ModalPortal.js
-index df3bcbbd4dee13c614466ca30af52f10bf20398c..dc6cfd520a6d66c6415f741f5e01d9c07d5d0859 100644
+index df3bcbbd4dee13c614466ca30af52f10bf20398c..10b914b6552ad0fd7356efe0bc9fc48857c2ddc1 100644
 --- a/dist/exports/Modal/ModalPortal.js
 +++ b/dist/exports/Modal/ModalPortal.js
-@@ -15,22 +15,20 @@ function ModalPortal(props) {
-   var children = props.children;
-   var elementRef = React.useRef(null);
-   if (canUseDOM && !elementRef.current) {
--    var element = document.createElement('div');
--    if (element && document.body) {
--      document.body.appendChild(element);
--      elementRef.current = element;
--    }
-+    elementRef.current = document.createElement('div');
+@@ -21,16 +21,18 @@ function ModalPortal(props) {
+       elementRef.current = element;
+     }
    }
 -  React.useEffect(() => {
 -    if (canUseDOM) {
 +  React.useLayoutEffect(() => {
 +    if (elementRef.current) {
-+      if (!elementRef.current.parentElement) {
++      if (document.body && !elementRef.current.parentElement) {
 +        document.body.appendChild(elementRef.current);
 +      }
        return () => {
@@ -43,6 +157,18 @@ index df3bcbbd4dee13c614466ca30af52f10bf20398c..dc6cfd520a6d66c6415f741f5e01d9c0
  }
  export default ModalPortal;
 \ No newline at end of file
+diff --git a/dist/exports/Modal/index.js b/dist/exports/Modal/index.js
+index a9a7c36053ec38477c8471c00f0c83c4d8032a1f..cfbd22b3ad3a9dc7e89e88da9c221e49b450252f 100644
+--- a/dist/exports/Modal/index.js
++++ b/dist/exports/Modal/index.js
+@@ -87,6 +87,7 @@ var Modal = /*#__PURE__*/React.forwardRef((props, forwardedRef) => {
+     animationType: animationType,
+     onDismiss: onDismissCallback,
+     onShow: onShowCallback,
++    pointerEvents: props.pointerEvents,
+     visible: visible
+   }, /*#__PURE__*/React.createElement(ModalFocusTrap, {
+     active: isActive
 diff --git a/dist/exports/useColorScheme/index.js b/dist/exports/useColorScheme/index.js
 index d0df1d6bbbe755aad9b01317609f2d779a6f72dd..a29aad7578667bcd03e972805a359f3f511d6921 100644
 --- a/dist/exports/useColorScheme/index.js
@@ -76,3 +202,12 @@ index d0df1d6bbbe755aad9b01317609f2d779a6f72dd..a29aad7578667bcd03e972805a359f3f
 +  );
  }
 \ No newline at end of file
+diff --git a/dist/index.js b/dist/index.js
+index f35466cd5af27dc8e309373abcc5ea6e16e07a3d..c533dc84e416e1a85fc7afc00dd72d898278fbe6 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -1,3 +1,4 @@
++export * as TurboModuleRegistry from './vendor/react-native/TurboModule/TurboModuleRegistry';
+ export { default as unstable_createElement } from './exports/createElement';
+ export { default as findNodeHandle } from './exports/findNodeHandle';
+ export { default as processColor } from './exports/processColor';

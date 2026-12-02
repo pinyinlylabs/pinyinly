@@ -30,11 +30,8 @@
       "M 564 402 L 598 369 L 590 -64"
     ]
   },
-  "decompositions": {
-    "⿰木奉": ["0-3", "4-11"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰木奉"
-  },
-  "strokeTypes": "h,s,p,d,h,h,h,p,n,h,h,s"
+  "strokeTypes": "h,s,p,d,h,h,h,p,n,h,h,s",
+  "decompositions": { "⿰木奉": ["0-3", "4-11"] },
+  "mnemonic": { "decomposition": "⿰木奉" },
+  "decompositionStrokeVariance": { "⿰木奉": ["3", null] }
 }

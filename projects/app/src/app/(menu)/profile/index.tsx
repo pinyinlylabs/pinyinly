@@ -1,4 +1,3 @@
-import { Breadcrumbs } from "@/client/ui/Breadcrumbs";
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
 import { Icon } from "@/client/ui/Icon";
 import { useAuth } from "@/client/auth";
@@ -118,37 +117,36 @@ export default function ProfileSettingsPage() {
 
   return (
     <>
+      <HeaderProvider.Breadcrumbs>
+        <HeaderProvider.Breadcrumbs.Item href="/profile">
+          Profile
+        </HeaderProvider.Breadcrumbs.Item>
+      </HeaderProvider.Breadcrumbs>
+      {isAuthenticated ? null : (
+        <HeaderProvider.ActionsPortal>
+          <DropdownMenu2>
+            <DropdownMenu2.Trigger asChild>
+              <RectButton
+                variant="bare"
+                iconStart="more-horizontal"
+                accessibilityLabel="Profile options"
+              />
+            </DropdownMenu2.Trigger>
+            <DropdownMenu2.Content align="end">
+              <DropdownMenu2.Item
+                variant="destructive"
+                onPress={confirmRemoveProfile}
+              >
+                <Text>Delete guest profile</Text>
+              </DropdownMenu2.Item>
+            </DropdownMenu2.Content>
+          </DropdownMenu2>
+        </HeaderProvider.ActionsPortal>
+      )}
+      <HeaderProvider.ScrollTrigger title="Profile" />
+
       <View className="gap-10">
         <View className="gap-3">
-          {/* Header */}
-          <View className="gap-1">
-            <View className="flex-row items-center justify-between">
-              <Breadcrumbs>
-                <Breadcrumbs.Item href="/profile">Profile</Breadcrumbs.Item>
-              </Breadcrumbs>
-              {isAuthenticated ? null : (
-                <DropdownMenu2>
-                  <DropdownMenu2.Trigger asChild>
-                    <RectButton
-                      variant="bare"
-                      iconStart="more-horizontal"
-                      accessibilityLabel="Profile options"
-                    />
-                  </DropdownMenu2.Trigger>
-                  <DropdownMenu2.Content align="end">
-                    <DropdownMenu2.Item
-                      variant="destructive"
-                      onPress={confirmRemoveProfile}
-                    >
-                      <Text>Delete guest profile</Text>
-                    </DropdownMenu2.Item>
-                  </DropdownMenu2.Content>
-                </DropdownMenu2>
-              )}
-            </View>
-            <HeaderProvider.ScrollTrigger title="Profile" />
-          </View>
-
           {canCreateProfile ? (
             <View className="min-h-[60vh] items-center justify-center gap-8 py-8">
               <View className="w-full max-w-lg items-center gap-6">

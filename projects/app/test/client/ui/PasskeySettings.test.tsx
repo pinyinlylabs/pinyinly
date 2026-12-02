@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { PasskeySettings } from "#client/ui/PasskeySettings.tsx";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   cleanup,
   fireEvent,
@@ -42,18 +43,36 @@ vi.mock(`#client/passkey.ts`, () => ({
 vi.mock(`@simplewebauthn/browser`, () => ({
   startRegistration: mocks.register,
 }));
+function mockMutationProcedure(fn: (...args: any[]) => unknown) {
+  return {
+    mutationOptions: () => ({
+      mutationFn: async (input?: unknown) =>
+        input === undefined ? fn() : fn(input),
+    }),
+  };
+}
+
 vi.mock(`#client/trpc.tsx`, () => ({
-  trpc: {
+  useTRPC: () => ({
     auth: {
-      startAddPasskey: { useMutation: () => ({ mutateAsync: mocks.start }) },
-      completeAddPasskey: {
-        useMutation: () => ({ mutateAsync: mocks.complete }),
-      },
-      renamePasskey: { useMutation: () => ({ mutateAsync: mocks.rename }) },
-      removePasskey: { useMutation: () => ({ mutateAsync: mocks.remove }) },
+      startAddPasskey: mockMutationProcedure(mocks.start),
+      completeAddPasskey: mockMutationProcedure(mocks.complete),
+      renamePasskey: mockMutationProcedure(mocks.rename),
+      removePasskey: mockMutationProcedure(mocks.remove),
     },
-  },
+  }),
 }));
+
+function renderPasskeySettings() {
+  const queryClient = new QueryClient({
+    defaultOptions: { mutations: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <PasskeySettings />
+    </QueryClientProvider>,
+  );
+}
 vi.mock(`#client/ui/PageSheetModal.tsx`, () => ({
   PageSheetModal: ({
     children,
@@ -148,7 +167,7 @@ afterEach(() => {
 });
 
 test(`opens a passkey dialog with an add action and dismisses it`, async () => {
-  render(<PasskeySettings />);
+  renderPasskeySettings();
   expect(screen.queryByText(`Your passkeys`)).not.toBeInTheDocument();
 
   openPasskeySettings();
@@ -158,6 +177,20 @@ test(`opens a passkey dialog with an add action and dismisses it`, async () => {
     screen.getByRole(`button`, { name: `Add new passkey` }),
   ).toBeInTheDocument();
 
+  const closeButton = screen.getByLabelText(`Close passkey settings`);
+  const title = screen.getByText(`Manage passkeys`);
+  expect(
+    closeButton.compareDocumentPosition(title) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+
+  fireEvent.click(closeButton);
+  await waitFor(() => {
+    expect(screen.queryByText(`Your passkeys`)).not.toBeInTheDocument();
+  });
+
+  openPasskeySettings();
+  expect(await screen.findByText(`Your passkeys`)).toBeInTheDocument();
   fireEvent.click(screen.getByRole(`button`, { name: `Cancel` }));
   await waitFor(() => {
     expect(screen.queryByText(`Your passkeys`)).not.toBeInTheDocument();
@@ -180,7 +213,7 @@ test(`shows dim fallback names and relative setup or use times`, () => {
       lastUsedAt: new Date(now.getTime() - 30 * 60 * 1000),
     },
   ];
-  render(<PasskeySettings />);
+  renderPasskeySettings();
   openPasskeySettings();
 
   expect(screen.getByText(`Unnamed passkey`)).toBeInTheDocument();
@@ -204,7 +237,7 @@ test(`shows future passkey timestamps as time ago`, () => {
       lastUsedAt: new Date(now.getTime() + 5.5 * 60 * 60 * 1000),
     },
   ];
-  render(<PasskeySettings />);
+  renderPasskeySettings();
   openPasskeySettings();
 
   expect(screen.getByText(`Set up 7 hours ago`)).toBeInTheDocument();
@@ -220,7 +253,7 @@ test(`prevents deleting the last key and saves the inline rename on Enter`, asyn
       lastUsedAt: null,
     },
   ];
-  render(<PasskeySettings />);
+  renderPasskeySettings();
   openPasskeySettings();
 
   fireEvent.click(
@@ -250,7 +283,7 @@ test(`prevents deleting the last key and saves the inline rename on Enter`, asyn
 });
 
 test(`saves inline rename on blur and cancels it on Escape`, async () => {
-  render(<PasskeySettings />);
+  renderPasskeySettings();
   openPasskeySettings();
   fireEvent.click(
     screen.getByRole(`button`, { name: `More options for Keychain` }),
@@ -282,7 +315,7 @@ test(`saves inline rename on blur and cancels it on Escape`, async () => {
 test(`shows a load error instead of loading after the list request fails`, async () => {
   mocks.isError = true;
   mocks.isLoading = true;
-  render(<PasskeySettings />);
+  renderPasskeySettings();
   openPasskeySettings();
 
   expect(screen.queryByText(`Loading passkeys...`)).not.toBeInTheDocument();
@@ -298,7 +331,7 @@ test(`adds a passkey without prompting for an initial name`, async () => {
   mocks.start.mockResolvedValue({ options: {}, cookie: `challenge` });
   mocks.register.mockResolvedValue({ id: `new-credential` });
   mocks.complete.mockResolvedValue({ verified: true });
-  render(<PasskeySettings />);
+  renderPasskeySettings();
   openPasskeySettings();
   expect(screen.queryByLabelText(`New passkey name`)).not.toBeInTheDocument();
 
@@ -321,7 +354,7 @@ test(`requires confirmation before removing one of multiple keys`, async () => {
     createdAt: null,
     lastUsedAt: null,
   }));
-  render(<PasskeySettings />);
+  renderPasskeySettings();
   openPasskeySettings();
 
   fireEvent.click(
@@ -352,7 +385,7 @@ test(`disables pending actions and displays registration failures`, async () => 
   );
   mocks.register.mockRejectedValue(new DOMException(``, `NotAllowedError`));
   const log = vi.spyOn(console, `error`).mockImplementation(() => {});
-  render(<PasskeySettings />);
+  renderPasskeySettings();
   openPasskeySettings();
   fireEvent.click(screen.getByRole(`button`, { name: `Add new passkey` }));
   await waitFor(() => {

@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook } from "@testing-library/react";
+import type { PropsWithChildren } from "react";
 import { act } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
@@ -18,8 +20,10 @@ const {
   useRizzleMock,
   utilAssetIdMock,
 } = vi.hoisted(() => {
-  const requestUploadUrlMutateAsync = vi.fn();
-  const confirmUploadMutateAsync = vi.fn();
+  const requestUploadUrlMutateAsync =
+    vi.fn<(...args: unknown[]) => Promise<unknown>>();
+  const confirmUploadMutateAsync =
+    vi.fn<(...args: unknown[]) => Promise<unknown>>();
   const setCacheMock = vi.fn();
   const clearCacheMock = vi.fn();
   const initAssetMock = vi.fn();
@@ -37,16 +41,26 @@ const {
     requestUploadUrlMutateAsync,
     setCacheMock,
     trpcMock: {
-      trpc: {
+      useTRPC: () => ({
         asset: {
           requestUploadUrl: {
-            useMutation: () => ({ mutateAsync: requestUploadUrlMutateAsync }),
+            mutationOptions: () => ({
+              mutationFn: async (input?: unknown) =>
+                input === undefined
+                  ? requestUploadUrlMutateAsync()
+                  : requestUploadUrlMutateAsync(input),
+            }),
           },
           confirmUpload: {
-            useMutation: () => ({ mutateAsync: confirmUploadMutateAsync }),
+            mutationOptions: () => ({
+              mutationFn: async (input?: unknown) =>
+                input === undefined
+                  ? confirmUploadMutateAsync()
+                  : confirmUploadMutateAsync(input),
+            }),
           },
         },
-      },
+      }),
     },
     useAssetImageCacheMutationMock: {
       useAssetImageCacheMutation: () => ({
@@ -86,6 +100,15 @@ async function importUseImageUploader() {
     .useImageUploader;
 }
 
+function createWrapper() {
+  const queryClient = new QueryClient({
+    defaultOptions: { mutations: { retry: false } },
+  });
+  return ({ children }: PropsWithChildren) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
+}
+
 beforeEach(() => {
   requestUploadUrlMutateAsync.mockReset();
   confirmUploadMutateAsync.mockReset();
@@ -114,8 +137,9 @@ test(`clears notUploaded cache when upload fails after assetId is computed`, asy
   clearCacheMock.mockResolvedValue(undefined);
   requestUploadUrlMutateAsync.mockRejectedValue(new Error(`request failed`));
 
-  const { result } = renderHook(() =>
-    useImageUploader({ onUploadComplete, onUploadError }),
+  const { result } = renderHook(
+    () => useImageUploader({ onUploadComplete, onUploadError }),
+    { wrapper: createWrapper() },
   );
 
   await act(async () => {
@@ -153,8 +177,9 @@ test(`does not clear notUploaded cache on successful upload flow`, async () => {
     statusText: `OK`,
   } as Response);
 
-  const { result } = renderHook(() =>
-    useImageUploader({ onUploadComplete, onUploadError }),
+  const { result } = renderHook(
+    () => useImageUploader({ onUploadComplete, onUploadError }),
+    { wrapper: createWrapper() },
   );
 
   await act(async () => {

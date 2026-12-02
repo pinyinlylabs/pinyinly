@@ -73,7 +73,7 @@ export type TextAnswerButtonProps = {
   fontSize?: TextAnswerButtonFontSize;
   state?: TextAnswerButtonState;
   className?: string;
-  renderWikiModal?: (onDismiss: () => void) => ReactNode;
+  renderLibraryModal?: (onDismiss: () => void) => ReactNode;
   inFlexRowParent?: boolean;
   textClassName?: string;
   disabled?: boolean;
@@ -84,7 +84,7 @@ export function TextAnswerButton({
   text,
   fontSize = textAnswerButtonFontSize(text),
   state = `default`,
-  renderWikiModal,
+  renderLibraryModal,
   inFlexRowParent = false,
   className,
   textClassName,
@@ -94,7 +94,7 @@ export function TextAnswerButton({
   const [bgFilled, setBgFilled] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const [showWikiModal, setShowWikiModal] = useState(false);
+  const [showLibraryModal, setShowLibraryModal] = useState(false);
 
   const scaleSv = useSharedValue(targetScale[state]);
   const rotationSv = useSharedValue(targetRotation[state]);
@@ -181,8 +181,8 @@ export function TextAnswerButton({
   const flat = pressed || disabled;
   const foregroundColor = foregroundColorByState[state];
 
-  const handleWikiModalDismiss = () => {
-    setShowWikiModal(false);
+  const handleLibraryModalDismiss = () => {
+    setShowLibraryModal(false);
   };
 
   return (
@@ -213,8 +213,8 @@ export function TextAnswerButton({
             pressableProps.onPressOut?.(e);
           }}
           onPress={(e) => {
-            if (renderWikiModal) {
-              setShowWikiModal(true);
+            if (renderLibraryModal) {
+              setShowLibraryModal(true);
             } else if (state === `error`) {
               // Shake the button violently if the user presses it again after they
               // already made an error.
@@ -245,7 +245,7 @@ export function TextAnswerButton({
               className={textClass({
                 state,
                 fontSize,
-                hasWikiModal: renderWikiModal != null,
+                hasLibraryModal: renderLibraryModal != null,
                 className: textClassName,
                 hovered,
               })}
@@ -261,8 +261,8 @@ export function TextAnswerButton({
           />
         </ReanimatedPressable>
       </ScopedVariables>
-      {showWikiModal && renderWikiModal != null
-        ? renderWikiModal(handleWikiModalDismiss)
+      {showLibraryModal && renderLibraryModal != null
+        ? renderLibraryModal(handleLibraryModalDismiss)
         : null}
     </>
   );
@@ -399,7 +399,7 @@ const textClass = tv({
     hovered: {
       true: ``,
     },
-    hasWikiModal: {
+    hasLibraryModal: {
       true: `underline decoration-currentColor/25 [text-decoration-skip-ink:none]`,
     },
     state: {
@@ -435,7 +435,7 @@ const textClass = tv({
   },
   compoundVariants: [
     {
-      hasWikiModal: true,
+      hasLibraryModal: true,
       hovered: true,
       class: `decoration-currentColor/50`,
     },

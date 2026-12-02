@@ -1,15 +1,18 @@
 import { charactersJsonQuery, dictionaryQuery } from "@/client/query";
 import { skillReviewQueueHistoryCollection } from "@/client/db";
 import { useDb } from "@/client/ui/hooks/useDb";
-import type { Skill, SrsStateType } from "@/data/model";
+import type { HanziWord, Skill, SrsStateType } from "@/data/model";
 import type {
+  SkillLearningGraph,
   SkillReviewQueueRemediationConfig,
   SkillPracticeCategory,
 } from "@/data/skills";
 import type { StudyListId } from "@/data/studyLists";
 import { hskStudyListIds, studyListHanziWords } from "@/data/studyLists";
 import {
+  hanziWordFromSkill,
   hanziWordToTargetSkills,
+  isHanziWordSkill,
   skillKindFromSkill,
   skillLearningGraph,
   skillPracticeCategories,
@@ -38,7 +41,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
 import { useMemo } from "react";
 import { Platform } from "react-native";
-import type { SkillQueueContextValue } from "./contexts";
+import type { EmptySkillQueueReason, SkillQueueContextValue } from "./contexts";
 import { SkillQueueContext } from "./contexts";
 import { useUserSetting } from "./hooks/useUserSetting";
 
@@ -66,6 +69,18 @@ function isPracticeCategoryEnabled(
     skillKindFromSkill(skill),
   );
   return category == null || !excludedPracticeCategories.has(category);
+}
+
+function getHanziWordsInLearningGraph(
+  graph: SkillLearningGraph,
+): Set<HanziWord> {
+  const words = new Set<HanziWord>();
+  for (const skill of graph.keys()) {
+    if (isHanziWordSkill(skill)) {
+      words.add(hanziWordFromSkill(skill));
+    }
+  }
+  return words;
 }
 
 /**
@@ -145,6 +160,21 @@ function SkillQueueProvider({
   const pronunciationEnabled =
     pronunciationPracticeSetting.value?.enabled ?? true;
   const writingEnabled = writingPracticeSetting.value?.enabled ?? true;
+  const allPracticeCategoriesDisabled =
+    !meaningEnabled && !pronunciationEnabled && !writingEnabled;
+  const allStudySourcesDisabled =
+    listId == null &&
+    !bookmarksEnabled &&
+    !hsk1Enabled &&
+    !hsk2Enabled &&
+    !hsk3Enabled &&
+    !hsk4Enabled;
+  const emptyQueueReason: EmptySkillQueueReason | undefined =
+    allPracticeCategoriesDisabled
+      ? `noPracticeCategories`
+      : allStudySourcesDisabled
+        ? `noStudySources`
+        : undefined;
   const writingSuccessfulAttempts =
     writingWeakWordRepeatSetting.value?.count ??
     defaultWritingWeakWordRepeatCount;
@@ -353,13 +383,36 @@ function SkillQueueProvider({
   const skillQueue: SkillQueueContextValue = useMemo(
     () =>
       reviewQueue == null
-        ? { loading: true }
+        ? { loading: true, ...(listId == null ? {} : { listId }) }
         : {
             loading: false,
             reviewQueue,
-            ...(listId == null ? {} : { targetSkills: new Set(graph?.keys()) }),
+            queuedHanziWords:
+              graph == null ? new Set() : getHanziWordsInLearningGraph(graph),
+            ...(listId == null
+              ? {}
+              : { listId, targetSkills: new Set(graph?.keys()) }),
+            ...(emptyQueueReason == null ? {} : { emptyQueueReason }),
+            isSkillEligible: (skill: Skill) => {
+              if (
+                !isPracticeCategoryEnabled(skill, excludedPracticeCategories)
+              ) {
+                return false;
+              }
+              if (listId == null && allStudySourcesEnabled) {
+                return true;
+              }
+              return graph?.has(skill) ?? false;
+            },
           },
-    [reviewQueue, graph, listId],
+    [
+      reviewQueue,
+      graph,
+      listId,
+      emptyQueueReason,
+      excludedPracticeCategories,
+      allStudySourcesEnabled,
+    ],
   );
 
   return (

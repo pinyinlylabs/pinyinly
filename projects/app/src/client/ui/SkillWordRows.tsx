@@ -82,7 +82,7 @@ export function SkillWordRows({
     <View className="-my-1.5 gap-1">
       {rows.map((row) => (
         <Link
-          href={`/wiki/${encodeURIComponent(row.hanzi)}`}
+          href={`/library/${encodeURIComponent(row.hanzi)}`}
           asChild
           key={row.hanziWord}
         >

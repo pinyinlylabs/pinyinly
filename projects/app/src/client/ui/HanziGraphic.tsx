@@ -43,6 +43,8 @@ export function HanziGraphic(props: {
   fgSvgPaths?: string[];
   /** Centerline paths corresponding by index to `fgSvgPaths`, used to animate them. */
   fgSvgPathsMedians?: string[];
+  /** Boolean mask aligned with `fgSvgPaths` marking strokes that differ from a standalone component. */
+  fgSvgPathsIsVariant?: readonly boolean[];
   /** When true, render foreground paths statically instead of animating them. */
   disableAnimation?: boolean;
   /** When true, keep the foreground hidden until its animation starts. */
@@ -155,7 +157,11 @@ export function HanziGraphic(props: {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeWidth={animatedBrushWidth}
-                  stroke={`var(--color-fg-loud)`}
+                  stroke={
+                    props.fgSvgPathsIsVariant?.[index] === true
+                      ? `var(--color-amber)`
+                      : `var(--color-fg-loud)`
+                  }
                   className="hanzi-animated-stroke"
                   style={{
                     "--hanzi-stroke-delay": `${hanziStrokeAnimationTiming.delayBeforeStart + index * (hanziStrokeAnimationTiming.strokeAnimationDuration + hanziStrokeAnimationTiming.delayBetweenStrokes)}ms`,
@@ -171,15 +177,21 @@ export function HanziGraphic(props: {
         {props.hideFgWhenIdle ||
         (fgSvgPathsMedians != null && !disableAnimation)
           ? null
-          : props.fgSvgPaths?.map((d, i) => (
-              <SvgPath
-                key={i}
-                d={d}
-                fillClassName="accent-fg-loud"
-                strokeClassName="accent-fg-loud"
-                strokeWidth={strokeWidth}
-              />
-            ))}
+          : props.fgSvgPaths?.map((d, i) => {
+              const isVariant = props.fgSvgPathsIsVariant?.[i] === true;
+              const strokeAccentClass = isVariant
+                ? `accent-amber`
+                : `accent-fg-loud`;
+              return (
+                <SvgPath
+                  key={i}
+                  d={d}
+                  fillClassName={strokeAccentClass}
+                  strokeClassName={strokeAccentClass}
+                  strokeWidth={strokeWidth}
+                />
+              );
+            })}
       </G>
     </Svg>
   );

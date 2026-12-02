@@ -40,11 +40,12 @@
       "M 678 241 L 721 190 L 733 158"
     ]
   },
+  "strokeTypes": "d,h,sz,s,hz,h,p,hzg,h,h,s,hz,p,d,p,hxg,d",
   "decompositions": {
     "⿳亡口⿲月贝凡": ["0-2", "3-5", "6-9", "10-13", "14-16"]
   },
-  "mnemonic": {
-    "decomposition": "⿳亡口⿲月贝凡"
-  },
-  "strokeTypes": "d,h,sz,s,hz,h,p,hzg,h,h,s,hz,p,d,p,hxg,d"
+  "mnemonic": { "decomposition": "⿳亡口⿲月贝凡" },
+  "decompositionStrokeVariance": {
+    "⿳亡口⿲月贝凡": [null, null, null, null, "15"]
+  }
 }

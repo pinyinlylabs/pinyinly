@@ -1,7 +1,6 @@
 import { HeaderContext } from "@/client/ui/contexts";
-import { Icon } from "@/client/ui/Icon";
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
-import { MobileNavMenu } from "@/client/ui/MobileNavMenu";
+import { NavMenuTrigger } from "@/client/ui/MobileNavMenu";
 import { BuildTimestampStamp } from "@/client/ui/BuildTimestampStamp";
 import { UserSettingToggleGuard } from "@/client/ui/UserSettingToggleGuard";
 import { navItems } from "@/client/ui/navItems";
@@ -35,22 +34,19 @@ function isNavItemActive(pathname: string, href: string): boolean {
 
 export default function MenuLayout() {
   return (
-    <HeaderProvider>
+    <HeaderProvider actionsSlotEnabled breadcrumbsSlotEnabled>
       <MenuLayoutContent />
     </HeaderProvider>
   );
 }
 
 function MenuLayoutContent() {
-  const pathname = usePathname();
-  const [
-    isMobileTopMenuBackgroundVisible,
-    setIsMobileTopMenuBackgroundVisible,
-  ] = useState(false);
+  const [isHeaderBackgroundVisible, setIsHeaderBackgroundVisible] =
+    useState(false);
 
   function handleMenuScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
     const shouldShowBackground = event.nativeEvent.contentOffset.y > 8;
-    setIsMobileTopMenuBackgroundVisible((prev) => {
+    setIsHeaderBackgroundVisible((prev) => {
       if (prev === shouldShowBackground) {
         return prev;
       }
@@ -71,9 +67,7 @@ function MenuLayoutContent() {
         onScroll={handleMenuScroll}
         scrollEventThrottle={16}
         contentContainerClassName={`
-          flex-row px-safe-or-4
-
-          ${pathname.startsWith(`/wiki/`) ? `pt-safe-offset-2` : `pt-safe-offset-14`}
+          flex-row pt-safe-offset-16 px-safe-or-4
 
           sm:py-safe-offset-5
         `}
@@ -157,15 +151,9 @@ function MenuLayoutContent() {
         </View>
 
         {/* Middle */}
-        <View
-          className={`
-            flex-1
-
-            menu-lg:w-150 menu-lg:max-w-150 menu-lg:flex-none
-          `}
-        >
+        <MiddleColumn>
           <Stack screenOptions={{ headerShown: false }} />
-        </View>
+        </MiddleColumn>
 
         {/* Right side */}
         <View
@@ -182,24 +170,51 @@ function MenuLayoutContent() {
       {/* Mobile header nav */}
       <MobileFloatingTitle
         className="sm:hidden"
-        isBackgroundVisible={isMobileTopMenuBackgroundVisible}
+        isBackgroundVisible={isHeaderBackgroundVisible}
+        leftButton={<NavMenuTrigger closeOnDesktop />}
         rightButton={
           <View className="flex-row items-center gap-2">
             <MobileSearchControl />
-            <MobileNavMenuTrigger />
+            <HeaderProvider.ActionsSlot />
           </View>
         }
       />
 
-      <DesktopFloatingTitle />
+      <DesktopFloatingHeader isBackgroundVisible={isHeaderBackgroundVisible} />
     </View>
   );
 }
 
-function DesktopFloatingTitle() {
-  const title = use(HeaderContext)?.title;
+function MiddleColumn({ children }: { children: ReactNode }) {
+  const hasBreadcrumbs = use(HeaderContext)?.hasBreadcrumbs ?? false;
 
-  if (title == null) {
+  return (
+    <View
+      className={cn(
+        `
+          flex-1
+
+          menu-lg:w-150 menu-lg:max-w-150 menu-lg:flex-none
+        `,
+        hasBreadcrumbs && `sm:pt-13`,
+      )}
+    >
+      {children}
+    </View>
+  );
+}
+
+function DesktopFloatingHeader({
+  isBackgroundVisible,
+}: {
+  isBackgroundVisible: boolean;
+}) {
+  const headerContext = use(HeaderContext);
+  const hasActions = headerContext?.hasActions ?? false;
+  const hasBreadcrumbs = headerContext?.hasBreadcrumbs ?? false;
+  const showTitle = headerContext?.showTitle ?? false;
+
+  if (!hasBreadcrumbs && !hasActions && !showTitle) {
     return null;
   }
 
@@ -208,7 +223,7 @@ function DesktopFloatingTitle() {
       entering={FadeIn.duration(100)}
       exiting={FadeOut.duration(100)}
       className={`
-        hidden
+        pointer-events-none hidden
 
         sm:flex
       `}
@@ -233,20 +248,56 @@ function DesktopFloatingTitle() {
 
         <View
           className={`
-            relative flex-1
+            relative flex-1 pt-safe-offset-2
 
             menu-lg:w-150 menu-lg:max-w-150 menu-lg:flex-none
           `}
         >
-          <View className="relative h-14 items-center justify-center">
-            <View
+          {isBackgroundVisible || showTitle ? (
+            <Reanimated.View
+              entering={FadeIn.duration(100)}
+              exiting={FadeOut.duration(100)}
               className={`
-                absolute -inset-x-2 top-0 -bottom-10 bg-bg/90
+                pointer-events-none absolute -inset-x-2 top-0 -bottom-10 bg-bg/90
                 [mask-image:linear-gradient(to_top,transparent,black_50%,black)] backdrop-blur-sm
               `}
             />
+          ) : null}
 
-            <HeaderProvider.TitleText className="pyly-body-title" />
+          <View className="pointer-events-none relative h-14 flex-row items-center">
+            <View
+              className={cn(
+                `min-w-0 flex-1 pr-2 transition-opacity duration-150`,
+                hasBreadcrumbs && !showTitle
+                  ? `pointer-events-auto opacity-100`
+                  : `pointer-events-none opacity-0`,
+              )}
+              aria-hidden={showTitle || !hasBreadcrumbs}
+            >
+              <HeaderProvider.BreadcrumbsSlot />
+            </View>
+
+            {hasActions ? (
+              <View className="pointer-events-auto shrink-0 flex-row items-center justify-end">
+                <HeaderProvider.ActionsSlot />
+              </View>
+            ) : null}
+
+            {showTitle ? (
+              <Reanimated.View
+                entering={FadeIn.duration(150)}
+                exiting={FadeOut.duration(150)}
+                className={cn(
+                  `pointer-events-none absolute inset-y-0 items-center justify-center`,
+                  hasActions ? `inset-x-16` : `inset-x-0`,
+                )}
+              >
+                <HeaderProvider.TitleText
+                  className="pyly-body-title"
+                  numberOfLines={1}
+                />
+              </Reanimated.View>
+            ) : null}
           </View>
         </View>
 
@@ -302,28 +353,6 @@ const DesktopNavSubtleItem = ({ name, href }: NavItemProps) => {
   );
 };
 
-function MobileNavMenuTrigger() {
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <>
-      <Pressable
-        onPress={() => {
-          setIsOpen((prev) => !prev);
-        }}
-      >
-        <Icon icon="menu" size={32} />
-      </Pressable>
-      <MobileNavMenu
-        isOpen={isOpen}
-        onClose={() => {
-          setIsOpen(false);
-        }}
-      />
-    </>
-  );
-}
-
 function MobileFloatingTitle({
   leftButton,
   rightButton,
@@ -335,6 +364,11 @@ function MobileFloatingTitle({
   isBackgroundVisible: boolean;
   className?: string;
 }) {
+  const headerContext = use(HeaderContext);
+  const hasActions = headerContext?.hasActions ?? false;
+  const hasBreadcrumbs = headerContext?.hasBreadcrumbs ?? false;
+  const showTitle = headerContext?.showTitle ?? false;
+
   return (
     <Reanimated.View
       entering={FadeIn.duration(100)}
@@ -349,23 +383,52 @@ function MobileFloatingTitle({
       }}
     >
       <View className="pointer-events-none pt-safe-offset-2 px-safe-or-4">
-        {isBackgroundVisible ? (
+        {isBackgroundVisible || showTitle ? (
           <Reanimated.View
             entering={FadeIn.duration(100)}
             exiting={FadeOut.duration(100)}
             className={`
-              absolute -inset-x-2 top-0 -bottom-4 bg-bg/90
+              pointer-events-none absolute -inset-x-2 top-0 -bottom-4 bg-bg/90
               [mask-image:linear-gradient(to_top,transparent,black_50%,black)] backdrop-blur-sm
             `}
           />
         ) : null}
 
-        <View className="pointer-events-auto h-14 flex-row items-center">
-          <View className="w-18 shrink">{leftButton ?? null}</View>
-          <View className="flex-1 items-center justify-center">
-            <HeaderProvider.TitleText className="pyly-body-title" />
+        <View className="pointer-events-none relative h-14 flex-row items-center">
+          {leftButton == null ? null : (
+            <View className="pointer-events-auto shrink-0 flex-row items-center justify-start pr-2">
+              {leftButton}
+            </View>
+          )}
+          <View
+            className={cn(
+              `min-w-0 flex-1 pr-2 transition-opacity duration-150`,
+              hasBreadcrumbs && !showTitle
+                ? `pointer-events-auto opacity-100`
+                : `pointer-events-none opacity-0`,
+            )}
+            aria-hidden={showTitle || !hasBreadcrumbs}
+          >
+            <HeaderProvider.BreadcrumbsSlot />
           </View>
-          <View className="w-18 shrink justify-end">{rightButton ?? null}</View>
+          <View className="pointer-events-auto shrink-0 flex-row items-center justify-end">
+            {rightButton ?? null}
+          </View>
+          {showTitle ? (
+            <Reanimated.View
+              entering={FadeIn.duration(150)}
+              exiting={FadeOut.duration(150)}
+              className={cn(
+                `pointer-events-none absolute inset-y-0 items-center justify-center`,
+                hasActions ? `inset-x-28` : `inset-x-14`,
+              )}
+            >
+              <HeaderProvider.TitleText
+                className="pyly-body-title"
+                numberOfLines={1}
+              />
+            </Reanimated.View>
+          ) : null}
         </View>
       </View>
     </Reanimated.View>

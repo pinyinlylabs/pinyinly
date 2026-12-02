@@ -26,21 +26,17 @@
       "M 702 249 L 764 211 L 817 169 L 837 143 L 849 110"
     ]
   },
+  "strokeTypes": "h,p,p,s,hz,h,h,sg,p,d",
   "decompositions": {
-    "⿰厂泉": ["0,1", "1-9"],
+    "⿰厂泉": ["0,1", "2-9"],
     "⿸厂⿱白小": ["0,1", "2-6", "7-9"]
   },
+  "strokeCountOverrides": { "⿰厂泉": [null, 8] },
   "mnemonic": {
     "decomposition": "⿰厂泉",
     "components": {
-      "厂": {
-        "label": "cliff",
-        "color": "yellow"
-      },
-      "泉": {
-        "label": "waterfall",
-        "color": "cyanold"
-      }
+      "厂": { "label": "cliff", "color": "yellow" },
+      "泉": { "label": "waterfall", "color": "cyanold" }
     },
     "hints": [
       {
@@ -51,5 +47,5 @@
       }
     ]
   },
-  "strokeTypes": "h,p,p,s,hz,h,h,sg,p,d"
+  "decompositionStrokeVariance": { "⿰厂泉": [null, "2-9"] }
 }

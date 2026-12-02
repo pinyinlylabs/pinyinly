@@ -20,11 +20,8 @@
       "M 350 239 L 365 231 L 401 230 L 515 253 L 568 252"
     ]
   },
-  "decompositions": {
-    "⿱⺌月": ["0-2", "3-6"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱⺌月"
-  },
-  "strokeTypes": "s,d,p,s,hzg,h,h"
+  "strokeTypes": "s,d,p,s,hzg,h,h",
+  "decompositions": { "⿱⺌月": ["0-2", "3-6"] },
+  "mnemonic": { "decomposition": "⿱⺌月" },
+  "decompositionStrokeVariance": { "⿱⺌月": [null, "3"] }
 }
