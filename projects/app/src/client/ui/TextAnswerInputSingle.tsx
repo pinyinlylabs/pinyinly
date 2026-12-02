@@ -122,13 +122,13 @@ const inputClass = tv({
   variants: {
     styled: {
       true: `
-        bg-fg/10 text-fg inset-ring-3 inset-ring-fg
+        bg-bg text-fg-loud inset-ring-3 inset-ring-fg
 
         focus:inset-ring-fg
 
         dark:inset-ring-fg
 
-        dark:focus:bg-fg/10
+        dark:focus:bg-bg
       `,
     },
   },
