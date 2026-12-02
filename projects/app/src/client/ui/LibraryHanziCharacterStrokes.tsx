@@ -129,12 +129,7 @@ function LibraryHanziCharacterStrokeTile({
         {strokeNumber}
       </Text>
 
-      <View
-        className="
-          size-14 items-center justify-center rounded-md bg-bg p-1 outline -outline-offset-1
-          outline-fg/10
-        "
-      >
+      <View className="size-14 items-center justify-center rounded-md bg-bg p-1">
         <HanziGraphic
           className="size-12 text-fg"
           bgSvgPaths={allStrokePaths}
