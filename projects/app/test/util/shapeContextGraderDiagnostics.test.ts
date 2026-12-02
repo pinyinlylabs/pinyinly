@@ -468,6 +468,53 @@ test(`renders partial issue geometry and zero-length handwriting markers`, () =>
   expect(svg).toContain(`Reversed stroke`);
 });
 
+test(`renders hook and misplaced-stroke issue labels in diagnostic SVG`, () => {
+  const drawnStrokes = [
+    [
+      { x: 100, y: 100 },
+      { x: 100, y: 800 },
+    ],
+  ];
+  const referencePaths = [`M 100 100 L 100 800 L 40 720`];
+  const originalGeometry = gradeCharacterShape(drawnStrokes, referencePaths);
+  const geometry: ShapeContextGrade = {
+    ...originalGeometry,
+    issues: [
+      {
+        kind: `missing-hook`,
+        handwriting: { strokeIndex: 0, start: 0.75, end: 1 },
+        reference: { strokeIndex: 0, start: 0.8, end: 1 },
+      },
+      {
+        kind: `wrong-hook-direction`,
+        handwriting: { strokeIndex: 0, start: 0.75, end: 1 },
+        reference: { strokeIndex: 0, start: 0.8, end: 1 },
+      },
+      {
+        kind: `misplaced-stroke`,
+        handwriting: { strokeIndex: 0, start: 0, end: 1 },
+        reference: { strokeIndex: 0, start: 0, end: 1 },
+      },
+    ],
+  };
+  const acceptance = evaluateHanziCharacterWritingAcceptance(geometry, []);
+  const svg = renderShapeContextGraderDiagnosticSvg({
+    fixtureId: `hook-and-misplaced-diagnostic`,
+    targetCharacter: `亅`,
+    drawnStrokes,
+    referencePaths,
+    geometry,
+    acceptance,
+    contrastiveCandidates: [],
+    expectedAcceptance: false,
+    acceptanceThreshold: 0.72,
+  });
+
+  expect(svg).toContain(`Missing hook`);
+  expect(svg).toContain(`Wrong hook direction`);
+  expect(svg).toContain(`Misplaced stroke`);
+});
+
 test(`reports each hard stroke-completeness rejection reason`, () => {
   const referencePaths = [`M 0 0 L 100 0`, `M 0 40 L 100 40`];
   const completeGeometry = gradeCharacterShape(

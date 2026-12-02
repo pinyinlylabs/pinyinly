@@ -142,7 +142,8 @@ export default function DeveloperSettingsPage() {
             <View className="flex-1">
               <Text className="pyly-body-heading">Hanzi writing issues</Text>
               <Text className="pyly-body-caption">
-                Render missing and extra stroke issues on the writing canvas.
+                Highlight missing, extra, hook, and placement stroke issues on
+                the writing canvas.
               </Text>
             </View>
             <View>
