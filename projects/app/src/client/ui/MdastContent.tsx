@@ -1,5 +1,5 @@
 import { useMDXComponents } from "@/client/ui/hooks/useMDXComponents";
-import type { WikiMdastRoot } from "@/client/query";
+import type { LibraryMdastRoot } from "@/client/query";
 import type { ComponentType, ReactNode } from "react";
 import { Fragment, createElement } from "react";
 
@@ -29,7 +29,7 @@ const defaultContext: RenderContext = {
   inTableHeader: false,
 };
 
-export function MdastContent({ root }: { root: WikiMdastRoot }) {
+export function MdastContent({ root }: { root: LibraryMdastRoot }) {
   const components = useMDXComponents();
 
   return renderNodes(root.children, components, defaultContext);

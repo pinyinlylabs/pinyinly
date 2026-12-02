@@ -1,11 +1,44 @@
 // pyly-not-src-test
 
 import { projectRoot } from "#bin/util/paths.ts";
-import { getFonts } from "#test/helpers.ts";
+import {
+  getFonts,
+  parseRuntimeFontSansCascade,
+  parseSplashScreenRegisteredFonts,
+} from "#test/helpers.ts";
 import path from "node:path";
 import { expect, test } from "vitest";
 import * as fs from "@pinyinly/lib/fs";
 import { parseSvgPaths } from "#util/svgFont.js";
+
+test(`runtime --font-sans stack matches SplashScreen and test font cascade`, async () => {
+  const [fontSansCascade, splashFonts, testFonts] = await Promise.all([
+    parseRuntimeFontSansCascade(),
+    parseSplashScreenRegisteredFonts(),
+    getFonts(),
+  ]);
+
+  expect(fontSansCascade).toEqual([
+    `NationalPark`,
+    ...testFonts.map((font) => font.cssFamily),
+  ]);
+
+  expect([...splashFonts.keys()].sort()).toEqual([...fontSansCascade].sort());
+
+  expect(splashFonts.get(`NationalPark`)).toBe(
+    path.resolve(
+      projectRoot,
+      `src/assets/fonts/NationalPark/NationalPark-VariableFont_wght.ttf`,
+    ),
+  );
+
+  for (const font of testFonts) {
+    expect(
+      splashFonts.get(font.cssFamily),
+      `${font.cssFamily} asset path in SplashScreen.tsx`,
+    ).toBe(font.subsetPath);
+  }
+});
 
 test(`MiSans font weight correction`, async () => {
   const fonts = await getFonts();

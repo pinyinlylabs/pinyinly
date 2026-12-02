@@ -1,11 +1,5 @@
 {
-  "decompositions": {
-    "⿻丷⿻巾八": ["0,1", "2-4", "5,6"]
-  },
   "hanzi": "㡀",
-  "mnemonic": {
-    "decomposition": "⿻丷⿻巾八"
-  },
   "svg": {
     "strokes": [
       "M325 657Q375 565 405 556Q419 552 431 572Q435 586 428 612Q420 635 393 650Q354 680 336 687Q326 691 322 678Q318 668 325 657Z",
@@ -25,5 +19,9 @@
       "M447 364L460 349L451 307L440 277L409 236",
       "M584 361L620 292L623 266"
     ]
-  }
+  },
+  "strokeTypes": "d,p,s,hzg,s,p,d",
+  "decompositions": { "⿻丷⿻巾八": ["0,1", "2-4", "5,6"] },
+  "mnemonic": { "decomposition": "⿻丷⿻巾八" },
+  "decompositionStrokeVariance": { "⿻丷⿻巾八": [null, null, "6"] }
 }

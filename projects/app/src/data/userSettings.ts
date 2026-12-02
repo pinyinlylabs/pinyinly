@@ -312,15 +312,24 @@ export const quizResultTooSlowUserToggleSetting = defineUserSetting({
   defaultValue: () => ({ enabled: false }),
 });
 
-export const wikiPageEditingUserToggleSetting = defineUserSetting({
+export const libraryPageEditingUserToggleSetting = defineUserSetting({
+  // Keep the persisted key so existing settings continue to load.
   entity: r.entity(`wikiPageEditing`, {
     enabled: r.boolean(`e`),
   }) satisfies UserSettingToggleableEntity,
   defaultValue: () => ({ enabled: false }),
 });
 
-export const wikiAiExplanationUserToggleSetting = defineUserSetting({
+export const libraryAiExplanationUserToggleSetting = defineUserSetting({
+  // Keep the persisted key so existing settings continue to load.
   entity: r.entity(`wikiAiExplanation`, {
+    enabled: r.boolean(`e`),
+  }) satisfies UserSettingToggleableEntity,
+  defaultValue: () => ({ enabled: false }),
+});
+
+export const characterStrokeConformanceUserToggleSetting = defineUserSetting({
+  entity: r.entity(`characterStrokeConformance`, {
     enabled: r.boolean(`e`),
   }) satisfies UserSettingToggleableEntity,
   defaultValue: () => ({ enabled: false }),
@@ -692,7 +701,9 @@ export const hanziWordMeaningHintCaptionSetting = defineUserSetting({
   }) satisfies UserSettingTextEntity,
 });
 
-export function getUserWikiCharacterDecompositionKeyParams(hanzi: HanziText) {
+export function getUserLibraryCharacterDecompositionKeyParams(
+  hanzi: HanziText,
+) {
   return { hanzi };
 }
 
@@ -833,8 +844,9 @@ export const userSettingDefinitions = [
   profileOverviewUserToggleSetting,
   hanziWritingIssuesUserToggleSetting,
   quizResultTooSlowUserToggleSetting,
-  wikiPageEditingUserToggleSetting,
-  wikiAiExplanationUserToggleSetting,
+  libraryPageEditingUserToggleSetting,
+  libraryAiExplanationUserToggleSetting,
+  characterStrokeConformanceUserToggleSetting,
   practiceMeaningUserToggleSetting,
   practicePronunciationUserToggleSetting,
   practiceWritingUserToggleSetting,

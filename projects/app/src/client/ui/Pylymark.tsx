@@ -122,7 +122,7 @@ export const PylymarkTokenText = ({
 
   return (
     <Link
-      href={`/wiki/${token.ref}`}
+      href={`/library/${token.ref}`}
       className={`
         pyly-token
 

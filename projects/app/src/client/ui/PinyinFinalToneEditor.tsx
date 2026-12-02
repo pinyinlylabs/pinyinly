@@ -1,4 +1,4 @@
-import { WikiTitledBox } from "@/client/ui/WikiTitledBox";
+import { LibraryTitledBox } from "@/client/ui/LibraryTitledBox";
 import type { PinyinSoundId } from "@/data/model";
 import {
   loadPylyPinyinChart,
@@ -37,7 +37,7 @@ export function PinyinFinalToneEditor({
 
   return (
     <View>
-      <WikiTitledBox title="Tone Histogram">
+      <LibraryTitledBox title="Tone Histogram">
         <View className="gap-2 p-3">
           {toneHistogramRows.map(({ tone, pinyinLabel, count }) => (
             <View key={tone} className="gap-1">
@@ -59,7 +59,7 @@ export function PinyinFinalToneEditor({
             </View>
           ))}
         </View>
-      </WikiTitledBox>
+      </LibraryTitledBox>
     </View>
   );
 }

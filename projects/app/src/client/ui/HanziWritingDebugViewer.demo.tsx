@@ -156,7 +156,7 @@ function LoadedExample({ example }: { example: ShapeContextGraderExample }) {
       <Text className="text-muted-fg">Loading similar-character data…</Text>
     );
   }
-  if (visuallySimilarData.hasWikiError) {
+  if (visuallySimilarData.hasLibraryError) {
     return (
       <Text className="text-danger">
         Could not load similar-character data for {character}.

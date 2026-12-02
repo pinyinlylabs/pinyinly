@@ -9,5 +9,8 @@
     ]
   },
   "isStructural": true,
-  "decompositions": { "①": ["0"] }
+  "decompositions": {
+    "①": ["0"]
+  },
+  "strokeTypes": "sg"
 }

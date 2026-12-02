@@ -2,9 +2,16 @@
 
 import { KeyboardShortcutProvider } from "#client/ui/KeyboardShortcutProvider.tsx";
 import { PageSheetModal } from "#client/ui/PageSheetModal.tsx";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import type { Component } from "react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { StrictMode } from "react";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   timingCallbacks: [] as Array<() => void>,
@@ -50,6 +57,11 @@ vi.mock(`react-native-reanimated`, async () => {
 
 beforeEach(() => {
   mocks.timingCallbacks = [];
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
 });
 
 describe(`PageSheetModal`, () => {
@@ -100,5 +112,37 @@ describe(`PageSheetModal`, () => {
     });
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  test(`mounts and stays connected inside StrictMode`, () => {
+    render(
+      <StrictMode>
+        <KeyboardShortcutProvider>
+          <PageSheetModal onDismiss={vi.fn()} suspenseFallback={null}>
+            {() => <div>StrictMode modal body</div>}
+          </PageSheetModal>
+        </KeyboardShortcutProvider>
+      </StrictMode>,
+    );
+
+    const body = screen.getByText(`StrictMode modal body`);
+    expect(body).toBeInTheDocument();
+    expect(body.isConnected).toBe(true);
+  });
+
+  test(`synchronously focuses an autoFocus input child without waiting for timers`, () => {
+    vi.useFakeTimers();
+
+    render(
+      <KeyboardShortcutProvider>
+        <PageSheetModal onDismiss={vi.fn()} suspenseFallback={null}>
+          {() => <input aria-label="Auto focused input" autoFocus />}
+        </PageSheetModal>
+      </KeyboardShortcutProvider>,
+    );
+
+    const input = screen.getByLabelText(`Auto focused input`);
+    expect(input.isConnected).toBe(true);
+    expect(input).toHaveFocus();
   });
 });
