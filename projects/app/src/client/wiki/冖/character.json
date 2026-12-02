@@ -11,5 +11,8 @@
     ]
   },
   "isStructural": true,
-  "decompositions": { "②": ["0,1"] }
+  "decompositions": {
+    "②": ["0,1"]
+  },
+  "strokeTypes": "d,hg"
 }

@@ -257,10 +257,7 @@ const buttonUiClass = tv({
   `,
   variants: {
     variant: {
-      filled: `
-        rounded-xl bg-fg/95 px-4 py-2
-        shadow-[0_3px_0_color-mix(in_oklab,var(--color-bg)_30%,var(--color-fg))]
-      `,
+      filled: `rounded-xl px-4 py-2 shadow-[0_3px_0_color-mix(in_oklab,black_25%,var(--color-fg))]`,
       outline: `
         rounded-xl border-2 border-fg/20 px-4 py-2
         shadow-[0_2px_0_color-mix(in_oklab,var(--color-fg)_20%,transparent)]
@@ -282,6 +279,7 @@ const buttonUiClass = tv({
     },
     hoveredOrPressed: {
       true: ``,
+      false: ``,
     },
     disabled: {
       true: `cursor-default opacity-30 select-none`,
@@ -294,8 +292,13 @@ const buttonUiClass = tv({
     // Filled
     {
       variant: `filled`,
-      hoveredOrPressed: true,
+      hoveredOrPressed: false,
       class: `bg-fg`,
+    },
+    {
+      variant: `filled`,
+      hoveredOrPressed: true,
+      class: `bg-fg-hover`,
     },
     {
       variant: `filled`,

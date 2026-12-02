@@ -11,16 +11,12 @@ import { UserSettingToggleButton } from "@/client/ui/UserSettingToggleButton";
 import { Select } from "@/client/ui/Select";
 import { useUserSetting } from "@/client/ui/hooks/useUserSetting";
 import {
+  practiceCategorySettings,
+  studySourceSettings,
+} from "@/client/ui/quizSettingsConfig";
+import {
   autoCheckUserToggleSetting,
-  practiceMeaningUserToggleSetting,
-  practicePronunciationUserToggleSetting,
-  practiceWritingUserToggleSetting,
   soundEffectsUserToggleSetting,
-  studyBookmarksUserToggleSetting,
-  studyHsk1UserToggleSetting,
-  studyHsk2UserToggleSetting,
-  studyHsk3UserToggleSetting,
-  studyHsk4UserToggleSetting,
   defaultMeaningWeakWordRepeatCount,
   meaningWeakWordRepeatCountSetting,
   defaultPronunciationWeakWordRepeatCount,
@@ -32,32 +28,6 @@ import {
 import { RectButton } from "@/client/ui/RectButton";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
-
-const practiceCategorySettings = [
-  {
-    title: `Meaning`,
-    description: `Practice remembering what Hanzi words mean.`,
-    entity: practiceMeaningUserToggleSetting,
-  },
-  {
-    title: `Pronunciation`,
-    description: `Practice remembering how Hanzi words are pronounced.`,
-    entity: practicePronunciationUserToggleSetting,
-  },
-  {
-    title: `Writing`,
-    description: `Practice writing individual Hanzi characters.`,
-    entity: practiceWritingUserToggleSetting,
-  },
-] as const;
-
-const studySourceSettings = [
-  { title: `Bookmarks`, entity: studyBookmarksUserToggleSetting },
-  { title: `HSK 1`, entity: studyHsk1UserToggleSetting },
-  { title: `HSK 2`, entity: studyHsk2UserToggleSetting },
-  { title: `HSK 3`, entity: studyHsk3UserToggleSetting },
-  { title: `HSK 4`, entity: studyHsk4UserToggleSetting },
-] as const;
 
 const colorSchemeOverrideOptions = [
   { value: `auto`, label: `System default` },

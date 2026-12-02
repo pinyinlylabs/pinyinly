@@ -32,7 +32,7 @@ export function CompactWordRows({
         const gloss = entry.gloss?.[0];
 
         return (
-          <Link href={`/wiki/${encodeURIComponent(hanzi)}`} asChild key={i}>
+          <Link href={`/library/${encodeURIComponent(hanzi)}`} asChild key={i}>
             <Pressable className="flex flex-row items-center gap-2 py-1.5">
               <HanziPinyinText
                 hanzi={hanzi}

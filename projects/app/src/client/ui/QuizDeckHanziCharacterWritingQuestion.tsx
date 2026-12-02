@@ -1,4 +1,4 @@
-import { hanziSvgPathsQuery, wikiPayloadQuery } from "@/client/query";
+import { hanziSvgPathsQuery, libraryPayloadQuery } from "@/client/query";
 import { RectButton } from "@/client/ui/RectButton";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
@@ -67,13 +67,13 @@ export function QuizDeckHanziCharacterWritingQuestion({
   const hanziWritingIssuesSetting = useUserSettingToggle(
     hanziWritingIssuesUserToggleSetting,
   );
-  const [{ data: svgData }, { data: wikiData }] = useSuspenseQueries({
+  const [{ data: svgData }, { data: libraryData }] = useSuspenseQueries({
     queries: [
       hanziSvgPathsQuery(question.hanzi),
-      wikiPayloadQuery(question.hanzi),
+      libraryPayloadQuery(question.hanzi),
     ],
   });
-  const visuallySimilar = wikiData?.visuallySimilar ?? [];
+  const visuallySimilar = libraryData?.visuallySimilar ?? [];
   const similarCharacterQueries = useSuspenseQueries({
     queries: visuallySimilar.map((hanzi) => hanziSvgPathsQuery(hanzi)),
   });

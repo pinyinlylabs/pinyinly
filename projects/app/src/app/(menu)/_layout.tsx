@@ -41,7 +41,6 @@ export default function MenuLayout() {
 }
 
 function MenuLayoutContent() {
-  const pathname = usePathname();
   const [isHeaderBackgroundVisible, setIsHeaderBackgroundVisible] =
     useState(false);
 
@@ -68,9 +67,7 @@ function MenuLayoutContent() {
         onScroll={handleMenuScroll}
         scrollEventThrottle={16}
         contentContainerClassName={`
-          flex-row px-safe-or-4
-
-          ${pathname.startsWith(`/wiki/`) ? `pt-safe-offset-2` : `pt-safe-offset-16`}
+          flex-row pt-safe-offset-16 px-safe-or-4
 
           sm:py-safe-offset-5
         `}

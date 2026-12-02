@@ -201,6 +201,84 @@ test.for([`filled`, `outline`, `option`] as const)(
   },
 );
 
+const filledColorThemes = [
+  `light`,
+  `light-success-panel`,
+  `light-danger-panel`,
+  `dark`,
+  `dark-success-panel`,
+  `dark-danger-panel`,
+] as const;
+
+test.for(filledColorThemes)(
+  `filled RectButton matches fg at rest, brightens on hover, and has darker shadow in %s`,
+  async (theme) => {
+    await render(
+      <Theme theme={theme}>
+        <View className="inline-flex gap-4 bg-bg p-8">
+          <RectButton variant="filled" testID="rect-button">
+            Continue
+          </RectButton>
+          <View testID="fg-probe" className="size-4 bg-fg" />
+          <View testID="fg-hover-probe" className="size-4 bg-fg-hover" />
+        </View>
+      </Theme>,
+    );
+
+    const buttonLocator = page.getByTestId(`rect-button`);
+    await expect.element(buttonLocator).toBeInTheDocument();
+    const face = buttonLocator.element().firstElementChild;
+    if (face == null) {
+      throw new Error(`Expected RectButton to render its face`);
+    }
+
+    const expectedRestingBg = getComputedStyle(
+      page.getByTestId(`fg-probe`).element(),
+    ).backgroundColor;
+    const expectedHoverBg = getComputedStyle(
+      page.getByTestId(`fg-hover-probe`).element(),
+    ).backgroundColor;
+
+    const restingStyle = getComputedStyle(face);
+    expect(restingStyle.backgroundColor).toBe(expectedRestingBg);
+
+    const shadowColor = restingStyle.boxShadow
+      .replace(/\s*(-?\d+(?:\.\d+)?)px(?:\s+(-?\d+(?:\.\d+)?)px){3}/u, ``)
+      .trim();
+    expect(shadowColor).not.toBe(``);
+    expect(relativeLuminance(shadowColor)).toBeLessThan(
+      relativeLuminance(restingStyle.backgroundColor),
+    );
+
+    await buttonLocator.hover();
+    await expect
+      .poll(() => getComputedStyle(face).backgroundColor)
+      .toBe(expectedHoverBg);
+  },
+);
+
+function relativeLuminance(cssColor: string): number {
+  const canvas = document.createElement(`canvas`);
+  canvas.width = 1;
+  canvas.height = 1;
+  const ctx = canvas.getContext(`2d`);
+  if (ctx == null) {
+    throw new Error(`Expected 2d canvas context`);
+  }
+  ctx.fillStyle = cssColor;
+  ctx.fillRect(0, 0, 1, 1);
+  const data = ctx.getImageData(0, 0, 1, 1).data;
+  const toLinear = (channel: number) => {
+    const srgb = channel / 255;
+    return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+  };
+  return (
+    0.2126 * toLinear(data[0] ?? 0) +
+    0.7152 * toLinear(data[1] ?? 0) +
+    0.0722 * toLinear(data[2] ?? 0)
+  );
+}
+
 function RectButtonPressHarness({
   variant,
 }: {

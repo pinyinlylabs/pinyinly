@@ -22,8 +22,9 @@ import {
   soundMnemonicsUserToggleSetting,
   hanziWritingIssuesUserToggleSetting,
   quizResultTooSlowUserToggleSetting,
-  wikiAiExplanationUserToggleSetting,
-  wikiPageEditingUserToggleSetting,
+  libraryAiExplanationUserToggleSetting,
+  characterStrokeConformanceUserToggleSetting,
+  libraryPageEditingUserToggleSetting,
   practiceMeaningUserToggleSetting,
   practicePronunciationUserToggleSetting,
   practiceWritingUserToggleSetting,
@@ -100,19 +101,39 @@ describe(`experimental settings`, () => {
     );
   });
 
-  test(`Wiki page editing is disabled by default and registered for syncing`, () => {
+  test(`Library page editing is disabled by default, registered for syncing, and keeps persisted key`, () => {
     expect(
-      getUserSettingDefaultValue(wikiPageEditingUserToggleSetting, {}),
-    ).toEqual({ enabled: false });
-    expect(userSettingDefinitions).toContain(wikiPageEditingUserToggleSetting);
-  });
-
-  test(`Wiki AI explanation is disabled by default and registered for syncing`, () => {
-    expect(
-      getUserSettingDefaultValue(wikiAiExplanationUserToggleSetting, {}),
+      getUserSettingDefaultValue(libraryPageEditingUserToggleSetting, {}),
     ).toEqual({ enabled: false });
     expect(userSettingDefinitions).toContain(
-      wikiAiExplanationUserToggleSetting,
+      libraryPageEditingUserToggleSetting,
+    );
+    expect(libraryPageEditingUserToggleSetting.entity.marshalKey({})).toBe(
+      `wikiPageEditing`,
+    );
+  });
+
+  test(`Library AI explanation is disabled by default, registered for syncing, and keeps persisted key`, () => {
+    expect(
+      getUserSettingDefaultValue(libraryAiExplanationUserToggleSetting, {}),
+    ).toEqual({ enabled: false });
+    expect(userSettingDefinitions).toContain(
+      libraryAiExplanationUserToggleSetting,
+    );
+    expect(libraryAiExplanationUserToggleSetting.entity.marshalKey({})).toBe(
+      `wikiAiExplanation`,
+    );
+  });
+
+  test(`Character stroke conformance is disabled by default and registered for syncing`, () => {
+    expect(
+      getUserSettingDefaultValue(
+        characterStrokeConformanceUserToggleSetting,
+        {},
+      ),
+    ).toEqual({ enabled: false });
+    expect(userSettingDefinitions).toContain(
+      characterStrokeConformanceUserToggleSetting,
     );
   });
 });

@@ -1004,6 +1004,28 @@ export function getTargetHanziWordsFromDictionary(
   ].filter(arrayFilterUnique());
 }
 
+function buildCharacterMinHskMap(
+  dictionary: Dictionary,
+): Map<string, Hsk30Level> {
+  const charMinHskMap = new Map<string, Hsk30Level>();
+  for (const [hanziWord, meaning] of dictionary.allEntries) {
+    if (meaning.hsk == null) {
+      continue;
+    }
+    const hanzi = hanziFromHanziWord(hanziWord);
+    for (const char of matchAllHanziCharacters(hanzi)) {
+      const existing = charMinHskMap.get(char);
+      if (
+        existing == null ||
+        hsk30LevelToNumber(meaning.hsk) < hsk30LevelToNumber(existing)
+      ) {
+        charMinHskMap.set(char, meaning.hsk);
+      }
+    }
+  }
+  return charMinHskMap;
+}
+
 export function builtInDictionaryCollectionOptions(): CollectionConfig<
   DictionaryCollectionEntry,
   string
@@ -1013,22 +1035,7 @@ export function builtInDictionaryCollectionOptions(): CollectionConfig<
     queryFn: async () => {
       const dictionary = await loadDictionary();
       const entries: DictionaryCollectionEntry[] = [];
-      const charMinHskMap = new Map<string, Hsk30Level>();
-      for (const [hanziWord, meaning] of dictionary.allEntries) {
-        if (meaning.hsk == null) {
-          continue;
-        }
-        const hanzi = hanziFromHanziWord(hanziWord);
-        for (const char of matchAllHanziCharacters(hanzi)) {
-          const existing = charMinHskMap.get(char);
-          if (
-            existing == null ||
-            hsk30LevelToNumber(meaning.hsk) < hsk30LevelToNumber(existing)
-          ) {
-            charMinHskMap.set(char, meaning.hsk);
-          }
-        }
-      }
+      const charMinHskMap = buildCharacterMinHskMap(dictionary);
 
       for (const [hanziWord, meaning] of dictionary.allEntries) {
         const gloss = meaning.gloss.filter((item) => item.length > 0);
@@ -1116,7 +1123,11 @@ export function characterCollectionOptions(): CollectionConfig<
   return staticCollectionOptions<CharacterCollectionRow, string>({
     id: `characterCollection`,
     queryFn: async () => {
-      const charactersJson = await loadCharactersJson();
+      const [charactersJson, dictionary] = await Promise.all([
+        loadCharactersJson(),
+        loadDictionary(),
+      ]);
+      const charMinHskMap = buildCharacterMinHskMap(dictionary);
       const entries: CharacterCollectionRow[] = [];
       for (const [hanzi, data] of charactersJson.entries()) {
         entries.push({
@@ -1126,6 +1137,7 @@ export function characterCollectionOptions(): CollectionConfig<
             data.isStructural === true || data.componentFormOf != null,
           strokes: data.strokes,
           componentFormOf: data.componentFormOf ?? null,
+          hskFirstAppearance: charMinHskMap.get(hanzi),
         });
       }
       return entries;

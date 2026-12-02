@@ -15,10 +15,7 @@
     ]
   },
   "strokeTypes": "p,n,d,hg",
-  "decompositions": {
-    "⿱亽㇇": ["0-2", "3"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱亽㇇"
-  }
+  "decompositions": { "⿱亽㇇": ["0-2", "3"] },
+  "mnemonic": { "decomposition": "⿱亽㇇" },
+  "decompositionStrokeVariance": { "⿱亽㇇": [null, "3"] }
 }

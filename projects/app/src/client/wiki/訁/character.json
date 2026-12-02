@@ -21,5 +21,8 @@
     ]
   },
   "componentFormOf": "言",
-  "decompositions": { "⑦": ["0-6"] }
+  "decompositions": {
+    "⑦": ["0-6"]
+  },
+  "strokeTypes": "d,h,h,h,s,hz,h"
 }

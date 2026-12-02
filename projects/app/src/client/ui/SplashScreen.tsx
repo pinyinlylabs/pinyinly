@@ -32,11 +32,14 @@ export const SplashScreen = ({ children: _children }: { children?: never }) => {
     ),
     [`MiSansL3`]: require(`../../assets/fonts/MiSansL3/MiSansL3.subset.ttf`),
     [`MiSans`]: require(`../../assets/fonts/MiSansVF/MiSansVF.subset.ttf`),
-    [`LXGWWenKaiGB`]: require(
-      `../../assets/fonts/LXGW_WenKai_GB/LXGWWenKaiGB-Regular.subset.ttf`,
+    [`NotoSansSC`]: require(
+      `../../assets/fonts/NotoSansSC/NotoSansSC-VariableFont_wght.subset.ttf`,
     ),
     [`PinyinlyComponents`]: require(
       `../../assets/fonts/PinyinlyComponents/PinyinlyComponentsVF.subset.ttf`,
+    ),
+    [`PlangothicP2`]: require(
+      `../../assets/fonts/Plangothic/PlangothicP2-Regular.subset.ttf`,
     ),
   });
   const isReady = fontsLoaded || fontError != null;

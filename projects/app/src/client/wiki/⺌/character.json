@@ -15,5 +15,8 @@
   "componentFormOf": "小",
   "canonicalForm": "𭕄",
   "isStructural": true,
-  "decompositions": { "③": ["0-2"] }
+  "decompositions": {
+    "③": ["0-2"]
+  },
+  "strokeTypes": "s,d,p"
 }

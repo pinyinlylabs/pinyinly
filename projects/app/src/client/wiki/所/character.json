@@ -22,18 +22,13 @@
       "M 701 509 L 743 485 L 744 472 L 735 -60"
     ]
   },
-  "decompositions": {
-    "⿰戶斤": ["0-3", "4-7"]
-  },
+  "strokeTypes": "p,p,hz,h,p,p,h,s",
+  "decompositions": { "⿰戶斤": ["0-3", "4-7"] },
   "mnemonic": {
     "decomposition": "⿰戶斤",
     "components": {
-      "戶": {
-        "label": "door"
-      },
-      "斤": {
-        "label": "resembles an axe"
-      }
+      "戶": { "label": "door" },
+      "斤": { "label": "resembles an axe" }
     },
     "hints": [
       {
@@ -43,5 +38,5 @@
       }
     ]
   },
-  "strokeTypes": "p,p,hz,h,p,p,h,s"
+  "decompositionStrokeVariance": { "⿰戶斤": ["1-3", null] }
 }

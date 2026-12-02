@@ -18,6 +18,6 @@
   },
   "strokeTypes": "h,p,swg,p,d",
   "decompositions": { "⿻尤丿": ["0-3", "4"] },
-  "mnemonic": { "decomposition": "⿻尤丿" },
-  "decompositionStrokeVariance": { "⿻尤丿": ["3", null] }
+  "decompositionStrokeVariance": { "⿻尤丿": ["3", "4"] },
+  "mnemonic": { "decomposition": "⿻尤丿" }
 }
