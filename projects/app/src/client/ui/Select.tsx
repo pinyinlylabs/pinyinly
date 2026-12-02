@@ -3,6 +3,10 @@ import * as SelectPrimitive from "@rn-primitives/select";
 import { hapticImpactIfMobile } from "@/client/ui/hooks/hapticImpactIfMobile";
 import { Icon } from "@/client/ui/Icon";
 import { NativeOnlyAnimatedView } from "@/client/ui/NativeOnlyAnimatedView";
+import {
+  overlayBackdropClass,
+  overlaySurfaceClass,
+} from "@/client/ui/overlayStyles";
 import { Text } from "@/client/ui/Text";
 import { Theme } from "@/client/ui/Theme";
 import { View } from "@/client/ui/View";
@@ -12,6 +16,7 @@ import { Fragment } from "react";
 import type { PropsWithChildren } from "react";
 import { Platform, StyleSheet } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
+import { FadeIn, ReduceMotion } from "react-native-reanimated";
 import { FullWindowOverlay as RNFullWindowOverlay } from "react-native-screens";
 
 export interface SelectOption<Value extends string = string> {
@@ -84,78 +89,97 @@ export function Select<Value extends string>({
         />
         <SelectTriggerChevron />
       </SelectPrimitive.Trigger>
-      <Theme theme="default">
-        <SelectPortal>
-          <FullWindowOverlay>
-            <SelectPrimitive.Overlay
-              style={Platform.select<StyleProp<ViewStyle>>({
-                web: undefined,
-                native: StyleSheet.absoluteFill,
-              })}
-              className="web:fixed web:inset-0 web:z-40"
-              asChild={Platform.OS !== `web`}
-            >
-              <NativeOnlyAnimatedView
-                as="Pressable"
-                className="flex-1 bg-bg/50"
-              >
-                <Theme theme="popover">
-                  <Text.ClassContext.Provider value="text-fg">
-                    <SelectPrimitive.Content
-                      className={`
-                        min-w-40 rounded-xl bg-bg-high p-2
-
-                        web:z-50 web:max-h-60 web:cursor-default web:bg-bg-high/80 web:shadow-lg
-                        web:backdrop-blur-md web:animate-in web:fade-in-0 web:zoom-in-95
-                      `}
-                      sideOffset={4}
-                    >
-                      <SelectPrimitive.Viewport className="gap-1">
-                        {options.map((option) => (
-                          <SelectPrimitive.Item
-                            key={option.value}
-                            value={option.value}
-                            label={option.label}
-                            className={`
-                              group relative min-h-10 flex-row items-center gap-2 rounded py-2 pr-2
-                              pl-8
-
-                              active:bg-accent
-
-                              web:cursor-pointer web:outline-none
-
-                              web:focus:bg-accent web:focus:text-accent-fg
-
-                              web:data-[disabled]:pointer-events-none
-                            `}
-                          >
-                            <View
-                              className="
-                                absolute top-0 bottom-0 left-2 flex w-4 items-center justify-center
-                              "
-                            >
-                              <SelectPrimitive.ItemIndicator>
-                                <Icon
-                                  icon="check"
-                                  tintColorClassName="accent-fg"
-                                  size={16}
-                                  className="web:pointer-events-none"
-                                />
-                              </SelectPrimitive.ItemIndicator>
-                            </View>
-                            <SelectPrimitive.ItemText className="font-sans text-sm font-semibold text-fg" />
-                          </SelectPrimitive.Item>
-                        ))}
-                      </SelectPrimitive.Viewport>
-                    </SelectPrimitive.Content>
-                  </Text.ClassContext.Provider>
-                </Theme>
-              </NativeOnlyAnimatedView>
-            </SelectPrimitive.Overlay>
-          </FullWindowOverlay>
-        </SelectPortal>
-      </Theme>
+      <SelectOverlayContent options={options} />
     </SelectPrimitive.Root>
+  );
+}
+
+function SelectOverlayContent<Value extends string>({
+  options,
+}: {
+  options: readonly SelectOption<Value>[];
+}) {
+  const { open } = SelectPrimitive.useRootContext();
+
+  return (
+    <Theme theme="default">
+      <SelectPortal>
+        <FullWindowOverlay>
+          <SelectPrimitive.Overlay
+            style={Platform.select<StyleProp<ViewStyle>>({
+              web: undefined,
+              native: StyleSheet.absoluteFill,
+            })}
+            className={cn(
+              `web:fixed web:inset-0 web:z-40`,
+              overlayBackdropClass({ visible: open }),
+            )}
+            asChild={Platform.OS !== `web`}
+          >
+            <NativeOnlyAnimatedView
+              entering={FadeIn.reduceMotion(ReduceMotion.System)}
+              as="Pressable"
+              className="flex-1"
+            >
+              <Theme theme="popover">
+                <Text.ClassContext.Provider value="text-fg">
+                  <SelectPrimitive.Content
+                    className={cn(
+                      overlaySurfaceClass({ kind: `floating` }),
+                      `
+                        min-w-40 bg-bg-high p-2
+
+                        web:z-50 web:max-h-60 web:cursor-default web:bg-bg-high/80
+                        web:backdrop-blur-md web:animate-in web:fade-in-0 web:zoom-in-95
+                      `,
+                    )}
+                    sideOffset={4}
+                  >
+                    <SelectPrimitive.Viewport className="gap-1">
+                      {options.map((option) => (
+                        <SelectPrimitive.Item
+                          key={option.value}
+                          value={option.value}
+                          label={option.label}
+                          className={`
+                            group relative min-h-10 flex-row items-center gap-2 rounded py-2 pr-2
+                            pl-8
+
+                            active:bg-accent
+
+                            web:cursor-pointer web:outline-none
+
+                            web:focus:bg-accent web:focus:text-accent-fg
+
+                            web:data-[disabled]:pointer-events-none
+                          `}
+                        >
+                          <View
+                            className="
+                              absolute top-0 bottom-0 left-2 flex w-4 items-center justify-center
+                            "
+                          >
+                            <SelectPrimitive.ItemIndicator>
+                              <Icon
+                                icon="check"
+                                tintColorClassName="accent-fg"
+                                size={16}
+                                className="web:pointer-events-none"
+                              />
+                            </SelectPrimitive.ItemIndicator>
+                          </View>
+                          <SelectPrimitive.ItemText className="font-sans text-sm font-semibold text-fg" />
+                        </SelectPrimitive.Item>
+                      ))}
+                    </SelectPrimitive.Viewport>
+                  </SelectPrimitive.Content>
+                </Text.ClassContext.Provider>
+              </Theme>
+            </NativeOnlyAnimatedView>
+          </SelectPrimitive.Overlay>
+        </FullWindowOverlay>
+      </SelectPortal>
+    </Theme>
   );
 }
 

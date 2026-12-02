@@ -131,3 +131,37 @@ test.for([`light`, `dark`] as const)(
     await expect.element(submenu).not.toBeInTheDocument();
   },
 );
+
+test.for([`light`, `dark`] as const)(
+  `%s default dropdown overlay uses the shared dark backdrop`,
+  async (theme) => {
+    await render(
+      <PortalProvider>
+        <Theme theme={theme}>
+          <DropdownMenu2>
+            <DropdownMenu2.Trigger role="button">
+              <Text>Open</Text>
+            </DropdownMenu2.Trigger>
+            <DropdownMenu2.Content>
+              <DropdownMenu2.Item>
+                <Text>Option</Text>
+              </DropdownMenu2.Item>
+            </DropdownMenu2.Content>
+          </DropdownMenu2>
+          <PortalHost name="root" />
+        </Theme>
+      </PortalProvider>,
+    );
+
+    await page.getByRole(`button`, { name: `Open` }).click();
+    await expect.element(page.getByRole(`menu`)).toBeVisible();
+    await expect
+      .poll(() => {
+        const overlay = document.querySelector(`.bg-backdrop`);
+        return overlay == null
+          ? null
+          : getComputedStyle(overlay).backgroundColor;
+      })
+      .toBe(`rgba(0, 0, 0, 0.6)`);
+  },
+);

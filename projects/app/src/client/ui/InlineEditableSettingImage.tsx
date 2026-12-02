@@ -28,6 +28,8 @@ import { ButtonGroup } from "./ButtonGroup";
 import type { FloatingMenuModalMenuProps } from "./FloatingMenuModal";
 import { FloatingMenuModal } from "./FloatingMenuModal";
 import { FramedAssetImage } from "./ImageFrame";
+import { overlaySurfaceClass } from "./overlayStyles";
+import { cn } from "tailwind-variants";
 import { usePointerHoverCapability } from "./hooks/usePointerHoverCapability";
 import { useUserSettingHistory } from "./hooks/useUserSettingHistory";
 import type { ImageCrop, ImageCropRect, ImageFrameShape } from "./imageCrop";
@@ -442,7 +444,12 @@ function InlineEditableSettingImageHistoryMenu({
   onSelectImage: (assetId: AssetId) => void;
 } & FloatingMenuModalMenuProps) {
   return (
-    <View className="max-w-105 gap-2 rounded-xl bg-bg-high p-3">
+    <View
+      className={cn(
+        `max-w-105 gap-2 bg-bg-high p-3`,
+        overlaySurfaceClass({ kind: `floating` }),
+      )}
+    >
       <Text className="font-sans text-[11px] text-muted-fg uppercase">
         History
       </Text>

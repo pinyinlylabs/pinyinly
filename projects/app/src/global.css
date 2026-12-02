@@ -99,6 +99,11 @@
   --spacing-vvw: var(--vvw);
   --spacing-www-col: 988px;
 
+  --radius-overlay: 0.75rem;
+  --radius-overlay-mobile: 1rem;
+  --shadow-overlay:
+    0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
   --pyly-ref-thickness-default: 3px;
   --pyly-ref-offset-default: 2px;
   --pyly-ref-color-default: var(--color-fg-loud);
@@ -529,6 +534,7 @@
 
       --color-accent-fg: #1c9cf0;
       --color-accent: #061622;
+      --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #2d3031;
       --color-bg: #1a1d1e;
       --color-border: #242628;
@@ -543,6 +549,7 @@
     @variant dark-popover {
       --color-accent-fg: #78c5f9;
       --color-accent: #39474b;
+      --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #2d3031;
       --color-bg: #2d3031;
       --color-border: #35393a;
@@ -557,6 +564,7 @@
     @variant dark-danger-panel {
       --color-accent-fg: #1c9cf0;
       --color-accent: #061622;
+      --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #413435;
       --color-bg: #2d3031;
       --color-border: #242628;
@@ -571,6 +579,7 @@
     @variant dark-grass-panel {
       --color-accent-fg: #1c9cf0;
       --color-accent: #061622;
+      --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #19c892;
       --color-bg: #00c286;
       --color-border: #242628;
@@ -585,6 +594,7 @@
     @variant dark-sky-panel {
       --color-accent-fg: #1c9cf0;
       --color-accent: #061622;
+      --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #1f6991;
       --color-bg: var(--color-sky);
       --color-border: #242628;
@@ -599,6 +609,7 @@
     @variant dark-success-panel {
       --color-accent-fg: #1c9cf0;
       --color-accent: #061622;
+      --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #184525;
       --color-bg: #193222;
       --color-border: #242628;
@@ -613,6 +624,7 @@
     @variant dark-warning-panel {
       --color-accent-fg: #1c9cf0;
       --color-accent: #061622;
+      --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #563307;
       --color-bg: #432004;
       --color-border: #242628;
@@ -627,6 +639,7 @@
     @variant dark-placeholder-panel {
       --color-accent-fg: #1c9cf0;
       --color-accent: #061622;
+      --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #2d3031;
       --color-bg: #242727;
       --color-border: #242628;
@@ -643,6 +656,7 @@
 
       --color-accent-fg: #1e9df1;
       --color-accent: #e3ecf6;
+      --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #ffffff;
       --color-bg: #f8f9fa;
       --color-border: #e1eaef;
@@ -657,6 +671,7 @@
     @variant light-popover {
       --color-accent-fg: #1e9df1;
       --color-accent: #e3ecf6;
+      --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #ffffff;
       --color-bg: #f8f9fa;
       --color-border: #d7e0e5;
@@ -671,6 +686,7 @@
     @variant light-danger-panel {
       --color-accent-fg: #1e9df1;
       --color-accent: #e3ecf6;
+      --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #e5d6d7;
       --color-bg: #e7e8e8;
       --color-border: #e1eaef;
@@ -685,6 +701,7 @@
     @variant light-grass-panel {
       --color-accent-fg: #1e9df1;
       --color-accent: #e3ecf6;
+      --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #18c892;
       --color-bg: #00c286;
       --color-border: #e1eaef;
@@ -699,6 +716,7 @@
     @variant light-sky-panel {
       --color-accent-fg: #1e9df1;
       --color-accent: #e3ecf6;
+      --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #4e8ef7;
       --color-bg: var(--color-sky);
       --color-border: #e1eaef;
@@ -713,6 +731,7 @@
     @variant light-success-panel {
       --color-accent-fg: #1e9df1;
       --color-accent: #e3ecf6;
+      --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #cef1d0;
       --color-bg: #e5f9e7;
       --color-border: #e1eaef;
@@ -727,6 +746,7 @@
     @variant light-warning-panel {
       --color-accent-fg: #1e9df1;
       --color-accent: #e3ecf6;
+      --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #f9f0d1;
       --color-bg: #fefce8;
       --color-border: #e1eaef;
@@ -741,6 +761,7 @@
     @variant light-placeholder-panel {
       --color-accent-fg: #1e9df1;
       --color-accent: #e3ecf6;
+      --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #ffffff;
       --color-bg: #ecedee;
       --color-border: #e1eaef;
@@ -1363,4 +1384,12 @@ body {
 
 [data-pyly-react-navigation-screen][data-pyly-react-navigation-modal] {
   @apply absolute inset-0 fixed;
+}
+
+/* @rn-primitives/select renders its web Overlay as a fixed z-40 sibling before
+   Radix's Select.Content and doesn't forward className to Radix's Content
+   element. Setting z-50 here lets Radix Popper copy z-index: 50 onto
+   [data-radix-popper-content-wrapper] so the listbox sits above the backdrop. */
+[data-radix-popper-content-wrapper] > [role="listbox"] {
+  @apply z-50;
 }

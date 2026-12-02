@@ -40,7 +40,6 @@ vi.mock(`react-native-reanimated`, async () => {
       CLAMP: `clamp`,
     },
     interpolate: () => 0,
-    interpolateColor: () => `rgba(0,0,0,0)`,
     default: {
       createAnimatedComponent: (component: Component) => component,
       View,
