@@ -2,7 +2,7 @@ import type { HanziText } from "@/data/model";
 import type { PropsWithChildren } from "react";
 import { useState } from "react";
 import { Text } from "@/client/ui/Text";
-import { WikiHanziModal } from "./WikiHanziModal";
+import { LibraryHanziModal } from "./LibraryHanziModal";
 
 export const HanziLink = ({
   hanzi,
@@ -10,23 +10,23 @@ export const HanziLink = ({
 }: PropsWithChildren<{
   hanzi: HanziText;
 }>) => {
-  const [showWiki, setShowWiki] = useState(false);
+  const [showLibrary, setShowLibrary] = useState(false);
 
   return (
     <>
       <Text
         className="pyly-ref"
         onPress={() => {
-          setShowWiki(true);
+          setShowLibrary(true);
         }}
       >
         {children}
       </Text>
-      {showWiki ? (
-        <WikiHanziModal
+      {showLibrary ? (
+        <LibraryHanziModal
           hanzi={hanzi}
           onDismiss={() => {
-            setShowWiki(false);
+            setShowLibrary(false);
           }}
         />
       ) : null}

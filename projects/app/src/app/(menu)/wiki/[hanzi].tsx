@@ -1,24 +1,14 @@
-import { Suspense } from "@/client/ui/Suspense";
-import type { HanziText } from "@/data/model";
-import { devToolsSlowQuerySleepIfEnabled } from "@/util/devtools";
-import { useLocalSearchParams } from "expo-router";
-import { lazy } from "react";
+import { Redirect, useLocalSearchParams } from "expo-router";
 
-export default function WikiHanziPage() {
-  const hanzi = useLocalSearchParams<`/wiki/[hanzi]`>().hanzi as HanziText;
+export default function LegacyWikiHanziRouteRedirect() {
+  const { hanzi: rawHanzi } = useLocalSearchParams<{
+    hanzi?: string | string[];
+  }>();
+  const hanzi = Array.isArray(rawHanzi) ? rawHanzi[0] : rawHanzi;
 
-  return (
-    <Suspense fallback={null}>
-      <WikiHanziPageImpl hanzi={hanzi} />
-    </Suspense>
-  );
+  if (hanzi == null || hanzi === ``) {
+    return <Redirect href="/library" />;
+  }
+
+  return <Redirect href={`/library/${encodeURIComponent(hanzi)}`} />;
 }
-
-const WikiHanziPageImpl = lazy(async () => {
-  await devToolsSlowQuerySleepIfEnabled();
-
-  const { WikiHanziPageImpl } = await import(
-    `../../../client/ui/WikiHanziPageImpl`
-  );
-  return { default: WikiHanziPageImpl };
-});

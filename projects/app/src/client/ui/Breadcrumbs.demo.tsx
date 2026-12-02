@@ -24,7 +24,7 @@ export default () => (
       childrenClassName="items-start"
     >
       <Breadcrumbs>
-        <Breadcrumbs.Item href="/wiki">Wiki</Breadcrumbs.Item>
+        <Breadcrumbs.Item href="/library">Library</Breadcrumbs.Item>
         <Breadcrumbs.Item href="/skills/bookmark">Bookmarks</Breadcrumbs.Item>
       </Breadcrumbs>
     </ExampleStack>
@@ -34,7 +34,7 @@ export default () => (
       childrenClassName="items-start"
     >
       <Breadcrumbs>
-        <Breadcrumbs.Item href="/wiki">Wiki</Breadcrumbs.Item>
+        <Breadcrumbs.Item href="/library">Library</Breadcrumbs.Item>
         <Breadcrumbs.Item href="/sounds">Sounds</Breadcrumbs.Item>
         <Breadcrumbs.Item>zh</Breadcrumbs.Item>
       </Breadcrumbs>

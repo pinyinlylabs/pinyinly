@@ -1,9 +1,9 @@
 import {
   hanziSvgPathsQuery,
+  libraryPayloadQuery,
   skipQuery,
-  wikiPayloadQuery,
 } from "@/client/query";
-import type { WikiPayload } from "@/client/query";
+import type { LibraryPayload } from "@/client/query";
 import type { HanziCharacter } from "@/data/model";
 import type { SimilarCharacterReference } from "@/data/questions/hanziCharacterWriting";
 import { transformArphicSpaceSvgPath } from "@/util/svgFont";
@@ -12,12 +12,12 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 export function useVisuallySimilarCharacterReferences(
   character: HanziCharacter | null,
 ) {
-  const wikiQuery = useQuery(
+  const libraryQuery = useQuery(
     character == null
-      ? skipQuery<WikiPayload | null>()
-      : wikiPayloadQuery(character),
+      ? skipQuery<LibraryPayload | null>()
+      : libraryPayloadQuery(character),
   );
-  const visuallySimilar = wikiQuery.data?.visuallySimilar ?? [];
+  const visuallySimilar = libraryQuery.data?.visuallySimilar ?? [];
   const similarCharacterQueries = useQueries({
     queries: visuallySimilar.map((hanzi) => hanziSvgPathsQuery(hanzi)),
   });
@@ -47,9 +47,9 @@ export function useVisuallySimilarCharacterReferences(
   return {
     references,
     isLoading:
-      wikiQuery.isLoading ||
+      libraryQuery.isLoading ||
       similarCharacterQueries.some((query) => query.isLoading),
-    hasWikiError: wikiQuery.isError,
+    hasLibraryError: libraryQuery.isError,
     missingCharacter,
   };
 }

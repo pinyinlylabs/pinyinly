@@ -59,7 +59,7 @@ export function MenuDictionarySearch() {
   const handleSelect = (hanzi: string) => {
     setQuery(``);
     setIsFocused(false);
-    router.push(`/wiki/${encodeURIComponent(hanzi)}`);
+    router.push(`/library/${encodeURIComponent(hanzi)}`);
   };
 
   return (
@@ -99,8 +99,8 @@ export function MenuDictionarySearch() {
               displayResults.map((result) => (
                 <Pressable
                   key={
-                    result.kind === `wikiDirect`
-                      ? `wikiDirect:${result.hanzi}`
+                    result.kind === `libraryDirect`
+                      ? `libraryDirect:${result.hanzi}`
                       : result.hanziWord
                   }
                   onPress={() => {
@@ -119,10 +119,10 @@ export function MenuDictionarySearch() {
                     {result.kind === `hanziWord` ? (
                       <HanziWordSearchMeta hanziWord={result.hanziWord} />
                     ) : (
-                      (result.kind satisfies `wikiDirect`,
+                      (result.kind satisfies `libraryDirect`,
                       (
                         <Text className="font-sans text-sm">
-                          Open wiki page
+                          Open library page
                         </Text>
                       ))
                     )}

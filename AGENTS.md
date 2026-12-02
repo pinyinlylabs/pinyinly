@@ -9,7 +9,7 @@
   `expo-audio-sprites`, `emails`, and more.
 - **App** (`projects/app/`): Expo, with TypeScript throughout. Key subdirs:
   - `src/`: Application source code
-  - `src/client/wiki/`: MDX-based wiki content
+  - `src/client/wiki/`: MDX-based Library content (legacy `wiki` directory name)
   - `bin/`: Build and data scripts
   - `drizzle/`: SQL migrations for Drizzle ORM
 - **Audio Sprites Metro Plugin** (`projects/expo-audio-sprites/`): Rule-based audio sprite
@@ -47,8 +47,8 @@ target the specific file or narrow path needed rather than searching across all 
   stable `meaning-key` (see [word-representation.md](./docs/domains/word-representation.md)).
 - **Skill Kinds:** See [skill-kinds.md](./docs/domains/skill-kinds.md) for all supported skill types
   and Hanzi ID format.
-- **Wiki Content:** Add/modify MDX files in `src/client/wiki/[hanzi]/meaning.mdx`. Content is
-  auto-loaded.
+- **Library Content:** Add/modify MDX files in `src/client/wiki/[hanzi]/meaning.mdx` (note the
+  legacy `wiki` directory name). Content is auto-loaded.
 - **Tests:** Mirror `src/` structure in `test/` (e.g., `src/util/date.ts` →
   `test/util/date.test.ts`). New utility functions should have tests.
 - **Inngest functions:** Follow [inngest.md](./docs/domains/inngest.md) for registration,
@@ -70,7 +70,7 @@ in `.agents/skills/`.
 | Skill dependency graph (`projects/app/**`)                                         | [docs/domains/learning-graph.md](./docs/domains/learning-graph.md)           |
 | Supported skill types and Hanzi ID format (`projects/app/**`)                      | [docs/domains/skill-kinds.md](./docs/domains/skill-kinds.md)                 |
 | Spaced repetition algorithm and trickle-down reinforcement (`projects/app/**`)     | [docs/domains/srs-algorithm.md](./docs/domains/srs-algorithm.md)             |
-| Wiki MDX content, character SVGs, and `public/raw` payloads (`projects/app/**`)    | [docs/domains/wiki.md](./docs/domains/wiki.md)                               |
+| Library MDX content, character SVGs, and `public/raw` payloads (`projects/app/**`) | [docs/domains/wiki.md](./docs/domains/wiki.md)                               |
 | Hanzi word representation and `meaning-key` (`projects/app/**`)                    | [docs/domains/word-representation.md](./docs/domains/word-representation.md) |
 | TypeScript & React coding conventions (`**/*.ts,**/*.tsx`)                         | [docs/guides/code-conventions.md](./docs/guides/code-conventions.md)         |
 | Major architecture and design decisions (`projects/app/**`)                        | [docs/guides/design-decisions.md](./docs/guides/design-decisions.md)         |

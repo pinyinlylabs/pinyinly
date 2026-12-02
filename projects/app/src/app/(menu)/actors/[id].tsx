@@ -6,7 +6,7 @@ import { InlineEditableSettingText } from "@/client/ui/InlineEditableSettingText
 import { confirmDiscardChanges } from "@/client/ui/confirmDiscardChanges";
 import { useTRPC } from "@/client/trpc";
 import { RectButton } from "@/client/ui/RectButton";
-import { WikiTitledBox } from "@/client/ui/WikiTitledBox";
+import { LibraryTitledBox } from "@/client/ui/LibraryTitledBox";
 import { usePinyinSoundActors } from "@/client/ui/hooks/usePinyinSoundActors";
 import { useUserSetting } from "@/client/ui/hooks/useUserSetting";
 import type { ActorId, PinyinSoundId } from "@/data/model";
@@ -159,7 +159,7 @@ export default function ActorIdPage() {
 
         <MnemonicSpecBox actorId={actorId} name={name} />
 
-        <WikiTitledBox title="Used by sounds">
+        <LibraryTitledBox title="Used by sounds">
           <View className="p-4">
             {linkedSoundIds.length === 0 ? (
               <Text className="pyly-body-caption text-muted-fg">
@@ -175,7 +175,7 @@ export default function ActorIdPage() {
               </View>
             )}
           </View>
-        </WikiTitledBox>
+        </LibraryTitledBox>
       </View>
     </>
   );
@@ -189,7 +189,7 @@ function ModelSheetBox({ actorId }: { actorId: ActorId }) {
   );
 
   return (
-    <WikiTitledBox title="Model sheet" onEditingChange={setIsEditMode}>
+    <LibraryTitledBox title="Model sheet" onEditingChange={setIsEditMode}>
       <View className="gap-3 py-4">
         <View className="px-4">
           <InlineEditableSettingImage
@@ -222,7 +222,7 @@ function ModelSheetBox({ actorId }: { actorId: ActorId }) {
           </View>
         ) : null}
       </View>
-    </WikiTitledBox>
+    </LibraryTitledBox>
   );
 }
 
@@ -240,7 +240,7 @@ function MnemonicSpecBox({
   );
 
   return (
-    <WikiTitledBox title="Mnemonic Spec" onEditingChange={setIsEditMode}>
+    <LibraryTitledBox title="Mnemonic Spec" onEditingChange={setIsEditMode}>
       <View className="gap-3 py-4">
         <View className="px-4">
           <InlineEditableSettingJson
@@ -272,6 +272,6 @@ function MnemonicSpecBox({
           </View>
         ) : null}
       </View>
-    </WikiTitledBox>
+    </LibraryTitledBox>
   );
 }
