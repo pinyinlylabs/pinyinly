@@ -1,9 +1,9 @@
 import {
-  wikiPayloadSchema,
+  libraryPayloadSchema,
   hanziSvgPathsQueryWeb,
   hanziSvgPathsQueryNative,
-  wikiPayloadQueryWeb,
-  wikiPayloadQueryNative,
+  libraryPayloadQueryWeb,
+  libraryPayloadQueryNative,
   skipQuery,
 } from "#client/query.js";
 import { hanziCharacterSchema } from "#data/model.ts";
@@ -41,15 +41,15 @@ describe(`character asset queries`, () => {
   unitTest.for([
     hanziSvgPathsQueryWeb,
     hanziSvgPathsQueryNative,
-    wikiPayloadQueryWeb,
-    wikiPayloadQueryNative,
+    libraryPayloadQueryWeb,
+    libraryPayloadQueryNative,
   ])(`always supplies a query function`, (query) => {
     expect(typeof query(hanziCharacterSchema.parse(`好`)).queryFn).toBe(
       `function`,
     );
   });
 
-  unitTest.for([wikiPayloadQueryWeb, wikiPayloadQueryNative])(
+  unitTest.for([libraryPayloadQueryWeb, libraryPayloadQueryNative])(
     `requires non-null hanzi`,
     (query) => {
       expectTypeOf(query).parameter(0).toEqualTypeOf<HanziText>();
@@ -61,28 +61,28 @@ describe(`character asset queries`, () => {
     async () => {
       const hanzi = hanziCharacterSchema.parse(`好`);
       const strokeData = { strokes: [`path`], medians: [`median`] };
-      const wikiData = {
+      const libraryData = {
         visuallySimilar: [hanzi],
         strokeTypes: `pz,d`,
       };
       const fetch = vi
         .spyOn(globalThis, `fetch`)
         .mockResolvedValueOnce(Response.json(strokeData))
-        .mockResolvedValueOnce(Response.json(wikiData));
+        .mockResolvedValueOnce(Response.json(libraryData));
       const queryClient = new QueryClient();
       try {
         const strokeOptions = hanziSvgPathsQueryWeb(hanzi);
-        const wikiOptions = wikiPayloadQueryWeb(hanzi);
+        const libraryOptions = libraryPayloadQueryWeb(hanzi);
         expect(await queryClient.query(strokeOptions)).toEqual(strokeData);
-        expect(await queryClient.query(wikiOptions)).toEqual(wikiData);
+        expect(await queryClient.query(libraryOptions)).toEqual(libraryData);
         expect(queryClient.getQueryData([`hanziSvgPaths`, hanzi])).toEqual(
           strokeData,
         );
-        expect(queryClient.getQueryData([`wikiPayload`, hanzi])).toEqual(
-          wikiData,
+        expect(queryClient.getQueryData([`libraryPayload`, hanzi])).toEqual(
+          libraryData,
         );
         expect(strokeOptions.staleTime).toBe(Infinity);
-        expect(wikiOptions.staleTime).toBe(Infinity);
+        expect(libraryOptions.staleTime).toBe(Infinity);
         expect(fetch).toHaveBeenNthCalledWith(
           1,
           `/raw/svgs/${encodeURIComponent(hanzi)}.json`,
@@ -101,10 +101,10 @@ describe(`character asset queries`, () => {
   );
 });
 
-describe(`wikiPayloadSchema`, () => {
+describe(`libraryPayloadSchema`, () => {
   unitTest(`accepts MDX and optional character examples`, () => {
     expect(
-      wikiPayloadSchema.parse({
+      libraryPayloadSchema.parse({
         mdast: { type: `root`, children: [] },
         curriculumMeanings: [
           {
@@ -136,7 +136,7 @@ describe(`wikiPayloadSchema`, () => {
 
   unitTest(`accepts character meanings without an MDX article`, () => {
     expect(
-      wikiPayloadSchema.safeParse({
+      libraryPayloadSchema.safeParse({
         curriculumMeanings: [
           {
             id: `兴:interest`,
@@ -161,7 +161,7 @@ describe(`wikiPayloadSchema`, () => {
 
   unitTest(`accepts strokeTypes without an MDX article`, () => {
     expect(
-      wikiPayloadSchema.parse({
+      libraryPayloadSchema.parse({
         strokeTypes: `pz,pz,t,h,s,h,s,hz,h`,
       }),
     ).toEqual({
@@ -171,13 +171,13 @@ describe(`wikiPayloadSchema`, () => {
 
   unitTest(`rejects invalid strokeTypes`, () => {
     expect(
-      wikiPayloadSchema.safeParse({
+      libraryPayloadSchema.safeParse({
         strokeTypes: `invalid`,
       }).success,
     ).toBe(false);
   });
 
   unitTest(`rejects an empty payload`, () => {
-    expect(wikiPayloadSchema.safeParse({}).success).toBe(false);
+    expect(libraryPayloadSchema.safeParse({}).success).toBe(false);
   });
 });

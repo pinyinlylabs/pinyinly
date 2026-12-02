@@ -131,14 +131,14 @@ const hanziSvgDataSchema = z
     `SVG stroke and median data with optional precomputed segment paths.`,
   );
 
-const wikiMdastRootSchema = z.looseObject({
+const libraryMdastRootSchema = z.looseObject({
   type: z.literal(`root`),
   children: z.array(z.unknown()),
 });
 
-export const wikiPayloadSchema = z
+export const libraryPayloadSchema = z
   .strictObject({
-    mdast: wikiMdastRootSchema.optional(),
+    mdast: libraryMdastRootSchema.optional(),
     curriculumMeanings: z.array(characterCurriculumMeaningSchema).optional(),
     visuallySimilar: z.array(hanziCharacterSchema).optional(),
     strokeTypes: hanziStrokeTypesSpecSchema.optional(),
@@ -162,8 +162,8 @@ export const wikiPayloadSchema = z
         curriculumMeaningExamples.length > 0),
   );
 
-export type WikiMdastRoot = z.infer<typeof wikiMdastRootSchema>;
-export type WikiPayload = z.infer<typeof wikiPayloadSchema>;
+export type LibraryMdastRoot = z.infer<typeof libraryMdastRootSchema>;
+export type LibraryPayload = z.infer<typeof libraryPayloadSchema>;
 export type HanziSvgData = z.infer<typeof hanziSvgDataSchema>;
 
 export const hanziSvgPathsQueryWeb = (hanzi: HanziCharacter) =>
@@ -199,10 +199,10 @@ export const hanziSvgPathsQuery = Platform.select({
   default: hanziSvgPathsQueryNative,
 });
 
-export const wikiPayloadQueryWeb = (hanzi: HanziText) =>
-  queryOptions<WikiPayload | null>({
-    queryKey: [`wikiPayload`, hanzi] as const,
-    queryFn: async ({ signal }): Promise<WikiPayload | null> => {
+export const libraryPayloadQueryWeb = (hanzi: HanziText) =>
+  queryOptions<LibraryPayload | null>({
+    queryKey: [`libraryPayload`, hanzi] as const,
+    queryFn: async ({ signal }): Promise<LibraryPayload | null> => {
       const response = await fetch(
         `/raw/wiki/${encodeURIComponent(hanzi)}.json`,
         { signal },
@@ -212,24 +212,24 @@ export const wikiPayloadQueryWeb = (hanzi: HanziText) =>
       }
 
       const json = (await response.json()) as unknown;
-      const result = wikiPayloadSchema.safeParse(json);
+      const result = libraryPayloadSchema.safeParse(json);
       return result.success ? result.data : null;
     },
     staleTime: Infinity,
   });
 
-export const wikiPayloadQueryNative = (hanzi: HanziText) =>
-  queryOptions<WikiPayload | null>({
-    queryKey: [`wikiPayload`, hanzi] as const,
-    queryFn: async (): Promise<WikiPayload | null> => {
+export const libraryPayloadQueryNative = (hanzi: HanziText) =>
+  queryOptions<LibraryPayload | null>({
+    queryKey: [`libraryPayload`, hanzi] as const,
+    queryFn: async (): Promise<LibraryPayload | null> => {
       return null;
     },
     staleTime: Infinity,
   });
 
-export const wikiPayloadQuery = Platform.select({
-  web: wikiPayloadQueryWeb,
-  default: wikiPayloadQueryNative,
+export const libraryPayloadQuery = Platform.select({
+  web: libraryPayloadQueryWeb,
+  default: libraryPayloadQueryNative,
 });
 
 const characterDecompositionDataSchema = characterJsonSchema.pick({
