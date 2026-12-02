@@ -4,18 +4,22 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { Modal, Platform, Pressable } from "react-native";
 import { PortalProvider } from "react-native-teleport";
+import {
+  overlayBackdropClass,
+  overlaySurfaceClass,
+} from "@/client/ui/overlayStyles";
 import { View } from "@/client/ui/View";
 import Reanimated, {
   Easing,
   Extrapolation,
   interpolate,
-  interpolateColor,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
   withSpring,
   withTiming,
 } from "react-native-reanimated";
+import { cn } from "tailwind-variants";
 import { Suspense } from "./Suspense";
 import { Theme } from "./Theme";
 
@@ -159,11 +163,7 @@ const WebImpl = ({
 
   const animatedBackgroundStyle = useAnimatedStyle(() => {
     return {
-      backgroundColor: interpolateColor(
-        backgroundAnimation.get(),
-        [0, 1],
-        [`rgba(0,0,0,0)`, `rgba(0,0,0,0.5)`],
-      ),
+      opacity: backgroundAnimation.get(),
     };
   });
 
@@ -189,31 +189,37 @@ const WebImpl = ({
   });
 
   const content = (
-    <Theme theme="default">
-      <Reanimated.View
-        className={`
-          w-full flex-1 overflow-hidden rounded-t-2xl bg-bg shadow-[0_20px_60px_rgba(0,0,0,0.55)]
+    <Reanimated.View
+      className={cn(
+        overlaySurfaceClass({ kind: `sheet` }),
+        `
+          w-full flex-1 overflow-hidden bg-bg
 
-          sm:max-h-[80vh] sm:w-125 sm:flex-none sm:rounded-xl
-        `}
-        style={[animatedContentStyle]}
-      >
-        {children(api)}
-      </Reanimated.View>
-    </Theme>
+          sm:max-h-[80vh] sm:w-125 sm:flex-none
+        `,
+      )}
+      style={[animatedContentStyle]}
+    >
+      {children(api)}
+    </Reanimated.View>
   );
 
   return devUiSnapshotMode ? (
     <PortalProvider>
-      <View
-        className={`
-          size-full cursor-auto items-center bg-[black]/50 px-4
+      <Theme theme="default">
+        <View
+          className={cn(
+            overlayBackdropClass({ animated: false }),
+            `
+              size-full cursor-auto items-center px-4
 
-          ${webTopAligned ? `justify-start pt-5 pb-4` : `justify-center py-4`}
-        `}
-      >
-        {content}
-      </View>
+              ${webTopAligned ? `justify-start pt-5 pb-4` : `justify-center py-4`}
+            `,
+          )}
+        >
+          {content}
+        </View>
+      </Theme>
     </PortalProvider>
   ) : (
     <Modal
@@ -223,28 +229,33 @@ const WebImpl = ({
       onRequestClose={requestDismiss}
     >
       <PortalProvider>
-        <View
-          className={`
-            absolute size-full items-center justify-start pt-5
+        <Theme theme="default">
+          <View
+            className={`
+              absolute size-full items-center justify-start pt-5
 
-            ${webTopAligned ? `sm:px-4 sm:pb-4` : `sm:justify-center sm:p-4`}
-          `}
-        >
-          <Reanimated.View
-            pointerEvents="none"
-            className="pointer-events-none absolute inset-0"
-            style={[animatedBackgroundStyle]}
-          />
-          {dismissing || disableBackgroundDismiss ? null : (
-            <Pressable
-              testID="page-sheet-modal-backdrop"
-              tabIndex={-1}
-              className="absolute inset-0 cursor-auto"
-              onPress={requestDismiss}
+              ${webTopAligned ? `sm:px-4 sm:pb-4` : `sm:justify-center sm:p-4`}
+            `}
+          >
+            <Reanimated.View
+              pointerEvents="none"
+              className={cn(
+                `pointer-events-none absolute inset-0`,
+                overlayBackdropClass({ animated: false }),
+              )}
+              style={[animatedBackgroundStyle]}
             />
-          )}
-          {content}
-        </View>
+            {dismissing || disableBackgroundDismiss ? null : (
+              <Pressable
+                testID="page-sheet-modal-backdrop"
+                tabIndex={-1}
+                className="absolute inset-0 cursor-auto"
+                onPress={requestDismiss}
+              />
+            )}
+            {content}
+          </View>
+        </Theme>
       </PortalProvider>
     </Modal>
   );

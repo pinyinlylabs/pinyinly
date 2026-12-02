@@ -13,9 +13,10 @@ import type { TextInputInstance, ViewInstance } from "react-native";
 import { Pressable, ScrollView } from "react-native";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
-import { tv } from "tailwind-variants";
+import { cn, tv } from "tailwind-variants";
 import type { FloatingMenuModalMenuProps } from "./FloatingMenuModal";
 import { FloatingMenuModal } from "./FloatingMenuModal";
+import { overlaySurfaceClass } from "./overlayStyles";
 import { ProgressPieIcon } from "./ProgressPieIcon";
 import { RectButton } from "./RectButton";
 import { ScopedVariables } from "./ScopedVariables";
@@ -483,7 +484,10 @@ function InlineEditableSettingHistoryMenu({
 } & FloatingMenuModalMenuProps) {
   return (
     <ScrollView
-      className="max-h-100 w-75 rounded-xl bg-bg-high shadow-lg"
+      className={cn(
+        `max-h-100 w-75 bg-bg-high`,
+        overlaySurfaceClass({ kind: `floating` }),
+      )}
       contentContainerClassName="gap-1 p-2"
     >
       {entries.map((entry) => (
