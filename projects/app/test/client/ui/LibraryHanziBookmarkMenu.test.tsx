@@ -19,7 +19,26 @@ vi.mock(`#client/ui/hooks/useBookmarkToggle.ts`, () => ({
 }));
 
 vi.mock(`#client/ui/Icon.tsx`, () => ({
-  Icon: ({ icon }: { icon: string }) => <span data-icon={icon} />,
+  Icon: ({
+    icon,
+    size,
+    tintColorClassName,
+  }: {
+    icon: string;
+    size?: number;
+    tintColorClassName?: string;
+  }) => (
+    <span data-icon={icon} data-size={size} data-tint={tintColorClassName} />
+  ),
+}));
+
+vi.mock(`#client/ui/ScopedVariables.tsx`, () => ({
+  ScopedVariables: ({
+    children,
+    variables,
+  }: PropsWithChildren<{ variables: Record<string, string | number> }>) => (
+    <span data-scoped-fg={variables[`--color-fg`]}>{children}</span>
+  ),
 }));
 
 vi.mock(`#client/ui/DropdownMenu2.tsx`, async () => {
@@ -128,7 +147,13 @@ test(`tapping an unbookmarked meaning immediately bookmarks without opening a me
   );
 
   const button = screen.getByRole(`button`, { name: `Bookmark` });
-  expect(container.querySelector(`[data-icon="bookmark"]`)).toBeInTheDocument();
+  const icon = container.querySelector(`[data-icon="bookmark"]`);
+  expect(icon).toBeInTheDocument();
+  expect(icon).toHaveAttribute(`data-size`, `20`);
+  expect(icon).toHaveAttribute(`data-tint`, `accent-muted-fg`);
+  expect(
+    container.querySelector(`[data-scoped-fg="var(--color-blue)"]`),
+  ).not.toBeInTheDocument();
 
   fireEvent.click(button);
 
@@ -151,8 +176,12 @@ test(`tapping a bookmarked meaning opens a Remove bookmark confirmation menu`, (
   );
 
   const button = screen.getByRole(`button`, { name: `Bookmarked` });
+  const icon = container.querySelector(`[data-icon="bookmark-filled"]`);
+  expect(icon).toBeInTheDocument();
+  expect(icon).toHaveAttribute(`data-size`, `20`);
+  expect(icon).toHaveAttribute(`data-tint`, `accent-fg`);
   expect(
-    container.querySelector(`[data-icon="bookmark-filled"]`),
+    container.querySelector(`[data-scoped-fg="var(--color-blue)"]`),
   ).toBeInTheDocument();
 
   fireEvent.click(button);

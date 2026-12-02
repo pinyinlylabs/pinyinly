@@ -100,13 +100,14 @@ export function LibraryHanziCharacterChooseAMeaning({
                           hskFirstAppearance: entry.hskFirstAppearance,
                         },
                       ]}
-                      size="md"
+                      size="sm"
                     />
                   )}
                   <LibraryHanziProgressLozenge
                     hanziWord={entry.hanziWord}
                     skillSrsStates={skillSrsStates}
                     hasPinyin={entry.pinyin?.[0] != null}
+                    size="sm"
                   />
                 </View>
                 {exampleSentence == null ? null : (

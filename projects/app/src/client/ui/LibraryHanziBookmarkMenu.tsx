@@ -92,9 +92,9 @@ export function LibraryHanziMeaningBookmarkButtonDisplay({
       <RectButton
         variant="bareDim"
         iconStart="bookmark"
-        iconSize={16}
+        iconSize={20}
         accessibilityLabel="Bookmark"
-        className="size-[28px] p-0"
+        className="size-9 p-0"
         disabled={isLoading}
         onPress={(event) => {
           event.stopPropagation();
@@ -109,10 +109,11 @@ export function LibraryHanziMeaningBookmarkButtonDisplay({
       <DropdownMenu2.Trigger asChild disabled={isLoading}>
         <RectButton
           variant="bare"
+          color="blue"
           iconStart="bookmark-filled"
-          iconSize={16}
+          iconSize={20}
           accessibilityLabel="Bookmarked"
-          className="size-[28px] p-0"
+          className="size-9 p-0"
           disabled={isLoading}
           onPress={(event) => {
             event.stopPropagation();
