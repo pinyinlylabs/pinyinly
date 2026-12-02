@@ -16,7 +16,7 @@ function makeChar({
 }: {
   hanzi: string;
   strokes: number;
-  strokeTypes?: string;
+  strokeTypes: string;
   decompositions?: Record<string, string[]>;
   decompositionStrokeVariance?: Record<string, (string | null)[]>;
 }): CharacterJson {
@@ -25,7 +25,7 @@ function makeChar({
     svg: {
       strokes: Array.from({ length: strokes }, (_, i) => `M 0 ${i} L 10 ${i}`),
     },
-    ...(strokeTypes == null ? {} : { strokeTypes }),
+    strokeTypes,
     ...(decompositions == null ? {} : { decompositions }),
     ...(decompositionStrokeVariance == null
       ? {}

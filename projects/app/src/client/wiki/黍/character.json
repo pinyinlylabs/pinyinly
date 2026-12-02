@@ -32,6 +32,6 @@
   },
   "strokeTypes": "p,h,s,p,d,p,n,sg,d,t,p,d",
   "decompositions": { "⿳禾人氺": ["0-4", "5,6", "7-11"] },
-  "mnemonic": { "decomposition": "⿳禾人氺" },
-  "decompositionStrokeVariance": { "⿳禾人氺": ["4", null, null] }
+  "decompositionStrokeVariance": { "⿳禾人氺": ["4", null, "11"] },
+  "mnemonic": { "decomposition": "⿳禾人氺" }
 }

@@ -36,5 +36,5 @@
   },
   "strokeTypes": "d,h,s,hz,h,d,hg,s,hz,h,s,hzg,h,h",
   "decompositions": { "⿱高⺼": ["0-9", "10-13"] },
-  "decompositionStrokeVariance": { "⿱高⺼": ["5,6", null] }
+  "decompositionStrokeVariance": { "⿱高⺼": ["5,6", "10"] }
 }

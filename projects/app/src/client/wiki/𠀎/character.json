@@ -1,11 +1,5 @@
 {
-  "decompositions": {
-    "⿱井一": ["0-3", "4"]
-  },
   "hanzi": "𠀎",
-  "mnemonic": {
-    "decomposition": "⿱井一"
-  },
   "svg": {
     "strokes": [
       "M542 539Q631 552 727 565Q816 578 829 588Q842 597 835 606Q826 619 783 629Q745 635 613 606Q408 564 224 553Q169 549 207 528Q261 504 372 515Q415 521 462 528L542 539Z",
@@ -21,5 +15,9 @@
       "M544 731L583 684L576 142L554 107",
       "M118 68L187 46L422 79L850 115L893 106L952 83"
     ]
-  }
+  },
+  "strokeTypes": "h,h,s,s,h",
+  "decompositions": { "⿱井一": ["0-3", "4"] },
+  "mnemonic": { "decomposition": "⿱井一" },
+  "decompositionStrokeVariance": { "⿱井一": ["2", null] }
 }

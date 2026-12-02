@@ -13,5 +13,8 @@
     ]
   },
   "componentFormOf": "小",
-  "decompositions": { "③": ["0-2"] }
+  "decompositions": {
+    "③": ["0-2"]
+  },
+  "strokeTypes": "d,d,p"
 }
