@@ -428,6 +428,7 @@ test(`new users are taught the simplest words first`, async ({ rizzle }) => {
 
   expect(prettyQueue(blockedQueue).slice(0, 10)).toMatchInlineSnapshot(`
     [
+      "he:𠂆:slope (🟥 BLOCKED)",
       "he:𠂇:hand (🟥 BLOCKED)",
       "he:𠂉:knife (🟥 BLOCKED)",
       "he:冖:cover (🟥 BLOCKED)",
@@ -437,7 +438,6 @@ test(`new users are taught the simplest words first`, async ({ rizzle }) => {
       "he:丶:dot (🟥 BLOCKED)",
       "he:丿:slash (🟥 BLOCKED)",
       "he:乚:hidden (🟥 BLOCKED)",
-      "he:丨:line (🟥 BLOCKED)",
     ]
   `);
 

@@ -23,6 +23,5 @@
     ]
   },
   "strokeTypes": "p,p,h,s,s,hz,p,d",
-  "decompositions": { "⿸厂⿱十贝": ["0,1", "2,3", "4-7"] },
-  "decompositionStrokeVariance": { "⿸厂⿱十贝": ["0", null, null] }
+  "decompositions": { "⿸𠂆⿱十贝": ["0,1", "2,3", "4-7"] }
 }

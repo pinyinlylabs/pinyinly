@@ -1315,6 +1315,7 @@ test(`dictionary structural components list`, async () => {
       "冖:cover",
       "忄:heart",
       "龸:exoticHat",
+      "𠂆:slope",
       "𠂇:hand",
       "𠂉:knife",
       "𠂊:hands",
