@@ -9,7 +9,6 @@ import { WikiHanziSamePronunciation } from "./WikiHanziSamePronunciation";
 import { WikiHanziWordHeaderOverview } from "./WikiHanziWordHeaderOverview";
 import { WikiHanziWordCharacters } from "./WikiHanziWordCharacters";
 import { useSkillSrsStates } from "./hooks/useSkillSrsStates";
-import { WikiHanziSkillLevelBreakdownBox } from "./WikiHanziSkillLevelBreakdown";
 
 export function WikiHanziBodyWord({
   hanzi,
@@ -39,13 +38,6 @@ export function WikiHanziBodyWord({
         <WikiHanziSamePronunciation hanzi={hanzi} />
 
         <WikiAiExplanation hanzi={hanzi} />
-
-        {studyHanziWord == null ? null : (
-          <WikiHanziSkillLevelBreakdownBox
-            hanziWord={studyHanziWord}
-            skillSrsStates={skillSrsStates}
-          />
-        )}
 
         <WikiHanziExternalResources hanzi={hanzi} />
       </View>

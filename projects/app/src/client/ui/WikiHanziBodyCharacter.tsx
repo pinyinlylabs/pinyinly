@@ -15,7 +15,6 @@ import { eq, useLiveQuery } from "@tanstack/react-db";
 import { useDb } from "./hooks/useDb";
 import { WikiHanziCharacterMultipleMeaningsHeaderOverview } from "./WikiHanziCharacterMultipleMeaningsHeaderOverview";
 import { useSkillSrsStates } from "./hooks/useSkillSrsStates";
-import { WikiHanziSkillLevelBreakdownBox } from "./WikiHanziSkillLevelBreakdown";
 
 export function WikiHanziBodyCharacter({
   hanzi,
@@ -63,13 +62,6 @@ export function WikiHanziBodyCharacter({
         <WikiHanziSamePronunciation hanzi={hanzi} />
 
         <WikiAiExplanation hanzi={hanzi} />
-
-        {hanziWord == null ? null : (
-          <WikiHanziSkillLevelBreakdownBox
-            hanziWord={hanziWord}
-            skillSrsStates={skillSrsStates}
-          />
-        )}
 
         <WikiHanziExternalResources hanzi={hanzi} />
       </View>

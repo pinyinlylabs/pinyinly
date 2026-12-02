@@ -14,7 +14,6 @@ import { WikiHanziCharacterHeaderOverview } from "./WikiHanziCharacterHeaderOver
 import { WikiHanziCharacterChooseAMeaning } from "./WikiHanziCharacterChooseAMeaning";
 import { useState } from "react";
 import { useSkillSrsStates } from "./hooks/useSkillSrsStates";
-import { WikiHanziSkillLevelBreakdownBox } from "./WikiHanziSkillLevelBreakdown";
 
 export function WikiHanziBodyCharacterMultipleMeanings({
   hanzi,
@@ -57,13 +56,6 @@ export function WikiHanziBodyCharacterMultipleMeanings({
         <WikiHanziSamePronunciation hanzi={hanzi} />
 
         <WikiAiExplanation hanzi={hanzi} />
-
-        {hanziWord == null ? null : (
-          <WikiHanziSkillLevelBreakdownBox
-            hanziWord={hanziWord}
-            skillSrsStates={skillSrsStates}
-          />
-        )}
 
         <WikiHanziExternalResources hanzi={hanzi} />
       </View>

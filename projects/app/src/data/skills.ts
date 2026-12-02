@@ -2197,6 +2197,9 @@ export function rankToAbsoluteProgress({
   return Math.max(0, Math.min((rank - 1 + completion) / 4, 1));
 }
 
+const chartSegmentCount = 3;
+const chartThresholdClearance = 0.05;
+
 export function rankToChartPosition({
   rank,
   completion,
@@ -2207,7 +2210,12 @@ export function rankToChartPosition({
   if (rank === 4) {
     return 1;
   }
-  return Math.max(0, Math.min((rank - 1 + completion) / 3, 1));
+  const clampedCompletion = Math.max(0, Math.min(completion, 1));
+  const segmentStart = (rank - 1) / chartSegmentCount;
+  const segmentEnd = rank / chartSegmentCount;
+  const minPosition = segmentStart + chartThresholdClearance;
+  const maxPosition = segmentEnd - chartThresholdClearance;
+  return minPosition + clampedCompletion * (maxPosition - minPosition);
 }
 
 export function rankName(rank: RankNumber): string {

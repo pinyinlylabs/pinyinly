@@ -1,6 +1,6 @@
 import type { Skill, SrsStateType } from "#data/model.ts";
 import { SkillKind, SrsKind } from "#data/model.ts";
-import { hanziWordSkill } from "#data/skills.ts";
+import { hanziWordSkill, rankToChartPosition } from "#data/skills.ts";
 import { getHanziWordSkillBreakdown } from "#client/ui/wikiHanziProgress.ts";
 import { describe, expect, test } from "vitest";
 
@@ -15,7 +15,7 @@ function fsrsState(stability: number): SrsStateType {
 }
 
 describe(`getHanziWordSkillBreakdown`, () => {
-  test(`combines Recognize/Type meaning, includes Writing in core skills, and marks pronunciation scaffolding as tracked separately`, () => {
+  test(`combines Recognize/Type meaning, includes Writing in core skills, and nests pronunciation sub-skills under Pronunciation`, () => {
     const hanziWord = `一:one`;
     const skillSrsStates = new Map<Skill, SrsStateType>([
       [hanziWordSkill(SkillKind.HanziWordToGloss, hanziWord), fsrsState(45)],
@@ -39,6 +39,8 @@ describe(`getHanziWordSkillBreakdown`, () => {
       hasPinyin: true,
     });
 
+    const initialCompletion = (15 - 7) / (30 - 7);
+
     expect(breakdown.overallRank).toBe(1);
     expect(breakdown.overallCompletion).toBe(2 / 3);
     expect(breakdown.items).toEqual([
@@ -49,9 +51,9 @@ describe(`getHanziWordSkillBreakdown`, () => {
         contributesToWordLevel: true,
         rank: 2,
         completion: 0.5,
-        chartPosition: 0.5,
+        chartPosition: rankToChartPosition({ rank: 2, completion: 0.5 }),
         holdingBack: false,
-        stageLabel: `Type`,
+        children: [],
       },
       {
         id: `pronunciation`,
@@ -62,7 +64,44 @@ describe(`getHanziWordSkillBreakdown`, () => {
         completion: 1,
         chartPosition: 1,
         holdingBack: false,
-        stageLabel: null,
+        children: [
+          {
+            id: `pronunciation-initial`,
+            label: `Initial`,
+            category: `pronunciation`,
+            contributesToWordLevel: false,
+            rank: 2,
+            completion: initialCompletion,
+            chartPosition: rankToChartPosition({
+              rank: 2,
+              completion: initialCompletion,
+            }),
+            holdingBack: false,
+            children: [],
+          },
+          {
+            id: `pronunciation-final`,
+            label: `Final`,
+            category: `pronunciation`,
+            contributesToWordLevel: false,
+            rank: 0,
+            completion: 0,
+            chartPosition: 0,
+            holdingBack: false,
+            children: [],
+          },
+          {
+            id: `pronunciation-tone`,
+            label: `Tone`,
+            category: `pronunciation`,
+            contributesToWordLevel: false,
+            rank: 0,
+            completion: 0,
+            chartPosition: 0,
+            holdingBack: false,
+            children: [],
+          },
+        ],
       },
       {
         id: `writing`,
@@ -73,40 +112,7 @@ describe(`getHanziWordSkillBreakdown`, () => {
         completion: 0,
         chartPosition: 0,
         holdingBack: true,
-        stageLabel: null,
-      },
-      {
-        id: `pronunciation-initial`,
-        label: `Pronunciation initial`,
-        category: `pronunciation`,
-        contributesToWordLevel: false,
-        rank: 2,
-        completion: (15 - 7) / (30 - 7),
-        chartPosition: (1 + (15 - 7) / (30 - 7)) / 3,
-        holdingBack: false,
-        stageLabel: null,
-      },
-      {
-        id: `pronunciation-final`,
-        label: `Pronunciation final`,
-        category: `pronunciation`,
-        contributesToWordLevel: false,
-        rank: 0,
-        completion: 0,
-        chartPosition: 0,
-        holdingBack: false,
-        stageLabel: null,
-      },
-      {
-        id: `pronunciation-tone`,
-        label: `Pronunciation tone`,
-        category: `pronunciation`,
-        contributesToWordLevel: false,
-        rank: 0,
-        completion: 0,
-        chartPosition: 0,
-        holdingBack: false,
-        stageLabel: null,
+        children: [],
       },
     ]);
   });
@@ -136,9 +142,12 @@ describe(`getHanziWordSkillBreakdown`, () => {
         contributesToWordLevel: true,
         rank: 1,
         completion: 7 / 30,
-        chartPosition: 7 / 30 / 3,
+        chartPosition: rankToChartPosition({
+          rank: 1,
+          completion: 7 / 30,
+        }),
         holdingBack: true,
-        stageLabel: `Recognize`,
+        children: [],
       },
       {
         id: `pronunciation`,
@@ -149,36 +158,26 @@ describe(`getHanziWordSkillBreakdown`, () => {
         completion: 1,
         chartPosition: 1,
         holdingBack: false,
-        stageLabel: null,
+        children: [],
       },
     ]);
   });
 
-  test(`shows Type next stage label when Recognize meaning is stable without Type started`, () => {
+  test(`omits initial, final, tone, and character writing for multi-character words`, () => {
     const hanziWord = `考试:exam`;
-    const skillSrsStates = new Map<Skill, SrsStateType>([
-      [hanziWordSkill(SkillKind.HanziWordToGloss, hanziWord), fsrsState(30)],
-    ]);
-
     const breakdown = getHanziWordSkillBreakdown({
       hanziWord,
-      skillSrsStates,
+      skillSrsStates: new Map(),
       hasPinyin: true,
     });
 
-    expect(breakdown.items[0]?.stageLabel).toBe(`Type next`);
-  });
-
-  test(`omits initial, final, tone, and character writing for multi-character words`, () => {
-    const hanziWord = `考试:exam`;
-
-    expect(
-      getHanziWordSkillBreakdown({
-        hanziWord,
-        skillSrsStates: new Map(),
-        hasPinyin: true,
-      }).items.map((item) => item.label),
-    ).toEqual([`Meaning`, `Pronunciation`]);
+    expect(breakdown.items.map((item) => item.label)).toEqual([
+      `Meaning`,
+      `Pronunciation`,
+    ]);
+    expect(breakdown.items.every((item) => item.children.length === 0)).toBe(
+      true,
+    );
   });
 
   test(`omits pronunciation and writing for meanings without pinyin`, () => {

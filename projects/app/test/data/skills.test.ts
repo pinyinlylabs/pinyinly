@@ -2911,11 +2911,27 @@ describe(`getHanziWordRank suite`, () => {
     ).toEqual({ rank: 4, completion: 1, stage: `type` });
   });
 
-  test(`rankToChartPosition maps thresholds across Novice to Master`, () => {
+  test(`rankToChartPosition maps thresholds across Novice to Master with threshold clearance`, () => {
     expect(rankToChartPosition({ rank: 0, completion: 0 })).toBe(0);
-    expect(rankToChartPosition({ rank: 1, completion: 0 })).toBe(0);
-    expect(rankToChartPosition({ rank: 2, completion: 0 })).toBeCloseTo(1 / 3);
-    expect(rankToChartPosition({ rank: 3, completion: 0 })).toBeCloseTo(2 / 3);
+    expect(rankToChartPosition({ rank: 1, completion: 0 })).toBeCloseTo(0.05);
+    const rank1End = rankToChartPosition({ rank: 1, completion: 1 });
+    expect(rank1End).toBeCloseTo(1 / 3 - 0.05);
+    expect(rank1End).toBeLessThan(1 / 3);
+
+    const rank2Start = rankToChartPosition({ rank: 2, completion: 0 });
+    expect(rank2Start).toBeCloseTo(1 / 3 + 0.05);
+    expect(rank2Start).toBeGreaterThan(1 / 3);
+    const rank2End = rankToChartPosition({ rank: 2, completion: 1 });
+    expect(rank2End).toBeCloseTo(2 / 3 - 0.05);
+    expect(rank2End).toBeLessThan(2 / 3);
+
+    const rank3Start = rankToChartPosition({ rank: 3, completion: 0 });
+    expect(rank3Start).toBeCloseTo(2 / 3 + 0.05);
+    expect(rank3Start).toBeGreaterThan(2 / 3);
+    const rank3End = rankToChartPosition({ rank: 3, completion: 1 });
+    expect(rank3End).toBeCloseTo(0.95);
+    expect(rank3End).toBeLessThan(1);
+
     expect(rankToChartPosition({ rank: 4, completion: 1 })).toBe(1);
   });
 

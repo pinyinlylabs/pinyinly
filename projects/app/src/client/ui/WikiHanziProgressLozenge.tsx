@@ -130,7 +130,6 @@ export function WikiHanziProgressLozengeDisplay({
             hanziWord={hanziWord}
             skillSrsStates={skillSrsStates}
             hasPinyin={hasPinyin}
-            showOverallSummary={false}
           />
         )}
       </Popover.Content>
