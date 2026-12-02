@@ -3,6 +3,7 @@ import type {
   CharacterComponentUsageRow,
   CharacterDecompositionRow,
   CharacterMnemonicIdsRow,
+  CustomStudyListId,
   Dictionary,
   HanziCharacter,
   HanziIds,
@@ -13,6 +14,7 @@ import type {
   PinyinText,
   Skill,
 } from "@/data/model";
+import { customStudyListIdSchema } from "@/data/model";
 import { matchAllHanziCharacters } from "@/data/hanzi";
 import { currentSchema } from "@/data/rizzleSchema";
 import type { Rizzle } from "@/data/rizzleSchema";
@@ -41,7 +43,12 @@ import type { NonSingleResult } from "@tanstack/db";
 import { subDays } from "date-fns/subDays";
 import { hsk30LevelToNumber } from "@/data/hsk";
 import { hanziWordToTargetSkills } from "@/data/skills";
-import { studyWordItemSetting } from "@/data/userSettings";
+import {
+  customStudyListSetting,
+  customStudyListWordSetting,
+  studyCustomListUserToggleSetting,
+  studyWordItemSetting,
+} from "@/data/userSettings";
 import {
   buildCharacterComponentUsageEntries,
   hanziFromHanziWord,
@@ -94,6 +101,34 @@ export type BookmarkedWordItem = RizzleEntityOutput<
 
 export type BookmarkedWordsCollection = ReturnType<
   typeof createBookmarkedWordsCollection
+>;
+
+export interface CustomStudyListItem {
+  listId: CustomStudyListId;
+  name: string;
+  parentId: CustomStudyListId | null;
+  createdAt: Date;
+}
+
+export type CustomStudyListsCollection = ReturnType<
+  typeof createCustomStudyListsCollection
+>;
+
+export type CustomStudyListWordItem = RizzleEntityOutput<
+  typeof customStudyListWordSetting.entity
+>;
+
+export type CustomStudyListWordsCollection = ReturnType<
+  typeof createCustomStudyListWordsCollection
+>;
+
+export interface CustomStudyListToggleItem {
+  listId: CustomStudyListId;
+  enabled: boolean;
+}
+
+export type CustomStudyListToggleSettingsCollection = ReturnType<
+  typeof createCustomStudyListToggleSettingsCollection
 >;
 
 export type SettingHistoryCollection = Collection<
@@ -344,6 +379,160 @@ export function createBookmarkedHanziWordsCollection<
   );
 }
 
+function decodeCustomStudyList(
+  setting: CollectionOutput<SettingCollection>,
+): CustomStudyListItem | null {
+  if (setting.value == null) {
+    return null;
+  }
+  try {
+    const keyParams = customStudyListSetting.entity.unmarshalKey(setting.key);
+    if (!customStudyListIdSchema.safeParse(keyParams.listId).success) {
+      return null;
+    }
+    const item = customStudyListSetting.decode(keyParams, setting.value);
+    if (item == null || item.name.trim().length === 0) {
+      return null;
+    }
+    return {
+      listId: item.listId,
+      name: item.name,
+      parentId: item.parentId ?? null,
+      createdAt: item.createdAt,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function createCustomStudyListsCollection(
+  settingCollection: SettingCollection,
+) {
+  return createLiveQueryCollection((q) => {
+    const decodedLists = q
+      .from({ setting: settingCollection })
+      .where(({ setting }) =>
+        like(setting.key, `${customStudyListSetting.entity.keyPrefix}%`),
+      )
+      .fn.select(({ setting }) => ({ item: decodeCustomStudyList(setting) }));
+
+    return q
+      .from({ decoded: decodedLists })
+      .fn.where(({ decoded }) => decoded.item != null)
+      .fn.select(({ decoded }) => nonNullable(decoded.item));
+  });
+}
+
+function decodeCustomStudyListWord(
+  setting: CollectionOutput<SettingCollection>,
+): CustomStudyListWordItem | null {
+  if (setting.value == null) {
+    return null;
+  }
+  try {
+    const keyParams = customStudyListWordSetting.entity.unmarshalKey(
+      setting.key,
+    );
+    if (
+      !customStudyListIdSchema.safeParse(keyParams.listId).success ||
+      !keyParams.hanziWord.includes(`:`)
+    ) {
+      return null;
+    }
+    const item = customStudyListWordSetting.decode(keyParams, setting.value);
+    return item == null || item.hanziWord.length === 0 ? null : item;
+  } catch {
+    return null;
+  }
+}
+
+export function createCustomStudyListWordsCollection(
+  settingCollection: SettingCollection,
+) {
+  return createLiveQueryCollection((q) => {
+    const decodedWords = q
+      .from({ setting: settingCollection })
+      .where(({ setting }) =>
+        like(setting.key, `${customStudyListWordSetting.entity.keyPrefix}%`),
+      )
+      .fn.select(({ setting }) => ({
+        item: decodeCustomStudyListWord(setting),
+      }));
+
+    return q
+      .from({ decoded: decodedWords })
+      .fn.where(({ decoded }) => decoded.item != null)
+      .fn.select(({ decoded }) => nonNullable(decoded.item));
+  });
+}
+
+export function createCustomStudyListHanziWordsCollection<
+  Entry extends { hanzi: HanziText; hanziWord: HanziWord },
+  Key extends string | number,
+>(
+  customStudyListWords: CustomStudyListWordsCollection,
+  dictionaryCollection: Collection<Entry, Key>,
+) {
+  return createLiveQueryCollection((q) =>
+    q
+      .from({ listWord: customStudyListWords })
+      .innerJoin({ entry: dictionaryCollection }, ({ listWord, entry }) =>
+        eq(listWord.hanziWord, entry.hanziWord),
+      )
+      .select(({ entry, listWord }) => ({
+        listId: listWord.listId,
+        hanziWord: entry.hanziWord,
+        createdAt: listWord.createdAt,
+      })),
+  );
+}
+
+function decodeCustomStudyListToggle(
+  setting: CollectionOutput<SettingCollection>,
+): CustomStudyListToggleItem | null {
+  if (setting.value == null) {
+    return null;
+  }
+  try {
+    const keyParams = studyCustomListUserToggleSetting.entity.unmarshalKey(
+      setting.key,
+    );
+    if (!customStudyListIdSchema.safeParse(keyParams.listId).success) {
+      return null;
+    }
+    const item = studyCustomListUserToggleSetting.decode(
+      keyParams,
+      setting.value,
+    );
+    return item == null ? null : { listId: item.listId, enabled: item.enabled };
+  } catch {
+    return null;
+  }
+}
+
+export function createCustomStudyListToggleSettingsCollection(
+  settingCollection: SettingCollection,
+) {
+  return createLiveQueryCollection((q) => {
+    const decodedToggles = q
+      .from({ setting: settingCollection })
+      .where(({ setting }) =>
+        like(
+          setting.key,
+          `${studyCustomListUserToggleSetting.entity.keyPrefix}%`,
+        ),
+      )
+      .fn.select(({ setting }) => ({
+        item: decodeCustomStudyListToggle(setting),
+      }));
+
+    return q
+      .from({ decoded: decodedToggles })
+      .fn.where(({ decoded }) => decoded.item != null)
+      .fn.select(({ decoded }) => nonNullable(decoded.item));
+  });
+}
+
 export interface PasskeyCollectionRow {
   id: string;
   name: string | null;
@@ -557,6 +746,36 @@ export function makeDb(rizzle: Rizzle, { listPasskeys }: MakeDbOptions) {
     dictionaryCollection,
   );
 
+  const customStudyListsCollection =
+    createCustomStudyListsCollection(settingCollection);
+  customStudyListsCollection.createIndex((row) => row.listId, {
+    indexType: BTreeIndex,
+  });
+  customStudyListsCollection.createIndex((row) => row.parentId, {
+    indexType: BTreeIndex,
+  });
+
+  const customStudyListWordsCollection =
+    createCustomStudyListWordsCollection(settingCollection);
+  customStudyListWordsCollection.createIndex((row) => row.listId, {
+    indexType: BTreeIndex,
+  });
+  customStudyListWordsCollection.createIndex((row) => row.hanziWord, {
+    indexType: BTreeIndex,
+  });
+
+  const customStudyListHanziWordsCollection =
+    createCustomStudyListHanziWordsCollection(
+      customStudyListWordsCollection,
+      dictionaryCollection,
+    );
+
+  const customStudyListToggleSettingsCollection =
+    createCustomStudyListToggleSettingsCollection(settingCollection);
+  customStudyListToggleSettingsCollection.createIndex((row) => row.listId, {
+    indexType: BTreeIndex,
+  });
+
   const characterComponentUsage: CharacterComponentUsageCollection =
     createCollection({
       autoIndex: `eager`,
@@ -659,6 +878,10 @@ export function makeDb(rizzle: Rizzle, { listPasskeys }: MakeDbOptions) {
     dictionaryCollection,
     bookmarkedWordsCollection,
     bookmarkedHanziWordsCollection,
+    customStudyListsCollection,
+    customStudyListWordsCollection,
+    customStudyListHanziWordsCollection,
+    customStudyListToggleSettingsCollection,
     settingCollection,
     settingHistoryCollection,
     hanziGlossMistakeCollection,

@@ -27,9 +27,9 @@ import { LibraryHanziBookmarkMenu } from "#client/ui/LibraryHanziBookmarkMenu.ts
 import { DropdownMenu2 } from "#client/ui/DropdownMenu2.tsx";
 import { SkillQueueContext } from "#client/ui/contexts.ts";
 
-const { useLiveQueryMock, useBookmarkToggleMock } = vi.hoisted(() => ({
+const { useLiveQueryMock, useWordStudyListsMock } = vi.hoisted(() => ({
   useLiveQueryMock: vi.fn(),
-  useBookmarkToggleMock: vi.fn(),
+  useWordStudyListsMock: vi.fn(),
 }));
 
 vi.mock(import(`@tanstack/react-db`), async (importOriginal) => ({
@@ -41,8 +41,8 @@ vi.mock(`react-native-screens`, () => ({
   FullWindowOverlay: ({ children }: PropsWithChildren) => <>{children}</>,
 }));
 
-vi.mock(import(`#client/ui/hooks/useBookmarkToggle.ts`), () => ({
-  useBookmarkToggle: useBookmarkToggleMock,
+vi.mock(import(`#client/ui/hooks/useWordStudyLists.ts`), () => ({
+  useWordStudyLists: useWordStudyListsMock,
 }));
 
 vi.mock(
@@ -60,12 +60,20 @@ vi.mock(
 const test = testWithRizzle;
 
 beforeEach(() => {
-  useBookmarkToggleMock.mockReturnValue({
+  useWordStudyListsMock.mockReturnValue({
+    isInGlobalBookmarks: false,
+    memberListIds: new Set(),
+    listCount: 0,
     isBookmarked: false,
+    hasCustomLists: false,
+    flatTree: [],
+    quickAddTarget: { kind: `bookmarks` },
     isLoading: false,
-    toggle: vi.fn(),
-    add: vi.fn(),
-    remove: vi.fn(),
+    quickAdd: vi.fn(),
+    toggleGlobalBookmark: vi.fn(),
+    toggleCustomList: vi.fn(),
+    addToNewList: vi.fn(),
+    removeFromAllLists: vi.fn(),
   });
   vi.stubGlobal(
     `fetch`,
@@ -347,12 +355,20 @@ test(`shows Queued instead of Not Started only for meanings in the learning queu
   rizzle,
 }) => {
   useLiveQueryMock.mockReturnValue({ data: meanings });
-  useBookmarkToggleMock.mockReturnValue({
+  useWordStudyListsMock.mockReturnValue({
+    isInGlobalBookmarks: true,
+    memberListIds: new Set(),
+    listCount: 1,
     isBookmarked: true,
+    hasCustomLists: false,
+    flatTree: [],
+    quickAddTarget: { kind: `bookmarks` },
     isLoading: false,
-    toggle: vi.fn(),
-    add: vi.fn(),
-    remove: vi.fn(),
+    quickAdd: vi.fn(),
+    toggleGlobalBookmark: vi.fn(),
+    toggleCustomList: vi.fn(),
+    addToNewList: vi.fn(),
+    removeFromAllLists: vi.fn(),
   });
   const Wrapper = providers(rizzle);
   render(
@@ -392,13 +408,21 @@ test(`shows Queued instead of Not Started only for meanings in the learning queu
 test(`tapping the inline bookmark button in LibraryHanziMeaningsPanel bookmarks without selecting the meaning`, ({
   rizzle,
 }) => {
-  const add = vi.fn();
-  useBookmarkToggleMock.mockReturnValue({
+  const quickAdd = vi.fn();
+  useWordStudyListsMock.mockReturnValue({
+    isInGlobalBookmarks: false,
+    memberListIds: new Set(),
+    listCount: 0,
     isBookmarked: false,
+    hasCustomLists: false,
+    flatTree: [],
+    quickAddTarget: { kind: `bookmarks` },
     isLoading: false,
-    toggle: vi.fn(),
-    add,
-    remove: vi.fn(),
+    quickAdd,
+    toggleGlobalBookmark: vi.fn(),
+    toggleCustomList: vi.fn(),
+    addToNewList: vi.fn(),
+    removeFromAllLists: vi.fn(),
   });
   useLiveQueryMock.mockReturnValue({
     data: meanings.map((meaning) => ({
@@ -429,7 +453,7 @@ test(`tapping the inline bookmark button in LibraryHanziMeaningsPanel bookmarks 
 
   fireEvent.click(bookmarkButtons[0]!);
 
-  expect(add).toHaveBeenCalledOnce();
+  expect(quickAdd).toHaveBeenCalledOnce();
   expect(onHanziWordSelected).not.toHaveBeenCalled();
 });
 

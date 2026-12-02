@@ -22,13 +22,132 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import type { PropsWithChildren } from "react";
+import type { PropsWithChildren, ReactElement } from "react";
 import { useState } from "react";
 import { PortalProvider } from "react-native-teleport";
 import { afterEach, expect, vi } from "vitest";
 
+vi.mock(`#client/ui/DropdownMenu2.tsx`, async () => {
+  const React = await import(`react`);
+  const MenuContext = React.createContext<{
+    open: boolean;
+    setOpen: (open: boolean) => void;
+  }>({ open: false, setOpen: () => {} });
+
+  function Root({ children }: PropsWithChildren) {
+    const [open, setOpen] = React.useState(false);
+    return (
+      <MenuContext.Provider value={{ open, setOpen }}>
+        {children}
+      </MenuContext.Provider>
+    );
+  }
+
+  function Trigger({
+    children,
+    disabled,
+  }: {
+    children: ReactElement<{
+      onPress?: (event: unknown) => void;
+      disabled?: boolean;
+    }>;
+    disabled?: boolean;
+  }) {
+    const menu = React.useContext(MenuContext);
+    const childOnPress = children.props.onPress;
+    return React.cloneElement(children, {
+      onPress: (event: unknown) => {
+        childOnPress?.(event);
+        if (!disabled && children.props.disabled !== true) {
+          menu.setOpen(!menu.open);
+        }
+      },
+    });
+  }
+
+  function Content({ children }: PropsWithChildren) {
+    const menu = React.useContext(MenuContext);
+    return menu.open ? <div role="menu">{children}</div> : null;
+  }
+
+  function Item({
+    children,
+    disabled,
+    onPress,
+  }: PropsWithChildren<{ disabled?: boolean; onPress?: () => void }>) {
+    const menu = React.useContext(MenuContext);
+    return (
+      <button
+        type="button"
+        role="menuitem"
+        disabled={disabled}
+        onClick={() => {
+          onPress?.();
+          menu.setOpen(false);
+        }}
+      >
+        {children}
+      </button>
+    );
+  }
+
+  function Label({ children }: PropsWithChildren) {
+    return <div>{children}</div>;
+  }
+
+  function Separator() {
+    return <hr />;
+  }
+
+  function CheckboxItem({
+    children,
+    checked,
+    disabled,
+    closeOnPress = true,
+    onCheckedChange,
+  }: PropsWithChildren<{
+    checked?: boolean;
+    disabled?: boolean;
+    closeOnPress?: boolean;
+    onCheckedChange?: (checked: boolean) => void;
+  }>) {
+    const menu = React.useContext(MenuContext);
+    return (
+      <button
+        type="button"
+        role="menuitemcheckbox"
+        aria-checked={checked}
+        disabled={disabled}
+        onClick={() => {
+          onCheckedChange?.(!checked);
+          if (closeOnPress) {
+            menu.setOpen(false);
+          }
+        }}
+      >
+        {children}
+      </button>
+    );
+  }
+
+  return {
+    DropdownMenu2: Object.assign(Root, {
+      Trigger,
+      Content,
+      Item,
+      Label,
+      Separator,
+      CheckboxItem,
+    }),
+  };
+});
+
 vi.mock(import(`#client/ui/Icon.tsx`), () => ({
   Icon: ({ icon }: { icon: string }) => <span data-icon={icon} />,
+}));
+
+vi.mock(`react-native-screens`, () => ({
+  FullWindowOverlay: ({ children }: PropsWithChildren) => <>{children}</>,
 }));
 
 vi.mock(`expo-router`, () => ({
@@ -223,6 +342,12 @@ test(`recent searches render bookmark toggles without delete X buttons`, async (
   ).toBeInTheDocument();
 
   fireEvent.click(bookmarkedButton);
+  await waitFor(() => {
+    expect(
+      rendered.getByRole(`menuitem`, { name: `Remove bookmark` }),
+    ).toBeInTheDocument();
+  });
+  fireEvent.click(rendered.getByRole(`menuitem`, { name: `Remove bookmark` }));
 
   await waitFor(() => {
     const unbookmarkedButton = rendered.getByRole(`button`, {
