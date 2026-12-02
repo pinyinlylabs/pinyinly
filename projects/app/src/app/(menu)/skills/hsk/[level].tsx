@@ -1,10 +1,11 @@
 import { dictionaryQuery } from "@/client/query";
 import { DropdownMenu } from "@/client/ui/DropdownMenu";
+import { Icon } from "@/client/ui/Icon";
 import { SkillWordRows } from "@/client/ui/SkillWordRows";
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
 import type { Dictionary } from "@/data/model";
 import { useQuery } from "@tanstack/react-query";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 
@@ -58,16 +59,22 @@ function parseHskLevel(level: string | undefined): HskLevel | null {
 }
 
 function HskLevelMenu({ currentLevel }: { currentLevel: HskLevel }) {
+  const router = useRouter();
+
   return (
-    <DropdownMenu.Content>
+    <DropdownMenu.Content align="start" sideOffset={4}>
       {hskLevels.map((level) => (
         <DropdownMenu.Item
-          href={`/skills/hsk/${level}`}
-          iconEnd={level === currentLevel ? `check` : undefined}
-          iconSize={16}
           key={level}
+          className="justify-between"
+          onPress={() => {
+            router.push(`/skills/hsk/${level}`);
+          }}
         >
-          {`HSK ${level}`}
+          <Text>{`HSK ${level}`}</Text>
+          {level === currentLevel ? (
+            <Icon icon="check" tintColorClassName="accent-fg" size={16} />
+          ) : null}
         </DropdownMenu.Item>
       ))}
     </DropdownMenu.Content>

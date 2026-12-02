@@ -13,8 +13,8 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 
 vi.mock(`#client/ui/Icon.tsx`, () => ({ Icon: () => null }));
-vi.mock(`#client/ui/DropdownMenu2.tsx`, () => ({
-  DropdownMenu2: Object.assign(() => null, {
+vi.mock(`#client/ui/DropdownMenu.tsx`, () => ({
+  DropdownMenu: Object.assign(() => null, {
     Trigger: () => null,
     Content: () => null,
     Item: () => null,

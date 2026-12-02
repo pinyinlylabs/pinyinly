@@ -1729,7 +1729,7 @@ function AiImagePromptComposer({
       <View className="flex-row items-center justify-between gap-2">
         <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-2">
           <DropdownMenu>
-            <DropdownMenu.Trigger>
+            <DropdownMenu.Trigger asChild>
               <RectButton
                 variant="bareDim"
                 iconEnd="chevron-down"
@@ -1739,7 +1739,7 @@ function AiImagePromptComposer({
                 {selectedStyleLabel ?? `Style`}
               </RectButton>
             </DropdownMenu.Trigger>
-            <DropdownMenu.Content>
+            <DropdownMenu.Content align="start" sideOffset={4}>
               <DropdownMenu.Label>Style</DropdownMenu.Label>
               <DropdownMenu.Separator />
               <DropdownMenu.RadioGroup
@@ -1750,7 +1750,9 @@ function AiImagePromptComposer({
               >
                 {aiImageStyleConfigs.map((config) => (
                   <DropdownMenu.RadioItem key={config.kind} value={config.kind}>
-                    {getAiImageStyleDisplayLabel(config.kind, config.label)}
+                    <Text>
+                      {getAiImageStyleDisplayLabel(config.kind, config.label)}
+                    </Text>
                   </DropdownMenu.RadioItem>
                 ))}
               </DropdownMenu.RadioGroup>

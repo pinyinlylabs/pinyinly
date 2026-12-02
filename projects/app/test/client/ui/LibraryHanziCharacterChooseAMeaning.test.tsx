@@ -24,7 +24,7 @@ import { LibraryHanziProgressLozenge } from "#client/ui/LibraryHanziProgressLoze
 import { hanziCharacterToWriting } from "#data/skills.ts";
 import { getHanziWordsProgress } from "#client/ui/libraryHanziProgress.ts";
 import { LibraryHanziBookmarkMenu } from "#client/ui/LibraryHanziBookmarkMenu.tsx";
-import { DropdownMenu2 } from "#client/ui/DropdownMenu2.tsx";
+import { DropdownMenu } from "#client/ui/DropdownMenu.tsx";
 import { SkillQueueContext } from "#client/ui/contexts.ts";
 
 const { useLiveQueryMock, useBookmarkToggleMock } = vi.hoisted(() => ({
@@ -130,14 +130,14 @@ function providers(rizzle: Rizzle) {
 
 test(`hides a dropdown menu with no items by default`, () => {
   render(
-    <DropdownMenu2>
-      <DropdownMenu2.Trigger asChild>
+    <DropdownMenu>
+      <DropdownMenu.Trigger asChild>
         <button type="button">More options</button>
-      </DropdownMenu2.Trigger>
-      <DropdownMenu2.Content>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content>
         <span>Empty menu</span>
-      </DropdownMenu2.Content>
-    </DropdownMenu2>,
+      </DropdownMenu.Content>
+    </DropdownMenu>,
   );
 
   expect(
@@ -147,22 +147,45 @@ test(`hides a dropdown menu with no items by default`, () => {
 
 test(`keeps a dropdown menu with a custom item wrapper`, () => {
   function CustomItem() {
-    return <DropdownMenu2.Item>Bookmark</DropdownMenu2.Item>;
+    return <DropdownMenu.Item>Bookmark</DropdownMenu.Item>;
   }
 
   render(
-    <DropdownMenu2>
-      <DropdownMenu2.Trigger asChild>
+    <DropdownMenu>
+      <DropdownMenu.Trigger asChild>
         <button type="button">More options</button>
-      </DropdownMenu2.Trigger>
-      <DropdownMenu2.Content>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content>
         <CustomItem />
-      </DropdownMenu2.Content>
-    </DropdownMenu2>,
+      </DropdownMenu.Content>
+    </DropdownMenu>,
   );
 
   expect(
     screen.getByRole(`button`, { name: `More options` }),
+  ).toBeInTheDocument();
+});
+
+test(`keeps a dropdown menu with a custom content wrapper`, () => {
+  function CustomMenuContent() {
+    return (
+      <DropdownMenu.Content>
+        <DropdownMenu.Item>Option</DropdownMenu.Item>
+      </DropdownMenu.Content>
+    );
+  }
+
+  render(
+    <DropdownMenu>
+      <DropdownMenu.Trigger asChild>
+        <button type="button">Menu options</button>
+      </DropdownMenu.Trigger>
+      <CustomMenuContent />
+    </DropdownMenu>,
+  );
+
+  expect(
+    screen.getByRole(`button`, { name: `Menu options` }),
   ).toBeInTheDocument();
 });
 

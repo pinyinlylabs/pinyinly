@@ -186,6 +186,13 @@ vi.mock(`react-native-svg`, () => {
   };
 });
 
+vi.mock(`react-native-screens`, () => {
+  return {
+    FullWindowOverlay: ({ children }: PropsWithChildren) =>
+      createElement(Fragment, null, children),
+  };
+});
+
 vi.mock(`react-native-reanimated`, () => {
   return {
     useSharedValue: () => null,

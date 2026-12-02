@@ -1,19 +1,19 @@
 import { Breadcrumbs } from "@/client/ui/Breadcrumbs";
-import type { FloatingMenuModalMenuProps } from "@/client/ui/FloatingMenuModal";
-import { RectButton } from "@/client/ui/RectButton";
+import { DropdownMenu } from "@/client/ui/DropdownMenu";
 import { ExampleStack } from "@/client/ui/demo/components";
+import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 
-function DemoMenu({ onRequestClose }: FloatingMenuModalMenuProps) {
+function DemoMenu() {
   return (
-    <View className="items-start rounded-xl bg-bg-high p-2">
-      <RectButton variant="bare" onPress={onRequestClose}>
-        Item one
-      </RectButton>
-      <RectButton variant="bare" onPress={onRequestClose}>
-        Item two
-      </RectButton>
-    </View>
+    <DropdownMenu.Content align="start" sideOffset={4}>
+      <DropdownMenu.Item>
+        <Text>Item one</Text>
+      </DropdownMenu.Item>
+      <DropdownMenu.Item>
+        <Text>Item two</Text>
+      </DropdownMenu.Item>
+    </DropdownMenu.Content>
   );
 }
 
