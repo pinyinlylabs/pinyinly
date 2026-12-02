@@ -13,6 +13,7 @@ import { Kbd } from "@/client/ui/Kbd";
 import { UserSettingToggleButton } from "@/client/ui/UserSettingToggleButton";
 import { useShortcutDisplayLabel } from "@/client/ui/hooks/useShortcut";
 import {
+  characterStrokeConformanceUserToggleSetting,
   newSkillLessonUserToggleSetting,
   profileOverviewUserToggleSetting,
   soundMnemonicsUserToggleSetting,
@@ -191,6 +192,23 @@ export default function DeveloperSettingsPage() {
               <UserSettingToggleButton
                 entity={libraryAiExplanationUserToggleSetting}
                 accessibilityLabel="Library AI explanation"
+              />
+            </View>
+          </View>
+          <View className="flex-row items-center gap-4">
+            <View className="flex-1">
+              <Text className="pyly-body-heading">
+                Character stroke conformance
+              </Text>
+              <Text className="pyly-body-caption">
+                Highlight component strokes that differ from the standalone
+                component on library pages.
+              </Text>
+            </View>
+            <View>
+              <UserSettingToggleButton
+                entity={characterStrokeConformanceUserToggleSetting}
+                accessibilityLabel="Character stroke conformance"
               />
             </View>
           </View>

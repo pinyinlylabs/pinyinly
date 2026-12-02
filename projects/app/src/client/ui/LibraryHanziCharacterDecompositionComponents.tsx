@@ -1,4 +1,5 @@
 import type { HanziCharacter, HanziText } from "@/data/model";
+import { characterStrokeConformanceUserToggleSetting } from "@/data/userSettings";
 import { inArray, useLiveQuery } from "@tanstack/react-db";
 import { useState } from "react";
 import { View } from "@/client/ui/View";
@@ -6,6 +7,7 @@ import { Text } from "@/client/ui/Text";
 import { HanziStrokesAnimatedTile } from "./HanziStrokesAnimatedTile";
 import { LibraryTitledBox } from "./LibraryTitledBox";
 import { useDb } from "./hooks/useDb";
+import { useUserSettingToggle } from "./hooks/useUserSettingToggle";
 import { deepDecomposeHanziWithStrokeSpecs } from "@/dictionary";
 import { parseStrokeSpec } from "@/util/strokeSpec";
 
@@ -22,6 +24,11 @@ export function LibraryHanziCharacterDecompositionComponents({
   const [decompositionGridWidth, setDecompositionGridWidth] =
     useState<number>(0);
   const db = useDb();
+  const strokeConformanceSetting = useUserSettingToggle(
+    characterStrokeConformanceUserToggleSetting,
+  );
+  const showStrokeConformance =
+    !strokeConformanceSetting.isLoading && strokeConformanceSetting.isEnabled;
 
   const { data: characterDecompositionEntries } = useLiveQuery({
     query: (q) =>
@@ -80,9 +87,11 @@ export function LibraryHanziCharacterDecompositionComponents({
     return bStrokeCount - aStrokeCount;
   });
 
-  const hasVariantComponents = sortedDecompositionComponents.some(
-    (item) => item.variantStrokeSpec != null,
-  );
+  const hasVariantComponents =
+    showStrokeConformance &&
+    sortedDecompositionComponents.some(
+      (item) => item.variantStrokeSpec != null,
+    );
 
   const resolvedGridWidth = Math.max(decompositionGridWidth, 1);
   const gridColumnCount = Math.max(
@@ -126,7 +135,11 @@ export function LibraryHanziCharacterDecompositionComponents({
                 fillWidth
                 hanzi={hanzi}
                 componentStrokeSpec={treeItem.strokeSpec}
-                componentVariantStrokeSpec={treeItem.variantStrokeSpec ?? null}
+                componentVariantStrokeSpec={
+                  showStrokeConformance
+                    ? (treeItem.variantStrokeSpec ?? null)
+                    : null
+                }
                 label={primaryGlossByHanzi.get(treeItem.hanzi) ?? null}
                 labelNumberOfLines={1}
               />
