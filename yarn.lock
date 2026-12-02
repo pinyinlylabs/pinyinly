@@ -22521,8 +22521,8 @@ __metadata:
   linkType: hard
 
 "uniwind@npm:^1.13.2":
-  version: 1.13.2
-  resolution: "uniwind@npm:1.13.2"
+  version: 1.14.0
+  resolution: "uniwind@npm:1.14.0"
   dependencies:
     "@tailwindcss/node": "npm:4.3.3"
     "@tailwindcss/oxide": "npm:4.3.3"
@@ -22543,7 +22543,7 @@ __metadata:
       optional: true
   bin:
     uniwind: dist/cli/index.mjs
-  checksum: 10c0/82fc8aa761cf1c083268e74da55982d54db152ec26a0ef6318b2ade4585b333c3391ac768e3025b82aea5a759cb3563b9061216f2ca593a7b9fe003ae9444ce2
+  checksum: 10c0/73c614c8eac32681dbfb0f991781ef0caa2dd0e310398b5cfff9575e8c61268a316060091790b3da98c14070b7ce6aff630592be10bb8325501417f768a6b7d1
   languageName: node
   linkType: hard
 
