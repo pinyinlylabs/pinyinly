@@ -328,6 +328,13 @@ export const libraryAiExplanationUserToggleSetting = defineUserSetting({
   defaultValue: () => ({ enabled: false }),
 });
 
+export const characterStrokeConformanceUserToggleSetting = defineUserSetting({
+  entity: r.entity(`characterStrokeConformance`, {
+    enabled: r.boolean(`e`),
+  }) satisfies UserSettingToggleableEntity,
+  defaultValue: () => ({ enabled: false }),
+});
+
 export const practiceMeaningUserToggleSetting = defineUserSetting({
   entity: r.entity(`practiceMeaning`, {
     enabled: r.boolean(`e`),
@@ -839,6 +846,7 @@ export const userSettingDefinitions = [
   quizResultTooSlowUserToggleSetting,
   libraryPageEditingUserToggleSetting,
   libraryAiExplanationUserToggleSetting,
+  characterStrokeConformanceUserToggleSetting,
   practiceMeaningUserToggleSetting,
   practicePronunciationUserToggleSetting,
   practiceWritingUserToggleSetting,
