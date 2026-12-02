@@ -20,6 +20,7 @@ import type {
 import React, { cloneElement, isValidElement } from "react";
 import { Portal } from "./Portal";
 import { Theme } from "./Theme";
+import { overlayBackdropClass, overlaySurfaceClass } from "./overlayStyles";
 import { Slot } from "@rn-primitives/slot";
 import { useAccessibilityFocus, useComposedRefs } from "@rn-primitives/hooks";
 import * as RadixDropdownMenu from "@radix-ui/react-dropdown-menu";
@@ -147,11 +148,12 @@ function DropdownMenuSubContent({
     <NativeOnlyAnimatedView entering={FadeIn.reduceMotion(ReduceMotion.System)}>
       <SubContent
         className={cn(
+          overlaySurfaceClass({ kind: `floating` }),
           `
-            min-w-[190px] gap-1 rounded-xl bg-bg-high p-3 animate-in
+            min-w-[190px] gap-1 bg-bg-high p-3 animate-in
 
             web:z-50 web:origin-(--radix-context-menu-content-transform-origin) web:bg-bg-high/80
-            web:shadow-lg web:backdrop-blur-md web:animate-in web:fade-in-0 web:zoom-in-95
+            web:backdrop-blur-md web:animate-in web:fade-in-0 web:zoom-in-95
 
             web:data-[side=bottom]:slide-in-from-top-2
 
@@ -206,11 +208,8 @@ function DropdownMenuContent({
                     ]),
             })}
             className={cn(
-              `
-                web:fixed web:inset-0 web:z-40
-
-                ${open ? `bg-bg/50` : `pointer-events-none bg-transparent`}
-              `,
+              `web:fixed web:inset-0 web:z-40`,
+              overlayBackdropClass({ visible: open }),
               overlayClassName,
             )}
             asChild={Platform.OS !== `web`}
@@ -223,8 +222,9 @@ function DropdownMenuContent({
                 <Theme theme="popover">
                   <DropdownMenuPrimitive.Content
                     className={cn(
+                      overlaySurfaceClass({ kind: `floating` }),
                       `
-                        min-w-[190px] gap-1 rounded-xl bg-bg-high p-3
+                        min-w-[190px] gap-1 bg-bg-high p-3
 
                         web:z-50 web:max-h-(--radix-context-menu-content-available-height)
                         web:origin-(--radix-context-menu-content-transform-origin)

@@ -1,0 +1,21 @@
+{
+  "hanzi": "行业",
+  "curriculumMeanings": [
+    {
+      "id": "行业:industry",
+      "gloss": "industry",
+      "altGlosses": ["business", "trade", "profession"],
+      "pinyin": "hángyè",
+      "partOfSpeech": "n",
+      "hsk30": "4",
+      "description": "A specific field of business, trade, or professional work.",
+      "exampleSentence": {
+        "hanzi": "这个行业发展得很快。",
+        "pinyin": "zhège hángyè fāzhǎn de hěn kuài",
+        "translation": "This industry is developing very quickly."
+      },
+      "charSenses": ["行:line", "业:profession"],
+      "cedict": ["行業 行业 [[hang2ye4]] MTl5Y"]
+    }
+  ]
+}

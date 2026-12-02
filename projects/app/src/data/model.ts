@@ -584,6 +584,34 @@ export const partOfSpeechNameByPartOfSpeech = {
   [PartOfSpeech.AdjectivePhrase]: PartOfSpeechName.AdjectivePhrase,
 } satisfies Record<PartOfSpeech, PartOfSpeechName>;
 
+export const partOfSpeechAbbreviationByName = {
+  [PartOfSpeechName.Noun]: PartOfSpeechAbbr.Noun,
+  [PartOfSpeechName.Pronoun]: PartOfSpeechAbbr.Pronoun,
+  [PartOfSpeechName.Numeral]: PartOfSpeechAbbr.Numeral,
+  [PartOfSpeechName.MeasureWord]: PartOfSpeechAbbr.MeasureWord,
+  [PartOfSpeechName.Quantifier]: PartOfSpeechAbbr.Quantifier,
+  [PartOfSpeechName.Verb]: PartOfSpeechAbbr.Verb,
+  [PartOfSpeechName.Auxiliary]: PartOfSpeechAbbr.Auxiliary,
+  [PartOfSpeechName.Adjective]: PartOfSpeechAbbr.Adjective,
+  [PartOfSpeechName.Adverb]: PartOfSpeechAbbr.Adverb,
+  [PartOfSpeechName.Preposition]: PartOfSpeechAbbr.Preposition,
+  [PartOfSpeechName.Conjunction]: PartOfSpeechAbbr.Conjunction,
+  [PartOfSpeechName.Particle]: PartOfSpeechAbbr.Particle,
+  [PartOfSpeechName.Onomatopoeia]: PartOfSpeechAbbr.Onomatopoeia,
+  [PartOfSpeechName.Interjection]: PartOfSpeechAbbr.Interjection,
+  [PartOfSpeechName.Prefix]: PartOfSpeechAbbr.Prefix,
+  [PartOfSpeechName.Suffix]: PartOfSpeechAbbr.Suffix,
+  [PartOfSpeechName.Idiom]: PartOfSpeechAbbr.Idiom,
+  [PartOfSpeechName.Subject]: PartOfSpeechAbbr.Subject,
+  [PartOfSpeechName.Predicate]: PartOfSpeechAbbr.Predicate,
+  [PartOfSpeechName.Object]: PartOfSpeechAbbr.Object,
+  [PartOfSpeechName.Complement]: PartOfSpeechAbbr.Complement,
+  [PartOfSpeechName.VerbObject]: PartOfSpeechAbbr.VerbObject,
+  [PartOfSpeechName.VerbComplement]: PartOfSpeechAbbr.VerbComplement,
+  [PartOfSpeechName.VerbalPhrase]: PartOfSpeechAbbr.VerbalPhrase,
+  [PartOfSpeechName.AdjectivePhrase]: PartOfSpeechAbbr.AdjectivePhrase,
+} satisfies Record<PartOfSpeechName, PartOfSpeechAbbr>;
+
 /**
  * A hanzi and meaning pair, e.g. `好:good`.
  *
@@ -1077,6 +1105,16 @@ export function buildIdsNodeSchema<T extends z.ZodType>(
   return depth5Schema as z.ZodType<IdsNode<z.infer<T>>>;
 }
 
+const cedictCompactReferenceRe = /^\S+\s+\S+\s+\[\[.*?\]\]\s+[A-Za-z0-9]{5}$/u;
+
+export const cedictReferenceSchema = z
+  .string()
+  .regex(cedictCompactReferenceRe, {
+    message: `CE-DICT reference must follow this format: traditional simplified [[pinyin]] NANOID`,
+  });
+
+export type CedictReference = z.infer<typeof cedictReferenceSchema>;
+
 export const characterCurriculumMeaningBranchSchema = z.object({
   gloss: z.string(),
   description: z.string().optional(),
@@ -1106,16 +1144,27 @@ export type CharacterCurriculumMeaningExample = z.infer<
   typeof characterCurriculumMeaningExampleSchema
 >;
 
+const curriculumMeaningBaseFields = {
+  id: hanziWordSchema,
+  gloss: z.string(),
+  altGlosses: z.array(z.string()).optional(),
+  partOfSpeech: partOfSpeechAbbreviationSchema.optional(),
+  hsk30: hsk30LevelSchema.optional(),
+  exampleSentence: characterExampleSentenceSchema.optional(),
+  description: z.string().optional(),
+  cedict: z.array(cedictReferenceSchema).optional(),
+};
+
 /**
  * Curriculum Meanings are the semantic units used by Pinyinly's teaching
  * curriculum. They are deliberately different from dictionary senses.
  *
- * A dictionary describes how a character is actually used in the language,
- * often splitting it into many fine-grained senses. A Curriculum Meaning
- * instead groups one or more related dictionary senses into a single,
+ * A dictionary describes how a character or word is actually used in the
+ * language, often splitting it into many fine-grained senses. A Curriculum
+ * Meaning instead groups one or more related dictionary senses into a single,
  * memorable concept that is easier for learners to understand and remember.
  *
- * Every Curriculum Meaning is associated with a single pronunciation and acts
+ * Every Curriculum Meaning is associated with a primary pronunciation and acts
  * as a conceptual "anchor" from which more specific branches and vocabulary
  * naturally grow. The goal is pedagogical clarity rather than lexicographic
  * precision.
@@ -1127,32 +1176,65 @@ export type CharacterCurriculumMeaningExample = z.infer<
  *
  * Information architecture:
  *
- *   Character
+ *   Character / Word
  *     ├─ Dictionary senses      (reference data)
  *     ├─ Curriculum meanings    (teaching model)
- *     │    ├─ branches
- *     │    └─ occurrences
- *     └─ Mnemonics
+ *     │    ├─ branches          (characters)
+ *     │    └─ charSenses        (words)
+ *     └─ Mnemonics              (characters)
  *
- * Dictionary data answers "What meanings does this character have?".
+ * Dictionary data answers "What meanings does this character/word have?".
  * Curriculum Meanings answer "What is the best way to teach those meanings?".
  */
 export const characterCurriculumMeaningSchema = z.object({
-  id: hanziWordSchema,
-  gloss: z.string(),
+  ...curriculumMeaningBaseFields,
   pinyin: pinyinUnitSchema,
-  partOfSpeech: partOfSpeechAbbreviationSchema.optional(),
-  hsk30: hsk30LevelSchema.optional(),
+  altPinyin: z.array(pinyinUnitSchema).optional(),
   pinyinExceptions: z
     .record(hanziTextSchema, pinyinTextSchema)
     .optional()
     .describe(
       `Exceptions to the default pinyin for this meaning, keyed by hanzi, e.g. { "你好": "nǐhǎo" }`,
     ),
+  branches: z.array(characterCurriculumMeaningBranchSchema).optional(),
+});
+
+export type CharacterCurriculumMeaning = z.infer<
+  typeof characterCurriculumMeaningSchema
+>;
+
+export const wordCurriculumMeaningSchema = z.strictObject({
+  ...curriculumMeaningBaseFields,
+  pinyin: pinyinTextSchema,
+  altPinyin: z.array(pinyinTextSchema).optional(),
+  charSenses: z.array(hanziWordSchema.nullable()).optional(),
+});
+
+export type WordCurriculumMeaning = z.infer<typeof wordCurriculumMeaningSchema>;
+
+export const wordJsonSchema = z.strictObject({
+  hanzi: hanziTextSchema,
+  curriculumMeanings: z.array(wordCurriculumMeaningSchema).min(1),
+});
+
+export type WordJson = z.infer<typeof wordJsonSchema>;
+
+export const wikiCurriculumMeaningSchema = z.strictObject({
+  id: hanziWordSchema,
+  gloss: z.string(),
+  altGlosses: z.array(z.string()).optional(),
+  pinyin: pinyinTextSchema,
+  altPinyin: z.array(pinyinTextSchema).optional(),
+  partOfSpeech: partOfSpeechAbbreviationSchema.optional(),
+  hsk30: hsk30LevelSchema.optional(),
+  pinyinExceptions: z.record(hanziTextSchema, pinyinTextSchema).optional(),
   exampleSentence: characterExampleSentenceSchema.optional(),
   description: z.string().optional(),
   branches: z.array(characterCurriculumMeaningBranchSchema).optional(),
+  charSenses: z.array(hanziWordSchema.nullable()).optional(),
 });
+
+export type WikiCurriculumMeaning = z.infer<typeof wikiCurriculumMeaningSchema>;
 
 export const hanziStrokeColorSchema = z.enum([
   `blue`,
@@ -1693,16 +1775,6 @@ export function parsePartOfSpeech(pos: string): PartOfSpeech | undefined {
   }
   return undefined;
 }
-
-const cedictCompactReferenceRe = /^\S+\s+\S+\s+\[\[.*?\]\]\s+[A-Za-z0-9]{5}$/u;
-
-export const cedictReferenceSchema = z
-  .string()
-  .regex(cedictCompactReferenceRe, {
-    message: `CE-DICT reference must follow this format: traditional simplified [[pinyin]] NANOID`,
-  });
-
-export type CedictReference = z.infer<typeof cedictReferenceSchema>;
 
 export const hanziWordMeaningSchema = z
   .object({

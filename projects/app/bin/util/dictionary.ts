@@ -68,6 +68,8 @@ export function unparseDictionaryJson(
             pinyin:
               meaning.pinyin == null ? meaning.pinyin : [...meaning.pinyin],
             cedict: meaning.cedict,
+            charSenses:
+              meaning.charSenses == null ? undefined : [...meaning.charSenses],
             freq: meaning.freq,
             hsk: meaning.hsk,
           },

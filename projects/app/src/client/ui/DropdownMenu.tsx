@@ -5,6 +5,7 @@ import { Children, createContext, isValidElement, use } from "react";
 import type { PressableProps, TextProps, ViewProps } from "react-native";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
+import { overlaySurfaceClass } from "@/client/ui/overlayStyles";
 import type { RectButtonProps } from "./RectButton";
 import { RectButton } from "./RectButton";
 import type { IconName } from "./iconRegistry";
@@ -39,15 +40,11 @@ function DropdownMenuContent({
   return (
     <DropdownMenuCloseContext.Provider value={onRequestClose ?? null}>
       <View
-        className={
-          className == null
-            ? `min-w-[190px] gap-1 rounded-xl bg-bg-high p-3`
-            : `
-              min-w-[190px] gap-1 rounded-xl bg-bg-high p-3
-
-              ${className}
-            `
-        }
+        className={cn(
+          `min-w-[190px] gap-1 bg-bg-high p-3`,
+          overlaySurfaceClass({ kind: `floating` }),
+          className,
+        )}
       >
         {children}
       </View>

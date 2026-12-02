@@ -1,0 +1,8 @@
+{
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"这个行业发展得很快。","pinyin":"zhège hángyè fāzhǎn de hěn kuài","translation":"This industry is developing very quickly."},"id":"行业:industry"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["business","trade","profession"],"charSenses":["行:line","业:profession"],"description":"A specific field of business, trade, or professional work.","exampleSentence":{"hanzi":"这个行业发展得很快。","pinyin":"zhège hángyè fāzhǎn de hěn kuài","translation":"This industry is developing very quickly."},"gloss":"industry","hsk30":"4","id":"行业:industry","partOfSpeech":"n","pinyin":"hángyè"}
+  ]
+}

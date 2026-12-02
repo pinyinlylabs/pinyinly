@@ -1,0 +1,21 @@
+{
+  "hanzi": "高兴",
+  "curriculumMeanings": [
+    {
+      "id": "高兴:happy",
+      "gloss": "happy",
+      "altGlosses": ["glad"],
+      "pinyin": "gāoxìng",
+      "partOfSpeech": "adj",
+      "hsk30": "1",
+      "description": "Feeling pleased, cheerful, or glad about something.",
+      "exampleSentence": {
+        "hanzi": "今天我很高兴。",
+        "pinyin": "jīntiān wǒ hěn gāoxìng",
+        "translation": "I am very happy today."
+      },
+      "charSenses": ["高:tall", "兴:interest"],
+      "cedict": ["高興 高兴 [[gao1xing4]] JKcM0"]
+    }
+  ]
+}

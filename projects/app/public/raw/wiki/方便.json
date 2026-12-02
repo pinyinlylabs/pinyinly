@@ -1,4 +1,10 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"坐地铁去市中心很方便。","pinyin":"zuò dìtiě qù shìzhōngxīn hěn fāngbiàn","translation":"Taking the subway to the city center is very convenient."},"id":"方便:convenient"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["handy"],"charSenses":[null,"便:convenience"],"description":"Easy to use, reach, or do without trouble or inconvenience.","exampleSentence":{"hanzi":"坐地铁去市中心很方便。","pinyin":"zuò dìtiě qù shìzhōngxīn hěn fāngbiàn","translation":"Taking the subway to the city center is very convenient."},"gloss":"convenient","hsk30":"2","id":"方便:convenient","partOfSpeech":"adj","pinyin":"fāngbiàn"}
+  ],
   "mdast":{
     "children":[{"children":[{"type":"text","value":"Suitable or agreeable to the needs or purpose; easy to reach."}],"type":"paragraph"}],
     "type":"root"

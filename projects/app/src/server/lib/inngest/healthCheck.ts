@@ -1,78 +1,92 @@
+import type { Dictionary, Skill } from "@/data/model";
 import { hanziWordSkillKinds } from "@/data/model";
-import { hanziWordSkill } from "@/data/skills";
+import {
+  hanziWordFromSkill,
+  hanziWordSkill,
+  isHanziWordSkill,
+} from "@/data/skills";
 import { loadDictionary, loadHanziWordMigrations } from "@/dictionary";
 import * as s from "@/server/pgSchema";
 import { invariant } from "@pinyinly/lib/invariant";
 import { subDays } from "date-fns/subDays";
 import { subHours } from "date-fns/subHours";
-import { inArray, lt, notInArray, sql } from "drizzle-orm";
+import { inArray, lt, sql } from "drizzle-orm";
 import {
   pgBatchUpdate,
-  substring,
   withDrizzle,
   withRepeatableReadTransaction,
 } from "@/server/lib/db";
 import { inngest } from "./client";
 
-const dataIntegrityDictionary = inngest.createFunction(
+function isUnknownHanziWordSkill(
+  skill: Skill,
+  dict: Readonly<Dictionary>,
+): boolean {
+  try {
+    if (!isHanziWordSkill(skill)) {
+      return false;
+    }
+
+    return dict.lookupHanziWord(hanziWordFromSkill(skill)) == null;
+  } catch {
+    return false;
+  }
+}
+
+export const dataIntegrityDictionary = inngest.createFunction(
   {
     id: `dataIntegrityDictionary`,
-    triggers: [{ cron: `30 * * * *` }],
+    triggers: [{ cron: `30 3 * * *` }],
   },
   async ({ step, logger }) => {
     const dict = await loadDictionary();
 
-    await step.run(`check skillRating.skill`, async () => {
-      const unknownSkills = await withDrizzle(async (db) =>
-        db
-          .selectDistinct({ skill: s.skillRating.skill })
-          .from(s.skillRating)
-          .where(
-            notInArray(
-              substring(s.skillRating.skill, /^\w+:(.+)$/u),
-              dict.allHanziWords,
-            ),
-          ),
-      ).then((x) => x.map((r) => r.skill));
+    const checkTable = async (
+      stepName: string,
+      skillColumnName: string,
+      fetchDistinctSkills: () => Promise<{ skill: Skill }[]>,
+    ) =>
+      step.run(stepName, async () => {
+        const rows = await fetchDistinctSkills();
+        const unknownSkills = rows
+          .map((row) => row.skill)
+          .filter((skill) => isUnknownHanziWordSkill(skill, dict));
 
-      if (unknownSkills.length > 0) {
-        logger.error(
-          {
-            skillColumn: `skillRating.skill`,
-            unknownSkills,
-          },
-          `Unknown hanzi word skills found`,
-        );
-      }
+        if (unknownSkills.length > 0) {
+          logger.error(
+            {
+              skillColumn: skillColumnName,
+              unknownSkills,
+            },
+            `Unknown hanzi word skills found`,
+          );
+        }
 
-      return unknownSkills;
-    });
+        return unknownSkills;
+      });
 
-    await step.run(`check skillState.skill`, async () => {
-      const unknownSkills = await withDrizzle(async (db) =>
-        db
-          .selectDistinct({ skill: s.skillState.skill })
-          .from(s.skillState)
-          .where(
-            notInArray(
-              substring(s.skillState.skill, /^\w+:(.+)$/u),
-              dict.allHanziWords,
-            ),
-          ),
-      ).then((x) => x.map((r) => r.skill));
+    const unknownRatingSkills = await checkTable(
+      `check skillRating.skill`,
+      `skillRating.skill`,
+      async () =>
+        withDrizzle(async (db) =>
+          db.selectDistinct({ skill: s.skillRating.skill }).from(s.skillRating),
+        ),
+    );
 
-      if (unknownSkills.length > 0) {
-        logger.error(
-          {
-            skillColumn: `skillState.skill`,
-            unknownSkills,
-          },
-          `Unknown hanzi word skills found`,
-        );
-      }
+    const unknownStateSkills = await checkTable(
+      `check skillState.skill`,
+      `skillState.skill`,
+      async () =>
+        withDrizzle(async (db) =>
+          db.selectDistinct({ skill: s.skillState.skill }).from(s.skillState),
+        ),
+    );
 
-      return unknownSkills;
-    });
+    return {
+      unknownRatingSkills,
+      unknownStateSkills,
+    };
   },
 );
 

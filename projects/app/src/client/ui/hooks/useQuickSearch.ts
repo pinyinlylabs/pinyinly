@@ -19,11 +19,8 @@ export type QuickSearchResultKind =
   | `libraryDirect`
   | `pinyinSound`;
 
-export type QuickSearchDictionaryResultSourceKind = `builtIn` | `user`;
-
 export type QuickSearchHanziWordResult = {
   kind: `hanziWord`;
-  sourceKind: QuickSearchDictionaryResultSourceKind;
   hanziWord: HanziWord;
   hanzi: HanziText;
   meaningKey: string;
@@ -157,7 +154,6 @@ function findHanziWordMatches(
     if (existing == null || bestScore < existing.score) {
       resultsByWord.set(hanziWord, {
         kind: `hanziWord`,
-        sourceKind: entry.sourceKind,
         hanziWord,
         hanzi,
         meaningKey: entry.meaningKey,

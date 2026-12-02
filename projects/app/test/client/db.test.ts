@@ -3,12 +3,8 @@ import { seedSkillReviews, 汉 } from "#test/data/helpers.ts";
 import { formatTimeOffset, ratingToEmoji } from "#test/helpers.ts";
 import { matchAllHanziCharacters } from "#data/hanzi.ts";
 import {
-  getUserHanziMeaningKeyParams,
   getStudyWordKeyParams,
   studyWordItemSetting,
-  userHanziMeaningGlossSetting,
-  userHanziMeaningNoteSetting,
-  userHanziMeaningPinyinSetting,
 } from "#data/userSettings.ts";
 import { loadDictionary } from "#dictionary.js";
 import { testWithDb, testWithRizzle } from "#test/util/rizzleHelpers.ts";
@@ -250,403 +246,6 @@ describe(`bookmarkedWordsCollection`, () => {
       ).toEqual([]);
     });
   });
-
-  test(`resolved words track dictionary additions and removals`, async ({
-    db,
-    rizzle,
-  }) => {
-    const word = `里:u_priority`;
-    const keyParams = getStudyWordKeyParams(word);
-    await rizzle.mutate.setSetting({
-      key: studyWordItemSetting.entity.marshalKey(keyParams),
-      value: studyWordItemSetting.encodeStoredValue(keyParams, {
-        ...keyParams,
-        createdAt: new Date(),
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-    await db.bookmarkedHanziWordsCollection.preload();
-    expect(db.bookmarkedHanziWordsCollection.toArray).toEqual([]);
-
-    const meaningKeyParams = getUserHanziMeaningKeyParams(汉`里`, `u_priority`);
-    const key =
-      userHanziMeaningGlossSetting.entity.marshalKey(meaningKeyParams);
-    await rizzle.mutate.setSetting({
-      key,
-      value: userHanziMeaningGlossSetting.encodeStoredValue(meaningKeyParams, {
-        ...meaningKeyParams,
-        text: `inside`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-    await vi.waitFor(() => {
-      expect(
-        db.bookmarkedHanziWordsCollection.toArray.map(
-          ({ hanziWord }) => hanziWord,
-        ),
-      ).toEqual([word]);
-    });
-    await rizzle.mutate.setSetting({
-      key,
-      value: null,
-      now: new Date(),
-      skipHistory: true,
-    });
-    await vi.waitFor(() => {
-      expect(db.bookmarkedHanziWordsCollection.toArray).toEqual([]);
-    });
-  });
-});
-
-describe(`userDictionaryCollectionOptions`, () => {
-  const test = testWithDb;
-
-  test(`builds rows from user hanzi meaning settings`, async ({
-    db,
-    rizzle,
-  }) => {
-    const meaningA = getUserHanziMeaningKeyParams(汉`好`, `u_meaningA`);
-    const meaningB = getUserHanziMeaningKeyParams(汉`好`, `u_meaningB`);
-
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningGlossSetting.entity.marshalKey(meaningA),
-      value: userHanziMeaningGlossSetting.entity.marshalValue({
-        ...meaningA,
-        text: `good`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningPinyinSetting.entity.marshalKey(meaningA),
-      value: userHanziMeaningPinyinSetting.entity.marshalValue({
-        ...meaningA,
-        text: `hǎo`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningNoteSetting.entity.marshalKey(meaningA),
-      value: userHanziMeaningNoteSetting.entity.marshalValue({
-        ...meaningA,
-        text: `common adjective`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningGlossSetting.entity.marshalKey(meaningB),
-      value: userHanziMeaningGlossSetting.entity.marshalValue({
-        ...meaningB,
-        text: `to like`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-
-    await db.userDictionary.preload();
-
-    expect(db.userDictionary.get(`好:u_meaningA`)).toMatchInlineSnapshot(`
-      {
-        "$collectionId": "userDictionary",
-        "$hasPendingWrites": false,
-        "$key": "好:u_meaningA",
-        "$origin": "remote",
-        "$synced": true,
-        "gloss": "good",
-        "hanzi": "好",
-        "meaningKey": "u_meaningA",
-        "note": "common adjective",
-        "pinyin": "hǎo",
-      }
-    `);
-    expect(db.userDictionary.get(`好:u_meaningB`)).toMatchInlineSnapshot(`
-      {
-        "$collectionId": "userDictionary",
-        "$hasPendingWrites": false,
-        "$key": "好:u_meaningB",
-        "$origin": "remote",
-        "$synced": true,
-        "gloss": "to like",
-        "hanzi": "好",
-        "meaningKey": "u_meaningB",
-        "note": undefined,
-        "pinyin": undefined,
-      }
-    `);
-  });
-
-  test(`adds pinyin field after gloss`, async ({ db, rizzle }) => {
-    const keyParams = getUserHanziMeaningKeyParams(汉`行`, `u_walk`);
-
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningGlossSetting.entity.marshalKey(keyParams),
-      value: userHanziMeaningGlossSetting.entity.marshalValue({
-        ...keyParams,
-        text: `to walk`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-    await db.userDictionary.preload();
-
-    expect(db.userDictionary.get(`行:u_walk`)).toMatchInlineSnapshot(`
-      {
-        "$collectionId": "userDictionary",
-        "$hasPendingWrites": false,
-        "$key": "行:u_walk",
-        "$origin": "remote",
-        "$synced": true,
-        "gloss": "to walk",
-        "hanzi": "行",
-        "meaningKey": "u_walk",
-        "note": undefined,
-        "pinyin": undefined,
-      }
-    `);
-
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningPinyinSetting.entity.marshalKey(keyParams),
-      value: userHanziMeaningPinyinSetting.entity.marshalValue({
-        ...keyParams,
-        text: `xíng`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-
-    expect(db.userDictionary.get(`行:u_walk`)).toMatchInlineSnapshot(`
-      {
-        "$collectionId": "userDictionary",
-        "$hasPendingWrites": false,
-        "$key": "行:u_walk",
-        "$origin": "remote",
-        "$synced": true,
-        "gloss": "to walk",
-        "hanzi": "行",
-        "meaningKey": "u_walk",
-        "note": undefined,
-        "pinyin": "xíng",
-      }
-    `);
-  });
-
-  test(`adds note field after gloss`, async ({ db, rizzle }) => {
-    const keyParams = getUserHanziMeaningKeyParams(汉`行`, `u_walk`);
-
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningGlossSetting.entity.marshalKey(keyParams),
-      value: userHanziMeaningGlossSetting.entity.marshalValue({
-        ...keyParams,
-        text: `to walk`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-    await db.userDictionary.preload();
-
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningNoteSetting.entity.marshalKey(keyParams),
-      value: userHanziMeaningNoteSetting.entity.marshalValue({
-        ...keyParams,
-        text: `common verb`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-
-    expect(db.userDictionary.get(`行:u_walk`)).toMatchInlineSnapshot(`
-      {
-        "$collectionId": "userDictionary",
-        "$hasPendingWrites": false,
-        "$key": "行:u_walk",
-        "$origin": "remote",
-        "$synced": true,
-        "gloss": "to walk",
-        "hanzi": "行",
-        "meaningKey": "u_walk",
-        "note": "common verb",
-        "pinyin": undefined,
-      }
-    `);
-  });
-
-  test(`updates gloss field`, async ({ db, rizzle }) => {
-    const keyParams = getUserHanziMeaningKeyParams(汉`行`, `u_walk`);
-
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningGlossSetting.entity.marshalKey(keyParams),
-      value: userHanziMeaningGlossSetting.entity.marshalValue({
-        ...keyParams,
-        text: `to walk`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-    await db.userDictionary.preload();
-
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningGlossSetting.entity.marshalKey(keyParams),
-      value: userHanziMeaningGlossSetting.entity.marshalValue({
-        ...keyParams,
-        text: `to go on foot`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-
-    expect(db.userDictionary.get(`行:u_walk`)).toMatchInlineSnapshot(`
-      {
-        "$collectionId": "userDictionary",
-        "$hasPendingWrites": false,
-        "$key": "行:u_walk",
-        "$origin": "remote",
-        "$synced": true,
-        "gloss": "to go on foot",
-        "hanzi": "行",
-        "meaningKey": "u_walk",
-        "note": undefined,
-        "pinyin": undefined,
-      }
-    `);
-  });
-
-  test(`updates pinyin field`, async ({ db, rizzle }) => {
-    const keyParams = getUserHanziMeaningKeyParams(汉`行`, `u_walk`);
-
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningGlossSetting.entity.marshalKey(keyParams),
-      value: userHanziMeaningGlossSetting.entity.marshalValue({
-        ...keyParams,
-        text: `to walk`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningPinyinSetting.entity.marshalKey(keyParams),
-      value: userHanziMeaningPinyinSetting.entity.marshalValue({
-        ...keyParams,
-        text: `xíng`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-    await db.userDictionary.preload();
-
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningPinyinSetting.entity.marshalKey(keyParams),
-      value: userHanziMeaningPinyinSetting.entity.marshalValue({
-        ...keyParams,
-        text: `háng`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-
-    expect(db.userDictionary.get(`行:u_walk`)).toMatchInlineSnapshot(`
-      {
-        "$collectionId": "userDictionary",
-        "$hasPendingWrites": false,
-        "$key": "行:u_walk",
-        "$origin": "remote",
-        "$synced": true,
-        "gloss": "to walk",
-        "hanzi": "行",
-        "meaningKey": "u_walk",
-        "note": undefined,
-        "pinyin": "háng",
-      }
-    `);
-  });
-
-  test(`updates note field`, async ({ db, rizzle }) => {
-    const keyParams = getUserHanziMeaningKeyParams(汉`行`, `u_walk`);
-
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningGlossSetting.entity.marshalKey(keyParams),
-      value: userHanziMeaningGlossSetting.entity.marshalValue({
-        ...keyParams,
-        text: `to walk`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningNoteSetting.entity.marshalKey(keyParams),
-      value: userHanziMeaningNoteSetting.entity.marshalValue({
-        ...keyParams,
-        text: `common verb`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-    await db.userDictionary.preload();
-
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningNoteSetting.entity.marshalKey(keyParams),
-      value: userHanziMeaningNoteSetting.entity.marshalValue({
-        ...keyParams,
-        text: `HSK 1 verb`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-
-    expect(db.userDictionary.get(`行:u_walk`)).toMatchInlineSnapshot(`
-      {
-        "$collectionId": "userDictionary",
-        "$hasPendingWrites": false,
-        "$key": "行:u_walk",
-        "$origin": "remote",
-        "$synced": true,
-        "gloss": "to walk",
-        "hanzi": "行",
-        "meaningKey": "u_walk",
-        "note": "HSK 1 verb",
-        "pinyin": undefined,
-      }
-    `);
-  });
-
-  test(`removes row when gloss is deleted`, async ({ db, rizzle }) => {
-    const keyParams = getUserHanziMeaningKeyParams(汉`里`, `u_inside`);
-
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningGlossSetting.entity.marshalKey(keyParams),
-      value: userHanziMeaningGlossSetting.entity.marshalValue({
-        ...keyParams,
-        text: `inside`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningPinyinSetting.entity.marshalKey(keyParams),
-      value: userHanziMeaningPinyinSetting.entity.marshalValue({
-        ...keyParams,
-        text: `lǐ`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-
-    await db.userDictionary.preload();
-    expect(db.userDictionary.get(`里:u_inside`)).not.toBeUndefined();
-
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningGlossSetting.entity.marshalKey(keyParams),
-      value: null,
-      now: new Date(),
-      skipHistory: true,
-    });
-
-    expect(db.userDictionary.get(`里:u_inside`)).toBeUndefined();
-  });
 });
 
 describe(`dictionaryCollection hanziCharacterCount`, () => {
@@ -655,8 +254,8 @@ describe(`dictionaryCollection hanziCharacterCount`, () => {
   test(`computes hanziCharacterCount for single character entries`, async ({
     db,
   }) => {
-    await db.builtInDictionaryCollection.preload();
-    const entries = db.builtInDictionaryCollection.toArray;
+    await db.dictionaryCollection.preload();
+    const entries = db.dictionaryCollection.toArray;
 
     // Find entries with single characters
     const singleCharEntries = entries.filter(
@@ -674,8 +273,8 @@ describe(`dictionaryCollection hanziCharacterCount`, () => {
   test(`computes hanziCharacterCount for multi-character entries`, async ({
     db,
   }) => {
-    await db.builtInDictionaryCollection.preload();
-    const entries = db.builtInDictionaryCollection.toArray;
+    await db.dictionaryCollection.preload();
+    const entries = db.dictionaryCollection.toArray;
 
     // Find entries with multi-character words
     const multiCharEntries = entries.filter(
@@ -692,97 +291,24 @@ describe(`dictionaryCollection hanziCharacterCount`, () => {
     }
   });
 
-  test(`includes hanziCharacterCount in user entries`, async ({
-    db,
-    rizzle,
-  }) => {
-    const keyParams = getUserHanziMeaningKeyParams(汉`里`, `u_inside`);
-
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningGlossSetting.entity.marshalKey(keyParams),
-      value: userHanziMeaningGlossSetting.entity.marshalValue({
-        ...keyParams,
-        text: `inside`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-
+  test(`includes hskSortKey for built-in entries`, async ({ db }) => {
     await db.dictionaryCollection.preload();
-    const userEntries = db.dictionaryCollection.toArray.filter(
-      (e: dbModule.DictionaryCollectionEntry) => e.sourceKind === `user`,
-    );
-
-    expect(userEntries.length).toBeGreaterThan(0);
-    for (const entry of userEntries) {
-      expect(entry.hanziCharacterCount).toBeGreaterThan(0);
-    }
-  });
-
-  test(`includes hskSortKey for built-in and user entries`, async ({
-    db,
-    rizzle,
-  }) => {
-    await db.builtInDictionaryCollection.preload();
-    const builtInEntry = db.builtInDictionaryCollection.toArray.find(
+    const builtInEntry = db.dictionaryCollection.toArray.find(
       (e: dbModule.DictionaryCollectionEntry) => e.hsk != null,
     );
 
     expect(builtInEntry).toBeDefined();
     expect(builtInEntry?.hskSortKey).toBeGreaterThan(0);
-
-    const keyParams = getUserHanziMeaningKeyParams(汉`里`, `u_inside`);
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningGlossSetting.entity.marshalKey(keyParams),
-      value: userHanziMeaningGlossSetting.entity.marshalValue({
-        ...keyParams,
-        text: `inside`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-
-    await db.dictionaryCollection.preload();
-    const userEntry = db.dictionaryCollection.toArray.find(
-      (e: dbModule.DictionaryCollectionEntry) => e.sourceKind === `user`,
-    );
-
-    expect(userEntry).toBeDefined();
-    expect(userEntry?.hskSortKey).toBe(9999);
   });
 
   test(`includes glossCount for built-in entries`, async ({ db }) => {
-    await db.builtInDictionaryCollection.preload();
-    const entries = db.builtInDictionaryCollection.toArray;
+    await db.dictionaryCollection.preload();
+    const entries = db.dictionaryCollection.toArray;
 
     expect(entries.length).toBeGreaterThan(0);
     for (const entry of entries) {
       expect(entry.glossCount).toBe(entry.gloss.length);
       expect(entry.glossCount).toBeGreaterThan(0);
-    }
-  });
-
-  test(`includes glossCount for user entries`, async ({ db, rizzle }) => {
-    const keyParams = getUserHanziMeaningKeyParams(汉`里`, `u_inside`);
-
-    await rizzle.mutate.setSetting({
-      key: userHanziMeaningGlossSetting.entity.marshalKey(keyParams),
-      value: userHanziMeaningGlossSetting.entity.marshalValue({
-        ...keyParams,
-        text: `inside`,
-      }),
-      now: new Date(),
-      skipHistory: true,
-    });
-
-    await db.dictionaryCollection.preload();
-    const userEntries = db.dictionaryCollection.toArray.filter(
-      (e: dbModule.DictionaryCollectionEntry) => e.sourceKind === `user`,
-    );
-
-    expect(userEntries.length).toBeGreaterThan(0);
-    for (const entry of userEntries) {
-      expect(entry.glossCount).toBe(1);
     }
   });
 });
@@ -793,8 +319,8 @@ describe(`dictionaryCollection hskFirstAppearance`, () => {
   test(`is defined for single-char entries that have an hsk level`, async ({
     db,
   }) => {
-    await db.builtInDictionaryCollection.preload();
-    const entries = db.builtInDictionaryCollection.toArray;
+    await db.dictionaryCollection.preload();
+    const entries = db.dictionaryCollection.toArray;
 
     const singleCharWithHsk = entries.filter(
       (e: dbModule.DictionaryCollectionEntry) =>
@@ -810,8 +336,8 @@ describe(`dictionaryCollection hskFirstAppearance`, () => {
   test(`is lower than hsk when character appears in an earlier-level word`, async ({
     db,
   }) => {
-    await db.builtInDictionaryCollection.preload();
-    const entries = db.builtInDictionaryCollection.toArray;
+    await db.dictionaryCollection.preload();
+    const entries = db.dictionaryCollection.toArray;
 
     // 立 is HSK5 as a standalone word, but appears in 成立 (HSK3), so
     // hskFirstAppearance should be lower than hsk.
@@ -827,8 +353,8 @@ describe(`dictionaryCollection hskFirstAppearance`, () => {
   });
 
   test(`equals hsk for multi-character entries`, async ({ db }) => {
-    await db.builtInDictionaryCollection.preload();
-    const entries = db.builtInDictionaryCollection.toArray;
+    await db.dictionaryCollection.preload();
+    const entries = db.dictionaryCollection.toArray;
 
     const multiCharWithHsk = entries.filter(
       (e: dbModule.DictionaryCollectionEntry) =>
@@ -844,8 +370,8 @@ describe(`dictionaryCollection hskFirstAppearance`, () => {
   test(`is undefined for multi-character entries without hsk`, async ({
     db,
   }) => {
-    await db.builtInDictionaryCollection.preload();
-    const entries = db.builtInDictionaryCollection.toArray;
+    await db.dictionaryCollection.preload();
+    const entries = db.dictionaryCollection.toArray;
 
     const noHskEntries = entries.filter(
       (e: dbModule.DictionaryCollectionEntry) =>

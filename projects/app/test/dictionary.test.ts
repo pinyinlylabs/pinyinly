@@ -22,18 +22,22 @@ import {
 } from "#data/hanzi.js";
 import { splitHanziText } from "#data/hanzi.ts";
 import type {
+  CharacterCurriculumMeaning,
   CharacterJson,
   CharactersJsonKey,
   CharactersJsonValue,
   HanziCharacter,
   HanziText,
   IdsNode,
+  WordCurriculumMeaning,
+  WordJson,
 } from "#data/model.js";
 import {
   characterJsonPuaSourceRegex,
   characterJsonSchema,
   IdsOperator,
   isPuaCharacter,
+  wordJsonSchema,
 } from "#data/model.js";
 import type {
   Dictionary,
@@ -138,15 +142,22 @@ import SVGPathCommander from "svg-path-commander";
 import { describe, expect, test } from "vitest";
 import {
   buildCedictSenseId,
+  extractDictionaryPinyinFromCedictEntry,
   extractDictionaryPinyinFromCedictSense,
   findCedictSenseById,
+  loadCedictV2Ids,
 } from "./data/cedict.ts";
 import { loadCompleteHskVocabulary } from "./data/completeHskVocabulary.ts";
+import { loadHsk2026 } from "./data/hsk.ts";
 import { buildHanziWordsToCheck, 拼音, 汉, 汉字 } from "./data/helpers.ts";
 import { buildCharacterCoreMeaningsSpecPrompt } from "#util/prompts/characterCoreMeanings.js";
+import { buildWordCurriculumMeaningsPrompt } from "#util/prompts/wordCurriculumMeanings.ts";
 import { requestOpenAiResponseJson } from "#server/lib/ai.js";
 import ms from "ms";
-import { buildCharacterCoreMeaningsUsages } from "./util/prompts/helpers.ts";
+import {
+  buildCharacterCoreMeaningsUsages,
+  buildWordCurriculumMeaningsInput,
+} from "./util/prompts/helpers.ts";
 
 test(`radical groups have the right number of elements`, async () => {
   // Data integrity test to ensure that the number of characters in each group
@@ -3260,6 +3271,47 @@ describe(`character.json files`, async () => {
     },
   );
 
+  test.skip(
+    `upsert word.json curriculumMeanings (filtered)`,
+    { timeout: ms(`10m`) },
+    async ({ signal }) => {
+      const [cedictDictionary, cedictIds, existingDict, hsk2026] =
+        await Promise.all([
+          loadCedictDictionary(),
+          loadCedictV2Ids(),
+          loadDictionary(),
+          loadHsk2026(),
+        ]);
+      const input = `旅行`;
+      const subset = new Set(input.split(/\s+/u));
+
+      for (const word of subset) {
+        const wordText = word as HanziText;
+        const filePath = path.join(wikiDir, wordText, `word.json`);
+        if (existsSync(filePath)) {
+          continue;
+        }
+
+        const promptInput = buildWordCurriculumMeaningsInput(wordText, {
+          cedictDictionary,
+          cedictIds,
+          existingDict,
+          hsk2026,
+        });
+        const prompt = buildWordCurriculumMeaningsPrompt(promptInput);
+        const response = await requestOpenAiResponseJson(prompt, {
+          signal,
+          serviceTier: `flex`,
+        });
+
+        await expect({
+          hanzi: wordText,
+          curriculumMeanings: response.data,
+        }).toMatchJsonFileSnapshot(filePath);
+      }
+    },
+  );
+
   test(`build characters.asset.json`, async () => {
     const expected = new Map<CharactersJsonKey, CharactersJsonValue>();
 
@@ -3368,42 +3420,180 @@ describe(`character.json files`, async () => {
     }
   }
 
+  async function* getAllWordJson(): AsyncIterableIterator<{
+    hanzi: HanziText;
+    wordJson: WordJson;
+    filePath: string;
+  }> {
+    const wordJsonFilePaths = (
+      await glob(path.join(wikiDir, `*`, `word.json`))
+    ).sort();
+    for (const filePath of wordJsonFilePaths) {
+      const wordJson = jsonCodec(wordJsonSchema).parse(
+        readFileSync(filePath, `utf-8`),
+        { reportInput: true },
+      );
+
+      yield {
+        hanzi: wordJson.hanzi,
+        wordJson,
+        filePath,
+      };
+    }
+  }
+
+  function syncCurriculumMeaningsToDictionary(
+    dict: DictionaryJsonMutable,
+    hanzi: HanziText,
+    meanings: readonly (CharacterCurriculumMeaning | WordCurriculumMeaning)[],
+  ): void {
+    const existingHanziWords = [...dict.keys()].filter(
+      (x) => hanziFromHanziWord(x) === hanzi,
+    );
+    const freqByHanziWord = new Map<HanziWord, number>();
+    let fallbackFreq: number | undefined;
+    for (const hanziWord of existingHanziWords) {
+      const existing = dict.get(hanziWord);
+      if (existing?.freq != null) {
+        freqByHanziWord.set(hanziWord, existing.freq);
+        fallbackFreq ??= existing.freq;
+      }
+      dict.delete(hanziWord);
+    }
+
+    for (const [order, meaning] of meanings.entries()) {
+      const gloss = [meaning.gloss, ...(meaning.altGlosses ?? [])];
+      const pinyin = [meaning.pinyin, ...(meaning.altPinyin ?? [])];
+      const freq = freqByHanziWord.get(meaning.id) ?? fallbackFreq;
+      const cedict = meaning.cedict?.[0];
+      const charSenses =
+        `charSenses` in meaning ? meaning.charSenses : undefined;
+
+      dict.set(meaning.id, {
+        order,
+        gloss,
+        pinyin,
+        pos:
+          meaning.partOfSpeech == null
+            ? undefined
+            : parsePartOfSpeech(meaning.partOfSpeech),
+        hsk: meaning.hsk30,
+        ...(freq == null ? {} : { freq }),
+        ...(cedict == null ? {} : { cedict }),
+        ...(charSenses == null ? {} : { charSenses }),
+      });
+    }
+  }
+
   test(`.curriculumMeanings creates dictionary.asset.json entries`, async () => {
     const dict = await readDictionaryJson();
 
     for await (const { characterJson } of getAllCharacterJson()) {
       if (characterJson.curriculumMeanings != null) {
-        // Delete any existing hanzi words
-        {
-          const existingHanziWords = dict
-            .keys()
-            .filter((x) => hanziFromHanziWord(x) === characterJson.hanzi);
+        syncCurriculumMeaningsToDictionary(
+          dict,
+          characterJson.hanzi,
+          characterJson.curriculumMeanings,
+        );
+      }
+    }
 
-          for (const hanziWord of existingHanziWords) {
-            dict.delete(hanziWord);
+    for await (const { wordJson } of getAllWordJson()) {
+      syncCurriculumMeaningsToDictionary(
+        dict,
+        wordJson.hanzi,
+        wordJson.curriculumMeanings,
+      );
+    }
+
+    await expect(unparseDictionaryJson(dict)).toMatchJsonFileSnapshot(
+      dictionaryFilePath,
+    );
+  });
+
+  test(`word.json files pass validation, cedict refs, charSenses, and pinyin checks`, async () => {
+    const dict = await readDictionaryJson();
+    const cedictDictionary = await loadCedictDictionary();
+
+    for await (const { hanzi, wordJson, filePath } of getAllWordJson()) {
+      expect(
+        isHanziCharacter(hanzi),
+        `${filePath} should describe a multi-character word`,
+      ).toBe(false);
+      expect(path.basename(path.dirname(filePath))).toBe(hanzi);
+
+      const seenIds = new Set<HanziWord>();
+      const chars = splitHanziText(hanzi);
+      const cedictEntries = cedictDictionary.lookupHanzi(hanzi);
+      const validPinyins = new Set(
+        cedictEntries.flatMap((entry) =>
+          extractDictionaryPinyinFromCedictEntry(entry),
+        ),
+      );
+
+      let didMigrateCedictRef = false;
+      for (const meaning of wordJson.curriculumMeanings) {
+        expect(hanziFromHanziWord(meaning.id)).toBe(hanzi);
+        expect(seenIds.has(meaning.id)).toBe(false);
+        seenIds.add(meaning.id);
+
+        if (meaning.cedict != null) {
+          const nextCedictRefs = [];
+          for (const cedictRef of meaning.cedict) {
+            const resolvedSense = await findCedictSenseById(cedictRef);
+            expect
+              .soft(
+                resolvedSense,
+                `${filePath} (${meaning.id}): unresolved cedict ref ${cedictRef}`,
+              )
+              .not.toBeNull();
+            if (resolvedSense == null) {
+              nextCedictRefs.push(cedictRef);
+              continue;
+            }
+            const canonicalRef = buildCedictSenseId(
+              resolvedSense.traditional,
+              resolvedSense.simplified,
+              resolvedSense.pinyin,
+              resolvedSense.id,
+            );
+            if (canonicalRef !== cedictRef) {
+              didMigrateCedictRef = true;
+            }
+            nextCedictRefs.push(canonicalRef);
+          }
+          meaning.cedict = nextCedictRefs;
+        }
+
+        if (meaning.charSenses != null) {
+          expect(
+            meaning.charSenses.length,
+            `${filePath} (${meaning.id}): charSenses length must match characters`,
+          ).toBe(chars.length);
+          for (const [i, charSense] of meaning.charSenses.entries()) {
+            if (charSense == null) {
+              continue;
+            }
+            expect(hanziFromHanziWord(charSense)).toBe(nonNullable(chars[i]));
+            expect(
+              dict.has(charSense),
+              `${filePath} (${meaning.id}): missing charSense ${charSense} in dictionary`,
+            ).toBe(true);
           }
         }
 
-        // Insert new hanzi words
-        for (const [
-          order,
-          meaning,
-        ] of characterJson.curriculumMeanings.entries()) {
-          dict.set(meaning.id, {
-            order,
-            gloss: [meaning.gloss],
-            pinyin: [meaning.pinyin],
-            pos:
-              meaning.partOfSpeech == null
-                ? undefined
-                : parsePartOfSpeech(meaning.partOfSpeech),
-            hsk: meaning.hsk30,
-          });
+        if (validPinyins.size > 0) {
+          for (const pinyin of [meaning.pinyin, ...(meaning.altPinyin ?? [])]) {
+            expect(
+              validPinyins.has(pinyin),
+              `${filePath} (${meaning.id}): pinyin ${pinyin} not in CEDICT (${[...validPinyins].join(`, `)})`,
+            ).toBe(true);
+          }
         }
+      }
 
-        await expect(unparseDictionaryJson(dict)).toMatchJsonFileSnapshot(
-          dictionaryFilePath,
-        );
+      if (didMigrateCedictRef) {
+        await expect(wordJson).toMatchJsonFileSnapshot(filePath);
       }
     }
   });
