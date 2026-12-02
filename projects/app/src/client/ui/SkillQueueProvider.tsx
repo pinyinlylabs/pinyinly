@@ -359,6 +359,7 @@ function SkillQueueProvider({
               typedPinyinSuccessfulAttempts,
               writingSuccessfulAttempts,
             },
+            // oxlint-disable-next-line react/purity
             now: new Date(),
             dictionary,
             maxQueueItems: mockable.getMaxQueueItems(),

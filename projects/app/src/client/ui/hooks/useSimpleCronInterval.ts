@@ -78,7 +78,8 @@ function getDelay(interval: CronInterval, currentTime: number): number {
 
 function subscribe(interval: CronInterval, listener: () => void) {
   if (interval == null) {
-    return () => void listener;
+    // oxlint-disable-next-line no-empty-function
+    return () => {};
   }
 
   const store = getStore(interval);

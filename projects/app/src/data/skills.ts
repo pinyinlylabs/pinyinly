@@ -858,9 +858,9 @@ function getReactivePronunciationSkills({
 }
 
 /**
- * Determines if we should prioritize a @see HanziWordToGlossTyped skill with
- * @see QuestionFlagKind.OtherMeaning flag a successful
- * @see HanziWordToGlossTyped review, in case of the scenario when someone gives
+ * Determines if we should prioritize a @see HanziWordToGlossTyped skill with
+ * @see QuestionFlagKind.OtherMeaning flag a successful
+ * @see HanziWordToGlossTyped review, in case of the scenario when someone gives
  * a correct-but-not-asked meaning for a hanzi word with multiple meanings. In
  * this case we immediately ask all the other definitions for the same hanzi
  * word to force practicing other meanings.

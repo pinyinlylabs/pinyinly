@@ -677,8 +677,7 @@ function getMedianSeamOccurrences(
       }
     }
 
-    const edgeBefore =
-      beforeIndex >= 0 ? outlineIntersections[beforeIndex] : undefined;
+    const edgeBefore = outlineIntersections[beforeIndex];
     const edgeAfter =
       beforeIndex >= 0
         ? outlineIntersections[beforeIndex + 1]

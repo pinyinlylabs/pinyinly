@@ -140,6 +140,7 @@ export function SignInWithAppleButton({
       (e) => e.src.endsWith(suffix) && e.src !== scriptUrl,
     );
     if (needsReset) {
+      // oxlint-disable-next-line react/set-state-in-effect
       setAppleApi(undefined);
       (globalThis.AppleID as unknown) = undefined;
       for (const script of existingScripts) {

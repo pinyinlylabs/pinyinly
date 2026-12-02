@@ -628,7 +628,7 @@ function terminalHookMeasurement(
 
 function cumulativeTurning(
   tangents: readonly number[],
-  windowFraction: number,
+  _windowFraction: number,
 ): {
   totalAbsoluteTurningDegrees: number;
   netTurningDegrees: number;
@@ -647,7 +647,6 @@ function cumulativeTurning(
     totalAbsoluteTurningDegrees += Math.abs(signedTurn);
     netTurningDegrees += signedTurn;
   }
-  void windowFraction;
   return { totalAbsoluteTurningDegrees, netTurningDegrees };
 }
 

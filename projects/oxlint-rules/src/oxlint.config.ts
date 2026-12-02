@@ -94,6 +94,9 @@ export default defineConfig({
     // It's annoying to have to put tailwind-variant functions above the
     // component definition, so this rule can stay disabled.
     "eslint/no-use-before-define": `off`,
+    // TypeScript already checks invalid redeclarations; this rule flags companion
+    // `const Foo = ...; type Foo = ...;` definitions used throughout the codebase.
+    "eslint/no-redeclare": `off`,
     "eslint/no-unused-expressions": `deny`,
     "eslint/no-restricted-imports": [
       `deny`,
@@ -284,7 +287,10 @@ export default defineConfig({
     "react/no-multi-comp": `off`,
     "react/only-export-components": `error`,
     "react/exhaustive-deps": [`error`, { additionalHooks: `(useLiveQuery)` }],
-    "react/react-compiler": `error`,
+    // React Compiler compiler-internal bailouts (e.g. template literal default
+    // props conflicting with stylistic-js/quotes, try/finally) are noisy while
+    // keeping all real React Compiler safety rules active.
+    "react/todo": `off`,
 
     "stylistic-js/quotes": [`error`, `backtick`],
 

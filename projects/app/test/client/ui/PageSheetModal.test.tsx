@@ -81,12 +81,12 @@ describe(`PageSheetModal`, () => {
 
     const dialogEl = document.querySelector(`[aria-modal="true"]`);
     if (!(dialogEl instanceof HTMLElement)) {
-      throw new Error(`Expected modal dialog element to be rendered`);
+      throw new TypeError(`Expected modal dialog element to be rendered`);
     }
 
     const modalAnimationEl = dialogEl.parentElement?.parentElement;
     if (!(modalAnimationEl instanceof HTMLElement)) {
-      throw new Error(`Expected modal animation element to be rendered`);
+      throw new TypeError(`Expected modal animation element to be rendered`);
     }
 
     expect(screen.getByTestId(`page-sheet-modal-backdrop`)).toBeInTheDocument();

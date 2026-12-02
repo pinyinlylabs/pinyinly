@@ -638,7 +638,7 @@ function InlineImageRepositionEditor({
     }
 
     if (initialRect == null) {
-      // oxlint-disable-next-line react/react-compiler
+      // oxlint-disable-next-line react/set-state-in-effect
       setInitialRect(defaultCropRect);
     }
   }, [assetId, defaultCropRect, initialRect]);

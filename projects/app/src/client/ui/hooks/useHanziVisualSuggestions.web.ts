@@ -235,7 +235,7 @@ export function useHanziVisualSuggestions({
 
   useEffect(() => {
     if (typeof document === `undefined`) {
-      // oxlint-disable-next-line react/react-compiler
+      // oxlint-disable-next-line react/set-state-in-effect
       setState({
         kind: `unsupported`,
         message: `Visual ONNX suggestions require a browser environment.`,
