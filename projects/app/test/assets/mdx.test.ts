@@ -39,11 +39,13 @@ test(`compiled wiki json is up to date`, { timeout: Infinity }, async () => {
     CharacterJson[`curriculumMeanings`]
   >;
   type VisuallySimilar = NonNullable<CharacterJson[`visuallySimilar`]>;
+  type StrokeTypes = CharacterJson[`strokeTypes`];
   const curriculumMeaningsByHanzi = new Map<
     string,
     CharacterCurriculumMeanings
   >();
   const visuallySimilarByHanzi = new Map<string, VisuallySimilar>();
+  const strokeTypesByHanzi = new Map<string, StrokeTypes>();
   const characterJsonFiles = await glob(
     path.join(projectRoot, `src/client/wiki/*/character.json`),
   );
@@ -63,6 +65,7 @@ test(`compiled wiki json is up to date`, { timeout: Infinity }, async () => {
         characterJson.visuallySimilar,
       );
     }
+    strokeTypesByHanzi.set(characterJson.hanzi, characterJson.strokeTypes);
   }
 
   const processor = createMdxAstProcessor();
@@ -70,12 +73,14 @@ test(`compiled wiki json is up to date`, { timeout: Infinity }, async () => {
     ...mdxFilesByHanzi.keys(),
     ...curriculumMeaningsByHanzi.keys(),
     ...visuallySimilarByHanzi.keys(),
+    ...strokeTypesByHanzi.keys(),
   ]);
   for (const hanzi of hanziEntries) {
     const payload: {
       mdast?: unknown;
       curriculumMeanings?: CharacterCurriculumMeanings;
       visuallySimilar?: VisuallySimilar;
+      strokeTypes?: StrokeTypes;
       curriculumMeaningExamples?: CharacterCurriculumMeaningExample[];
     } = {};
 
@@ -102,6 +107,11 @@ test(`compiled wiki json is up to date`, { timeout: Infinity }, async () => {
     const visuallySimilar = visuallySimilarByHanzi.get(hanzi);
     if (visuallySimilar != null) {
       payload.visuallySimilar = visuallySimilar;
+    }
+
+    const strokeTypes = strokeTypesByHanzi.get(hanzi);
+    if (strokeTypes != null) {
+      payload.strokeTypes = strokeTypes;
     }
 
     await expect(payload).toMatchJsonFileSnapshot(

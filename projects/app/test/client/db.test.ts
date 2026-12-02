@@ -858,6 +858,50 @@ describe(`dictionaryCollection hskFirstAppearance`, () => {
   });
 });
 
+describe(`characterCollection hskFirstAppearance`, () => {
+  const test = testWithDb;
+
+  test(`matches standalone HSK level when no earlier word appears`, async ({
+    db,
+  }) => {
+    await db.characterCollection.preload();
+    const shu = db.characterCollection.get(`束`);
+
+    expect(shu?.hskFirstAppearance).toBe(`3`);
+  });
+
+  test(`uses minimum HSK level across all words containing the character`, async ({
+    db,
+  }) => {
+    await db.characterCollection.preload();
+    // 立 is HSK 5 standalone, but appears in 成立 (HSK 3).
+    const li = db.characterCollection.get(`立`);
+
+    expect(li?.hskFirstAppearance).toBe(`3`);
+  });
+
+  test(`is populated for characters appearing in HSK words without standalone dictionary entries`, async ({
+    db,
+  }) => {
+    await db.characterCollection.preload();
+    const zhang = db.characterCollection.get(`丈`);
+    const shu = db.characterCollection.get(`叔`);
+
+    expect(zhang?.hskFirstAppearance).toBe(`4`);
+    expect(shu?.hskFirstAppearance).toBe(`4`);
+  });
+
+  test(`is undefined for characters not appearing in any HSK word`, async ({
+    db,
+  }) => {
+    await db.characterCollection.preload();
+    const ding = db.characterCollection.get(`丁`);
+
+    expect(ding).toBeDefined();
+    expect(ding?.hskFirstAppearance).toBeUndefined();
+  });
+});
+
 describe(`historyPageCollection suite`, () => {
   const test = testWithDb.extend<{
     collection: ReturnType<typeof dbModule.historyPageCollection>;
