@@ -1507,7 +1507,7 @@ export const characterJsonSchema = z.strictObject({
    * If this is variant of another character (for the purposes of learning),
    * point to the canonical form.
    *
-   * e.g. ⺁ -> 厂
+   * e.g. ⺁ -> 𠂆
    */
   canonicalForm: hanziCharacterSchema.optional(),
   isStructural: z
