@@ -47,7 +47,6 @@ export const demos: Record<string, FunctionComponent> = {
   [`LibraryHanziModal`]: lazyDemo(() => import(`../../../client/ui/LibraryHanziModal.demo`)),
   [`LibraryHanziProgressLozenge`]: lazyDemo(() => import(`../../../client/ui/LibraryHanziProgressLozenge.demo`)),
   [`Lozenge`]: lazyDemo(() => import(`../../../client/ui/Lozenge.demo`)),
-  [`MenuDictionarySearch`]: lazyDemo(() => import(`../../../client/ui/MenuDictionarySearch.demo`)),
   [`NewSkillModal`]: lazyDemo(() => import(`../../../client/ui/NewSkillModal.demo`)),
   [`NewSkillModalContentNewPronunciation`]: lazyDemo(() => import(`../../../client/ui/NewSkillModalContentNewPronunciation.demo`)),
   [`NewSkillModalContentNewWord`]: lazyDemo(() => import(`../../../client/ui/NewSkillModalContentNewWord.demo`)),

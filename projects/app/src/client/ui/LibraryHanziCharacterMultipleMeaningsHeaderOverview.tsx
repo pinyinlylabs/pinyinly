@@ -4,6 +4,9 @@ import type { HanziCharacter, Skill, SrsStateType } from "@/data/model";
 import type { IsExhaustedRest } from "@pinyinly/lib/types";
 import { View } from "@/client/ui/View";
 import { ComponentLozenge } from "./ComponentLozenge";
+import { HskLozengeWithTooltip } from "./HskLozengeWithTooltip";
+import { getHskLevelDetails } from "./HskLozengeWithTooltip.utils";
+import { useLibraryHanziHskEntries } from "./hooks/useLibraryHanziHskEntries";
 import { Text } from "./Text";
 import { eq, useLiveQuery } from "@tanstack/react-db";
 import { useDb } from "./hooks/useDb";
@@ -34,15 +37,19 @@ export function LibraryHanziCharacterMultipleMeaningsHeaderOverview({
         .where(({ character }) => eq(character.hanzi, hanzi))
         .findOne(),
   });
+  const hskEntries = useLibraryHanziHskEntries(hanzi);
+  const hasHskLozenge = getHskLevelDetails(hskEntries).length > 0;
+
   return (
     <View className="gap-3 pl-4">
-      <View className="flex-row items-center gap-1">
-        <View className="flex-1 flex-row items-center gap-1">
+      {hasHskLozenge || characterData?.isComponent ? (
+        <View className="flex-row items-center gap-1">
+          <HskLozengeWithTooltip entries={hskEntries} />
           {characterData?.isComponent ? (
             <ComponentLozenge isStructural={characterData.isStructural} />
           ) : null}
         </View>
-      </View>
+      ) : null}
       <View>
         <HeaderProvider.ScrollTrigger title={hanzi} />
         <View className="flex-row items-center gap-3">

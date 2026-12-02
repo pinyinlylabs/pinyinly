@@ -2,6 +2,7 @@ import type { Db } from "@/client/db";
 import type { Rizzle } from "@/data/rizzleSchema";
 import type { HanziWord, Skill } from "@/data/model";
 import type { SkillReviewQueue } from "@/data/skills";
+import type { StudyListId } from "@/data/studyLists";
 import type { QueryClient } from "@tanstack/react-query";
 import { createContext } from "react";
 import type { ReactNode } from "react";
@@ -73,15 +74,21 @@ export const KeyboardShortcutModalIdContext = createContext<string | null>(
   null,
 );
 
+export type EmptySkillQueueReason = `noPracticeCategories` | `noStudySources`;
+
 export type SkillQueueContextValue = DeepReadonly<
   | {
       loading: false;
+      listId?: StudyListId;
       reviewQueue: SkillReviewQueue;
       targetSkills?: ReadonlySet<Skill>;
       queuedHanziWords?: ReadonlySet<HanziWord>;
+      emptyQueueReason?: EmptySkillQueueReason;
+      isSkillEligible?: (skill: Skill) => boolean;
     }
   | {
       loading: true;
+      listId?: StudyListId;
     }
 >;
 export const SkillQueueContext = createContext<SkillQueueContextValue | null>(

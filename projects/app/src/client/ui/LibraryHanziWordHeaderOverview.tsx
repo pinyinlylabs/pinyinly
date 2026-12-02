@@ -6,6 +6,7 @@ import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import { LibraryHanziMeaningsPanel } from "./LibraryHanziMeaningsPanel";
 import { LibraryHanziBookmarkMenu } from "./LibraryHanziBookmarkMenu";
+import { LibraryHanziHskLozenges } from "./LibraryHanziHskLozenges";
 import { LibraryPageEditModeContext } from "./LibraryPageEditModeContext";
 
 export function LibraryHanziWordHeaderOverview({
@@ -27,6 +28,7 @@ export function LibraryHanziWordHeaderOverview({
 
   return (
     <View className="gap-[10px]">
+      <LibraryHanziHskLozenges hanzi={hanzi} />
       <View>
         <HeaderProvider.ScrollTrigger title={hanzi} />
         <View className="flex-row items-center gap-3">

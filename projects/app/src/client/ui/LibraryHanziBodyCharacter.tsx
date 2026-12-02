@@ -5,6 +5,7 @@ import { LibraryAiExplanation } from "./LibraryAiExplanation";
 import { LibraryHanziCharacterDecompositionComponents } from "./LibraryHanziCharacterDecompositionComponents";
 import { LibraryHanziCharacterMeaning } from "./LibraryHanziCharacterMeaning";
 import { LibraryHanziCharacterLooksSimilarTo } from "./LibraryHanziCharacterLooksSimilarTo";
+import { LibraryHanziCharacterStrokes } from "./LibraryHanziCharacterStrokes";
 import { LibraryHanziCharacterUsedInCharacters } from "./LibraryHanziCharacterUsedInCharacters";
 import { LibraryHanziExternalResources } from "./LibraryHanziExternalResources";
 import { LibraryHanziCharacterPronunciation } from "./LibraryHanziCharacterPronunciation";
@@ -54,6 +55,8 @@ export function LibraryHanziBodyCharacter({
         />
 
         <LibraryHanziCharacterDecompositionComponents hanzi={hanzi} />
+
+        <LibraryHanziCharacterStrokes hanzi={hanzi} />
 
         <LibraryHanziCharacterUsedInCharacters hanzi={hanzi} />
 

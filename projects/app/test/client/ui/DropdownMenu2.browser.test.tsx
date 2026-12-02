@@ -2,6 +2,7 @@ import { DropdownMenu2 } from "#client/ui/DropdownMenu2.tsx";
 import { Text } from "#client/ui/Text.tsx";
 import { Theme } from "#client/ui/Theme.tsx";
 import "#global.css";
+import { useState } from "react";
 import { PortalHost, PortalProvider } from "react-native-teleport";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -131,3 +132,86 @@ test.for([`light`, `dark`] as const)(
     await expect.element(submenu).not.toBeInTheDocument();
   },
 );
+
+test.for([`light`, `dark`] as const)(
+  `%s default dropdown overlay uses the shared dark backdrop`,
+  async (theme) => {
+    await render(
+      <PortalProvider>
+        <Theme theme={theme}>
+          <DropdownMenu2>
+            <DropdownMenu2.Trigger role="button">
+              <Text>Open</Text>
+            </DropdownMenu2.Trigger>
+            <DropdownMenu2.Content>
+              <DropdownMenu2.Item>
+                <Text>Option</Text>
+              </DropdownMenu2.Item>
+            </DropdownMenu2.Content>
+          </DropdownMenu2>
+          <PortalHost name="root" />
+        </Theme>
+      </PortalProvider>,
+    );
+
+    await page.getByRole(`button`, { name: `Open` }).click();
+    await expect.element(page.getByRole(`menu`)).toBeVisible();
+    await expect
+      .poll(() => {
+        const overlay = document.querySelector(`.bg-backdrop`);
+        return overlay == null
+          ? null
+          : getComputedStyle(overlay).backgroundColor;
+      })
+      .toBe(`rgba(0, 0, 0, 0.6)`);
+  },
+);
+
+test(`CheckboxItem with closeOnPress={false} toggles once and keeps the menu open on web`, async () => {
+  const onCheckedChange = vi.fn();
+  function TestMenu() {
+    const [checked, setChecked] = useState(true);
+    return (
+      <PortalProvider>
+        <DropdownMenu2>
+          <DropdownMenu2.Trigger asChild>
+            <button data-testid="trigger" type="button">
+              Open
+            </button>
+          </DropdownMenu2.Trigger>
+          <DropdownMenu2.Content data-testid="dropdown-content">
+            <DropdownMenu2.CheckboxItem
+              checked={checked}
+              closeOnPress={false}
+              onCheckedChange={(next) => {
+                onCheckedChange(next);
+                setChecked(next);
+              }}
+            >
+              <Text>Meaning</Text>
+            </DropdownMenu2.CheckboxItem>
+          </DropdownMenu2.Content>
+        </DropdownMenu2>
+        <PortalHost name="root" />
+      </PortalProvider>
+    );
+  }
+
+  await render(<TestMenu />);
+
+  await page.getByTestId(`trigger`).click();
+  await expect
+    .element(page.getByTestId(`dropdown-content`))
+    .toBeInTheDocument();
+
+  const item = page.getByRole(`menuitemcheckbox`, { name: `Meaning` });
+  await expect.element(item).toHaveAttribute(`aria-checked`, `true`);
+
+  await item.click();
+  expect(onCheckedChange).toHaveBeenCalledTimes(1);
+  expect(onCheckedChange).toHaveBeenCalledWith(false);
+  await expect
+    .element(page.getByTestId(`dropdown-content`))
+    .toBeInTheDocument();
+  await expect.element(item).toHaveAttribute(`aria-checked`, `false`);
+});

@@ -1,0 +1,7 @@
+{
+  "name": "KanjiVG",
+  "version": "r20260714",
+  "license": "CC-BY-SA-3.0",
+  "download": "https://github.com/KanjiVG/kanjivg/releases/download/r20260714/kanjivg-20260714-main.zip",
+  "notes": "Copyright (C) 2009-2026 Ulrich Apel and KanjiVG contributors (https://kanjivg.tagaini.net). Extracted kvg:type stroke-type sequences."
+}

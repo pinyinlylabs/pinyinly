@@ -31,7 +31,6 @@
     ]
   },
   "strokeTypes": "h,h,s,h,h,h,s,h,p,n,d,hg",
-  "decompositions": {
-    "⿱玨今": ["0-7", "8-11"]
-  }
+  "decompositions": { "⿱玨今": ["0-7", "8-11"] },
+  "decompositionStrokeVariance": { "⿱玨今": ["3", null] }
 }

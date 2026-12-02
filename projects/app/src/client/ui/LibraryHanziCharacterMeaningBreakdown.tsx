@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import type { HanziCharacter, MnemonicHanziComponent } from "@/data/model";
+import { characterStrokeConformanceUserToggleSetting } from "@/data/userSettings";
 import { HanziStrokesAnimatedTile } from "./HanziStrokesAnimatedTile";
+import { useUserSettingToggle } from "./hooks/useUserSettingToggle";
 import { hanziSvgPathsQuery } from "@/client/query";
 import { useQuery } from "@tanstack/react-query";
 import { parseStrokeSpec } from "@/util/strokeSpec";
@@ -38,6 +40,11 @@ export function LibraryHanziCharacterMeaningBreakdown({
   const [componentWrapperXs, setComponentWrapperXs] = useState<
     readonly number[]
   >([]);
+  const strokeConformanceSetting = useUserSettingToggle(
+    characterStrokeConformanceUserToggleSetting,
+  );
+  const showStrokeConformance =
+    !strokeConformanceSetting.isLoading && strokeConformanceSetting.isEnabled;
 
   const { data: hanziSvgPathsData, isLoading } = useQuery(
     hanziSvgPathsQuery(hanzi),
@@ -68,7 +75,11 @@ export function LibraryHanziCharacterMeaningBreakdown({
             hanzi={hanzi}
             componentColor={component.color}
             componentStrokeSpec={component.strokeSpec ?? null}
-            componentVariantStrokeSpec={component.variantStrokeSpec ?? null}
+            componentVariantStrokeSpec={
+              showStrokeConformance
+                ? (component.variantStrokeSpec ?? null)
+                : null
+            }
             label={label}
             onVisualLayout={(event) => {
               const centerX =
@@ -241,7 +252,8 @@ export function LibraryHanziCharacterMeaningBreakdown({
         </View>
       </View>
 
-      {showStrokeHighlights &&
+      {showStrokeConformance &&
+      showStrokeHighlights &&
       hanziComponents.some(
         (component) => component.variantStrokeSpec != null,
       ) ? (

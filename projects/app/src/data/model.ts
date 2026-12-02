@@ -1293,6 +1293,7 @@ export interface CharacterCollectionRow {
   isComponent: boolean;
   strokes: number;
   componentFormOf: HanziCharacter | null;
+  hskFirstAppearance?: Hsk30Level;
 }
 
 export interface MnemonicHanziComponent {
@@ -1408,7 +1409,7 @@ export const characterJsonSchema = z.strictObject({
    * Comma-separated standard CJK stroke type codes for each stroke in
    * `svg.strokes` order (e.g. `hz,szzg,h` for 马).
    */
-  strokeTypes: hanziStrokeTypesSpecSchema.optional(),
+  strokeTypes: hanziStrokeTypesSpecSchema,
   /**
    * The simplified form of this character, if it is a traditional form.
    *

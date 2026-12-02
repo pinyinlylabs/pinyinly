@@ -5,7 +5,12 @@ import { useQuizProgress } from "@/client/ui/hooks/useQuizProgress";
 import { useRizzle } from "@/client/ui/hooks/useRizzle";
 import { useSkillQueue } from "@/client/ui/hooks/useSkillQueue";
 import { useSoundEffect } from "@/client/ui/hooks/useSoundEffect";
-import type { MistakeType, Question, UnsavedSkillRating } from "@/data/model";
+import type {
+  MistakeType,
+  Question,
+  Skill,
+  UnsavedSkillRating,
+} from "@/data/model";
 import { MistakeKind, QuestionKind } from "@/data/model";
 import { generateQuestionForSkillOrThrow } from "@/data/questions";
 import { Rating } from "@/util/fsrs";
@@ -26,6 +31,12 @@ import { QuizQueueButton } from "./QuizQueueButton";
 import { RectButton } from "./RectButton";
 import type { SkillReviewQueue } from "@/data/skills";
 import type { DeepReadonly } from "ts-essentials";
+
+function skillFromQuestion(question: Question): Skill {
+  return question.kind === QuestionKind.OneCorrectPair
+    ? question.answer.skill
+    : question.skill;
+}
 
 export const QuizDeck = ({
   className,
@@ -54,8 +65,49 @@ export const QuizDeck = ({
   const [nextQuestionSource, setNextQuestionSource] =
     useState<DeepReadonly<SkillReviewQueue> | null>();
   const [questionCounter, setQuestionCounter] = useState(0);
+  const [isCurrentQuestionAnswered, setIsCurrentQuestionAnswered] =
+    useState(false);
 
   const reviewQueue = skillQueue.loading ? null : skillQueue.reviewQueue;
+  const isSkillEligible = skillQueue.loading
+    ? undefined
+    : skillQueue.isSkillEligible;
+
+  const currentSkill =
+    question == null ? undefined : skillFromQuestion(question);
+  const nextSkill =
+    nextQuestion == null ? undefined : skillFromQuestion(nextQuestion);
+  const currentQuestionInvalid =
+    question != null &&
+    !isCurrentQuestionAnswered &&
+    currentSkill != null &&
+    isSkillEligible != null &&
+    !isSkillEligible(currentSkill);
+  const nextQuestionInvalid =
+    nextQuestion != null &&
+    nextSkill != null &&
+    isSkillEligible != null &&
+    !isSkillEligible(nextSkill);
+
+  if (currentQuestionInvalid) {
+    setLatestReviewId(undefined);
+    setIsCurrentQuestionAnswered(false);
+    if (nextQuestion != null && !nextQuestionInvalid) {
+      setQuestion(nextQuestion);
+      setQuestionSource(nextQuestionSource);
+      setNextQuestion(undefined);
+      setNextQuestionSource(undefined);
+      setQuestionCounter((prev) => prev + 1);
+    } else {
+      setQuestion(undefined);
+      setQuestionSource(undefined);
+      setNextQuestion(undefined);
+      setNextQuestionSource(undefined);
+    }
+  } else if (nextQuestionInvalid) {
+    setNextQuestion(undefined);
+    setNextQuestionSource(undefined);
+  }
 
   // Keep a question ready after the current one. The next question is reserved
   // from the queue snapshot that produced it, even if a rating reorders the queue.
@@ -65,12 +117,6 @@ export const QuizDeck = ({
     }
 
     const generatingNextQuestion = question != null;
-    const currentSkill =
-      question == null
-        ? undefined
-        : question.kind === QuestionKind.OneCorrectPair
-          ? question.answer.skill
-          : question.skill;
     if (generatingNextQuestion && nextQuestion != null) {
       return;
     }
@@ -141,7 +187,14 @@ export const QuizDeck = ({
     return () => {
       abortController.abort();
     };
-  }, [nextQuestion, nextQuestionSource, question, questionSource, reviewQueue]);
+  }, [
+    currentSkill,
+    nextQuestion,
+    nextQuestionSource,
+    question,
+    questionSource,
+    reviewQueue,
+  ]);
 
   const playSuccessSound = useSoundEffect(
     require(`../../assets/audio/sparkle.mp3`),
@@ -151,9 +204,14 @@ export const QuizDeck = ({
   const quizProgress = useQuizProgress();
 
   const handleNext = () => {
+    setIsCurrentQuestionAnswered(false);
     if (nextQuestion == null) {
       setQuestion(undefined);
-      setQuestionSource(reviewQueue ?? questionSource);
+      setQuestionSource(
+        nextQuestionSource === reviewQueue
+          ? (reviewQueue ?? questionSource)
+          : undefined,
+      );
       setNextQuestionSource(undefined);
     } else {
       setQuestion(nextQuestion);
@@ -165,6 +223,7 @@ export const QuizDeck = ({
   };
 
   const handleChangeAnswer = () => {
+    setIsCurrentQuestionAnswered(false);
     if (latestReviewId != null) {
       const reviewId = latestReviewId;
       const now = Date.now();
@@ -261,6 +320,7 @@ export const QuizDeck = ({
       }, `error in async handling in handleRating`);
 
       setLatestReviewId(reviewId);
+      setIsCurrentQuestionAnswered(true);
       quizProgress.recordAnswer(success);
     },
   );
@@ -352,6 +412,7 @@ export const QuizDeck = ({
       </Reanimated.View>
     );
   } else {
+    const emptyQueueReason = skillQueue.emptyQueueReason;
     screen = (
       <Reanimated.View
         entering={FadeIn}
@@ -367,12 +428,36 @@ export const QuizDeck = ({
             paddingRight: 20,
           }}
         >
-          <Text className="pyly-body-title">
-            {emptyMessage ?? `👏 You’re all caught up on your reviews!`}
-          </Text>
-          <Link dismissTo href={backHref} asChild>
-            <RectButton>Back</RectButton>
-          </Link>
+          {emptyQueueReason === `noPracticeCategories` ? (
+            <>
+              <Text className="text-center pyly-body-title">
+                No skills selected
+              </Text>
+              <Text className="pyly-body text-center text-muted-fg">
+                Turn on Meaning, Pronunciation, or Writing in the queue menu to
+                keep practicing.
+              </Text>
+            </>
+          ) : emptyQueueReason === `noStudySources` ? (
+            <>
+              <Text className="text-center pyly-body-title">
+                No study sources selected
+              </Text>
+              <Text className="pyly-body text-center text-muted-fg">
+                Turn on Bookmarks or an HSK level in the queue menu to keep
+                practicing.
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text className="pyly-body-title">
+                {emptyMessage ?? `👏 You’re all caught up on your reviews!`}
+              </Text>
+              <Link dismissTo href={backHref} asChild>
+                <RectButton>Back</RectButton>
+              </Link>
+            </>
+          )}
         </View>
       </Reanimated.View>
     );

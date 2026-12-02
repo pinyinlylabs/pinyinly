@@ -24,11 +24,13 @@ function Meaning({
   rank = 1,
   isQueued = false,
   hanziWord = `觉得:feel`,
+  size = `md`,
 }: {
   onSelect: () => void;
   rank?: 0 | 1;
   isQueued?: boolean;
   hanziWord?: HanziWord;
+  size?: `sm` | `md`;
 }) {
   return (
     <PortalProvider>
@@ -57,6 +59,7 @@ function Meaning({
             skillSrsStates={new Map()}
             hasPinyin
             isQueued={isQueued}
+            size={size}
           />
         </Pressable>
         <PortalHost name="root" />
@@ -167,4 +170,55 @@ test(`proficiency details open as a centered scrollable modal inside a narrow vi
   } finally {
     await page.viewport(innerWidth, innerHeight);
   }
+});
+
+test(`sm lozenge renders shorter than md and still opens proficiency details without selecting the meaning`, async () => {
+  const { unmount } = await render(
+    <PortalProvider>
+      <Theme theme="dark">
+        <LibraryHanziProgressLozengeDisplay
+          rank={1}
+          progress={0.5}
+          hanziWord="觉得:feel"
+          skillSrsStates={new Map()}
+          hasPinyin
+          size="md"
+        />
+        <LibraryHanziProgressLozengeDisplay
+          rank={2}
+          progress={0.5}
+          hanziWord="觉得:feel"
+          skillSrsStates={new Map()}
+          hasPinyin
+          size="sm"
+        />
+        <PortalHost name="root" />
+      </Theme>
+    </PortalProvider>,
+  );
+
+  const mdTrigger = page.getByRole(`button`, {
+    name: `Novice. Bookmark and proficiency details`,
+  });
+  const smTrigger = page.getByRole(`button`, {
+    name: `Apprentice. Bookmark and proficiency details`,
+  });
+  await expect.element(mdTrigger).toBeVisible();
+  await expect.element(smTrigger).toBeVisible();
+
+  const mdHeight = mdTrigger.element().getBoundingClientRect().height;
+  const smHeight = smTrigger.element().getBoundingClientRect().height;
+  expect(smHeight).toBeLessThan(mdHeight);
+
+  await unmount();
+
+  const onSelect = vi.fn();
+  await render(<Meaning onSelect={onSelect} size="sm" />);
+  const smallTrigger = page.getByRole(`button`, {
+    name: `Novice. Bookmark and proficiency details`,
+  });
+  await smallTrigger.click();
+  await expect.element(page.getByRole(`dialog`)).toBeVisible();
+  await userEvent.keyboard(`{Escape}`);
+  expect(onSelect).not.toHaveBeenCalled();
 });

@@ -18,11 +18,8 @@
       "M 607 648 L 651 626 L 653 604 L 643 -36"
     ]
   },
-  "decompositions": {
-    "⿰刂帀": ["0,1", "2-5"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰刂帀"
-  },
-  "strokeTypes": "s,p,h,s,hzg,s"
+  "strokeTypes": "s,p,h,s,hzg,s",
+  "decompositions": { "⿰刂帀": ["0,1", "2-5"] },
+  "mnemonic": { "decomposition": "⿰刂帀" },
+  "decompositionStrokeVariance": { "⿰刂帀": ["1", null] }
 }

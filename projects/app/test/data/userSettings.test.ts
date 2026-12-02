@@ -23,6 +23,7 @@ import {
   hanziWritingIssuesUserToggleSetting,
   quizResultTooSlowUserToggleSetting,
   libraryAiExplanationUserToggleSetting,
+  characterStrokeConformanceUserToggleSetting,
   libraryPageEditingUserToggleSetting,
   practiceMeaningUserToggleSetting,
   practicePronunciationUserToggleSetting,
@@ -121,6 +122,18 @@ describe(`experimental settings`, () => {
     );
     expect(libraryAiExplanationUserToggleSetting.entity.marshalKey({})).toBe(
       `wikiAiExplanation`,
+    );
+  });
+
+  test(`Character stroke conformance is disabled by default and registered for syncing`, () => {
+    expect(
+      getUserSettingDefaultValue(
+        characterStrokeConformanceUserToggleSetting,
+        {},
+      ),
+    ).toEqual({ enabled: false });
+    expect(userSettingDefinitions).toContain(
+      characterStrokeConformanceUserToggleSetting,
     );
   });
 });

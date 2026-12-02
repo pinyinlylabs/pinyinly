@@ -7,5 +7,8 @@
     "medians": ["M 391 701 L 542 554 L 571 512 L 586 460"]
   },
   "isStructural": true,
-  "decompositions": { "①": ["0"] }
+  "decompositions": {
+    "①": ["0"]
+  },
+  "strokeTypes": "d"
 }

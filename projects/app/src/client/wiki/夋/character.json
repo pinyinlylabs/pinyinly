@@ -20,5 +20,7 @@
       "M 498 273 L 511 275 L 526 267 L 664 127 L 787 28 L 867 18 L 932 18"
     ]
   },
-  "decompositions": { "⿳厶八夂": ["0,1", "2,3", "4-6"] }
+  "strokeTypes": "pz,d,p,d,p,hp,n",
+  "decompositions": { "⿳厶八夂": ["0,1", "2,3", "4-6"] },
+  "decompositionStrokeVariance": { "⿳厶八夂": [null, "3", null] }
 }

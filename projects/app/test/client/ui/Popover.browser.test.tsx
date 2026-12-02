@@ -9,10 +9,16 @@ import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 
-function TestPopover({ itemCount = 3 }: { itemCount?: number }) {
+function TestPopover({
+  itemCount = 3,
+  theme = `dark`,
+}: {
+  itemCount?: number;
+  theme?: `light` | `dark`;
+}) {
   return (
     <PortalProvider>
-      <Theme theme="dark">
+      <Theme theme={theme}>
         <View className="p-8">
           <Popover>
             <Popover.Trigger asChild>
@@ -145,3 +151,70 @@ test(`mobile presents centered scrollable modal card with backdrop dismissal`, a
     await page.viewport(innerWidth, innerHeight);
   }
 });
+
+test.for([`light`, `dark`] as const)(
+  `%s popover uses shared backdrop, corner radii, and lighter shadow in desktop and modal presentations`,
+  async (theme) => {
+    const { innerWidth, innerHeight } = window;
+    try {
+      await page.viewport(1024, 768);
+      await render(<TestPopover theme={theme} />);
+
+      await page.getByRole(`button`, { name: `Novice` }).click();
+      const desktopDialog = page.getByRole(`dialog`, {
+        name: `Proficiency details`,
+      });
+      await expect.element(desktopDialog).toBeVisible();
+
+      await expect
+        .poll(() => {
+          const backdrop = page.getByTestId(`popover-backdrop`).element();
+          const dialogStyle = getComputedStyle(desktopDialog.element());
+          return {
+            backdropColor: getComputedStyle(backdrop).backgroundColor,
+            borderRadius: dialogStyle.borderRadius,
+            boxShadow: dialogStyle.boxShadow,
+          };
+        })
+        .toEqual({
+          backdropColor: `rgba(0, 0, 0, 0.6)`,
+          borderRadius: `12px`,
+          boxShadow: expect.stringContaining(`rgba(0, 0, 0, 0.1)`),
+        });
+      expect(getComputedStyle(desktopDialog.element()).boxShadow).not.toContain(
+        `0.2`,
+      );
+
+      await page.getByTestId(`popover-backdrop`).click();
+      await expect.element(desktopDialog).not.toBeInTheDocument();
+
+      await page.viewport(390, 844);
+      await page.getByRole(`button`, { name: `Novice` }).click();
+      const modalDialog = page.getByRole(`dialog`, {
+        name: `Proficiency details`,
+      });
+      await expect.element(modalDialog).toBeVisible();
+
+      await expect
+        .poll(() => {
+          const backdrop = page.getByTestId(`popover-backdrop`).element();
+          const dialogStyle = getComputedStyle(modalDialog.element());
+          return {
+            backdropColor: getComputedStyle(backdrop).backgroundColor,
+            borderRadius: dialogStyle.borderRadius,
+            boxShadow: dialogStyle.boxShadow,
+          };
+        })
+        .toEqual({
+          backdropColor: `rgba(0, 0, 0, 0.6)`,
+          borderRadius: `16px`,
+          boxShadow: expect.stringContaining(`rgba(0, 0, 0, 0.1)`),
+        });
+      expect(getComputedStyle(modalDialog.element()).boxShadow).not.toContain(
+        `0.45`,
+      );
+    } finally {
+      await page.viewport(innerWidth, innerHeight);
+    }
+  },
+);

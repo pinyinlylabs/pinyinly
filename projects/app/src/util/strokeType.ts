@@ -33,6 +33,7 @@ export interface HanziStrokeTypeDetail {
   unicode: string;
   unicodeName: string;
   chineseName: string;
+  pinyin: string;
   segments: readonly StrokeSegmentKind[];
 }
 
@@ -49,6 +50,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇀`,
     unicodeName: `CJK STROKE T`,
     chineseName: `提`,
+    pinyin: `tí`,
     segments: [`ti`],
   },
   wg: {
@@ -56,6 +58,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇁`,
     unicodeName: `CJK STROKE WG`,
     chineseName: `弯钩`,
+    pinyin: `wān gōu`,
     segments: [`wan`, `gou`],
   },
   xg: {
@@ -63,6 +66,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇂`,
     unicodeName: `CJK STROKE XG`,
     chineseName: `斜钩`,
+    pinyin: `xié gōu`,
     segments: [`xie`, `gou`],
   },
   bxg: {
@@ -70,6 +74,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇃`,
     unicodeName: `CJK STROKE BXG`,
     chineseName: `卧钩`,
+    pinyin: `wò gōu`,
     segments: [`bian`, `xie`, `gou`],
   },
   sw: {
@@ -77,6 +82,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇄`,
     unicodeName: `CJK STROKE SW`,
     chineseName: `竖弯`,
+    pinyin: `shù wān`,
     segments: [`shu`, `wan`],
   },
   hzz: {
@@ -84,6 +90,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇅`,
     unicodeName: `CJK STROKE HZZ`,
     chineseName: `横折折`,
+    pinyin: `héng zhé zhé`,
     segments: [`heng`, `zhe`, `zhe`],
   },
   hzg: {
@@ -91,6 +98,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇆`,
     unicodeName: `CJK STROKE HZG`,
     chineseName: `横折钩`,
+    pinyin: `héng zhé gōu`,
     segments: [`heng`, `zhe`, `gou`],
   },
   hp: {
@@ -98,6 +106,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇇`,
     unicodeName: `CJK STROKE HP`,
     chineseName: `横撇`,
+    pinyin: `héng piě`,
     segments: [`heng`, `pie`],
   },
   hzwg: {
@@ -105,6 +114,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇈`,
     unicodeName: `CJK STROKE HZWG`,
     chineseName: `横折弯钩`,
+    pinyin: `héng zhé wān gōu`,
     segments: [`heng`, `zhe`, `wan`, `gou`],
   },
   szzg: {
@@ -112,6 +122,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇉`,
     unicodeName: `CJK STROKE SZWG`,
     chineseName: `竖折折钩`,
+    pinyin: `shù zhé zhé gōu`,
     segments: [`shu`, `zhe`, `zhe`, `gou`],
   },
   hzt: {
@@ -119,6 +130,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇊`,
     unicodeName: `CJK STROKE HZT`,
     chineseName: `横折提`,
+    pinyin: `héng zhé tí`,
     segments: [`heng`, `zhe`, `ti`],
   },
   hzzp: {
@@ -126,6 +138,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇋`,
     unicodeName: `CJK STROKE HZZP`,
     chineseName: `横折折撇`,
+    pinyin: `héng zhé zhé piě`,
     segments: [`heng`, `zhe`, `zhe`, `pie`],
   },
   hpwg: {
@@ -133,6 +146,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇌`,
     unicodeName: `CJK STROKE HPWG`,
     chineseName: `横撇弯钩`,
+    pinyin: `héng piě wān gōu`,
     segments: [`heng`, `pie`, `wan`, `gou`],
   },
   hzw: {
@@ -140,6 +154,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇍`,
     unicodeName: `CJK STROKE HZW`,
     chineseName: `横折弯`,
+    pinyin: `héng zhé wān`,
     segments: [`heng`, `zhe`, `wan`],
   },
   hzzz: {
@@ -147,6 +162,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇎`,
     unicodeName: `CJK STROKE HZZZ`,
     chineseName: `横折折折`,
+    pinyin: `héng zhé zhé zhé`,
     segments: [`heng`, `zhe`, `zhe`, `zhe`],
   },
   n: {
@@ -154,6 +170,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇏`,
     unicodeName: `CJK STROKE N`,
     chineseName: `捺`,
+    pinyin: `nà`,
     segments: [`na`],
   },
   h: {
@@ -161,6 +178,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇐`,
     unicodeName: `CJK STROKE H`,
     chineseName: `横`,
+    pinyin: `héng`,
     segments: [`heng`],
   },
   s: {
@@ -168,6 +186,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇑`,
     unicodeName: `CJK STROKE S`,
     chineseName: `竖`,
+    pinyin: `shù`,
     segments: [`shu`],
   },
   p: {
@@ -175,6 +194,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇒`,
     unicodeName: `CJK STROKE P`,
     chineseName: `撇`,
+    pinyin: `piě`,
     segments: [`pie`],
   },
   sp: {
@@ -182,6 +202,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇓`,
     unicodeName: `CJK STROKE SP`,
     chineseName: `竖撇`,
+    pinyin: `shù piě`,
     segments: [`shu`, `pie`],
   },
   d: {
@@ -189,6 +210,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇔`,
     unicodeName: `CJK STROKE D`,
     chineseName: `点`,
+    pinyin: `diǎn`,
     segments: [`dian`],
   },
   hz: {
@@ -196,6 +218,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇕`,
     unicodeName: `CJK STROKE HZ`,
     chineseName: `横折`,
+    pinyin: `héng zhé`,
     segments: [`heng`, `zhe`],
   },
   hg: {
@@ -203,6 +226,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇖`,
     unicodeName: `CJK STROKE HG`,
     chineseName: `横钩`,
+    pinyin: `héng gōu`,
     segments: [`heng`, `gou`],
   },
   sz: {
@@ -210,6 +234,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇗`,
     unicodeName: `CJK STROKE SZ`,
     chineseName: `竖折`,
+    pinyin: `shù zhé`,
     segments: [`shu`, `zhe`],
   },
   swz: {
@@ -217,6 +242,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇘`,
     unicodeName: `CJK STROKE SWZ`,
     chineseName: `竖弯折`,
+    pinyin: `shù wān zhé`,
     segments: [`shu`, `wan`, `zhe`],
   },
   st: {
@@ -224,6 +250,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇙`,
     unicodeName: `CJK STROKE ST`,
     chineseName: `竖提`,
+    pinyin: `shù tí`,
     segments: [`shu`, `ti`],
   },
   sg: {
@@ -231,6 +258,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇚`,
     unicodeName: `CJK STROKE SG`,
     chineseName: `竖钩`,
+    pinyin: `shù gōu`,
     segments: [`shu`, `gou`],
   },
   pd: {
@@ -238,6 +266,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇛`,
     unicodeName: `CJK STROKE PD`,
     chineseName: `撇点`,
+    pinyin: `piě diǎn`,
     segments: [`pie`, `dian`],
   },
   pz: {
@@ -245,6 +274,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇜`,
     unicodeName: `CJK STROKE PZ`,
     chineseName: `撇折`,
+    pinyin: `piě zhé`,
     segments: [`pie`, `zhe`],
   },
   tn: {
@@ -252,6 +282,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇝`,
     unicodeName: `CJK STROKE TN`,
     chineseName: `提捺`,
+    pinyin: `tí nà`,
     segments: [`ti`, `na`],
   },
   szz: {
@@ -259,6 +290,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇞`,
     unicodeName: `CJK STROKE SZZ`,
     chineseName: `竖折折`,
+    pinyin: `shù zhé zhé`,
     segments: [`shu`, `zhe`, `zhe`],
   },
   swg: {
@@ -266,6 +298,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇟`,
     unicodeName: `CJK STROKE SWG`,
     chineseName: `竖弯钩`,
+    pinyin: `shù wān gōu`,
     segments: [`shu`, `wan`, `gou`],
   },
   hxwg: {
@@ -273,6 +306,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇠`,
     unicodeName: `CJK STROKE HXWG`,
     chineseName: `横斜弯钩`,
+    pinyin: `héng xié wān gōu`,
     segments: [`heng`, `xie`, `wan`, `gou`],
   },
   hzzzg: {
@@ -280,6 +314,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇡`,
     unicodeName: `CJK STROKE HZZZG`,
     chineseName: `横折折折钩`,
+    pinyin: `héng zhé zhé zhé gōu`,
     segments: [`heng`, `zhe`, `zhe`, `zhe`, `gou`],
   },
   pg: {
@@ -287,6 +322,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇢`,
     unicodeName: `CJK STROKE PG`,
     chineseName: `撇钩`,
+    pinyin: `piě gōu`,
     segments: [`pie`, `gou`],
   },
   q: {
@@ -294,6 +330,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇣`,
     unicodeName: `CJK STROKE Q`,
     chineseName: `圈`,
+    pinyin: `quān`,
     segments: [`quan`],
   },
   hxg: {
@@ -301,6 +338,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇤`,
     unicodeName: `CJK STROKE HXG`,
     chineseName: `横斜钩`,
+    pinyin: `héng xié gōu`,
     segments: [`heng`, `xie`, `gou`],
   },
   szp: {
@@ -308,6 +346,7 @@ export const hanziStrokeTypeDetails: Record<
     unicode: `㇥`,
     unicodeName: `CJK STROKE SZP`,
     chineseName: `竖折撇`,
+    pinyin: `shù zhé piě`,
     segments: [`shu`, `zhe`, `pie`],
   },
 };
