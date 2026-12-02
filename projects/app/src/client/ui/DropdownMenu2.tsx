@@ -44,33 +44,24 @@ function DropdownMenuSubTrigger({
         ? `chevron-up`
         : `chevron-down`;
   return (
-    <Text.ClassContext.Provider
-      value={cn(
-        `
-          font-sans text-sm font-semibold text-fg select-none
-
-          group-active:text-accent-fg
-        `,
-        open && `text-accent-fg`,
-      )}
-    >
+    <Text.ClassContext.Provider value="font-sans text-sm font-semibold text-fg select-none group-active:text-fg">
       <DropdownMenuPrimitive.SubTrigger
         className={cn(
           `
             group flex flex-row items-center justify-between rounded p-2
 
-            active:bg-accent
+            active:bg-fg/10
 
             sm:py-1.5
 
             web:cursor-default web:outline-none
 
-            web:focus:bg-accent web:focus:text-accent-fg
+            web:focus:bg-fg/10 web:focus:text-fg
 
             web:[&_svg]:pointer-events-none
           `,
           className,
-          open && `bg-accent`,
+          open && `bg-fg/10`,
           inset && `pl-8`,
         )}
         {...props}
@@ -301,28 +292,26 @@ function DropdownMenuItem({
           `
             group relative flex flex-row items-center gap-2 rounded p-2
 
-            active:bg-accent
-
             sm:py-1.5
 
             web:cursor-default web:outline-none
 
-            web:focus:bg-accent web:focus:text-accent-fg
-
             web:data-[disabled]:pointer-events-none
           `,
-          variant === `destructive` &&
-            `
-              web:focus:bg-destructive/10
-
-              web:dark:focus:bg-destructive/20
-            `,
-
-          variant === `destructive` &&
-            `
+          variant === `destructive`
+            ? `
               active:bg-destructive/10
 
               dark:active:bg-destructive/20
+
+              web:focus:bg-destructive/10
+
+              web:dark:focus:bg-destructive/20
+            `
+            : `
+              active:bg-fg/10
+
+              web:focus:bg-fg/10 web:focus:text-fg
             `,
           props.disabled && `opacity-50`,
           inset && `pl-8`,
@@ -345,7 +334,7 @@ function DropdownMenuCheckboxItem({
   // The primitive's web adapter does not forward disabled to its Pressable.
   const Component = asChild ? Slot : Pressable;
   return (
-    <Text.ClassContext.Provider value="font-sans text-sm font-semibold text-fg select-none group-active:text-accent-fg">
+    <Text.ClassContext.Provider value="font-sans text-sm font-semibold text-fg select-none group-active:text-fg">
       <DropdownMenuPrimitive.CheckboxItem {...props} asChild>
         <Component
           disabled={props.disabled}
@@ -354,13 +343,13 @@ function DropdownMenuCheckboxItem({
             `
               group relative flex flex-row items-center gap-2 rounded py-2 pr-2 pl-8
 
-              active:bg-accent
+              active:bg-fg/10
 
               sm:py-1.5
 
               web:cursor-default web:outline-none
 
-              web:focus:bg-accent web:focus:text-accent-fg
+              web:focus:bg-fg/10 web:focus:text-fg
 
               web:data-[disabled]:pointer-events-none
             `,
@@ -393,19 +382,19 @@ function DropdownMenuRadioItem({
   children?: React.ReactNode;
 }) {
   return (
-    <Text.ClassContext.Provider value="font-sans text-sm font-semibold text-fg select-none group-active:text-accent-fg">
+    <Text.ClassContext.Provider value="font-sans text-sm font-semibold text-fg select-none group-active:text-fg">
       <DropdownMenuPrimitive.RadioItem
         className={cn(
           `
             group relative flex flex-row items-center gap-2 rounded py-2 pr-2 pl-8
 
-            active:bg-accent
+            active:bg-fg/10
 
             sm:py-1.5
 
             web:cursor-default web:outline-none
 
-            web:focus:bg-accent web:focus:text-accent-fg
+            web:focus:bg-fg/10 web:focus:text-fg
 
             web:data-[disabled]:pointer-events-none
           `,

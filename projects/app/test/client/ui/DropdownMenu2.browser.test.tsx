@@ -1,6 +1,7 @@
 import { DropdownMenu2 } from "#client/ui/DropdownMenu2.tsx";
 import { Text } from "#client/ui/Text.tsx";
 import { Theme } from "#client/ui/Theme.tsx";
+import { View } from "#client/ui/View.tsx";
 import "#global.css";
 import { useState } from "react";
 import { PortalHost, PortalProvider } from "react-native-teleport";
@@ -215,3 +216,46 @@ test(`CheckboxItem with closeOnPress={false} toggles once and keeps the menu ope
     .toBeInTheDocument();
   await expect.element(item).toHaveAttribute(`aria-checked`, `false`);
 });
+
+test.for([`light`, `dark`] as const)(
+  `%s focused dropdown item uses neutral bg-fg/10 highlight and fg text`,
+  async (theme) => {
+    await render(
+      <PortalProvider>
+        <Theme theme={theme}>
+          <Theme theme="popover">
+            <View testID="highlight-reference" className="bg-fg/10 text-fg" />
+          </Theme>
+          <DropdownMenu2>
+            <DropdownMenu2.Trigger role="button">
+              <Text>Open</Text>
+            </DropdownMenu2.Trigger>
+            <DropdownMenu2.Content>
+              <DropdownMenu2.Item>
+                <Text>Option</Text>
+              </DropdownMenu2.Item>
+            </DropdownMenu2.Content>
+          </DropdownMenu2>
+          <PortalHost name="root" />
+        </Theme>
+      </PortalProvider>,
+    );
+
+    await page.getByRole(`button`, { name: `Open` }).click();
+    const item = page.getByRole(`menuitem`, { name: `Option` });
+    await expect.element(item).toBeVisible();
+    await item.hover();
+
+    const ref = page.getByTestId(`highlight-reference`).element();
+    const expectedBg = getComputedStyle(ref).backgroundColor;
+    const expectedColor = getComputedStyle(ref).color;
+    expect(expectedBg).not.toBe(`rgba(0, 0, 0, 0)`);
+
+    await expect
+      .poll(() => getComputedStyle(item.element()).backgroundColor)
+      .toBe(expectedBg);
+    await expect
+      .poll(() => getComputedStyle(item.element()).color)
+      .toBe(expectedColor);
+  },
+);
