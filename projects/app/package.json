@@ -34,7 +34,7 @@
     "@pinyinly/lib": "workspace:*",
     "@pinyinly/mdx": "workspace:*",
     "@radix-ui/react-dropdown-menu": "^2.1.24",
-    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-async-storage/async-storage": "3.1.1",
     "@react-native-replicache/deep-freeze": "^1.1.0",
     "@react-native/assets-registry": "0.88.0",
     "@rive-app/react-canvas": "^4.21.4",
