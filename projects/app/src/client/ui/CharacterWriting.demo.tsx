@@ -409,7 +409,7 @@ export default function CharacterWritingDemo() {
         </Text>
       ) : query.isError ? (
         <Text className="text-muted-fg">Could not load writing data.</Text>
-      ) : visuallySimilarData.hasWikiError ? (
+      ) : visuallySimilarData.hasLibraryError ? (
         <Text className="text-danger">
           Could not load visually similar character data for {character}.
         </Text>

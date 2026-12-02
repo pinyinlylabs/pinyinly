@@ -3,7 +3,7 @@
 // pyly-not-src-test
 
 import { projectRoot } from "#bin/util/paths.ts";
-import type { WikiMdastRoot } from "#client/query.ts";
+import type { LibraryMdastRoot } from "#client/query.ts";
 import { MDXComponents } from "#client/ui/MDXComponents.tsx";
 import { MdastContent } from "#client/ui/MdastContent.tsx";
 import { PylyMdxComponents } from "#client/ui/PylyMdxComponents.tsx";
@@ -18,7 +18,7 @@ import { render, screen } from "@testing-library/react";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
 
-const templateMdast = templateMdastJson as WikiMdastRoot;
+const templateMdast = templateMdastJson as LibraryMdastRoot;
 
 describe(`mdx files exist and are valid`, async () => {
   const mdxFiles = await glob(

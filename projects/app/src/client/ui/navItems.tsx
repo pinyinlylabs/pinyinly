@@ -28,7 +28,7 @@ export const navItems: NavGroup[] = [
         href: `/learn`,
         lozenge: <QuizQueueLozenge />,
       },
-      { name: `Wiki`, href: `/wiki` },
+      { name: `Library`, href: `/library` },
       {
         name: `Sounds`,
         href: `/sounds`,

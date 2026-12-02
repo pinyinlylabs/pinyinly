@@ -6,7 +6,7 @@ import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import { Icon } from "./Icon";
 import { PylyMdxComponents } from "./PylyMdxComponents";
-import { WikiMdxHanziMeaning } from "./WikiMdxHanziMeaning";
+import { LibraryMdxHanziMeaning } from "./LibraryMdxHanziMeaning";
 import { useDb } from "./hooks/useDb";
 import { Theme } from "./Theme";
 
@@ -77,7 +77,7 @@ export const NewSkillModalContentNewWord = ({
             <Text className="pyly-body-title text-fg-loud">Meaning</Text>
           </View>
 
-          <WikiMdxHanziMeaning hanzi={hanzi} />
+          <LibraryMdxHanziMeaning hanzi={hanzi} />
         </View>
       </PylyMdxComponents>
     </ScrollView>

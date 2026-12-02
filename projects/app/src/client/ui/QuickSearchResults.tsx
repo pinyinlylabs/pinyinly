@@ -37,7 +37,7 @@ function quickSearchObjectIdForResult(
     case `hanziWord`:
       return hanziWordPinyinlyObjectId(result.hanziWord);
 
-    case `wikiDirect`:
+    case `libraryDirect`:
       return null;
 
     case `pinyinSound`:
@@ -103,8 +103,8 @@ export function QuickSearchResults({
         results.map((result) => (
           <SearchResultItem
             key={
-              result.kind === `wikiDirect`
-                ? `wikiDirect:${result.hanzi}`
+              result.kind === `libraryDirect`
+                ? `libraryDirect:${result.hanzi}`
                 : result.kind === `hanziWord`
                   ? result.hanziWord
                   : result.pinyinSoundId
@@ -130,7 +130,7 @@ function SearchResultItem({
       return (
         <ResultItem
           id={result}
-          href={`/wiki/${encodeURIComponent(result.hanzi)}`}
+          href={`/library/${encodeURIComponent(result.hanzi)}`}
           onPress={() => {
             onSelect(result);
           }}
@@ -139,11 +139,11 @@ function SearchResultItem({
         </ResultItem>
       );
 
-    case `wikiDirect`:
+    case `libraryDirect`:
       return (
         <ResultItem
           id={result}
-          href={`/wiki/${encodeURIComponent(result.hanzi)}`}
+          href={`/library/${encodeURIComponent(result.hanzi)}`}
           onPress={() => {
             onSelect(result);
           }}
@@ -153,7 +153,7 @@ function SearchResultItem({
               <Text className="font-sans text-lg font-normal text-fg-loud">
                 {result.hanzi}
               </Text>
-              <Text className="font-sans text-sm">Open wiki page</Text>
+              <Text className="font-sans text-sm">Open library page</Text>
             </View>
           </View>
         </ResultItem>
@@ -249,7 +249,7 @@ function RecentQueries({
                 id={item.id}
                 onRemove={onRemove}
                 onPress={onSelect}
-                href={`/wiki/${encodeURIComponent(hanziFromHanziWord(hanziWord))}`}
+                href={`/library/${encodeURIComponent(hanziFromHanziWord(hanziWord))}`}
               >
                 <HanziWordResultContent hanziWord={hanziWord} />
               </ResultItem>
