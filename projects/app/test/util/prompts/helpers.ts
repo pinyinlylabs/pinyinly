@@ -1,19 +1,39 @@
 import type {
   ActorSpec,
+  Dictionary,
   HanziCharacter,
+  HanziText,
+  Hsk30Level,
   LocationSetKey,
   LocationSetSpec,
   LocationSpec,
 } from "#data/model.js";
+import {
+  Hsk30Level as Hsk30LevelEnum,
+  partOfSpeechAbbreviationByPartOfSpeech,
+} from "#data/model.js";
+import { splitHanziText } from "#data/hanzi.js";
 import { matchAllPinyinUnits, pinyinNumericToDiacritic } from "#data/pinyin.js";
 import type { ChatPromptLike, ChatPromptMessage } from "#server/lib/ai.js";
 import { zodResponseFormatJson } from "#server/lib/ai.js";
 import type { ImagePrompt, ImagePromptMessage } from "#server/lib/gemini.js";
-import type { CedictDictionary } from "#test/data/cedict.ts";
+import type {
+  CedictDictionary,
+  CedictV2SenseIdsType,
+} from "#test/data/cedict.ts";
+import {
+  buildCedictSenseId,
+  buildCedictV2EntryId,
+  extractDictionaryPinyinFromCedictEntry,
+  getCedictV2IdsMatchIndex,
+} from "#test/data/cedict.ts";
 import type { CompleteHskVocabulary } from "#test/data/completeHskVocabulary.ts";
+import type { Hsk2026Type } from "#test/data/hsk.ts";
 import type { CharacterCoreMeaningsSpecInputType } from "#util/prompts/characterCoreMeanings.js";
+import type { WordCurriculumMeaningsInputType } from "#util/prompts/wordCurriculumMeanings.js";
 import type { LocationSpecWithDetail } from "#util/prompts/locationSpec.js";
 import { regExpEscape } from "#util/regExp.js";
+import { arrayFilterUnique } from "@pinyinly/lib/collections";
 import { invariant, nonNullable } from "@pinyinly/lib/invariant";
 import isEqual from "lodash/isEqual";
 import omit from "lodash/omit";
@@ -297,14 +317,15 @@ export function buildCharacterCoreMeaningsUsages(
             matchAllPinyinUnits(form.transcriptions.pinyin),
           ),
         );
+        const matchingPinyins = equalPinyinEntries
+          .map((entry) => pinyinNumericToDiacritic(entry.pinyin))
+          .filter(arrayFilterUnique());
         invariant(
-          equalPinyinEntries.length === 1,
-          `expected exactly one CEDICT entry for ${vendorItem.simplified} with pinyin ${form.transcriptions.pinyin}, but found ${equalPinyinEntries.length}`,
+          matchingPinyins.length === 1,
+          `expected exactly one CEDICT pinyin for ${vendorItem.simplified} with pinyin ${form.transcriptions.pinyin}, but found ${matchingPinyins.length}`,
         );
 
-        const pinyin = pinyinNumericToDiacritic(
-          nonNullable(equalPinyinEntries[0]).pinyin,
-        );
+        const pinyin = nonNullable(matchingPinyins[0]);
 
         usages.push({
           hanzi: vendorItem.simplified,
@@ -315,4 +336,105 @@ export function buildCharacterCoreMeaningsUsages(
   }
 
   return usages;
+}
+
+const hsk2026LevelEntries: readonly (readonly [
+  keyof Hsk2026Type,
+  Hsk30Level,
+])[] = [
+  [`level1`, Hsk30LevelEnum[`1`]],
+  [`level2`, Hsk30LevelEnum[`2`]],
+  [`level3`, Hsk30LevelEnum[`3`]],
+  [`level4`, Hsk30LevelEnum[`4`]],
+  [`level5`, Hsk30LevelEnum[`5`]],
+  [`level6`, Hsk30LevelEnum[`6`]],
+  [`level7`, Hsk30LevelEnum[`7-9`]],
+];
+
+export function resolveHskLevelForWord(
+  word: HanziText,
+  hsk2026: Hsk2026Type,
+  existingDict?: Dictionary,
+): Hsk30Level | undefined {
+  for (const [key, level] of hsk2026LevelEntries) {
+    if (hsk2026[key].includes(word)) {
+      return level;
+    }
+  }
+  return existingDict
+    ?.lookupHanzi(word)
+    .map(([, meaning]) => meaning.hsk)
+    .find((hsk) => hsk != null);
+}
+
+export function buildWordCurriculumMeaningsInput(
+  word: HanziText,
+  {
+    cedictDictionary,
+    cedictIds,
+    existingDict,
+    hsk2026,
+  }: {
+    cedictDictionary: CedictDictionary;
+    cedictIds: CedictV2SenseIdsType;
+    existingDict: Dictionary;
+    hsk2026: Hsk2026Type;
+  },
+): WordCurriculumMeaningsInputType {
+  const idsMatchIndex = getCedictV2IdsMatchIndex(cedictIds);
+  const cedictEntries = cedictDictionary.lookupHanzi(word).map((entry) => {
+    const [primaryPinyin, ...altPinyins] =
+      extractDictionaryPinyinFromCedictEntry(entry);
+    const entryId = buildCedictV2EntryId(entry);
+    const idsBlock = idsMatchIndex.resolve(entryId);
+    const senses = (idsBlock?.rules ?? []).map((rule) => ({
+      id: rule.id,
+      ref: buildCedictSenseId(
+        idsBlock!.traditional,
+        idsBlock!.simplified,
+        idsBlock!.pinyin,
+        rule.id,
+      ),
+      sense: rule.sense,
+    }));
+
+    return {
+      traditional: entry.traditional,
+      simplified: entry.simplified,
+      pinyin: primaryPinyin ?? pinyinNumericToDiacritic(entry.pinyin),
+      altPinyins,
+      version: entry.version,
+      senses,
+    };
+  });
+
+  const existingEntries = existingDict
+    .lookupHanzi(word)
+    .map(([id, meaning]) => ({
+      id,
+      gloss: [...meaning.gloss],
+      ...(meaning.pinyin == null ? {} : { pinyin: [...meaning.pinyin] }),
+      ...(meaning.pos == null
+        ? {}
+        : { pos: partOfSpeechAbbreviationByPartOfSpeech[meaning.pos] }),
+    }));
+
+  const characterMeanings = splitHanziText(word).map((character) => ({
+    character,
+    meanings: existingDict.lookupHanzi(character).map(([id, meaning]) => ({
+      id,
+      gloss: [...meaning.gloss],
+      ...(meaning.pinyin == null ? {} : { pinyin: [...meaning.pinyin] }),
+    })),
+  }));
+
+  const hskLevel = resolveHskLevelForWord(word, hsk2026, existingDict);
+
+  return {
+    word,
+    ...(hskLevel == null ? {} : { hskLevel }),
+    cedictEntries,
+    existingEntries,
+    characterMeanings,
+  };
 }

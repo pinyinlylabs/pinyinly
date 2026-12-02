@@ -38,16 +38,11 @@ import {
   or,
 } from "@tanstack/react-db";
 import type { NonSingleResult } from "@tanstack/db";
-import { concat } from "@tanstack/db";
 import { subDays } from "date-fns/subDays";
 import { hsk30LevelToNumber } from "@/data/hsk";
 import { hanziWordToTargetSkills } from "@/data/skills";
+import { studyWordItemSetting } from "@/data/userSettings";
 import {
-  studyWordItemSetting,
-  userHanziMeaningDefs,
-} from "@/data/userSettings";
-import {
-  buildHanziWord,
   buildCharacterComponentUsageEntries,
   hanziFromHanziWord,
   loadCharactersJson,
@@ -106,21 +101,8 @@ export type SettingHistoryCollection = Collection<
   string
 >;
 
-export interface UserDictionaryEntry {
-  hanzi: HanziText;
-  meaningKey: string;
-  gloss: string;
-  pinyin?: PinyinText;
-  note?: string;
-}
-
-export type UserDictionaryCollection = Collection<UserDictionaryEntry, string>;
-
-export type DictionaryCollectionSourceKind = `builtIn` | `user`;
-
 export interface DictionaryCollectionEntry {
   id: string;
-  sourceKind: DictionaryCollectionSourceKind;
   hanzi: HanziText;
   meaningKey: string;
   hanziWord: HanziWord;
@@ -133,14 +115,8 @@ export interface DictionaryCollectionEntry {
   hsk?: Hsk30Level;
   hskSortKey: number;
   hskFirstAppearance?: Hsk30Level;
-  note?: string;
   hanziCharacterCount: number;
 }
-
-export type BuiltInDictionaryCollection = Collection<
-  DictionaryCollectionEntry,
-  string
->;
 
 export type DictionaryCollection = Collection<
   DictionaryCollectionEntry,
@@ -528,10 +504,6 @@ export function makeDb(rizzle: Rizzle, { listPasskeys }: MakeDbOptions) {
     }),
   );
 
-  const userDictionary: UserDictionaryCollection = createCollection(
-    userDictionaryCollectionOptions({ settingCollection }),
-  );
-
   const builtinCharacterDecompositions: CharacterDecompositionsCollection =
     createCollection(builtInCharacterDecompositionCollectionOptions());
 
@@ -556,61 +528,9 @@ export function makeDb(rizzle: Rizzle, { listPasskeys }: MakeDbOptions) {
     createCollection(characterMnemonicIdsCollectionOptions());
   characterMnemonicIdsCollection.createIndex((row) => row.hanzi);
 
-  const builtInDictionaryCollection: BuiltInDictionaryCollection =
-    createCollection(builtInDictionaryCollectionOptions());
-
-  const dictionaryCollection = createLiveQueryCollection((q) => {
-    const builtinRows = q
-      .from({ builtin: builtInDictionaryCollection })
-      .select(({ builtin: row }) => ({
-        id: concat(`builtin:`, row.hanziWord),
-        sourceKind: `builtIn` as const,
-        hanzi: row.hanzi,
-        meaningKey: row.meaningKey,
-        hanziWord: row.hanziWord,
-        freq: row.freq,
-        gloss: row.gloss,
-        glossCount: row.glossCount,
-        order: row.order,
-        pos: row.pos,
-        pinyin: row.pinyin,
-        hsk: row.hsk,
-        hskSortKey: row.hskSortKey,
-        hskFirstAppearance: row.hskFirstAppearance,
-        hanziCharacterCount: row.hanziCharacterCount,
-        note: undefined as string | undefined,
-      }));
-
-    const userRows = q
-      .from({ user: userDictionary })
-      .fn.select(({ user: row }) => {
-        const hanziWord = buildHanziWord(row.hanzi, row.meaningKey);
-        const pinyin =
-          row.pinyin == null || row.pinyin.length === 0
-            ? undefined
-            : [row.pinyin];
-        return {
-          id: `user:${hanziWord}`,
-          sourceKind: `user` as const,
-          hanzi: row.hanzi,
-          meaningKey: row.meaningKey,
-          hanziWord,
-          freq: undefined,
-          gloss: [row.gloss],
-          glossCount: 1,
-          order: undefined,
-          pos: undefined,
-          pinyin,
-          hsk: undefined,
-          hskSortKey: dictionaryCollectionHskSortKey(),
-          hskFirstAppearance: undefined,
-          note: row.note,
-          hanziCharacterCount: matchAllHanziCharacters(row.hanzi).length,
-          isStructural: undefined,
-        };
-      });
-    return q.unionAll(builtinRows, userRows);
-  });
+  const dictionaryCollection: DictionaryCollection = createCollection(
+    dictionaryCollectionOptions(),
+  );
   dictionaryCollection.createIndex((row) => row.glossCount, {
     indexType: BTreeIndex,
   });
@@ -732,7 +652,6 @@ export function makeDb(rizzle: Rizzle, { listPasskeys }: MakeDbOptions) {
 
   const db = {
     builtinCharacterDecompositions,
-    builtInDictionaryCollection,
     characterComponentUsage,
     characterDecompositionsCollection,
     characterMnemonicIdsCollection,
@@ -742,7 +661,6 @@ export function makeDb(rizzle: Rizzle, { listPasskeys }: MakeDbOptions) {
     bookmarkedHanziWordsCollection,
     settingCollection,
     settingHistoryCollection,
-    userDictionary,
     hanziGlossMistakeCollection,
     hanziPinyinMistakeCollection,
     passkeyCollection,
@@ -769,219 +687,6 @@ function addDbIds(db: Record<string, { id?: string }>) {
 }
 
 export type Db = ReturnType<typeof makeDb>;
-
-const USER_MEANING_FIELD_CODES = new Set(
-  userHanziMeaningDefs.map((def) => {
-    const keyPath = def.entity._def.keyPath;
-    const lastSlash = keyPath.lastIndexOf(`/`);
-    return keyPath.slice(lastSlash + 1);
-  }),
-);
-
-function parseUserMeaningSettingKey(key: string):
-  | {
-      hanzi: HanziText;
-      meaningKey: string;
-      field: `g` | `p` | `n`;
-      rowKey: string;
-    }
-  | undefined {
-  const parts = key.split(`/`);
-  if (parts.length !== 4) {
-    return undefined;
-  }
-
-  const [prefix, hanziRaw, meaningKey, fieldRaw] = parts;
-  if (
-    prefix !== `uhm` ||
-    hanziRaw == null ||
-    hanziRaw.length === 0 ||
-    meaningKey == null ||
-    meaningKey.length === 0
-  ) {
-    return undefined;
-  }
-
-  if (fieldRaw == null || !USER_MEANING_FIELD_CODES.has(fieldRaw)) {
-    return undefined;
-  }
-
-  const hanzi = hanziRaw as HanziText;
-  return {
-    hanzi,
-    meaningKey,
-    field: fieldRaw as `g` | `p` | `n`,
-    rowKey: `${hanzi}:${meaningKey}`,
-  };
-}
-
-function getSettingTextValue(value: unknown): string | undefined {
-  if (typeof value !== `object` || value == null) {
-    return undefined;
-  }
-
-  const text = (value as { t?: unknown }).t;
-  if (typeof text !== `string` || text.length === 0) {
-    return undefined;
-  }
-  return text;
-}
-
-export function userDictionaryCollectionOptions({
-  settingCollection,
-}: {
-  settingCollection: SettingCollection;
-}): CollectionConfig<UserDictionaryEntry, string> {
-  const userMeaningSettings = createLiveQueryCollection((q) =>
-    q
-      .from({ setting: settingCollection })
-      .where(({ setting }) => like(setting.key, `uhm/%`)),
-  );
-  userMeaningSettings.id = `userMeaningSettings`;
-
-  type UserDictionaryDraft = Omit<UserDictionaryEntry, `gloss`> & {
-    gloss?: string;
-  };
-
-  const draftsByKey = new Map<string, UserDictionaryDraft>();
-
-  const materialize = (
-    draft: UserDictionaryDraft | undefined,
-  ): UserDictionaryEntry | undefined => {
-    if (draft?.gloss == null || draft.gloss.length === 0) {
-      return undefined;
-    }
-    return {
-      hanzi: draft.hanzi,
-      meaningKey: draft.meaningKey,
-      gloss: draft.gloss,
-      pinyin: draft.pinyin,
-      note: draft.note,
-    };
-  };
-
-  return {
-    autoIndex: `eager`,
-    defaultIndexType: BTreeIndex,
-    id: `userDictionary`,
-    sync: {
-      rowUpdateMode: `full`,
-      sync: (params) => {
-        const { begin, write, commit, collection } = params;
-        const markReadyOnce = memoize0(() => {
-          params.markReady();
-        });
-        const markReadyTimeout = setTimeout(() => {
-          markReadyOnce();
-        }, 5000);
-
-        const onChanges = (
-          changes: CollectionChanges<typeof userMeaningSettings>,
-        ) => {
-          try {
-            begin();
-            const changedRowKeys = new Set<string>();
-
-            for (const change of changes) {
-              const setting =
-                change.type === `delete`
-                  ? (change.previousValue ?? change.value)
-                  : change.value;
-              const parsed = parseUserMeaningSettingKey(setting.key);
-              if (parsed == null) {
-                continue;
-              }
-
-              const text = getSettingTextValue(setting.value);
-              const draft =
-                draftsByKey.get(parsed.rowKey) ??
-                ({
-                  hanzi: parsed.hanzi,
-                  meaningKey: parsed.meaningKey,
-                } satisfies UserDictionaryDraft);
-
-              if (change.type === `delete`) {
-                if (parsed.field === `g`) {
-                  delete draft.gloss;
-                } else if (parsed.field === `p`) {
-                  delete draft.pinyin;
-                } else {
-                  delete draft.note;
-                }
-              } else if (parsed.field === `g`) {
-                draft.gloss = text;
-              } else if (parsed.field === `p`) {
-                draft.pinyin = text as PinyinText | undefined;
-              } else {
-                draft.note = text;
-              }
-
-              const hasAnyField =
-                draft.gloss != null ||
-                draft.pinyin != null ||
-                draft.note != null;
-              if (hasAnyField) {
-                draftsByKey.set(parsed.rowKey, draft);
-              } else {
-                draftsByKey.delete(parsed.rowKey);
-              }
-              changedRowKeys.add(parsed.rowKey);
-            }
-
-            for (const rowKey of changedRowKeys) {
-              const existing = collection.get(rowKey);
-              const next = materialize(draftsByKey.get(rowKey));
-              if (existing == null && next != null) {
-                write({ type: `insert`, value: next });
-                continue;
-              }
-              if (existing != null && next == null) {
-                write({ type: `delete`, value: existing });
-                continue;
-              }
-              if (
-                existing != null &&
-                next != null &&
-                !isEqual(existing, next)
-              ) {
-                write({ type: `update`, value: next });
-              }
-            }
-
-            void commit();
-          } finally {
-            markReadyOnce();
-          }
-        };
-
-        let subscription:
-          | ReturnType<typeof userMeaningSettings.subscribeChanges>
-          | undefined;
-        let isDisposed = false;
-        void userMeaningSettings
-          .preload()
-          .then(() => {
-            if (isDisposed) {
-              return;
-            }
-            subscription = userMeaningSettings.subscribeChanges(onChanges, {
-              includeInitialState: true,
-            });
-          })
-          .catch((error: unknown) => {
-            console.error(`userDictionary preload failed`, error);
-          });
-
-        return () => {
-          isDisposed = true;
-          clearTimeout(markReadyTimeout);
-          subscription?.unsubscribe();
-        };
-      },
-    },
-    getKey: (item) => `${item.hanzi}:${item.meaningKey}`,
-  };
-}
 
 export async function getAllTargetSkills(): Promise<Skill[]> {
   const dictionary = await loadDictionary();
@@ -1026,12 +731,12 @@ function buildCharacterMinHskMap(
   return charMinHskMap;
 }
 
-export function builtInDictionaryCollectionOptions(): CollectionConfig<
+export function dictionaryCollectionOptions(): CollectionConfig<
   DictionaryCollectionEntry,
   string
 > {
   return staticCollectionOptions<DictionaryCollectionEntry, string>({
-    id: `builtInDictionary`,
+    id: `dictionary`,
     queryFn: async () => {
       const dictionary = await loadDictionary();
       const entries: DictionaryCollectionEntry[] = [];
@@ -1051,7 +756,6 @@ export function builtInDictionaryCollectionOptions(): CollectionConfig<
           hanziCharacterCount === 1 ? charMinHskMap.get(hanzi) : meaning.hsk;
         entries.push({
           id: `builtIn:${hanziWord}`,
-          sourceKind: `builtIn`,
           hanzi,
           meaningKey,
           hanziWord,

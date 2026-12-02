@@ -6,11 +6,11 @@ import type {
   SrsStateType,
 } from "@/data/model";
 import {
-  characterCurriculumMeaningSchema,
   characterCurriculumMeaningExampleSchema,
   characterJsonSchema,
   hanziCharacterSchema,
   hanziStrokeTypesSpecSchema,
+  wikiCurriculumMeaningSchema,
 } from "@/data/model";
 import type { RankedHanziWord } from "@/data/skills";
 import { getHanziWordRank } from "@/data/skills";
@@ -139,7 +139,7 @@ const libraryMdastRootSchema = z.looseObject({
 export const libraryPayloadSchema = z
   .strictObject({
     mdast: libraryMdastRootSchema.optional(),
-    curriculumMeanings: z.array(characterCurriculumMeaningSchema).optional(),
+    curriculumMeanings: z.array(wikiCurriculumMeaningSchema).optional(),
     visuallySimilar: z.array(hanziCharacterSchema).optional(),
     strokeTypes: hanziStrokeTypesSpecSchema.optional(),
     curriculumMeaningExamples: z

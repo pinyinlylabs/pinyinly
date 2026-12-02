@@ -141,7 +141,6 @@ function makeEntry({
 }): DictionaryCollectionEntry {
   return {
     id: `${hanziWord}:id`,
-    sourceKind: `builtIn`,
     hanzi: hanzi as DictionaryCollectionEntry[`hanzi`],
     meaningKey,
     hanziWord: hanziWord as DictionaryCollectionEntry[`hanziWord`],

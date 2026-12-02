@@ -1,7 +1,4 @@
-import type {
-  DictionaryCollectionEntry,
-  UserDictionaryEntry,
-} from "@/client/db";
+import type { DictionaryCollectionEntry } from "@/client/db";
 import type {
   CharacterExampleSentence,
   HanziText,
@@ -11,15 +8,13 @@ import type {
   SrsStateType,
 } from "@/data/model";
 import { libraryPayloadQuery } from "@/client/query";
-import { buildHanziWord } from "@/dictionary";
-import { and, eq, useLiveQuery } from "@tanstack/react-db";
+import { eq, useLiveQuery } from "@tanstack/react-db";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { Pressable } from "react-native";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import { useDb } from "./hooks/useDb";
-import { useUserHanziMeaning } from "./hooks/useUserHanziMeaning";
 import { LibraryExampleSentence } from "./LibraryExampleSentence";
 import { LibraryHanziProgressLozenge } from "./LibraryHanziProgressLozenge";
 import { HskLozengeWithTooltip } from "./HskLozengeWithTooltip";
@@ -40,61 +35,43 @@ export function LibraryHanziMeaningsPanel({
 }: LibraryHanziMeaningsPanelProps) {
   const db = useDb();
 
-  const { data: builtInMeanings } = useLiveQuery({
+  const { data: meanings } = useLiveQuery({
     query: (q) =>
       q
         .from({ entry: db.dictionaryCollection })
-        .where(({ entry }) =>
-          and(eq(entry.hanzi, hanzi), eq(entry.sourceKind, `builtIn`)),
-        ),
-  });
-
-  const { data: userMeanings } = useLiveQuery({
-    query: (q) =>
-      q
-        .from({ dictionary: db.userDictionary })
-        .where(({ dictionary }) => eq(dictionary.hanzi, hanzi)),
+        .where(({ entry }) => eq(entry.hanzi, hanzi)),
   });
 
   const { data: libraryPayload } = useQuery(libraryPayloadQuery(hanzi));
 
-  const isMeaningPicker = builtInMeanings.length + userMeanings.length > 1;
+  const isMeaningPicker = meanings.length > 1;
 
   useEffect(() => {
     if (
       selectedHanziWord != null ||
       onHanziWordSelected == null ||
-      builtInMeanings.length + userMeanings.length !== 1
+      meanings.length !== 1
     ) {
       return;
     }
 
-    const builtInMeaning = builtInMeanings[0];
-    const userMeaning = userMeanings[0];
-    if (builtInMeaning != null) {
-      onHanziWordSelected(builtInMeaning.hanziWord);
-    } else if (userMeaning != null) {
-      onHanziWordSelected(buildHanziWord(hanzi, userMeaning.meaningKey));
+    const meaning = meanings[0];
+    if (meaning != null) {
+      onHanziWordSelected(meaning.hanziWord);
     }
-  }, [
-    builtInMeanings,
-    hanzi,
-    onHanziWordSelected,
-    selectedHanziWord,
-    userMeanings,
-  ]);
+  }, [meanings, onHanziWordSelected, selectedHanziWord]);
 
   return (
     <View className="gap-4">
-      {builtInMeanings.length === 0 && userMeanings.length === 0 ? (
+      {meanings.length === 0 ? (
         <Text className="font-sans text-base text-muted-fg">
           No definitions at the moment.
         </Text>
       ) : (
         <View className="gap-3">
-          {builtInMeanings.map((meaning) => (
+          {meanings.map((meaning) => (
             <DictionaryMeaningListItem
-              key={`${meaning.sourceKind}:${meaning.id}`}
+              key={meaning.id}
               meaning={meaning}
               description={
                 libraryPayload?.curriculumMeanings?.find(
@@ -108,20 +85,6 @@ export function LibraryHanziMeaningsPanel({
               }
               selected={
                 isMeaningPicker && selectedHanziWord === meaning.hanziWord
-              }
-              onSelect={isMeaningPicker ? onHanziWordSelected : undefined}
-              skillSrsStates={skillSrsStates}
-            />
-          ))}
-
-          {userMeanings.map((meaning) => (
-            <UserMeaningListItem
-              key={meaning.meaningKey}
-              hanzi={hanzi}
-              meaning={meaning}
-              selected={
-                isMeaningPicker &&
-                selectedHanziWord === buildHanziWord(hanzi, meaning.meaningKey)
               }
               onSelect={isMeaningPicker ? onHanziWordSelected : undefined}
               skillSrsStates={skillSrsStates}
@@ -182,67 +145,6 @@ function DictionaryMeaningListItem({
           {secondaryPinyins.join(`; `)}
         </LabeledText>
       )}
-
-      {meaning.note == null || meaning.note.length === 0 ? null : (
-        <LabeledText label="Note">{meaning.note}</LabeledText>
-      )}
-    </MeaningSelection>
-  );
-}
-
-function UserMeaningListItem({
-  hanzi,
-  meaning,
-  selected,
-  onSelect,
-  skillSrsStates,
-}: {
-  hanzi: HanziText;
-  meaning: UserDictionaryEntry;
-  selected: boolean;
-  onSelect?: (hanziWord: HanziWord) => void;
-  skillSrsStates: ReadonlyMap<Skill, SrsStateType>;
-}) {
-  const { value } = useUserHanziMeaning({
-    hanzi,
-    meaningKey: meaning.meaningKey,
-  });
-
-  if (value == null) {
-    return null;
-  }
-
-  const customBadge = (
-    <View className="self-center rounded-full bg-cyan/10 px-2 py-1">
-      <Text
-        className={`font-sans text-[11px] font-medium tracking-[0.4px] text-cyan uppercase`}
-      >
-        Custom
-      </Text>
-    </View>
-  );
-
-  return (
-    <MeaningSelection
-      hanziWord={buildHanziWord(hanzi, meaning.meaningKey)}
-      selected={selected}
-      onSelect={onSelect}
-      className="gap-3"
-    >
-      <View className="gap-2">
-        <MeaningCoreText
-          pinyin={value.pinyin}
-          glosses={[value.gloss]}
-          trailingBadge={customBadge}
-          hanziWord={buildHanziWord(hanzi, meaning.meaningKey)}
-          skillSrsStates={skillSrsStates}
-          selected={selected}
-          onSelect={onSelect}
-        />
-        {value.note == null || value.note.length === 0 ? null : (
-          <LabeledText label="Note">{value.note}</LabeledText>
-        )}
-      </View>
     </MeaningSelection>
   );
 }
@@ -295,7 +197,6 @@ function MeaningCoreText({
   pinyin,
   hsk,
   hskFirstAppearance,
-  trailingBadge,
   hanziWord,
   skillSrsStates,
   selected,
@@ -305,7 +206,6 @@ function MeaningCoreText({
   pinyin?: string;
   hsk?: Hsk30Level;
   hskFirstAppearance?: Hsk30Level;
-  trailingBadge?: React.ReactNode;
   hanziWord: HanziWord;
   skillSrsStates: ReadonlyMap<Skill, SrsStateType>;
   selected: boolean;
@@ -325,10 +225,7 @@ function MeaningCoreText({
   return (
     <View className="gap-1">
       {pinyin == null || pinyin.length === 0 ? null : (
-        <View className="flex-row flex-wrap items-baseline gap-4">
-          <Text className="font-sans text-base text-muted-fg">{pinyin}</Text>
-          {trailingBadge}
-        </View>
+        <Text className="font-sans text-base text-muted-fg">{pinyin}</Text>
       )}
       <View className="ml-4 flex-row items-start gap-2">
         <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-x-2 gap-y-1">

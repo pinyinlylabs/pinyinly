@@ -177,6 +177,28 @@ describe(`libraryPayloadSchema`, () => {
     ).toBe(false);
   });
 
+  unitTest(
+    `accepts word curriculum meanings with altGlosses and charSenses`,
+    () => {
+      expect(
+        libraryPayloadSchema.safeParse({
+          curriculumMeanings: [
+            {
+              id: `行业:industry`,
+              gloss: `industry`,
+              altGlosses: [`business`, `trade`, `profession`],
+              pinyin: `hángyè`,
+              partOfSpeech: `n`,
+              hsk30: `4`,
+              description: `A line of business or sector of the economy.`,
+              charSenses: [`行:line`, `业:profession`],
+            },
+          ],
+        }).success,
+      ).toBe(true);
+    },
+  );
+
   unitTest(`rejects an empty payload`, () => {
     expect(libraryPayloadSchema.safeParse({}).success).toBe(false);
   });
