@@ -14,10 +14,12 @@ export function LibraryHanziProgressLozenge({
   hanziWord,
   skillSrsStates,
   hasPinyin,
+  size = `md`,
 }: {
   hanziWord: HanziWord;
   skillSrsStates: ReadonlyMap<Skill, SrsStateType>;
   hasPinyin: boolean;
+  size?: `sm` | `md`;
 }) {
   const skillQueue = use(SkillQueueProvider.Context);
   const isQueued =
@@ -38,6 +40,7 @@ export function LibraryHanziProgressLozenge({
       skillSrsStates={skillSrsStates}
       hasPinyin={hasPinyin}
       isQueued={isQueued}
+      size={size}
     />
   );
 }
@@ -49,6 +52,7 @@ export function LibraryHanziProgressLozengeDisplay({
   skillSrsStates,
   hasPinyin = false,
   isQueued = false,
+  size = `md`,
 }: {
   progress: number;
   rank: RankNumber;
@@ -56,6 +60,7 @@ export function LibraryHanziProgressLozengeDisplay({
   skillSrsStates?: ReadonlyMap<Skill, SrsStateType>;
   hasPinyin?: boolean;
   isQueued?: boolean;
+  size?: `sm` | `md`;
 }) {
   const baseLevel = rankPresentation[rank];
   const level =
@@ -92,7 +97,7 @@ export function LibraryHanziProgressLozengeDisplay({
 
             shrink-0 self-center
           `}
-          size="md"
+          size={size}
           color={style.lozengeColor}
           progress={rank === 0 || rank === 4 ? undefined : visualProgress}
           progressClassName={style.badgeProgressClass}

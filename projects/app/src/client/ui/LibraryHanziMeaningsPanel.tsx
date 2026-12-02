@@ -330,35 +330,40 @@ function MeaningCoreText({
           {trailingBadge}
         </View>
       )}
-      <View className="ml-4 flex-row flex-wrap items-center gap-x-2 gap-y-1">
-        {onSelect == null ? (
-          gloss
-        ) : (
-          <Pressable
-            accessibilityRole="radio"
-            accessibilityState={{ checked: selected }}
-            aria-checked={selected}
-            className="min-w-0 shrink"
-            onPress={(event) => {
-              event.stopPropagation();
-              onSelect(hanziWord);
-            }}
-          >
-            {gloss}
-          </Pressable>
-        )}
-        {hsk == null && hskFirstAppearance == null ? null : (
-          <HskLozengeWithTooltip
-            entries={[{ hsk, hskFirstAppearance }]}
-            size="md"
+      <View className="ml-4 flex-row items-start gap-2">
+        <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-x-2 gap-y-1">
+          {onSelect == null ? (
+            gloss
+          ) : (
+            <Pressable
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+              aria-checked={selected}
+              className="min-w-0 shrink"
+              onPress={(event) => {
+                event.stopPropagation();
+                onSelect(hanziWord);
+              }}
+            >
+              {gloss}
+            </Pressable>
+          )}
+          {hsk == null && hskFirstAppearance == null ? null : (
+            <HskLozengeWithTooltip
+              entries={[{ hsk, hskFirstAppearance }]}
+              size="sm"
+            />
+          )}
+          <LibraryHanziProgressLozenge
+            hanziWord={hanziWord}
+            skillSrsStates={skillSrsStates}
+            hasPinyin={pinyin != null && pinyin.length > 0}
+            size="sm"
           />
-        )}
-        <LibraryHanziProgressLozenge
-          hanziWord={hanziWord}
-          skillSrsStates={skillSrsStates}
-          hasPinyin={pinyin != null && pinyin.length > 0}
-        />
-        <LibraryHanziMeaningBookmarkButton hanziWord={hanziWord} />
+        </View>
+        <View className="-my-1.5 shrink-0">
+          <LibraryHanziMeaningBookmarkButton hanziWord={hanziWord} />
+        </View>
       </View>
     </View>
   );
