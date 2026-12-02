@@ -5,7 +5,10 @@ one directory for each character or word:
 
 - `src/client/wiki/[hanzi]/meaning.mdx` - A human-readable explanation of the character or word.
 - `src/client/wiki/[hanzi]/character.json` - Structured character data, including stroke graphics
-  for single-character entries.
+  and optional `curriculumMeanings` for single-character entries.
+- `src/client/wiki/[word]/word.json` - Structured `curriculumMeanings` for multi-character word
+  entries (`id`, `gloss`, `altGlosses`, `pinyin`, `altPinyin`, `partOfSpeech`, `hsk30`,
+  `description`, `exampleSentence`, `charSenses`, and optional `cedict` sense-ID provenance).
 
 `meaning.mdx` is the explanatory Library article, not the source of structured dictionary glosses or
 other learning data. The app renders it as the Library's “AI explanation” content and reuses it in
@@ -16,9 +19,12 @@ make longer explanations easy to scan; there is no required set of headings or f
 Examples: [`一/meaning.mdx`](../../projects/app/src/client/wiki/一/meaning.mdx) and
 [`一会儿/meaning.mdx`](../../projects/app/src/client/wiki/一会儿/meaning.mdx).
 
-Character `character.json` files may define an optional `exampleSentence` on each
-`curriculumMeanings` entry. It contains `hanzi`, `pinyin`, and `translation`, and is shown with the
-matching character meaning on the Library page.
+`character.json` and `word.json` files may define `curriculumMeanings` (including optional
+`exampleSentence`, `description`, and `altGlosses`), which are synced into
+`src/data/dictionary.asset.json` by `dictionary.test.ts` and compiled (without test-only `cedict`
+provenance) into `public/raw/wiki/[hanzi].json`. On characters and words, `exampleSentence`
+(`hanzi`, `pinyin`, and `translation`) is shown with the matching meaning on the Library page, and
+`word.json` `charSenses` links each character position to its character meaning (or `null`).
 
 Single-character `character.json` files may also define `visuallySimilar`, a manually maintained
 list of visually confusable characters used by contrastive handwriting grading and the character

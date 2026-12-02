@@ -1628,7 +1628,7 @@ const cedictV2IdsMatchIndexes = new WeakMap<
   CedictEntryMatchKeyIndexType<CedictV2EntrySenseIdsType>
 >();
 
-function getCedictV2IdsMatchIndex(
+export function getCedictV2IdsMatchIndex(
   ids: CedictV2SenseIdsType,
 ): CedictEntryMatchKeyIndexType<CedictV2EntrySenseIdsType> {
   const cached = cedictV2IdsMatchIndexes.get(ids);

@@ -4,7 +4,6 @@ import { SrsKind } from "#data/model.ts";
 import type {
   HanziCharacter,
   HanziWord,
-  PinyinText,
   Skill,
   SrsStateType,
 } from "#data/model.ts";
@@ -27,7 +26,6 @@ import { getHanziWordsProgress } from "#client/ui/libraryHanziProgress.ts";
 import { LibraryHanziBookmarkMenu } from "#client/ui/LibraryHanziBookmarkMenu.tsx";
 import { DropdownMenu2 } from "#client/ui/DropdownMenu2.tsx";
 import { SkillQueueContext } from "#client/ui/contexts.ts";
-import type { UseUserHanziMeaningOptions } from "#client/ui/hooks/useUserHanziMeaning.ts";
 
 const { useLiveQueryMock, useBookmarkToggleMock } = vi.hoisted(() => ({
   useLiveQueryMock: vi.fn(),
@@ -45,21 +43,6 @@ vi.mock(`react-native-screens`, () => ({
 
 vi.mock(import(`#client/ui/hooks/useBookmarkToggle.ts`), () => ({
   useBookmarkToggle: useBookmarkToggleMock,
-}));
-
-vi.mock(import(`#client/ui/hooks/useUserHanziMeaning.ts`), () => ({
-  useUserHanziMeaning: ({ hanzi, meaningKey }: UseUserHanziMeaningOptions) => ({
-    value: {
-      hanzi,
-      meaningKey,
-      gloss: `my custom meaning`,
-      pinyin: `jǐ` as PinyinText,
-    },
-    isLoading: false,
-    set: vi.fn(),
-    remove: vi.fn(),
-    meaningKey,
-  }),
 }));
 
 vi.mock(
@@ -229,19 +212,13 @@ test(`shows descriptions beside their character meanings`, async ({
   rizzle,
 }) => {
   const builtInMeanings = meanings.map((meaning) => ({
-    sourceKind: `builtIn`,
     id: meaning.hanziWord,
     hanzi: meaning.hanzi,
     hanziWord: meaning.hanziWord,
     gloss: meaning.gloss,
     pinyin: meaning.pinyin,
-    note: null,
   }));
-  let queryCount = 0;
-  useLiveQueryMock.mockReset();
-  useLiveQueryMock.mockImplementation(() => ({
-    data: queryCount++ % 2 === 0 ? builtInMeanings : [],
-  }));
+  useLiveQueryMock.mockReturnValue({ data: builtInMeanings });
   vi.mocked(globalThis.fetch).mockResolvedValue(
     new Response(
       JSON.stringify({
@@ -279,21 +256,17 @@ test(`shows descriptions beside their character meanings`, async ({
 test(`selects a sole word meaning for the page study action by default`, ({
   rizzle,
 }) => {
-  useLiveQueryMock
-    .mockReturnValueOnce({
-      data: [
-        {
-          sourceKind: `builtIn`,
-          id: `几:howMany`,
-          hanzi,
-          hanziWord: meanings[0]!.hanziWord,
-          gloss: meanings[0]!.gloss,
-          pinyin: meanings[0]!.pinyin,
-          note: null,
-        },
-      ],
-    })
-    .mockReturnValueOnce({ data: [] });
+  useLiveQueryMock.mockReturnValue({
+    data: [
+      {
+        id: `几:howMany`,
+        hanzi,
+        hanziWord: meanings[0]!.hanziWord,
+        gloss: meanings[0]!.gloss,
+        pinyin: meanings[0]!.pinyin,
+      },
+    ],
+  });
   const onHanziWordSelected = vi.fn();
 
   render(
@@ -313,19 +286,15 @@ test(`selects a sole word meaning for the page study action by default`, ({
 });
 
 test(`requires a choice when a word has multiple meanings`, ({ rizzle }) => {
-  useLiveQueryMock
-    .mockReturnValueOnce({
-      data: meanings.map((meaning) => ({
-        sourceKind: `builtIn`,
-        id: meaning.hanziWord,
-        hanzi,
-        hanziWord: meaning.hanziWord,
-        gloss: meaning.gloss,
-        pinyin: meaning.pinyin,
-        note: null,
-      })),
-    })
-    .mockReturnValueOnce({ data: [] });
+  useLiveQueryMock.mockReturnValue({
+    data: meanings.map((meaning) => ({
+      id: meaning.hanziWord,
+      hanzi,
+      hanziWord: meaning.hanziWord,
+      gloss: meaning.gloss,
+      pinyin: meaning.pinyin,
+    })),
+  });
   const onHanziWordSelected = vi.fn();
 
   render(
@@ -431,19 +400,15 @@ test(`tapping the inline bookmark button in LibraryHanziMeaningsPanel bookmarks 
     add,
     remove: vi.fn(),
   });
-  useLiveQueryMock
-    .mockReturnValueOnce({
-      data: meanings.map((meaning) => ({
-        sourceKind: `builtIn`,
-        id: meaning.hanziWord,
-        hanzi,
-        hanziWord: meaning.hanziWord,
-        gloss: meaning.gloss,
-        pinyin: meaning.pinyin,
-        note: null,
-      })),
-    })
-    .mockReturnValueOnce({ data: [] });
+  useLiveQueryMock.mockReturnValue({
+    data: meanings.map((meaning) => ({
+      id: meaning.hanziWord,
+      hanzi,
+      hanziWord: meaning.hanziWord,
+      gloss: meaning.gloss,
+      pinyin: meaning.pinyin,
+    })),
+  });
   const onHanziWordSelected = vi.fn();
 
   render(
@@ -480,31 +445,8 @@ test(`shows no status lozenge when there are no meanings`, ({ rizzle }) => {
   expect(screen.queryByRole(`button`)).not.toBeInTheDocument();
 });
 
-test(`shows a meaning-local lozenge beside a custom meaning`, ({ rizzle }) => {
-  useLiveQueryMock.mockReturnValueOnce({ data: [] }).mockReturnValueOnce({
-    data: [{ hanzi, meaningKey: `custom` }],
-  });
-  render(
-    <LibraryHanziMeaningsPanel hanzi={hanzi} skillSrsStates={new Map()} />,
-    {
-      wrapper: providers(rizzle),
-    },
-  );
-  const glossRow =
-    screen.getByText(`my custom meaning`).parentElement?.parentElement;
-  expect(glossRow).not.toBeNull();
-  expect(
-    within(glossRow!).getByRole(`button`, {
-      name: `Not Started. Bookmark and proficiency details`,
-    }),
-  ).toBeInTheDocument();
-  expect(screen.getByText(`Custom`)).toBeInTheDocument();
-});
-
 test(`shows progress lozenge when the word has no progress`, ({ rizzle }) => {
-  useLiveQueryMock
-    .mockReturnValueOnce({ data: [] })
-    .mockReturnValueOnce({ data: [] });
+  useLiveQueryMock.mockReturnValue({ data: [] });
 
   render(
     <LibraryHanziProgressLozenge
