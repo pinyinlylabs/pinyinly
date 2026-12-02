@@ -5,6 +5,7 @@ import { WikiAiExplanation } from "./WikiAiExplanation";
 import { WikiHanziCharacterDecompositionComponents } from "./WikiHanziCharacterDecompositionComponents";
 import { WikiHanziCharacterMeaning } from "./WikiHanziCharacterMeaning";
 import { WikiHanziCharacterLooksSimilarTo } from "./WikiHanziCharacterLooksSimilarTo";
+import { WikiHanziCharacterStrokes } from "./WikiHanziCharacterStrokes";
 import { WikiHanziCharacterUsedInCharacters } from "./WikiHanziCharacterUsedInCharacters";
 import { WikiHanziExternalResources } from "./WikiHanziExternalResources";
 import { WikiHanziCharacterPronunciation } from "./WikiHanziCharacterPronunciation";
@@ -51,6 +52,8 @@ export function WikiHanziBodyCharacter({
         <WikiHanziCharacterPronunciation hanzi={hanzi} hanziWord={hanziWord} />
 
         <WikiHanziCharacterDecompositionComponents hanzi={hanzi} />
+
+        <WikiHanziCharacterStrokes hanzi={hanzi} />
 
         <WikiHanziCharacterUsedInCharacters hanzi={hanzi} />
 

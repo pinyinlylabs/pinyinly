@@ -66,8 +66,8 @@ Single-character `character.json` files may also define an optional top-level co
 populates and verifies them against `svg.medians`, applying local overrides to upstream `cnchar`
 stroke orders from
 [`cnchar-stroke-order-jian.edits.json`](../../projects/app/test/data/cnchar-stroke-order-jian.edits.json).
-`strokeTypes` is stored in `character.json` only and is not copied into
-`public/raw/svgs/[hanzi].json`.
+`strokeTypes` is copied into `public/raw/wiki/[hanzi].json` for the character wiki's Strokes
+section, and is not copied into `public/raw/svgs/[hanzi].json`.
 
 Single-character `character.json` files may also define an optional `decompositionStrokeVariance`
 object alongside `decompositions`. It maps each IDS decomposition key with variance to a positional
@@ -86,9 +86,9 @@ copies it into `characters.asset.json` for Wiki UI highlighting.
 data used by the web app at runtime. They are derived from the wiki source files:
 
 - `public/raw/wiki/[hanzi].json` contains the compiled Markdown AST in `mdast` when an article
-  exists and, where present, character `curriculumMeanings` and `curriculumMeaningExamples` from
-  `src/client/wiki/[hanzi]/character.json`. The payload also exists for entries with curriculum
-  meanings but no MDX article.
+  exists and, where present, character `curriculumMeanings`, `curriculumMeaningExamples`,
+  `visuallySimilar`, and `strokeTypes` from `src/client/wiki/[hanzi]/character.json`. The payload
+  also exists for entries with any of those fields but no MDX article.
 - `public/raw/svgs/[hanzi].json` contains the `svg` stroke data from
   `src/client/wiki/[hanzi]/character.json` for entries with stroke path arrays.
 

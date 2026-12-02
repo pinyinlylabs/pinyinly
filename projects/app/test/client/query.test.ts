@@ -61,7 +61,10 @@ describe(`character asset queries`, () => {
     async () => {
       const hanzi = hanziCharacterSchema.parse(`好`);
       const strokeData = { strokes: [`path`], medians: [`median`] };
-      const wikiData = { visuallySimilar: [hanzi] };
+      const wikiData = {
+        visuallySimilar: [hanzi],
+        strokeTypes: `pz,d`,
+      };
       const fetch = vi
         .spyOn(globalThis, `fetch`)
         .mockResolvedValueOnce(Response.json(strokeData))
@@ -154,6 +157,24 @@ describe(`wikiPayloadSchema`, () => {
         ],
       }).success,
     ).toBe(true);
+  });
+
+  unitTest(`accepts strokeTypes without an MDX article`, () => {
+    expect(
+      wikiPayloadSchema.parse({
+        strokeTypes: `pz,pz,t,h,s,h,s,hz,h`,
+      }),
+    ).toEqual({
+      strokeTypes: `pz,pz,t,h,s,h,s,hz,h`,
+    });
+  });
+
+  unitTest(`rejects invalid strokeTypes`, () => {
+    expect(
+      wikiPayloadSchema.safeParse({
+        strokeTypes: `invalid`,
+      }).success,
+    ).toBe(false);
   });
 
   unitTest(`rejects an empty payload`, () => {

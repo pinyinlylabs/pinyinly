@@ -4,6 +4,7 @@ import { PylyMdxComponents } from "./PylyMdxComponents";
 import { WikiAiExplanation } from "./WikiAiExplanation";
 import { WikiHanziCharacterDecompositionComponents } from "./WikiHanziCharacterDecompositionComponents";
 import { WikiHanziCharacterMeaning } from "./WikiHanziCharacterMeaning";
+import { WikiHanziCharacterStrokes } from "./WikiHanziCharacterStrokes";
 import { WikiHanziCharacterUsedInCharacters } from "./WikiHanziCharacterUsedInCharacters";
 import { WikiHanziExternalResources } from "./WikiHanziExternalResources";
 import { WikiHanziCharacterPronunciation } from "./WikiHanziCharacterPronunciation";
@@ -47,6 +48,8 @@ export function WikiHanziBodyCharacterMultipleMeanings({
         <WikiHanziCharacterPronunciation hanzi={hanzi} hanziWord={hanziWord} />
 
         <WikiHanziCharacterDecompositionComponents hanzi={hanzi} />
+
+        <WikiHanziCharacterStrokes hanzi={hanzi} />
 
         <WikiHanziCharacterUsedInCharacters hanzi={hanzi} />
 
