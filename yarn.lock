@@ -10025,10 +10025,10 @@ __metadata:
   linkType: hard
 
 "@vercel/functions@npm:^3.5.0":
-  version: 3.11.3
-  resolution: "@vercel/functions@npm:3.11.3"
+  version: 3.12.0
+  resolution: "@vercel/functions@npm:3.12.0"
   dependencies:
-    "@vercel/oidc": "npm:4.0.9"
+    "@vercel/oidc": "npm:5.0.0"
   peerDependencies:
     "@aws-sdk/credential-provider-web-identity": "*"
     ws: ">=8"
@@ -10037,18 +10037,17 @@ __metadata:
       optional: true
     ws:
       optional: true
-  checksum: 10c0/1d40e05878cbe2ef980d72fa15b735a9901335c257aad45c6875be712c954138b5aeddf8d0b0381944016bbc588f808383bda88885dd7d3cfba187c5b79a66b5
+  checksum: 10c0/0d2a7e51d74a7b8291e3e923a57110f042ab3063dd08d69799b109e3cfa6b225166540a2cae0d8cb1dd9101279c25812c60bfd128b63684bb042e1ea138ac23d
   languageName: node
   linkType: hard
 
-"@vercel/oidc@npm:4.0.9":
-  version: 4.0.9
-  resolution: "@vercel/oidc@npm:4.0.9"
+"@vercel/oidc@npm:5.0.0":
+  version: 5.0.0
+  resolution: "@vercel/oidc@npm:5.0.0"
   dependencies:
     "@vercel/cli-config": "npm:0.4.0"
     "@vercel/cli-exec": "npm:1.0.1"
-    jose: "npm:^5.9.6"
-  checksum: 10c0/23ec03a9d762725a29a07b5cb83c0594a9594016cf2dac2471df38eaafe277e9f88a6cf8dcfc37932aa333a0e8b014c56f8017acf4aecab15ea9b79ec5c99719
+  checksum: 10c0/c48491db8a4e0834877dbd6bbc61292a892d372a339318e8ae3ebe1710575f1062244858e7808ef24b65789cbc6db15ff2bf9fab014e56814ed7ecd915fbed20
   languageName: node
   linkType: hard
 
@@ -15827,13 +15826,6 @@ __metadata:
   bin:
     jiti: lib/jiti-cli.mjs
   checksum: 10c0/1b1e2310a490dce1aeea3da5f5dfe18273516c20ce48be2e98eb8ea452d5f3dcc8fd0cfd6d28b4052a24c5dbab6e3089b2d7e79f0bce7915b10d750929563c42
-  languageName: node
-  linkType: hard
-
-"jose@npm:^5.9.6":
-  version: 5.10.0
-  resolution: "jose@npm:5.10.0"
-  checksum: 10c0/e20d9fc58d7e402f2e5f04e824b8897d5579aae60e64cb88ebdea1395311c24537bf4892f7de413fab1acf11e922797fb1b42269bc8fc65089a3749265ccb7b0
   languageName: node
   linkType: hard
 
