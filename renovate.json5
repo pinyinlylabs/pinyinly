@@ -61,6 +61,12 @@
       groupName: "expo monorepo",
     },
     {
+      description: "Group Babel monorepo packages with Expo monorepo, since Expo's Babel preset determines the supported Babel version",
+      extends: ["monorepo:babel"],
+      groupName: "expo monorepo",
+      matchUpdateTypes: ["digest", "patch", "minor", "major"],
+    },
+    {
       description: "tooling deps defaults (including major updates): automerge, wait 3 days",
       matchDatasources: ["npm", "github-releases"],
       matchDepTypes: ["devDependencies", "packageManager"],
