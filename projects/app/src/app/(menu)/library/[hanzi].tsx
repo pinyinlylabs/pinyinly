@@ -1,3 +1,4 @@
+import { HeaderProvider } from "@/client/ui/HeaderProvider";
 import { Suspense } from "@/client/ui/Suspense";
 import type { HanziText } from "@/data/model";
 import { devToolsSlowQuerySleepIfEnabled } from "@/util/devtools";
@@ -8,9 +9,17 @@ export default function LibraryHanziPage() {
   const hanzi = useLocalSearchParams<`/library/[hanzi]`>().hanzi as HanziText;
 
   return (
-    <Suspense fallback={null}>
-      <LibraryHanziPageImpl hanzi={hanzi} />
-    </Suspense>
+    <>
+      <HeaderProvider.Breadcrumbs>
+        <HeaderProvider.Breadcrumbs.Item href="/library">
+          Library
+        </HeaderProvider.Breadcrumbs.Item>
+      </HeaderProvider.Breadcrumbs>
+
+      <Suspense fallback={null}>
+        <LibraryHanziPageImpl hanzi={hanzi} />
+      </Suspense>
+    </>
   );
 }
 
