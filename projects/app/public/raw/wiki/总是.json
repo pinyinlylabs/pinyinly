@@ -1,4 +1,10 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"他早上总是喝咖啡。","pinyin":"Tā zǎoshang zǒngshì hē kāfēi.","translation":"He always drinks coffee in the morning."},"id":"总是:always"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["invariably","all the time"],"charSenses":["总:total",null],"description":"An adverb meaning 'always' or 'all the time', placed before a verb or adjective to express consistency.","exampleSentence":{"hanzi":"他早上总是喝咖啡。","pinyin":"Tā zǎoshang zǒngshì hē kāfēi.","translation":"He always drinks coffee in the morning."},"gloss":"always","hsk30":"3","id":"总是:always","partOfSpeech":"adv","pinyin":"zǒngshì"}
+  ],
   "mdast":{
     "children":[{"children":[{"type":"text","value":"Indicates that an action or situation happens all the time or without exception."}],"type":"paragraph"}],
     "type":"root"

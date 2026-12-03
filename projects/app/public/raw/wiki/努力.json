@@ -1,4 +1,12 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"我的朋友都很努力。","pinyin":"Wǒ de péngyou dōu hěn nǔlì.","translation":"My friends are all very hardworking."},"id":"努力:diligent"},
+    {"exampleSentence":{"hanzi":"我会继续努力的。","pinyin":"Wǒ huì jìxù nǔlì de.","translation":"I will keep trying hard."},"id":"努力:tryHard"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["hard-working","diligent","conscientious"],"charSenses":["努:exert","力:strength"],"description":"Describes someone who works or studies hard and puts in steady effort.","exampleSentence":{"hanzi":"我的朋友都很努力。","pinyin":"Wǒ de péngyou dōu hěn nǔlì.","translation":"My friends are all very hardworking."},"gloss":"hardworking","hsk30":"3","id":"努力:diligent","partOfSpeech":"adj","pinyin":"nǔlì"},
+    {"altGlosses":["make an effort","strive","work hard"],"charSenses":["努:exert","力:strength"],"description":"To make an effort, strive, or work hard toward a goal.","exampleSentence":{"hanzi":"我会继续努力的。","pinyin":"Wǒ huì jìxù nǔlì de.","translation":"I will keep trying hard."},"gloss":"try hard","hsk30":"3","id":"努力:tryHard","partOfSpeech":"v","pinyin":"nǔlì"}
+  ],
   "mdast":{
     "children":[{"children":[{"type":"text","value":"Showing or having a strong determination to succeed; persevering."}],"type":"paragraph"}],
     "type":"root"

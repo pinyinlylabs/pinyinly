@@ -1,0 +1,20 @@
+{
+  "hanzi": "啤酒",
+  "curriculumMeanings": [
+    {
+      "id": "啤酒:beer",
+      "gloss": "beer",
+      "partOfSpeech": "n",
+      "hsk30": "3",
+      "exampleSentence": {
+        "hanzi": "你想喝杯啤酒吗？",
+        "pinyin": "Nǐ xiǎng hē bēi píjiǔ ma?",
+        "translation": "Would you like to drink a glass of beer?"
+      },
+      "description": "Beer, an alcoholic beverage. The first character adapts the sound of 'beer', while the second means alcoholic drink.",
+      "cedict": ["啤酒 啤酒 [[pi2jiu3]] Uqj2q"],
+      "pinyin": "píjiǔ",
+      "charSenses": ["啤:beer", "酒:alcoholicBeverage"]
+    }
+  ]
+}

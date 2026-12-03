@@ -1,4 +1,10 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"我每天练习写汉字。","pinyin":"Wǒ měitiān liànxí xiě hànzì.","translation":"I practice writing Chinese characters every day."},"id":"汉字:chineseCharacter"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["Chinese characters","hanzi"],"charSenses":["汉:chinese","字:character"],"description":"A written character used in the Chinese writing system. Unlike letters in an alphabet, each character represents one syllable and typically carries meaning.","exampleSentence":{"hanzi":"我每天练习写汉字。","pinyin":"Wǒ měitiān liànxí xiě hànzì.","translation":"I practice writing Chinese characters every day."},"gloss":"Chinese character","hsk30":"1","id":"汉字:chineseCharacter","partOfSpeech":"n","pinyin":"hànzì"}
+  ],
   "mdast":{
     "children":[{"children":[{"type":"text","value":"Written characters that are used in the Chinese writing system."}],"type":"paragraph"}],
     "type":"root"

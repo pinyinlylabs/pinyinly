@@ -1,0 +1,8 @@
+{
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"这是我第一次来北京。","pinyin":"Zhè shì wǒ dì-yī cì lái Běijīng.","translation":"This is my first time coming to Beijing."},"id":"第一:first"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["number one","primary"],"charSenses":["第:ordinal","一:one"],"description":"The ordinal number 'first', formed by adding the ordinal prefix 第 before 一 (one). It can also mean primary or most important.","exampleSentence":{"hanzi":"这是我第一次来北京。","pinyin":"Zhè shì wǒ dì-yī cì lái Běijīng.","translation":"This is my first time coming to Beijing."},"gloss":"first","id":"第一:first","partOfSpeech":"num","pinyin":"dì-yī"}
+  ]
+}

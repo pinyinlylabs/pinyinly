@@ -1,3 +1,9 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"这件事你打算怎么办？","pinyin":"zhè jiàn shì nǐ dǎsuàn zěnme bàn?","translation":"How do you plan to handle this matter?"},"id":"办:handle"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["do","deal with","manage"],"description":"To do, handle, or take care of a matter, task, or procedure, and also used for running an organization or event.","exampleSentence":{"hanzi":"这件事你打算怎么办？","pinyin":"zhè jiàn shì nǐ dǎsuàn zěnme bàn?","translation":"How do you plan to handle this matter?"},"gloss":"handle","hsk30":"3","id":"办:handle","partOfSpeech":"v","pinyin":"bàn"}
+  ],
   "strokeTypes":"hzg,p,d,d"
 }

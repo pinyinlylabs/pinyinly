@@ -30,6 +30,53 @@
   },
   "strokeTypes": "h,s,h,p,hg,sg,t,p,h,p,n",
   "decompositions": { "⿰孝攵": ["0-6", "7-10"] },
+  "decompositionStrokeVariance": { "⿰孝攵": ["6", null] },
   "mnemonic": { "decomposition": "⿰孝攵" },
-  "decompositionStrokeVariance": { "⿰孝攵": ["6", null] }
+  "curriculumMeanings": [
+    {
+      "id": "教:teach",
+      "gloss": "teach",
+      "altGlosses": ["instruct"],
+      "partOfSpeech": "v",
+      "hsk30": "2",
+      "exampleSentence": {
+        "hanzi": "她教我们中文。",
+        "pinyin": "tā jiāo wǒmen Zhōngwén.",
+        "translation": "She teaches us Chinese."
+      },
+      "description": "To teach or instruct someone in a subject or skill. Used as an everyday standalone verb with the first tone.",
+      "cedict": ["教 教 [[jiao1]] HlJpa"],
+      "pinyin": "jiāo"
+    },
+    {
+      "id": "教:religion",
+      "gloss": "religion",
+      "altGlosses": ["faith", "creed"],
+      "partOfSpeech": "n",
+      "hsk30": "2",
+      "exampleSentence": {
+        "hanzi": "世界上有很多不同的宗教。",
+        "pinyin": "shìjiè shàng yǒu hěn duō bùtóng de zōngjiào.",
+        "translation": "There are many different religions in the world."
+      },
+      "description": "A religion or system of faith, commonly appearing in words like 宗教 (religion) and 佛教 (Buddhism).",
+      "cedict": ["教 教 [[jiao4]] xOnMu"],
+      "pinyin": "jiào"
+    },
+    {
+      "id": "教:instruct",
+      "gloss": "instruct",
+      "altGlosses": ["educate", "tell"],
+      "partOfSpeech": "v",
+      "hsk30": "2",
+      "exampleSentence": {
+        "hanzi": "父母从小教育我们要诚实。",
+        "pinyin": "fùmǔ cóngxiǎo jiàoyù wǒmen yào chéngshí.",
+        "translation": "Our parents taught us from a young age to be honest."
+      },
+      "description": "To instruct, educate, or tell someone to do something, commonly used in fourth-tone compound words like 教育 (education) and 教师 (teacher).",
+      "cedict": ["教 教 [[jiao4]] QFhF9", "教 教 [[jiao4]] D7JsC"],
+      "pinyin": "jiào"
+    }
+  ]
 }

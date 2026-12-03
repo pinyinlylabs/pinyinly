@@ -1,3 +1,13 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"别忘了带雨伞。","pinyin":"bié wàngle dài yǔsǎn.","translation":"Don't forget to bring an umbrella."},"id":"别:doNot"},
+    {"exampleSentence":{"hanzi":"你还有别的问题吗？","pinyin":"nǐ hái yǒu bié de wèntí ma?","translation":"Do you have any other questions?"},"id":"别:other"},
+    {"exampleSentence":{"hanzi":"出发前，他去向朋友们告别。","pinyin":"chūfā qián, tā qù xiàng péngyoumen gàobié.","translation":"Before setting off, he went to say goodbye to his friends."},"id":"别:leave"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["do not"],"description":"Used before a verb or adjective to tell someone not to do something.","exampleSentence":{"hanzi":"别忘了带雨伞。","pinyin":"bié wàngle dài yǔsǎn.","translation":"Don't forget to bring an umbrella."},"gloss":"don't","hsk30":"2","id":"别:doNot","partOfSpeech":"adv","pinyin":"bié"},
+    {"altGlosses":["another","different"],"description":"Used before a noun or 的 to mean other, another, or different.","exampleSentence":{"hanzi":"你还有别的问题吗？","pinyin":"nǐ hái yǒu bié de wèntí ma?","translation":"Do you have any other questions?"},"gloss":"other","hsk30":"2","id":"别:other","partOfSpeech":"adj","pinyin":"bié"},
+    {"altGlosses":["part","say goodbye"],"description":"To leave or part from someone, commonly seen in words like 告别 (say goodbye) and 分别 (part ways).","exampleSentence":{"hanzi":"出发前，他去向朋友们告别。","pinyin":"chūfā qián, tā qù xiàng péngyoumen gàobié.","translation":"Before setting off, he went to say goodbye to his friends."},"gloss":"leave","hsk30":"2","id":"别:leave","partOfSpeech":"v","pinyin":"bié"}
+  ],
   "strokeTypes":"s,hz,h,hzg,p,s,sg"
 }

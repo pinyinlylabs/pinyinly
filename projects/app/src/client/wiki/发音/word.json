@@ -1,0 +1,34 @@
+{
+  "hanzi": "发音",
+  "curriculumMeanings": [
+    {
+      "id": "发音:pronunciation",
+      "gloss": "pronunciation",
+      "partOfSpeech": "n",
+      "exampleSentence": {
+        "hanzi": "你的中文发音很标准。",
+        "pinyin": "Nǐ de Zhōngwén fāyīn hěn biāozhǔn.",
+        "translation": "Your Chinese pronunciation is very standard."
+      },
+      "description": "The way a word or language is pronounced, literally combining 'send out' and 'sound'.",
+      "cedict": ["發音 发音 [[fa1yin1]] cvdyc"],
+      "pinyin": "fāyīn",
+      "charSenses": ["发:send", "音:sound"]
+    },
+    {
+      "id": "发音:pronounce",
+      "gloss": "pronounce",
+      "altGlosses": ["articulate", "enunciate"],
+      "partOfSpeech": "v",
+      "exampleSentence": {
+        "hanzi": "请问，这个字怎么发音？",
+        "pinyin": "Qǐngwèn, zhège zì zěnme fāyīn?",
+        "translation": "Excuse me, how is this character pronounced?"
+      },
+      "description": "To produce the sounds of a word or character when speaking.",
+      "cedict": ["發音 发音 [[fa1yin1]] jmsCz"],
+      "pinyin": "fāyīn",
+      "charSenses": ["发:send", "音:sound"]
+    }
+  ]
+}

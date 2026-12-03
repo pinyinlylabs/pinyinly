@@ -16,6 +16,27 @@
   },
   "strokeTypes": "hzg,p,d,d",
   "decompositions": { "⿻力八": ["0,1", "2,3"] },
+  "decompositionStrokeVariance": { "⿻力八": [null, "2,3"] },
   "mnemonic": { "decomposition": "⿻力八" },
-  "decompositionStrokeVariance": { "⿻力八": [null, "2,3"] }
+  "curriculumMeanings": [
+    {
+      "id": "办:handle",
+      "gloss": "handle",
+      "altGlosses": ["do", "deal with", "manage"],
+      "partOfSpeech": "v",
+      "hsk30": "3",
+      "exampleSentence": {
+        "hanzi": "这件事你打算怎么办？",
+        "pinyin": "zhè jiàn shì nǐ dǎsuàn zěnme bàn?",
+        "translation": "How do you plan to handle this matter?"
+      },
+      "description": "To do, handle, or take care of a matter, task, or procedure, and also used for running an organization or event.",
+      "cedict": [
+        "辦 办 [[ban4]] axfPb",
+        "辦 办 [[ban4]] w7N4V",
+        "辦 办 [[ban4]] d3Mgs"
+      ],
+      "pinyin": "bàn"
+    }
+  ]
 }

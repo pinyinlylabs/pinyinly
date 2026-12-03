@@ -1,0 +1,21 @@
+{
+  "hanzi": "做客",
+  "curriculumMeanings": [
+    {
+      "id": "做客:beAGuest",
+      "gloss": "be a guest",
+      "altGlosses": ["be a visitor", "visit as a guest"],
+      "partOfSpeech": "v",
+      "hsk30": "3",
+      "exampleSentence": {
+        "hanzi": "周末来我家做客吧。",
+        "pinyin": "Zhōumò lái wǒ jiā zuòkè ba.",
+        "translation": "Come visit my home as a guest this weekend."
+      },
+      "description": "To visit someone's home or stay somewhere as a guest. It is commonly used when talking about visiting friends or another family's home.",
+      "cedict": ["做客 做客 [[zuo4ke4]] YMVvE"],
+      "pinyin": "zuòkè",
+      "charSenses": ["做:do", "客:guest"]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"学习汉语时，声调非常重要。","pinyin":"Xuéxí Hànyǔ shí, shēngdiào fēicháng zhòngyào.","translation":"When learning Chinese, tones are very important."},"id":"声调:tone"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["syllable tone","pitch"],"charSenses":["声:sound","调:tone"],"description":"The pitch contour of a spoken syllable, such as the four main tones in Mandarin Chinese, which distinguishes word meanings.","exampleSentence":{"hanzi":"学习汉语时，声调非常重要。","pinyin":"Xuéxí Hànyǔ shí, shēngdiào fēicháng zhòngyào.","translation":"When learning Chinese, tones are very important."},"gloss":"tone","hsk30":"6","id":"声调:tone","partOfSpeech":"n","pinyin":"shēngdiào"}
+  ]
+}

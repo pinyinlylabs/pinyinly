@@ -18,11 +18,24 @@
       "M 572 326 L 577 297 L 634 225 L 698 152 L 759 96 L 795 69 L 938 46"
     ]
   },
-  "decompositions": {
-    "⿰冫欠": ["0,1", "2-5"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰冫欠"
-  },
-  "strokeTypes": "d,t,p,hg,p,n"
+  "strokeTypes": "d,t,p,hg,p,n",
+  "decompositions": { "⿰冫欠": ["0,1", "2-5"] },
+  "mnemonic": { "decomposition": "⿰冫欠" },
+  "curriculumMeanings": [
+    {
+      "id": "次:occasion",
+      "gloss": "occasion",
+      "altGlosses": ["time", "occurrence"],
+      "partOfSpeech": "m",
+      "hsk30": "2",
+      "exampleSentence": {
+        "hanzi": "我去过两次上海。",
+        "pinyin": "wǒ qùguò liǎng cì Shànghǎi.",
+        "translation": "I have been to Shanghai twice."
+      },
+      "description": "Used as a measure word to count the number of times or occasions an action or event takes place.",
+      "cedict": ["次 次 [[ci4]] N18Qv"],
+      "pinyin": "cì"
+    }
+  ]
 }

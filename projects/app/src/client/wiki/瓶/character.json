@@ -28,6 +28,43 @@
   },
   "strokeTypes": "d,p,h,h,p,s,h,st,hxg,d",
   "decompositions": { "⿰并瓦": ["0-5", "6-9"] },
+  "decompositionStrokeVariance": { "⿰并瓦": [null, "8"] },
   "mnemonic": { "decomposition": "⿰并瓦" },
-  "decompositionStrokeVariance": { "⿰并瓦": [null, "8"] }
+  "curriculumMeanings": [
+    {
+      "id": "瓶:bottle",
+      "gloss": "bottle",
+      "altGlosses": ["vase", "pitcher"],
+      "partOfSpeech": "n",
+      "hsk30": "2",
+      "exampleSentence": {
+        "hanzi": "桌子上有两个玻璃瓶。",
+        "pinyin": "zhuōzi shàng yǒu liǎng gè bōli píng.",
+        "translation": "There are two glass bottles on the table."
+      },
+      "description": "A bottle, vase, or similar narrow-necked container for holding liquids or flowers.",
+      "cedict": [
+        "瓶 瓶 [[ping2]] s850s",
+        "瓶 瓶 [[ping2]] LK3Kd",
+        "瓶 瓶 [[ping2]] 3AERM",
+        "瓶 瓶 [[ping2]] 4bOk8"
+      ],
+      "pinyin": "píng"
+    },
+    {
+      "id": "瓶:classifierBottle",
+      "gloss": "bottle of",
+      "altGlosses": ["bottleful", "jar of"],
+      "partOfSpeech": "m",
+      "hsk30": "2",
+      "exampleSentence": {
+        "hanzi": "请给我一瓶水。",
+        "pinyin": "qǐng gěi wǒ yī píng shuǐ.",
+        "translation": "Please give me a bottle of water."
+      },
+      "description": "Used as a measure word after a number or demonstrative to count bottles or jars of liquid.",
+      "cedict": ["瓶 瓶 [[ping2]] tUiLO"],
+      "pinyin": "píng"
+    }
+  ]
 }

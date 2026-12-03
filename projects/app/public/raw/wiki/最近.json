@@ -1,4 +1,10 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"你最近工作忙吗？","pinyin":"Nǐ zuìjìn gōngzuò máng ma?","translation":"Have you been busy with work lately?"},"id":"最近:recently"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["lately","these days","soon"],"charSenses":["最:most","近:near"],"description":"Refers to the recent past ('recently', 'lately') or the near future ('soon'), depending on context. As a time word, it can appear either before or after the subject.","exampleSentence":{"hanzi":"你最近工作忙吗？","pinyin":"Nǐ zuìjìn gōngzuò máng ma?","translation":"Have you been busy with work lately?"},"gloss":"recently","hsk30":"3","id":"最近:recently","partOfSpeech":"adv","pinyin":"zuìjìn"}
+  ],
   "mdast":{
     "children":[{"children":[{"type":"text","value":"During the recent period of time."}],"type":"paragraph"}],
     "type":"root"

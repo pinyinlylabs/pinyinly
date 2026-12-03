@@ -1,0 +1,21 @@
+{
+  "hanzi": "说话",
+  "curriculumMeanings": [
+    {
+      "id": "说话:speak",
+      "gloss": "speak",
+      "altGlosses": ["talk", "say"],
+      "partOfSpeech": "v",
+      "hsk30": "1",
+      "exampleSentence": {
+        "hanzi": "她说话说得很快。",
+        "pinyin": "Tā shuōhuà shuō de hěn kuài.",
+        "translation": "She speaks very fast."
+      },
+      "description": "To speak, talk, or say something. It combines 说 (speak) and 话 (words) as a verb-object compound.",
+      "cedict": ["說話 说话 [[shuo1hua4]] 8qWbO"],
+      "pinyin": "shuōhuà",
+      "charSenses": ["说:say", "话:words"]
+    }
+  ]
+}
