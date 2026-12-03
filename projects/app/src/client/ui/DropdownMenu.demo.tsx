@@ -37,9 +37,93 @@ function StyleRadioMenuDemo() {
   );
 }
 
+function DrilldownSubmenuDemo() {
+  const [bookmarksEnabled, setBookmarksEnabled] = useState(true);
+  const [hsk1Enabled, setHsk1Enabled] = useState(true);
+  const [hsk2Enabled, setHsk2Enabled] = useState(false);
+
+  const summary = [
+    bookmarksEnabled ? `Bookmarks` : null,
+    hsk1Enabled ? `HSK 1` : null,
+    hsk2Enabled ? `HSK 2` : null,
+  ]
+    .filter((label) => label != null)
+    .join(`, `);
+
+  return (
+    <DropdownMenu submenuPresentation="drilldown">
+      <DropdownMenu.Trigger asChild>
+        <RectButton variant="outline">
+          <Text>Drilldown submenu</Text>
+        </RectButton>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content className="w-60" align="start">
+        <DropdownMenu.Label>Practice</DropdownMenu.Label>
+        <DropdownMenu.Sub>
+          <DropdownMenu.SubTrigger>
+            <View className="min-w-0 flex-1 flex-row items-center justify-between gap-2 pr-1">
+              <Text>Study sources</Text>
+              <Text
+                className="shrink truncate font-sans text-xs font-normal text-muted-fg"
+                numberOfLines={1}
+              >
+                {summary.length > 0 ? summary : `None`}
+              </Text>
+            </View>
+          </DropdownMenu.SubTrigger>
+          <DropdownMenu.SubContent>
+            <DropdownMenu.CheckboxItem
+              checked={bookmarksEnabled}
+              closeOnPress={false}
+              onCheckedChange={setBookmarksEnabled}
+            >
+              <Text>Bookmarks</Text>
+            </DropdownMenu.CheckboxItem>
+            <DropdownMenu.CheckboxItem
+              checked={hsk1Enabled}
+              closeOnPress={false}
+              onCheckedChange={setHsk1Enabled}
+            >
+              <Text>HSK 1</Text>
+            </DropdownMenu.CheckboxItem>
+            <DropdownMenu.CheckboxItem
+              checked={hsk2Enabled}
+              closeOnPress={false}
+              onCheckedChange={setHsk2Enabled}
+            >
+              <Text>HSK 2</Text>
+            </DropdownMenu.CheckboxItem>
+            <DropdownMenu.Separator />
+            <DropdownMenu.Sub>
+              <DropdownMenu.SubTrigger>
+                <Text>More options</Text>
+              </DropdownMenu.SubTrigger>
+              <DropdownMenu.SubContent>
+                <DropdownMenu.Item
+                  onPress={() => {
+                    setBookmarksEnabled(true);
+                    setHsk1Enabled(true);
+                    setHsk2Enabled(true);
+                  }}
+                >
+                  <Text>Enable all</Text>
+                </DropdownMenu.Item>
+              </DropdownMenu.SubContent>
+            </DropdownMenu.Sub>
+          </DropdownMenu.SubContent>
+        </DropdownMenu.Sub>
+        <DropdownMenu.Separator />
+        <DropdownMenu.Item>
+          <Text>All settings</Text>
+        </DropdownMenu.Item>
+      </DropdownMenu.Content>
+    </DropdownMenu>
+  );
+}
+
 export default () => {
   return (
-    <View className="flex-1">
+    <View className="flex-1 gap-4">
       <ExampleStack title="default" childrenClassName="items-start">
         <DropdownMenu>
           <DropdownMenu.Trigger asChild>
@@ -119,6 +203,10 @@ export default () => {
         </DropdownMenu>
 
         <StyleRadioMenuDemo />
+      </ExampleStack>
+
+      <ExampleStack title="Drilldown submenu" childrenClassName="items-start">
+        <DrilldownSubmenuDemo />
       </ExampleStack>
     </View>
   );

@@ -6,6 +6,7 @@ import { Tooltip } from "./Tooltip";
 export default () => (
   <View className="flex-row items-center gap-2">
     <Lozenge color="cyan">HSK 2</Lozenge>
+    <Lozenge color="muted-fg">Muted</Lozenge>
     <Lozenge
       kind="icon"
       color="blue"

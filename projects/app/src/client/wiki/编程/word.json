@@ -1,0 +1,23 @@
+{
+  "hanzi": "编程",
+  "curriculumMeanings": [
+    {
+      "id": "编程:toProgram",
+      "gloss": "to program",
+      "altGlosses": ["programming", "to code", "coding"],
+      "partOfSpeech": "v",
+      "exampleSentence": {
+        "hanzi": "我周末喜欢在家学编程。",
+        "pinyin": "wǒ zhōumò xǐhuan zài jiā xué biānchéng",
+        "translation": "I like to learn programming at home on weekends."
+      },
+      "description": "Refers to writing computer code or programming, used both as a verb for the action and as an activity noun.",
+      "cedict": [
+        "編程 编程 [[bian1cheng2]] 5CygM",
+        "編程 编程 [[bian1cheng2]] yjtMa"
+      ],
+      "pinyin": "biānchéng",
+      "charSenses": ["编:weave", "程:sequence"]
+    }
+  ]
+}

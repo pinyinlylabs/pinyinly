@@ -1,0 +1,8 @@
+{
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"晚饭时他喝了一杯红葡萄酒。","pinyin":"wǎnfàn shí tā hēle yī bēi hóng pútaojiǔ","translation":"He drank a glass of red wine at dinner."},"id":"葡萄酒:wine"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["grape wine"],"charSenses":["葡:grape","萄:grape","酒:alcoholicBeverage"],"description":"Wine made from fermented grapes. In Chinese, it literally combines the word for grape with the general word for alcoholic drinks.","exampleSentence":{"hanzi":"晚饭时他喝了一杯红葡萄酒。","pinyin":"wǎnfàn shí tā hēle yī bēi hóng pútaojiǔ","translation":"He drank a glass of red wine at dinner."},"gloss":"wine","hsk30":"4","id":"葡萄酒:wine","partOfSpeech":"n","pinyin":"pútaojiǔ"}
+  ]
+}

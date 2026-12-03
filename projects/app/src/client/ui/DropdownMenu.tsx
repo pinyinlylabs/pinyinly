@@ -1,11 +1,21 @@
 // oxlint-disable import/namespace -- See https://github.com/oxc-project/oxc/issues/13258#issuecomment-4582968867
 import * as DropdownMenuPrimitive from "@rn-primitives/dropdown-menu";
+import { mergeRefs } from "@/client/react";
+import { breakpoints } from "@/client/ui/breakpoints";
+import { useEventCallback } from "@/client/ui/hooks/useEventCallback";
+import { useVisualViewportSize } from "@/client/ui/hooks/useVisualViewportSize";
 import { Text } from "./Text";
-import { Platform, Pressable, StyleSheet } from "react-native";
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+} from "react-native";
 import { View } from "@/client/ui/View";
 import type { StyleProp, ViewStyle } from "react-native";
 import { FadeIn, ReduceMotion } from "react-native-reanimated";
 import { FullWindowOverlay as RNFullWindowOverlay } from "react-native-screens";
+import { Portal as TeleportPortal, PortalHost } from "react-native-teleport";
 import { cn } from "tailwind-variants";
 import { Icon } from "./Icon";
 import type { IconName } from "./iconRegistry";
@@ -13,11 +23,22 @@ import { NativeOnlyAnimatedView } from "./NativeOnlyAnimatedView";
 import type { PropsOf } from "@pinyinly/lib/types";
 import type {
   ComponentProps,
+  ComponentRef,
   PropsWithChildren,
   ReactElement,
   ReactNode,
+  RefObject,
 } from "react";
-import React, { cloneElement, isValidElement } from "react";
+import React, {
+  cloneElement,
+  createContext,
+  isValidElement,
+  use,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { Portal } from "./Portal";
 import { ScopedVariables } from "./ScopedVariables";
 import { Theme } from "./Theme";
@@ -26,17 +47,143 @@ import { Slot } from "@rn-primitives/slot";
 import { useAccessibilityFocus, useComposedRefs } from "@rn-primitives/hooks";
 import * as RadixDropdownMenu from "@radix-ui/react-dropdown-menu";
 
-function DropdownMenuSubTrigger({
+export type DropdownMenuSubmenuPresentation =
+  | `responsive`
+  | `drilldown`
+  | `flyout`;
+
+interface DrilldownEntry {
+  id: string;
+  title: string;
+}
+
+type DrilldownDirection = `forward` | `backward` | null;
+
+interface DropdownDrilldownContextValue {
+  isDrilldown: boolean;
+  submenuHostName: string;
+  stack: readonly DrilldownEntry[];
+  direction: DrilldownDirection;
+  triggerRefsRef: RefObject<Map<string, unknown>>;
+  pushSubmenu: (entry: DrilldownEntry) => void;
+  popSubmenu: (expectedTopId?: string) => void;
+  resetSubmenu: () => void;
+}
+
+const DropdownDrilldownContext =
+  createContext<DropdownDrilldownContextValue | null>(null);
+
+interface DropdownSubDrilldownContextValue {
+  subId: string;
+  explicitTitle?: string;
+  isInStack: boolean;
+  isActive: boolean;
+}
+
+const DropdownSubDrilldownContext =
+  createContext<DropdownSubDrilldownContextValue | null>(null);
+
+function extractFirstText(node: ReactNode): string | null {
+  if (typeof node === `string`) {
+    const trimmed = node.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  }
+  if (typeof node === `number`) {
+    return String(node);
+  }
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      const text = extractFirstText(item as ReactNode);
+      if (text != null) {
+        return text;
+      }
+    }
+    return null;
+  }
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    return extractFirstText(node.props.children ?? null);
+  }
+  return null;
+}
+
+function DropdownMenuSub(
+  props: ComponentProps<typeof DropdownMenuPrimitive.Sub> & {
+    title?: string;
+  },
+) {
+  const drilldown = use(DropdownDrilldownContext);
+  if (drilldown?.isDrilldown) {
+    return <DropdownMenuSubDrilldown {...props} />;
+  }
+  const { title: _title, ...subProps } = props;
+  return <DropdownMenuPrimitive.Sub {...subProps} />;
+}
+
+function DropdownMenuSubDrilldown({
+  title,
+  onOpenChange,
+  children,
+}: ComponentProps<typeof DropdownMenuPrimitive.Sub> & {
+  title?: string;
+}) {
+  const drilldown = use(DropdownDrilldownContext);
+  if (drilldown == null) {
+    throw new Error(`DropdownMenu.Sub must be used within DropdownMenu`);
+  }
+
+  const subId = useId();
+  const stackIndex = drilldown.stack.findIndex((entry) => entry.id === subId);
+  const isInStack = stackIndex !== -1;
+  const isActive = isInStack && stackIndex === drilldown.stack.length - 1;
+  const prevIsInStackRef = useRef(isInStack);
+  const onOpenChangeEvent = useEventCallback((nextOpen: boolean) => {
+    onOpenChange?.(nextOpen);
+  });
+
+  useEffect(() => {
+    if (prevIsInStackRef.current !== isInStack) {
+      prevIsInStackRef.current = isInStack;
+      onOpenChangeEvent(isInStack);
+    }
+  }, [isInStack, onOpenChangeEvent]);
+
+  return (
+    <DropdownSubDrilldownContext.Provider
+      value={{
+        subId,
+        explicitTitle: title,
+        isInStack,
+        isActive,
+      }}
+    >
+      {children}
+    </DropdownSubDrilldownContext.Provider>
+  );
+}
+
+type SubTriggerProps = ComponentProps<
+  typeof DropdownMenuPrimitive.SubTrigger
+> & {
+  children?: ReactNode;
+  iconClassName?: string;
+  inset?: boolean;
+};
+
+function DropdownMenuSubTrigger(props: SubTriggerProps) {
+  const drilldown = use(DropdownDrilldownContext);
+  if (drilldown?.isDrilldown) {
+    return <DropdownMenuSubTriggerDrilldown {...props} />;
+  }
+  return <DropdownMenuSubTriggerFlyout {...props} />;
+}
+
+function DropdownMenuSubTriggerFlyout({
   className,
   inset,
   children,
   iconClassName,
   ...props
-}: ComponentProps<typeof DropdownMenuPrimitive.SubTrigger> & {
-  children?: ReactNode;
-  iconClassName?: string;
-  inset?: boolean;
-}) {
+}: SubTriggerProps) {
   const { open } = DropdownMenuPrimitive.useSubContext();
   const icon: IconName =
     Platform.OS === `web`
@@ -75,6 +222,128 @@ function DropdownMenuSubTrigger({
           className={cn(`shrink-0`, iconClassName)}
         />
       </DropdownMenuPrimitive.SubTrigger>
+    </Text.ClassContext.Provider>
+  );
+}
+
+type DropdownMenuItemRef = ComponentRef<typeof DropdownMenuPrimitive.Item>;
+
+function DropdownMenuSubTriggerDrilldown({
+  className,
+  inset,
+  children,
+  iconClassName,
+  ref,
+  onPress,
+  disabled,
+  textValue,
+  ...props
+}: SubTriggerProps) {
+  const drilldown = use(DropdownDrilldownContext);
+  const subDrilldown = use(DropdownSubDrilldownContext);
+  if (drilldown == null || subDrilldown == null) {
+    throw new Error(
+      `DropdownMenu.SubTrigger must be used within DropdownMenu.Sub`,
+    );
+  }
+
+  const resolvedTitle =
+    subDrilldown.explicitTitle ??
+    extractFirstText(children) ??
+    textValue ??
+    `Back`;
+  const localRef = useRef<DropdownMenuItemRef | null>(null);
+  const composedRef = mergeRefs(ref, localRef);
+
+  const openSubmenu = useEventCallback(() => {
+    if (disabled) {
+      return;
+    }
+    drilldown.pushSubmenu({
+      id: subDrilldown.subId,
+      title: resolvedTitle,
+    });
+  });
+
+  useEffect(() => {
+    const map = drilldown.triggerRefsRef.current;
+    const node = localRef.current;
+    map.set(subDrilldown.subId, node);
+    return () => {
+      if (map.get(subDrilldown.subId) === node) {
+        map.delete(subDrilldown.subId);
+      }
+    };
+  }, [drilldown.triggerRefsRef, subDrilldown.subId]);
+
+  useEffect(() => {
+    if (Platform.OS !== `web`) {
+      return;
+    }
+    const node = localRef.current as unknown;
+    if (typeof HTMLElement === `undefined` || !(node instanceof HTMLElement)) {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === `ArrowRight`) {
+        event.preventDefault();
+        event.stopPropagation();
+        openSubmenu();
+      }
+    };
+    node.addEventListener(`keydown`, onKeyDown);
+    return () => {
+      node.removeEventListener(`keydown`, onKeyDown);
+    };
+  }, [openSubmenu]);
+
+  return (
+    <Text.ClassContext.Provider value="font-sans text-sm font-semibold text-fg select-none group-active:text-fg">
+      <DropdownMenuPrimitive.Item
+        ref={composedRef}
+        textValue={textValue ?? resolvedTitle}
+        disabled={disabled}
+        closeOnPress={false}
+        aria-haspopup="menu"
+        aria-expanded={subDrilldown.isInStack}
+        accessibilityState={{
+          ...props.accessibilityState,
+          disabled: Boolean(disabled),
+          expanded: subDrilldown.isInStack,
+        }}
+        onPress={(event) => {
+          onPress?.(event);
+          openSubmenu();
+        }}
+        className={cn(
+          `
+            group flex flex-row items-center justify-between rounded p-2
+
+            active:bg-fg/10
+
+            sm:py-1.5
+
+            web:cursor-default web:outline-none
+
+            web:focus:bg-fg/10 web:focus:text-fg
+
+            web:[&_svg]:pointer-events-none
+          `,
+          disabled && `opacity-50`,
+          className,
+          subDrilldown.isActive && `bg-fg/10`,
+          inset && `pl-8`,
+        )}
+        {...props}
+      >
+        {children}
+        <Icon
+          icon="chevron-right"
+          tintColorClassName="accent-fg"
+          size={16}
+          className={cn(`shrink-0`, iconClassName)}
+        />
+      </DropdownMenuPrimitive.Item>
     </Text.ClassContext.Provider>
   );
 }
@@ -132,20 +401,35 @@ const SubContent: React.ComponentType<SubContentComponentProps> =
     default: SubContentNative,
   });
 
-function DropdownMenuSubContent({
+type SubContentProps = Omit<
+  React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>,
+  `children`
+> & {
+  children?: ReactNode;
+};
+
+function DropdownMenuSubContent(props: SubContentProps) {
+  const drilldown = use(DropdownDrilldownContext);
+  if (drilldown?.isDrilldown) {
+    return <DropdownMenuSubContentDrilldown {...props} />;
+  }
+  return <DropdownMenuSubContentFlyout {...props} />;
+}
+
+function DropdownMenuSubContentFlyout({
   className,
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
+}: SubContentProps) {
   return (
     <NativeOnlyAnimatedView entering={FadeIn.reduceMotion(ReduceMotion.System)}>
       <SubContent
         className={cn(
           overlaySurfaceClass({ kind: `floating` }),
           `
-            min-w-[190px] gap-1 bg-bg-high p-3 animate-in
+            min-w-[190px] gap-1 bg-bg p-3 animate-in
 
-            web:z-50 web:origin-(--radix-context-menu-content-transform-origin) web:bg-bg-high/80
-            web:backdrop-blur-md web:animate-in web:fade-in-0 web:zoom-in-95
+            web:z-50 web:origin-(--radix-dropdown-menu-content-transform-origin) web:animate-in
+            web:fade-in-0 web:zoom-in-95
 
             web:data-[side=bottom]:slide-in-from-top-2
 
@@ -166,6 +450,141 @@ function DropdownMenuSubContent({
   );
 }
 
+function DropdownMenuSubContentDrilldown({
+  className: _className,
+  forceMount: _forceMount,
+  asChild: _asChild,
+  ref: _ref,
+  children,
+  ...props
+}: SubContentProps) {
+  const drilldown = use(DropdownDrilldownContext);
+  const subDrilldown = use(DropdownSubDrilldownContext);
+
+  if (drilldown == null || subDrilldown == null) {
+    throw new Error(
+      `DropdownMenu.SubContent must be used within DropdownMenu.Sub`,
+    );
+  }
+
+  const stackIndex = drilldown.stack.findIndex(
+    (entry) => entry.id === subDrilldown.subId,
+  );
+  const isInStack = stackIndex !== -1;
+  const isActive = isInStack && stackIndex === drilldown.stack.length - 1;
+  const stackEntry = isInStack ? drilldown.stack[stackIndex] : undefined;
+  const entryTitle = subDrilldown.explicitTitle ?? stackEntry?.title ?? `Back`;
+
+  const backButtonRef = useRef<DropdownMenuItemRef | null>(null);
+
+  useEffect(() => {
+    if (
+      Platform.OS !== `web` ||
+      !isActive ||
+      drilldown.direction !== `forward`
+    ) {
+      return;
+    }
+    const frameId = requestAnimationFrame(() => {
+      const node = backButtonRef.current as unknown;
+      if (typeof HTMLElement !== `undefined` && node instanceof HTMLElement) {
+        node.focus();
+      }
+    });
+    return () => {
+      cancelAnimationFrame(frameId);
+    };
+  }, [drilldown.direction, isActive]);
+
+  if (!isInStack) {
+    return null;
+  }
+
+  const { testID, nativeID, id, accessibilityLabel, ...restProps } = props as {
+    testID?: string;
+    nativeID?: string;
+    id?: string;
+    accessibilityLabel?: string;
+    [key: string]: unknown;
+  };
+  const dataTestId = restProps[`data-testid`] as string | undefined;
+
+  return (
+    <TeleportPortal hostName={drilldown.submenuHostName}>
+      <View
+        testID={testID}
+        nativeID={nativeID}
+        id={id}
+        data-testid={dataTestId}
+        accessibilityLabel={accessibilityLabel}
+        pointerEvents="auto"
+        accessible={false}
+        aria-hidden={!isActive || undefined}
+        onAccessibilityEscape={() => {
+          drilldown.popSubmenu(subDrilldown.subId);
+        }}
+        className={cn(
+          `w-full gap-1`,
+          !isActive && `hidden`,
+          isActive &&
+            drilldown.direction === `forward` &&
+            `
+              web:duration-150 web:animate-in web:fade-in-0 web:slide-in-from-right-2
+
+              web:motion-reduce:animate-none
+            `,
+          isActive &&
+            drilldown.direction === `backward` &&
+            `
+              web:duration-150 web:animate-in web:fade-in-0 web:slide-in-from-left-2
+
+              web:motion-reduce:animate-none
+            `,
+        )}
+      >
+        <Text.ClassContext.Provider value="font-sans text-sm font-semibold text-fg select-none group-active:text-fg">
+          <DropdownMenuPrimitive.Item
+            ref={backButtonRef}
+            textValue={entryTitle}
+            closeOnPress={false}
+            onPress={() => {
+              drilldown.popSubmenu(subDrilldown.subId);
+            }}
+            className={`
+              group flex flex-row items-center gap-2 rounded p-2
+
+              active:bg-fg/10
+
+              sm:py-1.5
+
+              web:cursor-default web:outline-none
+
+              web:focus:bg-fg/10 web:focus:text-fg
+
+              web:[&_svg]:pointer-events-none
+            `}
+          >
+            <Icon
+              icon="chevron-left"
+              tintColorClassName="accent-fg"
+              size={16}
+              className="shrink-0"
+            />
+            <Text
+              className="flex-1 truncate font-sans text-sm font-semibold text-fg"
+              numberOfLines={1}
+            >
+              {entryTitle}
+            </Text>
+          </DropdownMenuPrimitive.Item>
+        </Text.ClassContext.Provider>
+        <DropdownMenuSeparator />
+        {children}
+      </View>
+    </TeleportPortal>
+  );
+}
+
 const FullWindowOverlay =
   Platform.OS === `ios` ? RNFullWindowOverlay : React.Fragment;
 
@@ -173,16 +592,81 @@ function DropdownMenuContent({
   className,
   overlayClassName,
   overlayStyle,
+  children,
+  onAccessibilityEscape,
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Content> & {
+}: Omit<
+  React.ComponentProps<typeof DropdownMenuPrimitive.Content>,
+  `children`
+> & {
+  children?: ReactNode;
   overlayStyle?: StyleProp<ViewStyle>;
   overlayClassName?: string;
 }) {
   const { open } = DropdownMenuPrimitive.useRootContext();
+  const drilldown = use(DropdownDrilldownContext);
+  const isDrilldown = drilldown?.isDrilldown ?? false;
+  const stackLength = drilldown?.stack.length ?? 0;
+
+  const resetSubmenu = useEventCallback(() => {
+    drilldown?.resetSubmenu();
+  });
+
+  const handleDrilldownBackKey = useEventCallback(() => {
+    drilldown?.popSubmenu();
+  });
+
+  useEffect(() => {
+    if (!open) {
+      resetSubmenu();
+    }
+  }, [open, resetSubmenu]);
+
+  useEffect(() => {
+    if (
+      !open ||
+      Platform.OS !== `web` ||
+      typeof window === `undefined` ||
+      !isDrilldown ||
+      stackLength === 0
+    ) {
+      return;
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === `Escape`) {
+        event.preventDefault();
+        event.stopPropagation();
+        handleDrilldownBackKey();
+        return;
+      }
+
+      if (
+        event.key === `ArrowLeft` &&
+        !(
+          event.target instanceof HTMLInputElement ||
+          event.target instanceof HTMLTextAreaElement ||
+          (event.target instanceof HTMLElement &&
+            event.target.isContentEditable)
+        )
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        handleDrilldownBackKey();
+      }
+    };
+
+    window.addEventListener(`keydown`, onKeyDown, true);
+    return () => {
+      window.removeEventListener(`keydown`, onKeyDown, true);
+    };
+  }, [handleDrilldownBackKey, isDrilldown, open, stackLength]);
 
   if (Platform.OS === `web` && !open && !props.forceMount) {
     return null;
   }
+
+  const isRootHidden = isDrilldown && stackLength > 0;
 
   return (
     <Theme theme="default">
@@ -211,25 +695,54 @@ function DropdownMenuContent({
               as="Pressable"
             >
               <Text.ClassContext.Provider value="text-fg">
-                <Theme theme="popover">
-                  <DropdownMenuPrimitive.Content
-                    className={cn(
-                      overlaySurfaceClass({ kind: `floating` }),
-                      `
-                        min-w-[190px] gap-1 bg-bg-high p-3
+                <DropdownMenuPrimitive.Content
+                  className={cn(
+                    overlaySurfaceClass({ kind: `floating` }),
+                    `
+                      min-w-[190px] bg-bg p-3
 
-                        web:z-50 web:max-h-(--radix-context-menu-content-available-height)
-                        web:origin-(--radix-context-menu-content-transform-origin)
-                        web:cursor-default web:bg-bg-high/80 web:backdrop-blur-md web:animate-in
-                        web:fade-in-0 web:zoom-in-95
-                      `,
-                      props.side === `bottom` && `web:slide-in-from-top-2`,
-                      props.side === `top` && `web:slide-in-from-bottom-2`,
-                      className,
-                    )}
-                    {...props}
-                  />
-                </Theme>
+                      web:z-50 web:max-h-(--radix-dropdown-menu-content-available-height)
+                      web:origin-(--radix-dropdown-menu-content-transform-origin) web:cursor-default
+                      web:overflow-y-auto web:animate-in web:fade-in-0 web:zoom-in-95
+                    `,
+                    !isDrilldown && `gap-1`,
+                    props.side === `bottom` && `web:slide-in-from-top-2`,
+                    props.side === `top` && `web:slide-in-from-bottom-2`,
+                    className,
+                  )}
+                  onAccessibilityEscape={
+                    isRootHidden
+                      ? () => {
+                          drilldown?.popSubmenu();
+                        }
+                      : onAccessibilityEscape
+                  }
+                  {...props}
+                >
+                  {isDrilldown && drilldown != null ? (
+                    <>
+                      <View
+                        className={cn(
+                          `gap-1`,
+                          isRootHidden && `hidden`,
+                          !isRootHidden &&
+                            drilldown.direction === `backward` &&
+                            `
+                              web:duration-150 web:animate-in web:fade-in-0 web:slide-in-from-left-2
+
+                              web:motion-reduce:animate-none
+                            `,
+                        )}
+                        aria-hidden={isRootHidden || undefined}
+                      >
+                        {children}
+                      </View>
+                      <PortalHost name={drilldown.submenuHostName} />
+                    </>
+                  ) : (
+                    children
+                  )}
+                </DropdownMenuPrimitive.Content>
               </Text.ClassContext.Provider>
             </NativeOnlyAnimatedView>
           </DropdownMenuPrimitive.Overlay>
@@ -482,29 +995,156 @@ function DropdownMenuShortcut({
 
 function DropdownPortal({ children }: PropsWithChildren) {
   const value = DropdownMenuPrimitive.useRootContext();
+  const drilldown = use(DropdownDrilldownContext);
   // if (!value.triggerPosition) {
   //   return null;
   // }
   return (
     <Portal>
       <DropdownMenuPrimitive.RootContext.Provider value={value}>
-        {children}
+        <DropdownDrilldownContext.Provider value={drilldown}>
+          {children}
+        </DropdownDrilldownContext.Provider>
       </DropdownMenuPrimitive.RootContext.Provider>
     </Portal>
   );
 }
 
+const EMPTY_DRILLDOWN_STACK: readonly DrilldownEntry[] = [];
+
 export function DropdownMenu(
   props: PropsOf<typeof DropdownMenuPrimitive.Root> & {
     hideIfEmpty?: boolean;
+    submenuPresentation?: DropdownMenuSubmenuPresentation;
   },
 ) {
-  const { hideIfEmpty = true, ...rootProps } = props;
+  const {
+    hideIfEmpty = true,
+    submenuPresentation = `responsive`,
+    onOpenChange,
+    ...rootProps
+  } = props;
+
+  const windowDimensions = useWindowDimensions();
+  const visualViewport = useVisualViewportSize();
+  const viewportWidth = visualViewport?.width ?? windowDimensions.width;
+  const isDrilldown =
+    submenuPresentation === `drilldown` ||
+    (submenuPresentation === `responsive` &&
+      (Platform.OS !== `web` || viewportWidth < breakpoints.sm));
+
+  const [drilldownState, setDrilldownState] = useState<{
+    stack: readonly DrilldownEntry[];
+    direction: DrilldownDirection;
+  }>({
+    stack: [],
+    direction: null,
+  });
+  const effectiveStack = isDrilldown
+    ? drilldownState.stack
+    : EMPTY_DRILLDOWN_STACK;
+  const effectiveDirection = isDrilldown ? drilldownState.direction : null;
+  const submenuHostName = `dropdown-submenu-${useId()}`;
+  const triggerRefsRef = useRef<Map<string, unknown>>(new Map());
+  const prevStackRef = useRef<readonly DrilldownEntry[]>(effectiveStack);
+
+  function resetSubmenu() {
+    setDrilldownState((prev) =>
+      prev.stack.length === 0 && prev.direction == null
+        ? prev
+        : { stack: [], direction: null },
+    );
+  }
+
+  function pushSubmenu(entry: DrilldownEntry) {
+    if (!isDrilldown) {
+      return;
+    }
+    setDrilldownState((prev) => {
+      if (prev.stack.some((item) => item.id === entry.id)) {
+        return prev;
+      }
+      return {
+        stack: [...prev.stack, entry],
+        direction: `forward`,
+      };
+    });
+  }
+
+  function popSubmenu(expectedTopId?: string) {
+    setDrilldownState((prev) => {
+      if (prev.stack.length === 0) {
+        return prev;
+      }
+      const top = prev.stack.at(-1);
+      if (expectedTopId != null && top?.id !== expectedTopId) {
+        return prev;
+      }
+      return {
+        stack: prev.stack.slice(0, -1),
+        direction: `backward`,
+      };
+    });
+  }
+
+  useEffect(() => {
+    const prevStack = prevStackRef.current;
+    const nextStack = effectiveStack;
+    prevStackRef.current = nextStack;
+
+    if (
+      Platform.OS !== `web` ||
+      effectiveDirection !== `backward` ||
+      nextStack.length >= prevStack.length
+    ) {
+      return;
+    }
+
+    const poppedEntry = prevStack[nextStack.length];
+    if (poppedEntry == null) {
+      return;
+    }
+    const frameId = requestAnimationFrame(() => {
+      const node = triggerRefsRef.current.get(poppedEntry.id);
+      if (typeof HTMLElement !== `undefined` && node instanceof HTMLElement) {
+        node.focus();
+      }
+    });
+    return () => {
+      cancelAnimationFrame(frameId);
+    };
+  }, [effectiveDirection, effectiveStack]);
+
   if (hideIfEmpty && !dropdownMenuHasItems(props.children)) {
     return null;
   }
 
-  return <DropdownMenuPrimitive.Root {...rootProps} />;
+  function handleOpenChange(nextOpen: boolean) {
+    if (!nextOpen) {
+      resetSubmenu();
+    }
+    onOpenChange?.(nextOpen);
+  }
+
+  return (
+    <DropdownDrilldownContext.Provider
+      value={{
+        isDrilldown,
+        submenuHostName,
+        stack: effectiveStack,
+        direction: effectiveDirection,
+        triggerRefsRef,
+        pushSubmenu,
+        popSubmenu,
+        resetSubmenu,
+      }}
+    >
+      <DropdownMenuPrimitive.Root
+        {...rootProps}
+        onOpenChange={handleOpenChange}
+      />
+    </DropdownDrilldownContext.Provider>
+  );
 }
 
 function dropdownMenuHasItems(children: ReactNode): boolean {
@@ -569,6 +1209,6 @@ DropdownMenu.RadioGroup = DropdownMenuPrimitive.RadioGroup;
 DropdownMenu.RadioItem = DropdownMenuRadioItem;
 DropdownMenu.Separator = DropdownMenuSeparator;
 DropdownMenu.Shortcut = DropdownMenuShortcut;
-DropdownMenu.Sub = DropdownMenuPrimitive.Sub;
+DropdownMenu.Sub = DropdownMenuSub;
 DropdownMenu.SubContent = DropdownMenuSubContent;
 DropdownMenu.SubTrigger = DropdownMenuSubTrigger;

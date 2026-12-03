@@ -1,0 +1,18 @@
+{
+  "hanzi": "菠萝",
+  "curriculumMeanings": [
+    {
+      "id": "菠萝:pineapple",
+      "gloss": "pineapple",
+      "partOfSpeech": "n",
+      "exampleSentence": {
+        "hanzi": "妈妈买了一个很大的菠萝。",
+        "pinyin": "māma mǎile yī gè hěn dà de bōluó",
+        "translation": "Mom bought a very big pineapple."
+      },
+      "description": "A large tropical fruit with spiky skin and sweet yellow flesh. In Taiwan, it is more commonly called 凤梨 (fènglí).",
+      "cedict": ["菠蘿 菠萝 [[bo1luo2]] 7sa03"],
+      "pinyin": "bōluó"
+    }
+  ]
+}

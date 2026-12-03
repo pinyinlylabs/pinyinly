@@ -1,15 +1,12 @@
-import { hanziSvgPathsQuery, libraryPayloadQuery } from "@/client/query";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import type { HanziCharacter, HanziStrokeType } from "@/data/model";
-import {
-  getHanziStrokeTypeDetail,
-  parseHanziStrokeTypes,
-} from "@/util/strokeType";
-import { useQuery } from "@tanstack/react-query";
+import { getHanziStrokeTypeDetail } from "@/util/strokeType";
 import { useState } from "react";
 import { HanziGraphic } from "./HanziGraphic";
 import { LibraryTitledBox } from "./LibraryTitledBox";
+import type { LibraryHanziCharacterStrokesData } from "./hooks/useLibraryHanziCharacterStrokes";
+import { useLibraryHanziCharacterStrokes } from "./hooks/useLibraryHanziCharacterStrokes";
 
 const strokeGridMinColumnWidth = 80;
 const strokeGridColumnGap = 8;
@@ -20,28 +17,29 @@ export function LibraryHanziCharacterStrokes({
 }: {
   hanzi: HanziCharacter;
 }) {
+  const data = useLibraryHanziCharacterStrokes(hanzi);
+
+  if (data == null) {
+    return null;
+  }
+
+  return (
+    <LibraryTitledBox title="Strokes">
+      <LibraryHanziCharacterStrokesContent hanzi={hanzi} {...data} />
+    </LibraryTitledBox>
+  );
+}
+
+export function LibraryHanziCharacterStrokesContent({
+  hanzi,
+  strokeTypes,
+  strokePaths,
+  medianPaths,
+}: {
+  hanzi: HanziCharacter;
+} & LibraryHanziCharacterStrokesData) {
   const [gridWidth, setGridWidth] = useState<number>(0);
 
-  const { data: libraryPayload } = useQuery(libraryPayloadQuery(hanzi));
-  const { data: strokesData } = useQuery(hanziSvgPathsQuery(hanzi));
-
-  const strokeTypesSpec = libraryPayload?.strokeTypes;
-  const strokePaths = strokesData?.strokes;
-
-  if (
-    strokeTypesSpec == null ||
-    strokePaths == null ||
-    strokePaths.length === 0
-  ) {
-    return null;
-  }
-
-  const strokeTypes = parseHanziStrokeTypes(strokeTypesSpec);
-  if (strokeTypes.length !== strokePaths.length) {
-    return null;
-  }
-
-  const medianPaths = strokesData?.medians;
   const hasMeasuredWidth = gridWidth > 0;
   const gridColumnCount = hasMeasuredWidth
     ? Math.max(
@@ -58,49 +56,47 @@ export function LibraryHanziCharacterStrokes({
     : undefined;
 
   return (
-    <LibraryTitledBox title="Strokes">
-      <View className="p-3 px-4">
-        <View
-          className="flex-row flex-wrap"
-          onLayout={(event) => {
-            const nextWidth = Math.floor(event.nativeEvent.layout.width);
-            setGridWidth((prev) => (prev === nextWidth ? prev : nextWidth));
-          }}
-          style={{
-            columnGap: strokeGridColumnGap,
-            rowGap: strokeGridRowGap,
-          }}
-        >
-          {strokeTypes.map((strokeType, index) => {
-            const strokePath = strokePaths[index];
-            if (strokePath == null) {
-              return null;
-            }
+    <View className="p-3 px-4">
+      <View
+        className="flex-row flex-wrap"
+        onLayout={(event) => {
+          const nextWidth = Math.floor(event.nativeEvent.layout.width);
+          setGridWidth((prev) => (prev === nextWidth ? prev : nextWidth));
+        }}
+        style={{
+          columnGap: strokeGridColumnGap,
+          rowGap: strokeGridRowGap,
+        }}
+      >
+        {strokeTypes.map((strokeType, index) => {
+          const strokePath = strokePaths[index];
+          if (strokePath == null) {
+            return null;
+          }
 
-            return (
-              <View
-                key={`${hanzi}-${index}`}
-                className="items-center"
-                style={
-                  gridCellWidth == null
-                    ? { minWidth: strokeGridMinColumnWidth }
-                    : { width: gridCellWidth }
-                }
-              >
-                <LibraryHanziCharacterStrokeTile
-                  hanzi={hanzi}
-                  index={index}
-                  strokeType={strokeType}
-                  strokePath={strokePath}
-                  medianPath={medianPaths?.[index]}
-                  allStrokePaths={strokePaths}
-                />
-              </View>
-            );
-          })}
-        </View>
+          return (
+            <View
+              key={`${hanzi}-${index}`}
+              className="items-center"
+              style={
+                gridCellWidth == null
+                  ? { minWidth: strokeGridMinColumnWidth }
+                  : { width: gridCellWidth }
+              }
+            >
+              <LibraryHanziCharacterStrokeTile
+                hanzi={hanzi}
+                index={index}
+                strokeType={strokeType}
+                strokePath={strokePath}
+                medianPath={medianPaths?.[index]}
+                allStrokePaths={strokePaths}
+              />
+            </View>
+          );
+        })}
       </View>
-    </LibraryTitledBox>
+    </View>
   );
 }
 

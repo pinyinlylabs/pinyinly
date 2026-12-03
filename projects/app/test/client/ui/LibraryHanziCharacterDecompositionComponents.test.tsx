@@ -90,6 +90,8 @@ describe(`LibraryHanziCharacterDecompositionComponents`, () => {
       characterStrokeConformanceUserToggleSetting,
     );
     expect(getTileCalls()).toHaveLength(1);
+    expect(getTileCalls()[0]?.[`variant`]).toBe(`compact`);
+    expect(getTileCalls()[0]?.[`labelNumberOfLines`]).toBe(2);
     expect(getTileCalls()[0]?.[`componentVariantStrokeSpec`]).toBeNull();
     expect(
       screen.queryByText(
@@ -107,6 +109,8 @@ describe(`LibraryHanziCharacterDecompositionComponents`, () => {
     render(<LibraryHanziCharacterDecompositionComponents hanzi={hanzi} />);
 
     expect(getTileCalls()).toHaveLength(1);
+    expect(getTileCalls()[0]?.[`variant`]).toBe(`compact`);
+    expect(getTileCalls()[0]?.[`labelNumberOfLines`]).toBe(2);
     expect(getTileCalls()[0]?.[`componentVariantStrokeSpec`]).toBeNull();
     expect(
       screen.queryByText(

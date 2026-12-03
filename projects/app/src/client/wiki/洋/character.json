@@ -24,8 +24,37 @@
       "M 544 561 L 563 555 L 595 531 L 587 -69"
     ]
   },
-  "decompositions": {
-    "⿰氵羊": ["0-2", "3-8"]
-  },
-  "strokeTypes": "d,d,t,d,p,h,h,h,s"
+  "strokeTypes": "d,d,t,d,p,h,h,h,s",
+  "decompositions": { "⿰氵羊": ["0-2", "3-8"] },
+  "mnemonic": { "decomposition": "⿰氵羊" },
+  "curriculumMeanings": [
+    {
+      "id": "洋:ocean",
+      "gloss": "ocean",
+      "altGlosses": ["sea"],
+      "partOfSpeech": "n",
+      "exampleSentence": {
+        "hanzi": "地球上有五大洋。",
+        "pinyin": "Dìqiú shàng yǒu wǔ dà yáng.",
+        "translation": "There are five major oceans on Earth."
+      },
+      "description": "Means an ocean or vast sea, appearing in words like 海洋 (ocean) and 太平洋 (Pacific Ocean).",
+      "cedict": ["洋 洋 [[yang2]] Kd8JX"],
+      "pinyin": "yáng"
+    },
+    {
+      "id": "洋:foreign",
+      "gloss": "foreign",
+      "altGlosses": ["Western", "overseas"],
+      "partOfSpeech": "adj",
+      "exampleSentence": {
+        "hanzi": "这件衣服穿起来很洋气。",
+        "pinyin": "Zhè jiàn yīfu chuān qǐlái hěn yángqì.",
+        "translation": "This outfit looks very stylish."
+      },
+      "description": "Describes things that are foreign or Western-style, as in 洋气 (stylish or Westernized) and 洋葱 (onion).",
+      "cedict": ["洋 洋 [[yang2]] euWcf"],
+      "pinyin": "yáng"
+    }
+  ]
 }

@@ -1,4 +1,5 @@
 import type { HanziWord } from "#data/model.ts";
+import { ComponentLozenge } from "#client/ui/ComponentLozenge.tsx";
 import { LibraryHanziProgressLozengeDisplay } from "#client/ui/LibraryHanziProgressLozenge.tsx";
 import { Theme } from "#client/ui/Theme.tsx";
 import { Text } from "#client/ui/Text.tsx";
@@ -109,7 +110,7 @@ test(`keyboard users can open and dismiss the combined popover without selecting
   expect(onSelect).not.toHaveBeenCalled();
 });
 
-test(`queued rank-zero words are Queued while unqueued words are Not Started`, async () => {
+test(`queued rank-zero words are Queued while unqueued words hide the lozenge`, async () => {
   await render(<Meaning onSelect={vi.fn()} rank={0} />);
   await expect
     .element(
@@ -117,16 +118,43 @@ test(`queued rank-zero words are Queued while unqueued words are Not Started`, a
         name: `Not Started. Bookmark and proficiency details`,
       }),
     )
-    .toBeVisible();
+    .not.toBeInTheDocument();
 
-  await render(<Meaning onSelect={vi.fn()} rank={0} isQueued />);
-  await expect
-    .element(
-      page.getByRole(`button`, {
-        name: `Queued. Bookmark and proficiency details`,
-      }),
-    )
-    .toBeVisible();
+  await render(
+    <PortalProvider>
+      <Theme theme="light">
+        <LibraryHanziProgressLozengeDisplay
+          rank={0}
+          progress={0}
+          hanziWord="觉得:feel"
+          skillSrsStates={new Map()}
+          hasPinyin
+          isQueued
+        />
+        <ComponentLozenge isStructural />
+        <PortalHost name="root" />
+      </Theme>
+    </PortalProvider>,
+  );
+  const queuedTrigger = page.getByRole(`button`, {
+    name: `Queued. Bookmark and proficiency details`,
+  });
+  const componentTrigger = page.getByRole(`button`, {
+    name: `Component`,
+  });
+  await expect.element(queuedTrigger).toBeVisible();
+  await expect.element(componentTrigger).toBeVisible();
+
+  const queuedEl = queuedTrigger.element();
+  const componentEl = componentTrigger.element();
+  const queuedStyle = getComputedStyle(queuedEl);
+  const componentStyle = getComputedStyle(componentEl);
+  expect(queuedStyle.borderColor).toBe(componentStyle.borderColor);
+  expect(queuedStyle.backgroundColor).toBe(componentStyle.backgroundColor);
+
+  const queuedTextStyle = getComputedStyle(queuedEl.firstElementChild!);
+  const componentTextStyle = getComputedStyle(componentEl.firstElementChild!);
+  expect(queuedTextStyle.color).toBe(componentTextStyle.color);
 });
 
 test(`proficiency details open as a centered scrollable modal inside a narrow viewport`, async () => {

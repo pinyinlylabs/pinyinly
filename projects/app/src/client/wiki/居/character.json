@@ -22,11 +22,41 @@
       "M 451 39 L 462 28 L 475 28 L 709 56 L 753 45"
     ]
   },
-  "decompositions": {
-    "⿸尸古": ["0-2", "3-7"]
-  },
-  "mnemonic": {
-    "decomposition": "⿸尸古"
-  },
-  "strokeTypes": "hz,h,p,h,s,s,hz,h"
+  "strokeTypes": "hz,h,p,h,s,s,hz,h",
+  "decompositions": { "⿸尸古": ["0-2", "3-7"] },
+  "mnemonic": { "decomposition": "⿸尸古" },
+  "curriculumMeanings": [
+    {
+      "id": "居:reside",
+      "gloss": "reside",
+      "altGlosses": ["live", "dwell", "stay"],
+      "partOfSpeech": "v",
+      "exampleSentence": {
+        "hanzi": "他在这个城市居住了很多年。",
+        "pinyin": "Tā zài zhège chéngshì jūzhù le hěn duō nián.",
+        "translation": "He has lived in this city for many years."
+      },
+      "description": "Means to live, reside, or dwell in a place, commonly seen in 居住 (to reside), 居民 (resident), and 邻居 (neighbor).",
+      "cedict": [
+        "居 居 [[ju1]] m5k3a",
+        "居 居 [[ju1]] DQYYX",
+        "居 居 [[ju1]] hrU3o"
+      ],
+      "pinyin": "jū"
+    },
+    {
+      "id": "居:dwelling",
+      "gloss": "residence",
+      "altGlosses": ["dwelling", "home"],
+      "partOfSpeech": "n",
+      "exampleSentence": {
+        "hanzi": "我们去参观了那位作家的故居。",
+        "pinyin": "Wǒmen qù cānguān le nà wèi zuòjiā de gùjū.",
+        "translation": "We visited that writer's former residence."
+      },
+      "description": "Refers to a house, home, or place of residence, appearing in words like 新居 (new home) and 故居 (former residence).",
+      "cedict": ["居 居 [[ju1]] OR14W"],
+      "pinyin": "jū"
+    }
+  ]
 }

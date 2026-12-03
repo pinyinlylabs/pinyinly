@@ -1,3 +1,13 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"学校为学生提供宿舍。","pinyin":"Xuéxiào wèi xuésheng tígōng sùshè.","translation":"The school provides dormitories for students."},"id":"宿:stayOvernight"},
+    {"exampleSentence":{"hanzi":"我们在朋友家住了一宿。","pinyin":"Wǒmen zài péngyou jiā zhù le yī xiǔ.","translation":"We stayed at a friend's place for one night."},"id":"宿:night"},
+    {"exampleSentence":{"hanzi":"古人把天空的星星分为二十八宿。","pinyin":"Gǔrén bǎ tiānkōng de xīngxing fēnwéi èrshíbā xiù.","translation":"Ancient people divided the stars in the sky into twenty-eight constellations."},"id":"宿:constellation"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["lodge for the night","lodge","stay the night"],"description":"Means to stay overnight or lodge for the night, as in 住宿 (to stay at lodging) and 宿舍 (dormitory).","exampleSentence":{"hanzi":"学校为学生提供宿舍。","pinyin":"Xuéxiào wèi xuésheng tígōng sùshè.","translation":"The school provides dormitories for students."},"gloss":"stay overnight","id":"宿:stayOvernight","partOfSpeech":"v","pinyin":"sù"},
+    {"altGlosses":["nights","a night"],"description":"Pronounced xiǔ in spoken Mandarin as a measure word for nights, as in 住一宿 (stay for one night) or 一整宿 (all night long).","exampleSentence":{"hanzi":"我们在朋友家住了一宿。","pinyin":"Wǒmen zài péngyou jiā zhù le yī xiǔ.","translation":"We stayed at a friend's place for one night."},"gloss":"night","id":"宿:night","partOfSpeech":"m","pinyin":"xiǔ"},
+    {"altGlosses":["lunar mansion"],"description":"Pronounced xiù when referring to constellations or traditional Chinese lunar mansions, as in 星宿 (constellation).","exampleSentence":{"hanzi":"古人把天空的星星分为二十八宿。","pinyin":"Gǔrén bǎ tiānkōng de xīngxing fēnwéi èrshíbā xiù.","translation":"Ancient people divided the stars in the sky into twenty-eight constellations."},"gloss":"constellation","id":"宿:constellation","partOfSpeech":"n","pinyin":"xiù"}
+  ],
   "strokeTypes":"d,d,hg,p,s,h,p,s,hz,h,h"
 }

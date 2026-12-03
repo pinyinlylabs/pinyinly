@@ -1,0 +1,8 @@
+{
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"他住在学校的学生宿舍里。","pinyin":"tā zhù zài xuéxiào de xuésheng sùshè lǐ","translation":"He lives in the school's student dormitory."},"id":"宿舍:dormitory"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["dorm","dorm room","student housing"],"charSenses":["宿:stayOvernight","舍:house"],"description":"Refers to a dormitory or shared living quarters provided by a school or workplace.","exampleSentence":{"hanzi":"他住在学校的学生宿舍里。","pinyin":"tā zhù zài xuéxiào de xuésheng sùshè lǐ","translation":"He lives in the school's student dormitory."},"gloss":"dormitory","hsk30":"5","id":"宿舍:dormitory","partOfSpeech":"n","pinyin":"sùshè"}
+  ]
+}

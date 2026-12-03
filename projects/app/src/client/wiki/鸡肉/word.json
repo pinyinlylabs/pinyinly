@@ -1,0 +1,20 @@
+{
+  "hanzi": "鸡肉",
+  "curriculumMeanings": [
+    {
+      "id": "鸡肉:chicken",
+      "gloss": "chicken",
+      "altGlosses": ["chicken meat"],
+      "partOfSpeech": "n",
+      "exampleSentence": {
+        "hanzi": "今天的午饭有米饭和鸡肉。",
+        "pinyin": "jīntiān de wǔfàn yǒu mǐfàn hé jīròu",
+        "translation": "Today's lunch has rice and chicken."
+      },
+      "description": "Chicken meat used as food, as opposed to a live chicken (鸡, jī).",
+      "cedict": ["雞肉 鸡肉 [[ji1rou4]] sqtnh"],
+      "pinyin": "jīròu",
+      "charSenses": ["鸡:chicken", "肉:meat"]
+    }
+  ]
+}

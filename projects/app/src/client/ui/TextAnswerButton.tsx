@@ -294,9 +294,9 @@ const bgAnimatedClass = tv({
       default: ``,
       dimmed: ``,
       selected: `bg-cyanold/10`,
-      success: `bg-fg/10`,
+      success: `bg-transparent`,
       error: `bg-transparent`,
-      warning: `bg-fg/10`,
+      warning: `bg-transparent`,
     },
   },
 });

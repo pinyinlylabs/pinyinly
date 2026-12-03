@@ -4,7 +4,7 @@ import type { LozengeColor } from "./Lozenge";
 export const proficiencyStyle = {
   "muted-fg": {
     lozengeColor: `muted-fg`,
-    badgeClass: `border-transparent bg-fg/5`,
+    badgeClass: `border-muted-fg/0 bg-muted-fg/10`,
     badgeProgressClass: `bg-fg/10`,
     barProgressClass: `bg-fg/30`,
   },

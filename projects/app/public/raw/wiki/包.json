@@ -1,3 +1,11 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"我的包在桌子上。","pinyin":"Wǒ de bāo zài zhuōzi shàng.","translation":"My bag is on the table."},"id":"包:bag"},
+    {"exampleSentence":{"hanzi":"奶奶教我包饺子。","pinyin":"Nǎinai jiāo wǒ bāo jiǎozi.","translation":"Grandma teaches me how to wrap dumplings."},"id":"包:wrap"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["package","packet","bundle","wrapper"],"description":"Refers to a bag, sack, or wrapped bundle or package. Common in everyday words like 书包 (schoolbag) and 面包 (bread).","exampleSentence":{"hanzi":"我的包在桌子上。","pinyin":"Wǒ de bāo zài zhuōzi shàng.","translation":"My bag is on the table."},"gloss":"bag","hsk30":"2","id":"包:bag","partOfSpeech":"n","pinyin":"bāo"},
+    {"altGlosses":["wrap","cover","include","hold"],"description":"Means to wrap up, bundle, or cover something, and by extension to include or take charge of. Used in 包饺子 (to wrap dumplings) and 包括 (to include).","exampleSentence":{"hanzi":"奶奶教我包饺子。","pinyin":"Nǎinai jiāo wǒ bāo jiǎozi.","translation":"Grandma teaches me how to wrap dumplings."},"gloss":"wrap up","hsk30":"2","id":"包:wrap","partOfSpeech":"v","pinyin":"bāo"}
+  ],
   "strokeTypes":"p,hzg,hz,h,swg"
 }

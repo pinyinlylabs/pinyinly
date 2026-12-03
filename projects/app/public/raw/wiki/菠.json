@@ -1,3 +1,6 @@
 {
+  "curriculumMeanings":[
+    {"description":"Bound morpheme used in vegetable and fruit names, most commonly 菠菜 (spinach) and 菠萝 (pineapple).","gloss":"spinach","id":"菠:spinach","partOfSpeech":"n","pinyin":"bō"}
+  ],
   "strokeTypes":"h,s,s,d,d,t,hg,p,s,hp,n"
 }

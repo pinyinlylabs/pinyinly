@@ -1,3 +1,13 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"这条河有几个分支。","pinyin":"Zhè tiáo hé yǒu jǐ gè fēnzhī.","translation":"This river has several branches."},"id":"支:branch"},
+    {"exampleSentence":{"hanzi":"桌子上放着两支笔。","pinyin":"Zhuōzi shàng fàngzhe liǎng zhī bǐ.","translation":"There are two pens on the table."},"id":"支:stick"},
+    {"exampleSentence":{"hanzi":"大家都很支持这个计划。","pinyin":"Dàjiā dōu hěn zhīchí zhège jìhuà.","translation":"Everyone strongly supports this plan."},"id":"支:support"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["division","offshoot"],"description":"Refers to a branch, offshoot, or division of a larger group or system. Commonly appears in words like 分支 (branch) and 支流 (tributary).","exampleSentence":{"hanzi":"这条河有几个分支。","pinyin":"Zhè tiáo hé yǒu jǐ gè fēnzhī.","translation":"This river has several branches."},"gloss":"branch","hsk30":"5","id":"支:branch","partOfSpeech":"n","pinyin":"zhī"},
+    {"altGlosses":["pen or song","stick-like item","rod"],"description":"A classifier used for long, rigid, stick-like objects such as pens and candles, as well as for songs, troops, or teams.","exampleSentence":{"hanzi":"桌子上放着两支笔。","pinyin":"Zhuōzi shàng fàngzhe liǎng zhī bǐ.","translation":"There are two pens on the table."},"gloss":"long thin object","hsk30":"5","id":"支:stick","partOfSpeech":"m","pinyin":"zhī"},
+    {"altGlosses":["to support","sustain","prop up","draw money"],"description":"Means to prop up, support, or sustain, and is also used for paying out or drawing money. Common in 支持 (to support) and 支出 (expenses).","exampleSentence":{"hanzi":"大家都很支持这个计划。","pinyin":"Dàjiā dōu hěn zhīchí zhège jìhuà.","translation":"Everyone strongly supports this plan."},"gloss":"support","hsk30":"5","id":"支:support","partOfSpeech":"v","pinyin":"zhī"}
+  ],
   "strokeTypes":"h,s,hp,n"
 }

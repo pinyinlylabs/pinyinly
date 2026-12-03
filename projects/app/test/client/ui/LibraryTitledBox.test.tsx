@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { use, useState } from "react";
 import type { PropsWithChildren } from "react";
 import { describe, expect, test, vi } from "vitest";
+import { Text } from "#client/ui/Text.tsx";
 import { LibraryPageEditModeContext } from "#client/ui/LibraryPageEditModeContext.ts";
 import { LibraryTitledBox } from "#client/ui/LibraryTitledBox.tsx";
 
@@ -76,5 +77,47 @@ describe(`LibraryTitledBox`, () => {
     );
 
     expect(screen.getByText(`Edit`)).toBeInTheDocument();
+  });
+
+  test(`switches tabs and preserves library page edit button behavior`, () => {
+    const onEditingChange = vi.fn();
+
+    render(
+      <TestLibraryPageEditModeProvider>
+        <EditModeToggle />
+        <LibraryTitledBox
+          title="Character"
+          onEditingChange={onEditingChange}
+          tabs={[
+            {
+              id: `components`,
+              label: `Components`,
+              content: <Text>Components body</Text>,
+            },
+            {
+              id: `strokes`,
+              label: `Strokes`,
+              content: <Text>Strokes body</Text>,
+            },
+          ]}
+        />
+      </TestLibraryPageEditModeProvider>,
+    );
+
+    expect(screen.getByText(`Components body`)).toBeInTheDocument();
+    expect(screen.queryByText(`Strokes body`)).not.toBeInTheDocument();
+
+    const editButton = screen.getByText(`Edit`);
+    expect(editButton).not.toBeVisible();
+
+    fireEvent.click(screen.getByText(`Edit page`));
+    expect(editButton).toBeVisible();
+
+    fireEvent.click(screen.getByRole(`tab`, { name: `Strokes` }));
+    expect(screen.queryByText(`Components body`)).not.toBeInTheDocument();
+    expect(screen.getByText(`Strokes body`)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText(`Edit`));
+    expect(onEditingChange).toHaveBeenCalledWith(true);
   });
 });

@@ -1435,6 +1435,55 @@ describe(`skillReviewQueue suite`, () => {
       );
 
       skillTest(
+        `skips component remediation for multi-character words and retries typed pinyin`,
+        ({ decompositionData, dictionary, charactersJson }) => {
+          vi.useFakeTimers({ toFake: [`Date`] });
+          vi.setSystemTime(new Date(`2026-10-27T00:00:00.000Z`));
+          const now = new Date();
+          const typedSkill = `hp:你好:hello` as Skill;
+
+          expect(
+            typedPinyinComponentSkillReviewQueueRemediator(
+              failedEvent(typedSkill, `nǐ hào`),
+              remediatorContext(dictionary),
+            ),
+          ).toBeNull();
+
+          const graph = skillLearningGraph({
+            decompositionData,
+            charactersJson,
+            dictionary,
+            targetSkills: [typedSkill],
+          });
+          const queue = skillReviewQueue({
+            graph,
+            skillSrsStates: new Map<Skill, SrsStateType>([
+              [typedSkill, mockSrsState(ms(`-1d`), ms(`-5m`))],
+            ]),
+            dictionary,
+            now,
+            recentSkillRatingEvents: [
+              {
+                id: `1`,
+                skill: typedSkill,
+                rating: Rating.Again,
+                createdAt: new Date(now.getTime() - ms(`1m`)),
+                pinyinMistake: `nǐ hào`,
+              },
+            ],
+            remediationConfig: {
+              typedPinyinSuccessfulAttempts: 1,
+              typedPinyinWrongInitial: { initialSuccessfulAttempts: 3 },
+              typedPinyinWrongFinal: { finalSuccessfulAttempts: 3 },
+              typedPinyinWrongTone: { toneSuccessfulAttempts: 3 },
+            },
+          });
+
+          expect(prettyQueue(queue)[0]).toBe(`${typedSkill} (⚠️ RETRY)`);
+        },
+      );
+
+      skillTest(
         `fallback remediator retries unmatched failures once`,
         ({ dictionary }) => {
           const ordinarySkill = `he:好:good` as Skill;

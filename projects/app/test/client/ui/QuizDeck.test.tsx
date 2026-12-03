@@ -599,3 +599,26 @@ test(`renders tailored empty states and resumes when skills or study sources are
 
   view.unmount();
 });
+
+test(`skips ineligible queued skills during question generation instead of stalling on Loading`, async () => {
+  mocks.skillQueue = skillQueue([firstSkill, secondSkill], {
+    isSkillEligible: (skill) => skill !== firstSkill,
+  });
+  const view = render(<QuizDeck />);
+
+  await waitFor(() => {
+    expect(screen.getByRole(`button`, { name: `Continue` })).toHaveAttribute(
+      `data-skill`,
+      secondSkill,
+    );
+  });
+  expect(mocks.generateQuestion).toHaveBeenCalledTimes(1);
+  expect(mocks.generateQuestion).toHaveBeenCalledWith(secondSkill, null);
+  expect(mocks.generateQuestion).not.toHaveBeenCalledWith(
+    firstSkill,
+    expect.anything(),
+  );
+  expect(screen.queryByText(`Loading`)).not.toBeInTheDocument();
+
+  view.unmount();
+});

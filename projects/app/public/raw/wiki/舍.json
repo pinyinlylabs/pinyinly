@@ -1,3 +1,11 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"我真舍不得离开这里。","pinyin":"Wǒ zhēn shěbude líkāi zhèlǐ.","translation":"I really can't bear to leave this place."},"id":"舍:giveUp"},
+    {"exampleSentence":{"hanzi":"大学宿舍里住着四个学生。","pinyin":"Dàxué sùshè lǐ zhùzhe sì gè xuésheng.","translation":"Four students live in the university dormitory."},"id":"舍:house"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["abandon","part with"],"description":"Pronounced shě, it means to give up, abandon, or part with something, commonly used in 舍不得 (reluctant to part with) and 舍弃 (to abandon).","exampleSentence":{"hanzi":"我真舍不得离开这里。","pinyin":"Wǒ zhēn shěbude líkāi zhèlǐ.","translation":"I really can't bear to leave this place."},"gloss":"give up","id":"舍:giveUp","partOfSpeech":"v","pinyin":"shě"},
+    {"altGlosses":["dwelling","lodging","quarters"],"description":"Pronounced shè, it refers to a house, dwelling, or living quarters, appearing in everyday words like 宿舍 (dormitory) and 校舍 (school building).","exampleSentence":{"hanzi":"大学宿舍里住着四个学生。","pinyin":"Dàxué sùshè lǐ zhùzhe sì gè xuésheng.","translation":"Four students live in the university dormitory."},"gloss":"house","id":"舍:house","partOfSpeech":"n","pinyin":"shè"}
+  ],
   "strokeTypes":"p,n,h,h,s,s,hz,h"
 }

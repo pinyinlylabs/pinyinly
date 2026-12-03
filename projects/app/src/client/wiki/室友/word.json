@@ -1,0 +1,20 @@
+{
+  "hanzi": "室友",
+  "curriculumMeanings": [
+    {
+      "id": "室友:roommate",
+      "gloss": "roommate",
+      "altGlosses": ["flatmate", "housemate"],
+      "partOfSpeech": "n",
+      "exampleSentence": {
+        "hanzi": "我的室友每天早上七点起床。",
+        "pinyin": "wǒ de shìyǒu měitiān zǎoshang qī diǎn qǐchuáng",
+        "translation": "My roommate gets up at seven every morning."
+      },
+      "description": "Refers to a person who shares a dorm room or apartment with you.",
+      "cedict": ["室友 室友 [[shi4you3]] 0EAil"],
+      "pinyin": "shìyǒu",
+      "charSenses": ["室:room", "友:friend"]
+    }
+  ]
+}

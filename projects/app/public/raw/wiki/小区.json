@@ -1,0 +1,8 @@
+{
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"这个小区的环境很安静。","pinyin":"zhège xiǎoqū de huánjìng hěn ānjìng","translation":"The environment in this residential community is very quiet."},"id":"小区:residentialCommunity"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["housing estate","neighborhood","apartment complex"],"charSenses":["小:small","区:area"],"description":"Refers to a residential community, neighborhood, or gated apartment complex in Chinese cities.","exampleSentence":{"hanzi":"这个小区的环境很安静。","pinyin":"zhège xiǎoqū de huánjìng hěn ānjìng","translation":"The environment in this residential community is very quiet."},"gloss":"residential community","hsk30":"3","id":"小区:residentialCommunity","partOfSpeech":"n","pinyin":"xiǎoqū"}
+  ]
+}

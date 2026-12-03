@@ -1,3 +1,6 @@
 {
+  "curriculumMeanings":[
+    {"description":"Bound character used only as the second syllable of 葡萄 (pútao, grape). It has no independent meaning on its own.","gloss":"grape","id":"萄:grape","pinyin":"táo"}
+  ],
   "strokeTypes":"h,s,s,p,hzg,p,h,h,s,sz,s"
 }

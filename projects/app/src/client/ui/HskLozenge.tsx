@@ -17,12 +17,7 @@ export function HskLozenge({
   color ??= hskLevelToColor[hskLevel];
 
   return (
-    <Lozenge
-      {...pressableProps}
-      color={color}
-      size={size}
-      textClassName={color === `muted-fg` ? `text-muted-fg/50` : undefined}
-    >
+    <Lozenge {...pressableProps} color={color} size={size}>
       {`HSK ${hskLevel}${suffix ?? ``}`}
     </Lozenge>
   );

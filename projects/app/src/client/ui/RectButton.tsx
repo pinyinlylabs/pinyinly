@@ -257,7 +257,7 @@ const buttonUiClass = tv({
   `,
   variants: {
     variant: {
-      filled: `rounded-xl px-4 py-2 shadow-[0_3px_0_color-mix(in_oklab,black_25%,var(--color-fg))]`,
+      filled: `rounded-xl px-4 py-2 shadow-[0_3px_0_color-mix(in_oklab,black_14%,var(--color-fg))]`,
       outline: `
         rounded-xl border-2 border-fg/20 px-4 py-2
         shadow-[0_2px_0_color-mix(in_oklab,var(--color-fg)_20%,transparent)]

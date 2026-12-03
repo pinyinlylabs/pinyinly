@@ -18,8 +18,22 @@
       "M 584 198 L 678 129 L 751 64 L 775 30 L 788 -10"
     ]
   },
-  "decompositions": {
-    "⿱丘丶": ["0-4", "5"]
-  },
-  "strokeTypes": "p,s,h,s,h,d"
+  "strokeTypes": "p,s,h,s,h,d",
+  "decompositions": { "⿱丘丶": ["0-4", "5"] },
+  "mnemonic": { "decomposition": "⿱丘丶" },
+  "curriculumMeanings": [
+    {
+      "id": "乓:bang",
+      "gloss": "bang",
+      "altGlosses": ["pong"],
+      "exampleSentence": {
+        "hanzi": "乒乓球是中国非常受欢迎的运动。",
+        "pinyin": "Pīngpāngqiú shì Zhōngguó fēicháng shòu huānyíng de yùndòng.",
+        "translation": "Table tennis is a very popular sport in China."
+      },
+      "description": "An onomatopoeic character meaning 'bang' or 'pong,' almost always paired with 乒 in the word 乒乓球 (ping-pong or table tennis).",
+      "cedict": ["乓 乓 [[pang1]] KMyWo"],
+      "pinyin": "pāng"
+    }
+  ]
 }

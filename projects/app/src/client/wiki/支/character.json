@@ -14,11 +14,60 @@
       "M 316 320 L 348 311 L 381 291 L 585 110 L 711 28 L 737 18 L 783 13 L 954 9"
     ]
   },
-  "decompositions": {
-    "⿱十又": ["0,1", "2,3"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱十又"
-  },
-  "strokeTypes": "h,s,hp,n"
+  "strokeTypes": "h,s,hp,n",
+  "decompositions": { "⿱十又": ["0,1", "2,3"] },
+  "mnemonic": { "decomposition": "⿱十又" },
+  "curriculumMeanings": [
+    {
+      "id": "支:branch",
+      "gloss": "branch",
+      "altGlosses": ["division", "offshoot"],
+      "partOfSpeech": "n",
+      "hsk30": "5",
+      "exampleSentence": {
+        "hanzi": "这条河有几个分支。",
+        "pinyin": "Zhè tiáo hé yǒu jǐ gè fēnzhī.",
+        "translation": "This river has several branches."
+      },
+      "description": "Refers to a branch, offshoot, or division of a larger group or system. Commonly appears in words like 分支 (branch) and 支流 (tributary).",
+      "cedict": ["支 支 [[zhi1]] F8iN1", "支 支 [[zhi1]] RvQYi"],
+      "pinyin": "zhī"
+    },
+    {
+      "id": "支:stick",
+      "gloss": "long thin object",
+      "altGlosses": ["pen or song", "stick-like item", "rod"],
+      "partOfSpeech": "m",
+      "hsk30": "5",
+      "exampleSentence": {
+        "hanzi": "桌子上放着两支笔。",
+        "pinyin": "Zhuōzi shàng fàngzhe liǎng zhī bǐ.",
+        "translation": "There are two pens on the table."
+      },
+      "description": "A classifier used for long, rigid, stick-like objects such as pens and candles, as well as for songs, troops, or teams.",
+      "cedict": ["支 支 [[zhi1]] T8T29"],
+      "pinyin": "zhī"
+    },
+    {
+      "id": "支:support",
+      "gloss": "support",
+      "altGlosses": ["to support", "sustain", "prop up", "draw money"],
+      "partOfSpeech": "v",
+      "hsk30": "5",
+      "exampleSentence": {
+        "hanzi": "大家都很支持这个计划。",
+        "pinyin": "Dàjiā dōu hěn zhīchí zhège jìhuà.",
+        "translation": "Everyone strongly supports this plan."
+      },
+      "description": "Means to prop up, support, or sustain, and is also used for paying out or drawing money. Common in 支持 (to support) and 支出 (expenses).",
+      "cedict": [
+        "支 支 [[zhi1]] ysgAR",
+        "支 支 [[zhi1]] Sq7bo",
+        "支 支 [[zhi1]] Ejk9S",
+        "支 支 [[zhi1]] LI2qQ",
+        "支 支 [[zhi1]] coi4a"
+      ],
+      "pinyin": "zhī"
+    }
+  ]
 }

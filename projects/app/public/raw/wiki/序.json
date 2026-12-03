@@ -1,3 +1,9 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"请按顺序排队。","pinyin":"Qǐng àn shùnxù páiduì.","translation":"Please line up in order."},"id":"序:order"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["sequence","preface","foreword","introductory"],"description":"Means order or sequence, as in 顺序 (sequence) and 秩序 (public order), and also refers to a preface or introductory opening of a work, as in 序言 (preface) and 序幕 (prelude).","exampleSentence":{"hanzi":"请按顺序排队。","pinyin":"Qǐng àn shùnxù páiduì.","translation":"Please line up in order."},"gloss":"order","hsk30":"7-9","id":"序:order","partOfSpeech":"n","pinyin":"xù"}
+  ],
   "strokeTypes":"d,h,p,hg,d,hg,sg"
 }

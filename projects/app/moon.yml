@@ -368,6 +368,13 @@ tasks:
     env:
       NODE_OPTIONS: --disable-warning=ExperimentalWarning $NODE_OPTIONS
 
+  curriculumMeanings:
+    command: tsx --tsconfig tsconfig.node.json ./test/bin/curriculumMeanings.ts
+    options:
+      cache: false
+    env:
+      NODE_OPTIONS: --disable-warning=ExperimentalWarning $NODE_OPTIONS
+
   generateSpeech:
     command: tsx --tsconfig tsconfig.node.json ./bin/generateSpeech.ts
     preset: server

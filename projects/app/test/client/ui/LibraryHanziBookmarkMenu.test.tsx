@@ -230,7 +230,7 @@ test(`tapping an unbookmarked meaning immediately bookmarks without opening a me
   const button = screen.getByRole(`button`, { name: `Bookmark` });
   const icon = container.querySelector(`[data-icon="bookmark"]`);
   expect(icon).toBeInTheDocument();
-  expect(icon).toHaveAttribute(`data-size`, `20`);
+  expect(icon).toHaveAttribute(`data-size`, `24`);
   expect(icon).toHaveAttribute(`data-tint`, `accent-muted-fg`);
   expect(
     container.querySelector(`[data-scoped-fg="var(--color-blue)"]`),
@@ -265,7 +265,7 @@ test(`tapping a bookmarked meaning without custom lists opens Add to new list an
   const button = screen.getByRole(`button`, { name: `Bookmarked` });
   const icon = container.querySelector(`[data-icon="bookmark-filled"]`);
   expect(icon).toBeInTheDocument();
-  expect(icon).toHaveAttribute(`data-size`, `20`);
+  expect(icon).toHaveAttribute(`data-size`, `24`);
   expect(icon).toHaveAttribute(`data-tint`, `accent-fg`);
   expect(
     container.querySelector(`[data-scoped-fg="var(--color-blue)"]`),

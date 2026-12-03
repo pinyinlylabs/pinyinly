@@ -1,0 +1,8 @@
+{
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"老师放学后辅导学生做作业。","pinyin":"lǎoshī fàngxué hòu fǔdǎo xuésheng zuò zuòyè","translation":"The teacher tutors students with their homework after school."},"id":"辅导:tutor"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["tutor","to coach","to mentor","to guide"],"charSenses":["辅:assist","导:direct"],"description":"Used as a verb meaning to tutor, coach, or mentor someone, especially with schoolwork or exam preparation.","exampleSentence":{"hanzi":"老师放学后辅导学生做作业。","pinyin":"lǎoshī fàngxué hòu fǔdǎo xuésheng zuò zuòyè","translation":"The teacher tutors students with their homework after school."},"gloss":"to tutor","hsk30":"6","id":"辅导:tutor","partOfSpeech":"v","pinyin":"fǔdǎo"}
+  ]
+}

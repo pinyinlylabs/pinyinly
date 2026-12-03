@@ -1,3 +1,6 @@
 {
+  "curriculumMeanings":[
+    {"description":"Bound morpheme meaning berry. It appears in fruit names such as 草莓 (strawberry), 蓝莓 (blueberry), and 黑莓 (blackberry).","gloss":"berry","id":"莓:berry","partOfSpeech":"n","pinyin":"méi"}
+  ],
   "strokeTypes":"h,s,s,p,h,sz,hzg,d,h,d"
 }

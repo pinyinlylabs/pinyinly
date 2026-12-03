@@ -1,3 +1,11 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"太阳慢慢升起来了。","pinyin":"Tàiyáng mànmàn shēng qǐlái le.","translation":"The sun slowly rose up."},"id":"升:rise"},
+    {"exampleSentence":{"hanzi":"这瓶水有两升。","pinyin":"Zhè píng shuǐ yǒu liǎng shēng.","translation":"This bottle of water is two liters."},"id":"升:liter"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["to rise","ascend","promote","go up"],"description":"Means to rise, ascend, or move up to a higher level or rank. Frequently seen in 升学 (advance to a higher school) and 上升 (to rise).","exampleSentence":{"hanzi":"太阳慢慢升起来了。","pinyin":"Tàiyáng mànmàn shēng qǐlái le.","translation":"The sun slowly rose up."},"gloss":"rise","hsk30":"5","id":"升:rise","partOfSpeech":"v","pinyin":"shēng"},
+    {"altGlosses":["litre"],"description":"A metric unit of volume equal to one liter, also historically used as a dry measure for grain.","exampleSentence":{"hanzi":"这瓶水有两升。","pinyin":"Zhè píng shuǐ yǒu liǎng shēng.","translation":"This bottle of water is two liters."},"gloss":"liter","hsk30":"5","id":"升:liter","partOfSpeech":"m","pinyin":"shēng"}
+  ],
   "strokeTypes":"p,h,p,s"
 }

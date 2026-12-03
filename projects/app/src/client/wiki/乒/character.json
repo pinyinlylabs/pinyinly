@@ -18,8 +18,21 @@
       "M 388 214 L 414 172 L 387 131 L 304 46 L 262 15 L 197 -20"
     ]
   },
-  "decompositions": {
-    "⿱丘丿": ["0-4", "5"]
-  },
-  "strokeTypes": "p,s,h,s,h,p"
+  "strokeTypes": "p,s,h,s,h,p",
+  "decompositions": { "⿱丘丿": ["0-4", "5"] },
+  "mnemonic": { "decomposition": "⿱丘丿" },
+  "curriculumMeanings": [
+    {
+      "id": "乒:ping",
+      "gloss": "ping",
+      "exampleSentence": {
+        "hanzi": "他每天下班后都去打乒乓球。",
+        "pinyin": "Tā měitiān xiàbān hòu dōu qù dǎ pīngpāngqiú.",
+        "translation": "He goes to play table tennis every day after work."
+      },
+      "description": "An onomatopoeic character meaning 'ping,' almost always used together with 乓 in the word 乒乓球 (ping-pong or table tennis).",
+      "cedict": ["乒 乒 [[ping1]] a0K3b", "乒 乒 [[ping1]] 3WV6O"],
+      "pinyin": "pīng"
+    }
+  ]
 }
