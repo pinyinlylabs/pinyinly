@@ -6,7 +6,7 @@ import "#global.css";
 import { useState } from "react";
 import { PortalHost, PortalProvider } from "react-native-teleport";
 import { expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 
 vi.mock(`#client/ui/Icon.tsx`, () => ({ Icon: () => null }));
@@ -36,101 +36,127 @@ test(`double-clicking the trigger suppresses native text selection`, async () =>
   ).not.toBe(`none`);
 });
 
-test(`dropdown surfaces blur the background on web`, async () => {
-  await render(
-    <PortalProvider>
-      <DropdownMenu>
-        <DropdownMenu.Trigger asChild>
-          <button data-testid="trigger" type="button">
-            More
-          </button>
-        </DropdownMenu.Trigger>
-        <DropdownMenu.Content data-testid="dropdown-content">
-          <DropdownMenu.Sub>
-            <DropdownMenu.SubTrigger>More options</DropdownMenu.SubTrigger>
-            <DropdownMenu.SubContent data-testid="dropdown-sub-content">
-              <DropdownMenu.Item>Option</DropdownMenu.Item>
-            </DropdownMenu.SubContent>
-          </DropdownMenu.Sub>
-        </DropdownMenu.Content>
-      </DropdownMenu>
-    </PortalProvider>,
-  );
+test.for([`light`, `dark`] as const)(
+  `%s dropdown surfaces use the opaque theme background without backdrop blur`,
+  async (theme) => {
+    const { innerWidth, innerHeight } = window;
+    await page.viewport(1024, 768);
+    try {
+      await render(
+        <PortalProvider>
+          <Theme theme={theme}>
+            <View testID="bg-reference" className="bg-bg" />
+            <DropdownMenu>
+              <DropdownMenu.Trigger asChild>
+                <button data-testid="trigger" type="button">
+                  More
+                </button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Content data-testid="dropdown-content">
+                <DropdownMenu.Sub>
+                  <DropdownMenu.SubTrigger>
+                    More options
+                  </DropdownMenu.SubTrigger>
+                  <DropdownMenu.SubContent data-testid="dropdown-sub-content">
+                    <DropdownMenu.Item>Option</DropdownMenu.Item>
+                  </DropdownMenu.SubContent>
+                </DropdownMenu.Sub>
+              </DropdownMenu.Content>
+            </DropdownMenu>
+            <PortalHost name="root" />
+          </Theme>
+        </PortalProvider>,
+      );
 
-  await page.getByTestId(`trigger`).click();
-  await expect
-    .element(page.getByTestId(`dropdown-content`))
-    .toBeInTheDocument();
-  await page.getByText(`More options`).click();
-  await expect
-    .element(page.getByTestId(`dropdown-sub-content`))
-    .toBeInTheDocument();
+      await page.getByTestId(`trigger`).click();
+      await expect
+        .element(page.getByTestId(`dropdown-content`))
+        .toBeInTheDocument();
+      await page.getByText(`More options`).click();
+      await expect
+        .element(page.getByTestId(`dropdown-sub-content`))
+        .toBeInTheDocument();
 
-  for (const testId of [`dropdown-content`, `dropdown-sub-content`]) {
-    const menu = page.getByTestId(testId).element();
-    expect(menu.classList.contains(`web:bg-bg-high/80`)).toBe(true);
-    expect(getComputedStyle(menu).backdropFilter).toContain(`blur(`);
-  }
-});
+      const expectedBg = getComputedStyle(
+        page.getByTestId(`bg-reference`).element(),
+      ).backgroundColor;
+      expect(expectedBg).not.toBe(`rgba(0, 0, 0, 0)`);
+
+      for (const testId of [`dropdown-content`, `dropdown-sub-content`]) {
+        const menu = page.getByTestId(testId).element();
+        expect(getComputedStyle(menu).backgroundColor).toBe(expectedBg);
+        expect(getComputedStyle(menu).backdropFilter).toBe(`none`);
+      }
+    } finally {
+      await page.viewport(innerWidth, innerHeight);
+    }
+  },
+);
 
 test.for([`light`, `dark`] as const)(
   `%s nested submenu renders above the backdrop and remains clickable`,
   async (theme) => {
-    const onPress = vi.fn();
-    await render(
-      <PortalProvider>
-        <Theme theme={theme}>
-          <DropdownMenu>
-            <DropdownMenu.Trigger role="button">
-              <Text>Open</Text>
-            </DropdownMenu.Trigger>
-            <DropdownMenu.Content overlayClassName="bg-black/50">
-              <DropdownMenu.Sub>
-                <DropdownMenu.SubTrigger>
-                  <Text>Report a problem</Text>
-                </DropdownMenu.SubTrigger>
-                <DropdownMenu.SubContent testID="submenu">
-                  <DropdownMenu.Item testID="submenu-item" onPress={onPress}>
-                    <Text>Wrong rating</Text>
-                  </DropdownMenu.Item>
-                </DropdownMenu.SubContent>
-              </DropdownMenu.Sub>
-            </DropdownMenu.Content>
-          </DropdownMenu>
-          <PortalHost name="root" />
-        </Theme>
-      </PortalProvider>,
-    );
+    const { innerWidth, innerHeight } = window;
+    await page.viewport(1024, 768);
+    try {
+      const onPress = vi.fn();
+      await render(
+        <PortalProvider>
+          <Theme theme={theme}>
+            <DropdownMenu>
+              <DropdownMenu.Trigger role="button">
+                <Text>Open</Text>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Content overlayClassName="bg-black/50">
+                <DropdownMenu.Sub>
+                  <DropdownMenu.SubTrigger>
+                    <Text>Report a problem</Text>
+                  </DropdownMenu.SubTrigger>
+                  <DropdownMenu.SubContent testID="submenu">
+                    <DropdownMenu.Item testID="submenu-item" onPress={onPress}>
+                      <Text>Wrong rating</Text>
+                    </DropdownMenu.Item>
+                  </DropdownMenu.SubContent>
+                </DropdownMenu.Sub>
+              </DropdownMenu.Content>
+            </DropdownMenu>
+            <PortalHost name="root" />
+          </Theme>
+        </PortalProvider>,
+      );
 
-    await page.getByRole(`button`, { name: `Open` }).click();
-    await page.getByRole(`menuitem`, { name: `Report a problem` }).hover();
-    const submenu = page.getByTestId(`submenu`);
-    await expect.element(submenu).toBeVisible();
-    const content = submenu.element();
-    expect(getComputedStyle(content).boxShadow).not.toBe(`none`);
-    const wrapper = content.closest(`[data-radix-popper-content-wrapper]`);
-    expect(wrapper).not.toBeNull();
-    if (wrapper == null) {
-      throw new Error(`Expected a positioned submenu wrapper`);
+      await page.getByRole(`button`, { name: `Open` }).click();
+      await page.getByRole(`menuitem`, { name: `Report a problem` }).hover();
+      const submenu = page.getByTestId(`submenu`);
+      await expect.element(submenu).toBeVisible();
+      const content = submenu.element();
+      expect(getComputedStyle(content).boxShadow).not.toBe(`none`);
+      const wrapper = content.closest(`[data-radix-popper-content-wrapper]`);
+      expect(wrapper).not.toBeNull();
+      if (wrapper == null) {
+        throw new Error(`Expected a positioned submenu wrapper`);
+      }
+      await expect.poll(() => getComputedStyle(wrapper).zIndex).toBe(`50`);
+      await expect
+        .poll(() => {
+          const rect = content.getBoundingClientRect();
+          return content.contains(
+            document.elementFromPoint(
+              rect.x + rect.width / 2,
+              rect.y + rect.height / 2,
+            ),
+          );
+        })
+        .toBe(true);
+
+      await page.getByTestId(`submenu-item`).hover();
+      await expect.element(submenu).toBeVisible();
+      await page.getByTestId(`submenu-item`).click();
+      expect(onPress).toHaveBeenCalledOnce();
+      await expect.element(submenu).not.toBeInTheDocument();
+    } finally {
+      await page.viewport(innerWidth, innerHeight);
     }
-    await expect.poll(() => getComputedStyle(wrapper).zIndex).toBe(`50`);
-    await expect
-      .poll(() => {
-        const rect = content.getBoundingClientRect();
-        return content.contains(
-          document.elementFromPoint(
-            rect.x + rect.width / 2,
-            rect.y + rect.height / 2,
-          ),
-        );
-      })
-      .toBe(true);
-
-    await page.getByTestId(`submenu-item`).hover();
-    await expect.element(submenu).toBeVisible();
-    await page.getByTestId(`submenu-item`).click();
-    expect(onPress).toHaveBeenCalledOnce();
-    await expect.element(submenu).not.toBeInTheDocument();
   },
 );
 
@@ -223,9 +249,7 @@ test.for([`light`, `dark`] as const)(
     await render(
       <PortalProvider>
         <Theme theme={theme}>
-          <Theme theme="popover">
-            <View testID="highlight-reference" className="bg-fg/10 text-fg" />
-          </Theme>
+          <View testID="highlight-reference" className="bg-fg/10 text-fg" />
           <DropdownMenu>
             <DropdownMenu.Trigger role="button">
               <Text>Open</Text>
@@ -259,3 +283,192 @@ test.for([`light`, `dark`] as const)(
       .toBe(expectedColor);
   },
 );
+
+test(`narrow viewport renders submenus via in-place drill-down within bounds without hover flyout`, async () => {
+  const { innerWidth, innerHeight } = window;
+  await page.viewport(390, 844);
+  try {
+    const onCheckedChange = vi.fn();
+    function TestMobileMenu() {
+      const [checked, setChecked] = useState(true);
+      return (
+        <PortalProvider>
+          <Theme theme="light">
+            <View className="items-end p-4">
+              <DropdownMenu>
+                <DropdownMenu.Trigger role="button">
+                  <Text>Open</Text>
+                </DropdownMenu.Trigger>
+                <DropdownMenu.Content
+                  align="end"
+                  className="w-60"
+                  testID="dropdown-content"
+                >
+                  <DropdownMenu.Item testID="root-item">
+                    <Text>Meaning</Text>
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Sub>
+                    <DropdownMenu.SubTrigger>
+                      <View className="min-w-0 flex-1 flex-row items-center justify-between gap-2">
+                        <Text>Study sources</Text>
+                        <Text>Ch 17 Text 1</Text>
+                      </View>
+                    </DropdownMenu.SubTrigger>
+                    <DropdownMenu.SubContent
+                      className="min-w-56"
+                      testID="submenu"
+                    >
+                      <DropdownMenu.CheckboxItem
+                        checked={checked}
+                        closeOnPress={false}
+                        onCheckedChange={(next) => {
+                          onCheckedChange(next);
+                          setChecked(next);
+                        }}
+                      >
+                        <Text>Bookmarks</Text>
+                      </DropdownMenu.CheckboxItem>
+                    </DropdownMenu.SubContent>
+                  </DropdownMenu.Sub>
+                </DropdownMenu.Content>
+              </DropdownMenu>
+            </View>
+            <PortalHost name="root" />
+          </Theme>
+        </PortalProvider>
+      );
+    }
+
+    await render(<TestMobileMenu />);
+
+    await page.getByRole(`button`, { name: `Open` }).click();
+    const menu = page.getByTestId(`dropdown-content`);
+    await expect.element(menu).toBeVisible();
+
+    const subTrigger = page.getByRole(`menuitem`, {
+      name: /Study sources/u,
+    });
+    await subTrigger.hover();
+    await expect.element(page.getByTestId(`submenu`)).not.toBeInTheDocument();
+
+    await subTrigger.click();
+    const submenu = page.getByTestId(`submenu`);
+    await expect.element(submenu).toBeVisible();
+    await expect.element(page.getByTestId(`root-item`)).not.toBeVisible();
+
+    expect(
+      document.querySelectorAll(`[data-radix-popper-content-wrapper]`).length,
+    ).toBe(1);
+    expect(menu.element().contains(submenu.element())).toBe(true);
+
+    const rect = submenu.element().getBoundingClientRect();
+    expect(rect.left).toBeGreaterThanOrEqual(0);
+    expect(rect.right).toBeLessThanOrEqual(390);
+
+    const backItem = page.getByRole(`menuitem`, { name: `Study sources` });
+    await expect.element(backItem).toBeVisible();
+    expect(backItem.element().textContent).toBe(`Study sources`);
+
+    const bookmarksItem = page.getByRole(`menuitemcheckbox`, {
+      name: `Bookmarks`,
+    });
+    await expect.element(bookmarksItem).toHaveAttribute(`aria-checked`, `true`);
+    await bookmarksItem.click();
+    expect(onCheckedChange).toHaveBeenCalledWith(false);
+    await expect
+      .element(bookmarksItem)
+      .toHaveAttribute(`aria-checked`, `false`);
+    await expect.element(submenu).toBeVisible();
+
+    await backItem.click();
+    await expect.element(submenu).not.toBeInTheDocument();
+    await expect.element(page.getByTestId(`root-item`)).toBeVisible();
+  } finally {
+    await page.viewport(innerWidth, innerHeight);
+  }
+});
+
+test(`narrow viewport supports ArrowLeft, Escape, nested submenus, and resets on reopen`, async () => {
+  const { innerWidth, innerHeight } = window;
+  await page.viewport(390, 844);
+  try {
+    const onLeafPress = vi.fn();
+    await render(
+      <PortalProvider>
+        <Theme theme="dark">
+          <DropdownMenu>
+            <DropdownMenu.Trigger role="button">
+              <Text>Open</Text>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Content testID="dropdown-content">
+              <DropdownMenu.Item testID="root-item">
+                <Text>Root action</Text>
+              </DropdownMenu.Item>
+              <DropdownMenu.Sub>
+                <DropdownMenu.SubTrigger>
+                  <Text>Level 1</Text>
+                </DropdownMenu.SubTrigger>
+                <DropdownMenu.SubContent testID="submenu-1">
+                  <DropdownMenu.Sub>
+                    <DropdownMenu.SubTrigger>
+                      <Text>Level 2</Text>
+                    </DropdownMenu.SubTrigger>
+                    <DropdownMenu.SubContent testID="submenu-2">
+                      <DropdownMenu.Item
+                        testID="leaf-item"
+                        onPress={onLeafPress}
+                      >
+                        <Text>Leaf action</Text>
+                      </DropdownMenu.Item>
+                    </DropdownMenu.SubContent>
+                  </DropdownMenu.Sub>
+                </DropdownMenu.SubContent>
+              </DropdownMenu.Sub>
+            </DropdownMenu.Content>
+          </DropdownMenu>
+          <PortalHost name="root" />
+        </Theme>
+      </PortalProvider>,
+    );
+
+    const trigger = page.getByRole(`button`, { name: `Open` });
+    await trigger.click();
+
+    await page.getByRole(`menuitem`, { name: `Level 1` }).click();
+    await expect.element(page.getByTestId(`submenu-1`)).toBeVisible();
+
+    await page.getByRole(`menuitem`, { name: `Level 2` }).click();
+    await expect.element(page.getByTestId(`submenu-2`)).toBeVisible();
+    await expect.element(page.getByTestId(`submenu-1`)).not.toBeVisible();
+
+    await userEvent.keyboard(`{ArrowLeft}`);
+    await expect.element(page.getByTestId(`submenu-2`)).not.toBeInTheDocument();
+    await expect.element(page.getByTestId(`submenu-1`)).toBeVisible();
+
+    await userEvent.keyboard(`{Escape}`);
+    await expect.element(page.getByTestId(`submenu-1`)).not.toBeInTheDocument();
+    await expect.element(page.getByTestId(`root-item`)).toBeVisible();
+
+    await page.getByRole(`menuitem`, { name: `Level 1` }).click();
+    await expect.element(page.getByTestId(`submenu-1`)).toBeVisible();
+    await page.getByRole(`menuitem`, { name: `Level 2` }).click();
+    await expect.element(page.getByTestId(`submenu-2`)).toBeVisible();
+
+    await page.getByTestId(`leaf-item`).click();
+    expect(onLeafPress).toHaveBeenCalledOnce();
+    await expect
+      .element(page.getByTestId(`dropdown-content`))
+      .not.toBeInTheDocument();
+
+    await trigger.click();
+    await expect.element(page.getByTestId(`root-item`)).toBeVisible();
+    await expect.element(page.getByTestId(`submenu-1`)).not.toBeInTheDocument();
+
+    await userEvent.keyboard(`{Escape}`);
+    await expect
+      .element(page.getByTestId(`dropdown-content`))
+      .not.toBeInTheDocument();
+  } finally {
+    await page.viewport(innerWidth, innerHeight);
+  }
+});
