@@ -1,4 +1,4 @@
-import { DropdownMenu2 } from "@/client/ui/DropdownMenu2";
+import { DropdownMenu } from "@/client/ui/DropdownMenu";
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
 import { InlineEditableSettingImage } from "@/client/ui/InlineEditableSettingImage";
 import { InlineEditableSettingJson } from "@/client/ui/InlineEditableSettingJson";
@@ -71,16 +71,16 @@ export default function ActorIdPage() {
       </HeaderProvider.Breadcrumbs>
 
       <HeaderProvider.ActionsPortal>
-        <DropdownMenu2>
-          <DropdownMenu2.Trigger asChild>
+        <DropdownMenu>
+          <DropdownMenu.Trigger asChild>
             <RectButton
               variant="bare"
               iconStart="more-horizontal"
               accessibilityLabel="More options"
             />
-          </DropdownMenu2.Trigger>
-          <DropdownMenu2.Content align="end" sideOffset={4}>
-            <DropdownMenu2.Item
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Content align="end" sideOffset={4}>
+            <DropdownMenu.Item
               variant="destructive"
               disabled={actorDirectory.isLoading}
               onPress={() => {
@@ -107,9 +107,9 @@ export default function ActorIdPage() {
               }}
             >
               <Text>Delete</Text>
-            </DropdownMenu2.Item>
-          </DropdownMenu2.Content>
-        </DropdownMenu2>
+            </DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu>
       </HeaderProvider.ActionsPortal>
 
       <HeaderProvider.ScrollTrigger title={title} />

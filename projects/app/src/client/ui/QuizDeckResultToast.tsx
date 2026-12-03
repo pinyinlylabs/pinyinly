@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import { Easing, Keyframe } from "react-native-reanimated";
-import { DropdownMenu2 } from "./DropdownMenu2";
+import { DropdownMenu } from "./DropdownMenu";
 import { Icon } from "./Icon";
 import { NativeOnlyAnimatedView } from "./NativeOnlyAnimatedView";
 import { RectButton } from "./RectButton";
@@ -159,8 +159,8 @@ function QuizResultDropdown({
 
   return (
     <View className="ml-auto">
-      <DropdownMenu2>
-        <DropdownMenu2.Trigger asChild>
+      <DropdownMenu>
+        <DropdownMenu.Trigger asChild>
           <RectButton
             variant="bare"
             iconStart={onReportWrongRating == null ? `more-horizontal` : `flag`}
@@ -168,27 +168,27 @@ function QuizResultDropdown({
               onReportWrongRating == null ? `More options` : `Report a problem`
             }
           />
-        </DropdownMenu2.Trigger>
-        <DropdownMenu2.Content align="end">
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Content align="end">
           {onChangeAnswer == null ? null : (
-            <DropdownMenu2.Item onPress={onChangeAnswer}>
+            <DropdownMenu.Item onPress={onChangeAnswer}>
               <Text>Change answer</Text>
-            </DropdownMenu2.Item>
+            </DropdownMenu.Item>
           )}
           {onReportWrongRating == null ? null : (
-            <DropdownMenu2.Sub>
-              <DropdownMenu2.SubTrigger>
+            <DropdownMenu.Sub>
+              <DropdownMenu.SubTrigger>
                 <Text>Report a problem</Text>
-              </DropdownMenu2.SubTrigger>
-              <DropdownMenu2.SubContent>
-                <DropdownMenu2.Item onPress={onReportWrongRating}>
+              </DropdownMenu.SubTrigger>
+              <DropdownMenu.SubContent>
+                <DropdownMenu.Item onPress={onReportWrongRating}>
                   <Text>Wrong rating</Text>
-                </DropdownMenu2.Item>
-              </DropdownMenu2.SubContent>
-            </DropdownMenu2.Sub>
+                </DropdownMenu.Item>
+              </DropdownMenu.SubContent>
+            </DropdownMenu.Sub>
           )}
-        </DropdownMenu2.Content>
-      </DropdownMenu2>
+        </DropdownMenu.Content>
+      </DropdownMenu>
     </View>
   );
 }

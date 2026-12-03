@@ -1,4 +1,4 @@
-import { DropdownMenu2 } from "@/client/ui/DropdownMenu2";
+import { DropdownMenu } from "@/client/ui/DropdownMenu";
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
 import { Icon } from "@/client/ui/Icon";
 import { LibraryHanziMeaningBookmarkButton } from "@/client/ui/LibraryHanziBookmarkMenu";
@@ -136,33 +136,33 @@ export default function CustomStudyListPage() {
       </HeaderProvider.Breadcrumbs>
 
       <HeaderProvider.ActionsPortal>
-        <DropdownMenu2>
-          <DropdownMenu2.Trigger asChild>
+        <DropdownMenu>
+          <DropdownMenu.Trigger asChild>
             <RectButton
               variant="bare"
               iconStart="more-horizontal"
               accessibilityLabel="Study list options"
             />
-          </DropdownMenu2.Trigger>
-          <DropdownMenu2.Content align="end" sideOffset={4}>
-            <DropdownMenu2.Item
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Content align="end" sideOffset={4}>
+            <DropdownMenu.Item
               onPress={() => {
                 setIsEditModalOpen(true);
               }}
             >
               <Icon icon="pencil" size={16} />
               <Text>Edit list</Text>
-            </DropdownMenu2.Item>
-            <DropdownMenu2.Item
+            </DropdownMenu.Item>
+            <DropdownMenu.Item
               onPress={() => {
                 setIsCreateSublistModalOpen(true);
               }}
             >
               <Icon icon="plus" size={16} />
               <Text>New sublist</Text>
-            </DropdownMenu2.Item>
-            <DropdownMenu2.Separator />
-            <DropdownMenu2.Item
+            </DropdownMenu.Item>
+            <DropdownMenu.Separator />
+            <DropdownMenu.Item
               variant="destructive"
               onPress={() => {
                 setIsDeleteModalOpen(true);
@@ -174,9 +174,9 @@ export default function CustomStudyListPage() {
                 tintColorClassName="accent-destructive-fg"
               />
               <Text>Delete list</Text>
-            </DropdownMenu2.Item>
-          </DropdownMenu2.Content>
-        </DropdownMenu2>
+            </DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu>
       </HeaderProvider.ActionsPortal>
 
       <HeaderProvider.ScrollTrigger title={node.list.name} />

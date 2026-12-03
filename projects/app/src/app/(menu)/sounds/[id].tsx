@@ -1,6 +1,6 @@
-import type { FloatingMenuModalMenuProps } from "@/client/ui/FloatingMenuModal";
 import { CompactWordRows } from "@/client/ui/CompactWordRows";
 import { DropdownMenu } from "@/client/ui/DropdownMenu";
+import { Icon } from "@/client/ui/Icon";
 import { InitialSoundTile } from "@/client/ui/InitialSoundTile";
 import { FinalSoundTile } from "@/client/ui/FinalSoundTile";
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
@@ -42,9 +42,9 @@ import {
   pinyinSoundLocationSetKeySetting,
 } from "@/data/userSettings";
 import { and, eq, gte, inArray, useLiveQuery } from "@tanstack/react-db";
-import { Link, useLocalSearchParams } from "expo-router";
+import { Link, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable } from "react-native";
+import { Pressable, ScrollView } from "react-native";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import { tv } from "tailwind-variants";
@@ -733,26 +733,32 @@ function Breadcrumb({ pinyinSoundId }: { pinyinSoundId: PinyinSoundId }) {
 function SiblingSoundMenu({
   sounds,
   currentSoundId,
-  onRequestClose,
 }: {
   sounds: readonly PinyinSoundId[];
   currentSoundId: PinyinSoundId;
-} & FloatingMenuModalMenuProps) {
+}) {
+  const router = useRouter();
+
   return (
-    <DropdownMenu.Content
-      className="max-h-60 items-start overflow-y-scroll"
-      onRequestClose={onRequestClose}
-    >
-      {sounds.map((soundId) => (
-        <DropdownMenu.Item
-          key={soundId}
-          href={`/sounds/${soundId}`}
-          iconEnd={soundId === currentSoundId ? `check` : undefined}
-          iconSize={16}
-        >
-          <PinyinSoundNameText pinyinSoundId={soundId} />
-        </DropdownMenu.Item>
-      ))}
+    <DropdownMenu.Content align="start" sideOffset={4}>
+      <ScrollView className="max-h-60" contentContainerClassName="gap-1">
+        {sounds.map((soundId) => (
+          <DropdownMenu.Item
+            key={soundId}
+            className="justify-between"
+            onPress={() => {
+              router.push(`/sounds/${soundId}`);
+            }}
+          >
+            <Text>
+              <PinyinSoundNameText pinyinSoundId={soundId} />
+            </Text>
+            {soundId === currentSoundId ? (
+              <Icon icon="check" tintColorClassName="accent-fg" size={16} />
+            ) : null}
+          </DropdownMenu.Item>
+        ))}
+      </ScrollView>
     </DropdownMenu.Content>
   );
 }

@@ -23,7 +23,7 @@ import {
 import { useRouter } from "expo-router";
 import { ScrollView } from "react-native";
 import { cn } from "tailwind-variants";
-import { DropdownMenu2 } from "./DropdownMenu2";
+import { DropdownMenu } from "./DropdownMenu";
 import { Icon } from "./Icon";
 import {
   practiceCategorySettings,
@@ -45,8 +45,8 @@ export function QuizQueueButton() {
 
   return (
     <View className="relative size-8">
-      <DropdownMenu2>
-        <DropdownMenu2.Trigger asChild>
+      <DropdownMenu>
+        <DropdownMenu.Trigger asChild>
           <RectButton
             variant="bare"
             iconStart="inbox-filled"
@@ -54,8 +54,8 @@ export function QuizQueueButton() {
             accessibilityLabel="Quiz queue"
             className="size-8 p-0"
           />
-        </DropdownMenu2.Trigger>
-        <DropdownMenu2.Content align="end" sideOffset={10} className="w-60">
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Content align="end" sideOffset={10} className="w-60">
           <View className="flex-row items-center rounded-lg bg-fg/5 p-2">
             <QueueCountStat
               label="Overdue"
@@ -74,11 +74,11 @@ export function QuizQueueButton() {
             />
           </View>
 
-          <DropdownMenu2.Separator />
+          <DropdownMenu.Separator />
 
-          <DropdownMenu2.Label className="px-2 py-1 text-xs font-semibold tracking-wide text-muted-fg uppercase">
+          <DropdownMenu.Label className="px-2 py-1 text-xs font-semibold tracking-wide text-muted-fg uppercase">
             Skills
-          </DropdownMenu2.Label>
+          </DropdownMenu.Label>
 
           {practiceCategorySettings.map(({ title, entity }) => (
             <UserSettingCheckboxItem
@@ -90,34 +90,34 @@ export function QuizQueueButton() {
 
           {skillQueue.listId == null ? <StudySourcesSubmenu /> : null}
 
-          <DropdownMenu2.Separator />
+          <DropdownMenu.Separator />
 
           <UserSettingCheckboxItem
             setting={soundEffectsUserToggleSetting}
             label="Sound effects"
           />
 
-          <DropdownMenu2.Separator />
+          <DropdownMenu.Separator />
 
-          <DropdownMenu2.Item
+          <DropdownMenu.Item
             onPress={() => {
               router.push(`/history`);
             }}
           >
             <Icon icon="time-circled" size={16} />
             <Text>Review history</Text>
-          </DropdownMenu2.Item>
+          </DropdownMenu.Item>
 
-          <DropdownMenu2.Item
+          <DropdownMenu.Item
             onPress={() => {
               router.push(`/settings`);
             }}
           >
             <Icon icon="settings" size={16} />
             <Text>All settings</Text>
-          </DropdownMenu2.Item>
-        </DropdownMenu2.Content>
-      </DropdownMenu2>
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu>
 
       <View pointerEvents="none" className="absolute top-[60%] left-[52%]">
         <QuizQueueLozenge className="border-2 border-solid border-bg" />
@@ -155,8 +155,8 @@ function StudySourcesSubmenu() {
   });
 
   return (
-    <DropdownMenu2.Sub>
-      <DropdownMenu2.SubTrigger inset>
+    <DropdownMenu.Sub>
+      <DropdownMenu.SubTrigger inset>
         <View className="min-w-0 flex-1 flex-row items-center justify-between gap-2 pr-1">
           <Text>Study sources</Text>
           <Text
@@ -166,18 +166,18 @@ function StudySourcesSubmenu() {
             {activeSourceSummary}
           </Text>
         </View>
-      </DropdownMenu2.SubTrigger>
-      <DropdownMenu2.SubContent className="min-w-56">
+      </DropdownMenu.SubTrigger>
+      <DropdownMenu.SubContent className="min-w-56">
         {studySourceSettings.map(({ title, entity }) => (
           <UserSettingCheckboxItem key={title} setting={entity} label={title} />
         ))}
 
         {flatTree.length > 0 ? (
           <>
-            <DropdownMenu2.Separator />
-            <DropdownMenu2.Label className="px-2 py-1 text-xs font-semibold tracking-wide text-muted-fg uppercase">
+            <DropdownMenu.Separator />
+            <DropdownMenu.Label className="px-2 py-1 text-xs font-semibold tracking-wide text-muted-fg uppercase">
               Custom lists
-            </DropdownMenu2.Label>
+            </DropdownMenu.Label>
             <ScrollView className="max-h-60">
               {flatTree.map((node) => {
                 const { state } = getSubtreeToggleState(
@@ -186,7 +186,7 @@ function StudySourcesSubmenu() {
                   enabledByListId,
                 );
                 return (
-                  <DropdownMenu2.CheckboxItem
+                  <DropdownMenu.CheckboxItem
                     key={node.list.listId}
                     checked={state === `all`}
                     indeterminate={state === `some`}
@@ -208,26 +208,26 @@ function StudySourcesSubmenu() {
                     >
                       {node.list.name}
                     </Text>
-                  </DropdownMenu2.CheckboxItem>
+                  </DropdownMenu.CheckboxItem>
                 );
               })}
             </ScrollView>
           </>
         ) : null}
 
-        <DropdownMenu2.Separator />
+        <DropdownMenu.Separator />
         <UserSettingCheckboxItem
           setting={studyIncludeOtherDueReviewsUserToggleSetting}
           label="Include other due reviews"
         />
 
         {activeSourceSummary === `All` ? null : (
-          <DropdownMenu2.Item onPress={enableAllStudySources}>
+          <DropdownMenu.Item onPress={enableAllStudySources}>
             <Text>Enable all</Text>
-          </DropdownMenu2.Item>
+          </DropdownMenu.Item>
         )}
-      </DropdownMenu2.SubContent>
-    </DropdownMenu2.Sub>
+      </DropdownMenu.SubContent>
+    </DropdownMenu.Sub>
   );
 }
 
@@ -269,13 +269,13 @@ function UserSettingCheckboxItem({
   const { isLoading, isEnabled, setEnabled } = useUserSettingToggle(setting);
 
   return (
-    <DropdownMenu2.CheckboxItem
+    <DropdownMenu.CheckboxItem
       checked={isEnabled}
       disabled={isLoading}
       closeOnPress={false}
       onCheckedChange={setEnabled}
     >
       <Text>{label}</Text>
-    </DropdownMenu2.CheckboxItem>
+    </DropdownMenu.CheckboxItem>
   );
 }

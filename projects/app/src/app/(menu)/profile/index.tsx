@@ -6,7 +6,7 @@ import { PageSheetModal } from "@/client/ui/PageSheetModal";
 import { PasskeySettings } from "@/client/ui/PasskeySettings";
 import { RectButton } from "@/client/ui/RectButton";
 import { SectionTitle } from "@/client/ui/SectionTitle";
-import { DropdownMenu2 } from "@/client/ui/DropdownMenu2";
+import { DropdownMenu } from "@/client/ui/DropdownMenu";
 import { useDb } from "@/client/ui/hooks/useDb";
 import { useRizzle } from "@/client/ui/hooks/useRizzle";
 import { useUserSettingToggle } from "@/client/ui/hooks/useUserSettingToggle";
@@ -124,23 +124,23 @@ export default function ProfileSettingsPage() {
       </HeaderProvider.Breadcrumbs>
       {isAuthenticated ? null : (
         <HeaderProvider.ActionsPortal>
-          <DropdownMenu2>
-            <DropdownMenu2.Trigger asChild>
+          <DropdownMenu>
+            <DropdownMenu.Trigger asChild>
               <RectButton
                 variant="bare"
                 iconStart="more-horizontal"
                 accessibilityLabel="Profile options"
               />
-            </DropdownMenu2.Trigger>
-            <DropdownMenu2.Content align="end">
-              <DropdownMenu2.Item
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Content align="end">
+              <DropdownMenu.Item
                 variant="destructive"
                 onPress={confirmRemoveProfile}
               >
                 <Text>Delete guest profile</Text>
-              </DropdownMenu2.Item>
-            </DropdownMenu2.Content>
-          </DropdownMenu2>
+              </DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu>
         </HeaderProvider.ActionsPortal>
       )}
       <HeaderProvider.ScrollTrigger title="Profile" />
@@ -210,24 +210,24 @@ export default function ProfileSettingsPage() {
                   )}
                 </View>
                 {isAuthenticated ? (
-                  <DropdownMenu2>
-                    <DropdownMenu2.Trigger asChild>
+                  <DropdownMenu>
+                    <DropdownMenu.Trigger asChild>
                       <RectButton
                         variant="bare"
                         iconStart="more-horizontal"
                         accessibilityLabel="Profile options"
                       />
-                    </DropdownMenu2.Trigger>
-                    <DropdownMenu2.Content align="end">
-                      <DropdownMenu2.Item
+                    </DropdownMenu.Trigger>
+                    <DropdownMenu.Content align="end">
+                      <DropdownMenu.Item
                         onPress={() => {
                           setProfileNameEditRequest((request) => request + 1);
                         }}
                       >
                         <Text>Change profile name</Text>
-                      </DropdownMenu2.Item>
-                    </DropdownMenu2.Content>
-                  </DropdownMenu2>
+                      </DropdownMenu.Item>
+                    </DropdownMenu.Content>
+                  </DropdownMenu>
                 ) : null}
               </View>
             </View>
