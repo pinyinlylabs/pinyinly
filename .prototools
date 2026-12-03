@@ -1,6 +1,6 @@
 jq = "1.8.2" # renovate: datasource=github-releases depName=jqlang/jq extractVersion=^jq-(?<version>.*)$
 moon = "2.6.8"
-pnpm = "9.15.9" # Keep in sync with projects/app/api/package.json#packageManager otherwise `vercel build` fails
+pnpm = "12.26.0" # Keep in sync with projects/app/api/package.json#packageManager otherwise `vercel build` fails
 yarn = "4.19.0"
 
 [plugins.tools]
