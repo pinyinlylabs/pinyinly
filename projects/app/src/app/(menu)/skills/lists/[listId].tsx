@@ -5,22 +5,17 @@ import { LibraryHanziMeaningBookmarkButton } from "@/client/ui/LibraryHanziBookm
 import { PageSheetModal } from "@/client/ui/PageSheetModal";
 import { RectButton } from "@/client/ui/RectButton";
 import { SectionTitle } from "@/client/ui/SectionTitle";
-import { SkillWordRows } from "@/client/ui/SkillWordRows";
 import { StudyListFormModal } from "@/client/ui/StudyListFormModal";
+import { StudyListSortButton } from "@/client/ui/StudyListSortButton";
+import { StudyListWordsView } from "@/client/ui/StudyListWordsView";
 import { surfaceClass } from "@/client/ui/surfaceStyles";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import { useStudyLists } from "@/client/ui/hooks/useStudyLists";
+import { useStudyListSortOrder } from "@/client/ui/hooks/useStudyListSortOrder";
 import { customStudyListIdSchema } from "@/data/model";
 import type { CustomStudyListId } from "@/data/model";
-import {
-  findStudyListNode,
-  getSubtreeListIds,
-  groupBookmarkedWordsByAddedDate,
-} from "@/data/studyLists";
-import { format } from "date-fns/format";
-import { isToday } from "date-fns/isToday";
-import { isYesterday } from "date-fns/isYesterday";
+import { findStudyListNode, getSubtreeListIds } from "@/data/studyLists";
 import { Link, useLocalSearchParams, useRouter } from "expo-router";
 import { Fragment, useState } from "react";
 import { Pressable } from "react-native";
@@ -43,6 +38,7 @@ export default function CustomStudyListPage() {
   const { listId: rawListId } = useLocalSearchParams<{ listId?: string }>();
   const router = useRouter();
   const { lists, words, tree, isLoading, deleteList } = useStudyLists();
+  const { sortOrder, setSortOrder } = useStudyListSortOrder(`custom`);
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isCreateSublistModalOpen, setIsCreateSublistModalOpen] =
@@ -91,7 +87,6 @@ export default function CustomStudyListPage() {
   }
 
   const directWords = words.filter((word) => word.listId === node.list.listId);
-  const wordGroups = groupBookmarkedWordsByAddedDate(directWords);
 
   const subtreeIds = new Set(getSubtreeListIds(node.list.listId, lists));
   const descendantSublistCount = Math.max(0, subtreeIds.size - 1);
@@ -257,6 +252,13 @@ export default function CustomStudyListPage() {
             ) : null}
           </View>
 
+          {directWords.length > 0 ? (
+            <StudyListSortButton
+              sortOrder={sortOrder}
+              onChange={setSortOrder}
+            />
+          ) : null}
+
           {directWords.length === 0 ? (
             node.recursiveWordCount > 0 ? (
               <View className="rounded-lg bg-fg/5 p-6">
@@ -274,28 +276,16 @@ export default function CustomStudyListPage() {
               </View>
             )
           ) : (
-            <View className="gap-10 pt-3">
-              {wordGroups.map((group) => (
-                <View key={group.date.getTime()} className="gap-3">
-                  <Text className="pyly-body-caption font-semibold text-muted-fg">
-                    {isToday(group.date)
-                      ? `Today`
-                      : isYesterday(group.date)
-                        ? `Yesterday`
-                        : format(group.date, `MMM d, yyyy`)}
-                  </Text>
-                  <SkillWordRows
-                    hanziWords={group.hanziWords}
-                    sortByProgress={false}
-                    renderTrailingAction={(hanziWord) => (
-                      <LibraryHanziMeaningBookmarkButton
-                        hanziWord={hanziWord}
-                      />
-                    )}
-                  />
-                </View>
-              ))}
-            </View>
+            <StudyListWordsView
+              words={directWords}
+              sortOrder={sortOrder}
+              renderLeadingAction={(hanziWord) => (
+                <LibraryHanziMeaningBookmarkButton
+                  hanziWord={hanziWord}
+                  menuAlign="start"
+                />
+              )}
+            />
           )}
         </View>
       </View>

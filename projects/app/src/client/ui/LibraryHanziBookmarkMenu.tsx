@@ -2,7 +2,6 @@ import { lazy, Suspense, use, useState } from "react";
 import { ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useWordStudyLists } from "@/client/ui/hooks/useWordStudyLists";
-import type { QuickAddBookmarkTarget } from "@/client/ui/hooks/useWordStudyLists";
 import type { CustomStudyListId, HanziText, HanziWord } from "@/data/model";
 import type { StudyListTreeNode } from "@/data/studyLists";
 import { DropdownMenu } from "./DropdownMenu";
@@ -70,8 +69,10 @@ export function LibraryHanziBookmarkMenu({
 
 export function LibraryHanziMeaningBookmarkButton({
   hanziWord,
+  menuAlign = `end`,
 }: {
   hanziWord: HanziWord;
+  menuAlign?: `start` | `end`;
 }) {
   const {
     isInGlobalBookmarks,
@@ -80,12 +81,9 @@ export function LibraryHanziMeaningBookmarkButton({
     isBookmarked,
     hasCustomLists,
     flatTree,
-    quickAddTarget,
     isLoading,
-    quickAdd,
     toggleGlobalBookmark,
     toggleCustomList,
-    removeFromAllLists,
   } = useWordStudyLists(hanziWord);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
@@ -98,15 +96,13 @@ export function LibraryHanziMeaningBookmarkButton({
         listCount={listCount}
         hasCustomLists={hasCustomLists}
         flatTree={flatTree}
-        quickAddTarget={quickAddTarget}
+        menuAlign={menuAlign}
         isLoading={isLoading}
-        onQuickAdd={quickAdd}
         onToggleGlobalBookmark={toggleGlobalBookmark}
         onToggleCustomList={toggleCustomList}
         onOpenCreateList={() => {
           setIsCreateModalOpen(true);
         }}
-        onRemoveAll={removeFromAllLists}
       />
       {isCreateModalOpen ? (
         <Suspense fallback={null}>
@@ -134,13 +130,11 @@ export function LibraryHanziMeaningBookmarkButtonDisplay({
   listCount = isBookmarked ? 1 : 0,
   hasCustomLists = false,
   flatTree = [],
-  quickAddTarget = { kind: `bookmarks` },
+  menuAlign = `end`,
   isLoading,
-  onQuickAdd,
   onToggleGlobalBookmark,
   onToggleCustomList,
   onOpenCreateList,
-  onRemoveAll,
 }: {
   isBookmarked: boolean;
   isInGlobalBookmarks?: boolean;
@@ -148,63 +142,71 @@ export function LibraryHanziMeaningBookmarkButtonDisplay({
   listCount?: number;
   hasCustomLists?: boolean;
   flatTree?: readonly StudyListTreeNode[];
-  quickAddTarget?: QuickAddBookmarkTarget;
+  menuAlign?: `start` | `end`;
   isLoading: boolean;
-  onQuickAdd: () => void;
   onToggleGlobalBookmark: () => void;
   onToggleCustomList: (listId: CustomStudyListId) => void;
   onOpenCreateList: () => void;
-  onRemoveAll: () => void;
 }) {
-  if (!isBookmarked) {
-    const accessibilityLabel =
-      quickAddTarget.kind === `custom`
-        ? `Bookmark to ${quickAddTarget.list.name}`
-        : `Bookmark`;
-
+  if (!hasCustomLists && !isBookmarked) {
     return (
       <RectButton
         variant="bareDim"
         iconStart="bookmark"
         iconSize={24}
-        accessibilityLabel={accessibilityLabel}
+        accessibilityLabel="Bookmark"
         className="size-9 p-0"
         disabled={isLoading}
         onPress={(event) => {
           event.stopPropagation();
-          onQuickAdd();
+          onToggleGlobalBookmark();
         }}
       />
     );
   }
 
-  const bookmarkedLabel =
-    listCount >= 2 ? `Bookmarked in ${listCount} lists` : `Bookmarked`;
+  const triggerButton = isBookmarked ? (
+    <RectButton
+      variant="bare"
+      color="blue"
+      iconStart="bookmark-filled"
+      iconSize={24}
+      accessibilityLabel={
+        listCount >= 2 ? `Bookmarked in ${listCount} lists` : `Bookmarked`
+      }
+      className={
+        listCount >= 2
+          ? `h-9 min-w-9 px-1.5 text-xs tabular-nums`
+          : `size-9 p-0`
+      }
+      disabled={isLoading}
+      onPress={(event) => {
+        event.stopPropagation();
+      }}
+    >
+      {listCount >= 2 ? listCount : undefined}
+    </RectButton>
+  ) : (
+    <RectButton
+      variant="bareDim"
+      iconStart="bookmark"
+      iconSize={24}
+      accessibilityLabel="Add to study list"
+      className="size-9 p-0"
+      disabled={isLoading}
+      onPress={(event) => {
+        event.stopPropagation();
+      }}
+    />
+  );
 
   return (
     <DropdownMenu>
       <DropdownMenu.Trigger asChild disabled={isLoading}>
-        <RectButton
-          variant="bare"
-          color="blue"
-          iconStart="bookmark-filled"
-          iconSize={24}
-          accessibilityLabel={bookmarkedLabel}
-          className={
-            listCount >= 2
-              ? `h-9 min-w-9 px-1.5 text-xs tabular-nums`
-              : `size-9 p-0`
-          }
-          disabled={isLoading}
-          onPress={(event) => {
-            event.stopPropagation();
-          }}
-        >
-          {listCount >= 2 ? listCount : undefined}
-        </RectButton>
+        {triggerButton}
       </DropdownMenu.Trigger>
       <DropdownMenu.Content
-        align="end"
+        align={menuAlign}
         sideOffset={4}
         className="min-w-56"
         onPress={(event) => {
@@ -217,35 +219,24 @@ export function LibraryHanziMeaningBookmarkButtonDisplay({
               Study lists
             </DropdownMenu.Label>
             <ScrollView className="max-h-64">
-              <DropdownMenu.CheckboxItem
-                checked={isInGlobalBookmarks}
+              <StudyListBookmarkMenuItem
+                name="Bookmarks"
+                depth={0}
+                isMember={isInGlobalBookmarks}
                 disabled={isLoading}
-                closeOnPress={false}
-                onCheckedChange={onToggleGlobalBookmark}
-              >
-                <Text>Bookmarks</Text>
-              </DropdownMenu.CheckboxItem>
+                onPress={onToggleGlobalBookmark}
+              />
               {flatTree.map((node) => (
-                <DropdownMenu.CheckboxItem
+                <StudyListBookmarkMenuItem
                   key={node.list.listId}
-                  checked={memberListIds.has(node.list.listId)}
+                  name={node.list.name}
+                  depth={node.depth}
+                  isMember={memberListIds.has(node.list.listId)}
                   disabled={isLoading}
-                  closeOnPress={false}
-                  onCheckedChange={() => {
+                  onPress={() => {
                     onToggleCustomList(node.list.listId);
                   }}
-                >
-                  <Text
-                    style={
-                      node.depth > 0
-                        ? { paddingLeft: node.depth * 14 }
-                        : undefined
-                    }
-                    numberOfLines={1}
-                  >
-                    {node.list.name}
-                  </Text>
-                </DropdownMenu.CheckboxItem>
+                />
               ))}
             </ScrollView>
             <DropdownMenu.Separator />
@@ -255,19 +246,63 @@ export function LibraryHanziMeaningBookmarkButtonDisplay({
             </DropdownMenu.Item>
           </>
         ) : (
-          <DropdownMenu.Item disabled={isLoading} onPress={onOpenCreateList}>
-            <Icon icon="plus" size={16} />
-            <Text>Add to new list...</Text>
-          </DropdownMenu.Item>
+          <>
+            <DropdownMenu.Item disabled={isLoading} onPress={onOpenCreateList}>
+              <Icon icon="plus" size={16} />
+              <Text>Add to new list...</Text>
+            </DropdownMenu.Item>
+            <DropdownMenu.Separator />
+            <DropdownMenu.Item
+              disabled={isLoading}
+              onPress={onToggleGlobalBookmark}
+            >
+              <Icon icon="minus" size={16} />
+              <Text>Remove bookmark</Text>
+            </DropdownMenu.Item>
+          </>
         )}
-        <DropdownMenu.Separator />
-        <DropdownMenu.Item disabled={isLoading} onPress={onRemoveAll}>
-          <Text>
-            {listCount > 1 ? `Remove from all lists` : `Remove bookmark`}
-          </Text>
-        </DropdownMenu.Item>
       </DropdownMenu.Content>
     </DropdownMenu>
+  );
+}
+
+function StudyListBookmarkMenuItem({
+  name,
+  depth,
+  isMember,
+  disabled,
+  onPress,
+}: {
+  name: string;
+  depth: number;
+  isMember: boolean;
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <DropdownMenu.Item
+      closeOnPress={false}
+      disabled={disabled}
+      onPress={onPress}
+      accessibilityLabel={isMember ? `Remove from ${name}` : `Add to ${name}`}
+      className={
+        isMember ? `justify-between gap-3 bg-blue/10` : `justify-between gap-3`
+      }
+    >
+      <Text
+        className={isMember ? `min-w-0 flex-1 text-blue` : `min-w-0 flex-1`}
+        style={depth > 0 ? { paddingLeft: depth * 14 } : undefined}
+        numberOfLines={1}
+      >
+        {name}
+      </Text>
+      <Icon
+        icon={isMember ? `minus` : `plus`}
+        size={16}
+        tintColorClassName={isMember ? `accent-blue` : `accent-muted-fg`}
+        className="shrink-0"
+      />
+    </DropdownMenu.Item>
   );
 }
 

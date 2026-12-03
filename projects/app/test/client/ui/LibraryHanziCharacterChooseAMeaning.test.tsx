@@ -67,13 +67,10 @@ beforeEach(() => {
     isBookmarked: false,
     hasCustomLists: false,
     flatTree: [],
-    quickAddTarget: { kind: `bookmarks` },
     isLoading: false,
-    quickAdd: vi.fn(),
     toggleGlobalBookmark: vi.fn(),
     toggleCustomList: vi.fn(),
     addToNewList: vi.fn(),
-    removeFromAllLists: vi.fn(),
   });
   vi.stubGlobal(
     `fetch`,
@@ -403,13 +400,10 @@ test(`shows Queued only for queued unstarted meanings and hides Not Started`, ({
     isBookmarked: true,
     hasCustomLists: false,
     flatTree: [],
-    quickAddTarget: { kind: `bookmarks` },
     isLoading: false,
-    quickAdd: vi.fn(),
     toggleGlobalBookmark: vi.fn(),
     toggleCustomList: vi.fn(),
     addToNewList: vi.fn(),
-    removeFromAllLists: vi.fn(),
   });
   const Wrapper = providers(rizzle);
   render(
@@ -449,7 +443,7 @@ test(`shows Queued only for queued unstarted meanings and hides Not Started`, ({
 test(`tapping the inline bookmark button in LibraryHanziMeaningsPanel bookmarks without selecting the meaning`, ({
   rizzle,
 }) => {
-  const quickAdd = vi.fn();
+  const toggleGlobalBookmark = vi.fn();
   useWordStudyListsMock.mockReturnValue({
     isInGlobalBookmarks: false,
     memberListIds: new Set(),
@@ -457,13 +451,10 @@ test(`tapping the inline bookmark button in LibraryHanziMeaningsPanel bookmarks 
     isBookmarked: false,
     hasCustomLists: false,
     flatTree: [],
-    quickAddTarget: { kind: `bookmarks` },
     isLoading: false,
-    quickAdd,
-    toggleGlobalBookmark: vi.fn(),
+    toggleGlobalBookmark,
     toggleCustomList: vi.fn(),
     addToNewList: vi.fn(),
-    removeFromAllLists: vi.fn(),
   });
   useLiveQueryMock.mockReturnValue({
     data: meanings.map((meaning) => ({
@@ -494,7 +485,7 @@ test(`tapping the inline bookmark button in LibraryHanziMeaningsPanel bookmarks 
 
   fireEvent.click(bookmarkButtons[0]!);
 
-  expect(quickAdd).toHaveBeenCalledOnce();
+  expect(toggleGlobalBookmark).toHaveBeenCalledOnce();
   expect(onHanziWordSelected).not.toHaveBeenCalled();
 });
 
