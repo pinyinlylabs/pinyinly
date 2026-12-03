@@ -33,7 +33,7 @@
     "semver@npm:7.3.5": "7.8.6",
     "send@npm:^0.18.0": "^0.19.0",
     "tar@npm:4.4.18": "^8.0.0",
-    "tailwind-merge@npm:3.0.2": "^2.6.0",
+    "tailwind-merge@npm:3.0.2": "^3.0.0",
     "undici@npm:5.26.5": "^5.28.4",
     "ws@npm:~8.11.0": "^8.17.0",
     "@expo/cli@npm:0.18.21": "patch:@expo/cli@npm%3A0.18.21#~/.yarn/patches/@expo-cli-npm-0.18.21-5f35999d26.patch",
