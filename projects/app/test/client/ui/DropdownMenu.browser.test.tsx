@@ -1,6 +1,7 @@
-import { DropdownMenu2 } from "#client/ui/DropdownMenu2.tsx";
+import { DropdownMenu } from "#client/ui/DropdownMenu.tsx";
 import { Text } from "#client/ui/Text.tsx";
 import { Theme } from "#client/ui/Theme.tsx";
+import { View } from "#client/ui/View.tsx";
 import "#global.css";
 import { useState } from "react";
 import { PortalHost, PortalProvider } from "react-native-teleport";
@@ -12,14 +13,14 @@ vi.mock(`#client/ui/Icon.tsx`, () => ({ Icon: () => null }));
 
 test(`double-clicking the trigger suppresses native text selection`, async () => {
   await render(
-    <DropdownMenu2 hideIfEmpty={false}>
-      <DropdownMenu2.Trigger asChild>
+    <DropdownMenu hideIfEmpty={false}>
+      <DropdownMenu.Trigger asChild>
         <button data-testid="trigger" type="button">
           More
         </button>
-      </DropdownMenu2.Trigger>
+      </DropdownMenu.Trigger>
       <p data-testid="toast-copy">Correct answer</p>
-    </DropdownMenu2>,
+    </DropdownMenu>,
   );
 
   const triggerLocator = page.getByTestId(`trigger`);
@@ -38,21 +39,21 @@ test(`double-clicking the trigger suppresses native text selection`, async () =>
 test(`dropdown surfaces blur the background on web`, async () => {
   await render(
     <PortalProvider>
-      <DropdownMenu2>
-        <DropdownMenu2.Trigger asChild>
+      <DropdownMenu>
+        <DropdownMenu.Trigger asChild>
           <button data-testid="trigger" type="button">
             More
           </button>
-        </DropdownMenu2.Trigger>
-        <DropdownMenu2.Content data-testid="dropdown-content">
-          <DropdownMenu2.Sub>
-            <DropdownMenu2.SubTrigger>More options</DropdownMenu2.SubTrigger>
-            <DropdownMenu2.SubContent data-testid="dropdown-sub-content">
-              <DropdownMenu2.Item>Option</DropdownMenu2.Item>
-            </DropdownMenu2.SubContent>
-          </DropdownMenu2.Sub>
-        </DropdownMenu2.Content>
-      </DropdownMenu2>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Content data-testid="dropdown-content">
+          <DropdownMenu.Sub>
+            <DropdownMenu.SubTrigger>More options</DropdownMenu.SubTrigger>
+            <DropdownMenu.SubContent data-testid="dropdown-sub-content">
+              <DropdownMenu.Item>Option</DropdownMenu.Item>
+            </DropdownMenu.SubContent>
+          </DropdownMenu.Sub>
+        </DropdownMenu.Content>
+      </DropdownMenu>
     </PortalProvider>,
   );
 
@@ -79,23 +80,23 @@ test.for([`light`, `dark`] as const)(
     await render(
       <PortalProvider>
         <Theme theme={theme}>
-          <DropdownMenu2>
-            <DropdownMenu2.Trigger role="button">
+          <DropdownMenu>
+            <DropdownMenu.Trigger role="button">
               <Text>Open</Text>
-            </DropdownMenu2.Trigger>
-            <DropdownMenu2.Content overlayClassName="bg-black/50">
-              <DropdownMenu2.Sub>
-                <DropdownMenu2.SubTrigger>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Content overlayClassName="bg-black/50">
+              <DropdownMenu.Sub>
+                <DropdownMenu.SubTrigger>
                   <Text>Report a problem</Text>
-                </DropdownMenu2.SubTrigger>
-                <DropdownMenu2.SubContent testID="submenu">
-                  <DropdownMenu2.Item testID="submenu-item" onPress={onPress}>
+                </DropdownMenu.SubTrigger>
+                <DropdownMenu.SubContent testID="submenu">
+                  <DropdownMenu.Item testID="submenu-item" onPress={onPress}>
                     <Text>Wrong rating</Text>
-                  </DropdownMenu2.Item>
-                </DropdownMenu2.SubContent>
-              </DropdownMenu2.Sub>
-            </DropdownMenu2.Content>
-          </DropdownMenu2>
+                  </DropdownMenu.Item>
+                </DropdownMenu.SubContent>
+              </DropdownMenu.Sub>
+            </DropdownMenu.Content>
+          </DropdownMenu>
           <PortalHost name="root" />
         </Theme>
       </PortalProvider>,
@@ -139,16 +140,16 @@ test.for([`light`, `dark`] as const)(
     await render(
       <PortalProvider>
         <Theme theme={theme}>
-          <DropdownMenu2>
-            <DropdownMenu2.Trigger role="button">
+          <DropdownMenu>
+            <DropdownMenu.Trigger role="button">
               <Text>Open</Text>
-            </DropdownMenu2.Trigger>
-            <DropdownMenu2.Content>
-              <DropdownMenu2.Item>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Content>
+              <DropdownMenu.Item>
                 <Text>Option</Text>
-              </DropdownMenu2.Item>
-            </DropdownMenu2.Content>
-          </DropdownMenu2>
+              </DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu>
           <PortalHost name="root" />
         </Theme>
       </PortalProvider>,
@@ -173,14 +174,14 @@ test(`CheckboxItem with closeOnPress={false} toggles once and keeps the menu ope
     const [checked, setChecked] = useState(true);
     return (
       <PortalProvider>
-        <DropdownMenu2>
-          <DropdownMenu2.Trigger asChild>
+        <DropdownMenu>
+          <DropdownMenu.Trigger asChild>
             <button data-testid="trigger" type="button">
               Open
             </button>
-          </DropdownMenu2.Trigger>
-          <DropdownMenu2.Content data-testid="dropdown-content">
-            <DropdownMenu2.CheckboxItem
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Content data-testid="dropdown-content">
+            <DropdownMenu.CheckboxItem
               checked={checked}
               closeOnPress={false}
               onCheckedChange={(next) => {
@@ -189,9 +190,9 @@ test(`CheckboxItem with closeOnPress={false} toggles once and keeps the menu ope
               }}
             >
               <Text>Meaning</Text>
-            </DropdownMenu2.CheckboxItem>
-          </DropdownMenu2.Content>
-        </DropdownMenu2>
+            </DropdownMenu.CheckboxItem>
+          </DropdownMenu.Content>
+        </DropdownMenu>
         <PortalHost name="root" />
       </PortalProvider>
     );
@@ -215,3 +216,46 @@ test(`CheckboxItem with closeOnPress={false} toggles once and keeps the menu ope
     .toBeInTheDocument();
   await expect.element(item).toHaveAttribute(`aria-checked`, `false`);
 });
+
+test.for([`light`, `dark`] as const)(
+  `%s focused dropdown item uses neutral bg-fg/10 highlight and fg text`,
+  async (theme) => {
+    await render(
+      <PortalProvider>
+        <Theme theme={theme}>
+          <Theme theme="popover">
+            <View testID="highlight-reference" className="bg-fg/10 text-fg" />
+          </Theme>
+          <DropdownMenu>
+            <DropdownMenu.Trigger role="button">
+              <Text>Open</Text>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Content>
+              <DropdownMenu.Item>
+                <Text>Option</Text>
+              </DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu>
+          <PortalHost name="root" />
+        </Theme>
+      </PortalProvider>,
+    );
+
+    await page.getByRole(`button`, { name: `Open` }).click();
+    const item = page.getByRole(`menuitem`, { name: `Option` });
+    await expect.element(item).toBeVisible();
+    await item.hover();
+
+    const ref = page.getByTestId(`highlight-reference`).element();
+    const expectedBg = getComputedStyle(ref).backgroundColor;
+    const expectedColor = getComputedStyle(ref).color;
+    expect(expectedBg).not.toBe(`rgba(0, 0, 0, 0)`);
+
+    await expect
+      .poll(() => getComputedStyle(item.element()).backgroundColor)
+      .toBe(expectedBg);
+    await expect
+      .poll(() => getComputedStyle(item.element()).color)
+      .toBe(expectedColor);
+  },
+);

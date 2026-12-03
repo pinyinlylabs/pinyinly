@@ -113,7 +113,7 @@ export default function DeveloperSettingsPage() {
           />
           <SettingsRow
             title="Hanzi writing issues"
-            description="Render missing and extra stroke issues on the writing canvas."
+            description="Highlight missing, extra, hook, and placement stroke issues on the writing canvas."
             control={
               <UserSettingToggleButton
                 entity={hanziWritingIssuesUserToggleSetting}

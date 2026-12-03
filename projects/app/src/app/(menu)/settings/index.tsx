@@ -9,11 +9,17 @@ import {
 import { DeviceStoreSelect } from "@/client/ui/DeviceStoreSelect";
 import { UserSettingToggleButton } from "@/client/ui/UserSettingToggleButton";
 import { Select } from "@/client/ui/Select";
+import { ToggleButton } from "@/client/ui/ToggleButton";
+import { useStudyLists } from "@/client/ui/hooks/useStudyLists";
 import { useUserSetting } from "@/client/ui/hooks/useUserSetting";
 import {
   practiceCategorySettings,
   studySourceSettings,
 } from "@/client/ui/quizSettingsConfig";
+import {
+  getNextSubtreeToggleEnabled,
+  getSubtreeToggleState,
+} from "@/data/studyLists";
 import {
   autoCheckUserToggleSetting,
   soundEffectsUserToggleSetting,
@@ -23,6 +29,7 @@ import {
   pronunciationWeakWordRepeatCountSetting,
   defaultWritingWeakWordRepeatCount,
   soundMnemonicsUserToggleSetting,
+  studyIncludeOtherDueReviewsUserToggleSetting,
   writingWeakWordRepeatCountSetting,
 } from "@/data/userSettings";
 import { RectButton } from "@/client/ui/RectButton";
@@ -52,6 +59,8 @@ export default function SettingsPage() {
   const pronunciationWeakWordRepeatSetting = useUserSetting({
     setting: pronunciationWeakWordRepeatCountSetting,
   });
+  const { lists, flatTree, enabledByListId, setSubtreeStudyEnabled } =
+    useStudyLists();
 
   return (
     <>
@@ -198,6 +207,50 @@ export default function SettingsPage() {
               }
             />
           ))}
+          {flatTree.map((node) => {
+            const { state, enabledCount, totalCount } = getSubtreeToggleState(
+              node.list.listId,
+              lists,
+              enabledByListId,
+            );
+            return (
+              <SettingsRow
+                key={node.list.listId}
+                title={node.list.name}
+                titleNumberOfLines={1}
+                description={
+                  state === `some`
+                    ? `${enabledCount} of ${totalCount} lists enabled`
+                    : undefined
+                }
+                contentStyle={
+                  node.depth > 0 ? { paddingLeft: node.depth * 20 } : undefined
+                }
+                control={
+                  <ToggleButton
+                    isActive={state === `all`}
+                    onPress={() => {
+                      setSubtreeStudyEnabled(
+                        node.list.listId,
+                        getNextSubtreeToggleEnabled(state),
+                      );
+                    }}
+                    accessibilityLabel={node.path}
+                  />
+                }
+              />
+            );
+          })}
+          <SettingsRow
+            title="Include due reviews from other lists"
+            description="Still review due and overdue words outside your selected study lists."
+            control={
+              <UserSettingToggleButton
+                entity={studyIncludeOtherDueReviewsUserToggleSetting}
+                accessibilityLabel="Include due reviews from other lists"
+              />
+            }
+          />
         </SettingsSection>
 
         <UserSettingToggleGuard setting={soundMnemonicsUserToggleSetting}>

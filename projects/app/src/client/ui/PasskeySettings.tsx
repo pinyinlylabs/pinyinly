@@ -9,7 +9,7 @@ import { ScrollView } from "react-native";
 import { formatRelativeTime } from "@/util/date";
 import { useDb } from "./hooks/useDb";
 import { CloseButton } from "./CloseButton";
-import { DropdownMenu2 } from "./DropdownMenu2";
+import { DropdownMenu } from "./DropdownMenu";
 import { PageSheetModal } from "./PageSheetModal";
 import { RectButton } from "./RectButton";
 import { SettingsRow } from "./SettingsSection";
@@ -345,17 +345,17 @@ function PasskeyRow({
         <Text className="text-muted-fg">{usageLabel}</Text>
       </View>
       {isEditing ? null : (
-        <DropdownMenu2>
-          <DropdownMenu2.Trigger asChild>
+        <DropdownMenu>
+          <DropdownMenu.Trigger asChild>
             <RectButton
               variant="bare"
               iconStart="more-horizontal"
               accessibilityLabel={`More options for ${displayName}`}
               disabled={disabled}
             />
-          </DropdownMenu2.Trigger>
-          <DropdownMenu2.Content align="end">
-            <DropdownMenu2.Item
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Content align="end">
+            <DropdownMenu.Item
               disabled={disabled}
               onPress={() => {
                 setDraft(name ?? ``);
@@ -364,16 +364,16 @@ function PasskeyRow({
               }}
             >
               <Text>Rename</Text>
-            </DropdownMenu2.Item>
-            <DropdownMenu2.Item
+            </DropdownMenu.Item>
+            <DropdownMenu.Item
               variant="destructive"
               disabled={disabled || !canRemove}
               onPress={onRemoveRequest}
             >
               <Text>Remove</Text>
-            </DropdownMenu2.Item>
-          </DropdownMenu2.Content>
-        </DropdownMenu2>
+            </DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu>
       )}
     </View>
   );

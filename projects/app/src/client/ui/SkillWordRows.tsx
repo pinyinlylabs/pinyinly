@@ -10,6 +10,7 @@ import {
 import { hanziFromHanziWord } from "@/dictionary";
 import { inArray, useLiveQuery } from "@tanstack/react-db";
 import { Link } from "expo-router";
+import type { ReactNode } from "react";
 import { Pressable } from "react-native";
 import { HanziPinyinText } from "./HanziPinyinText";
 import { HskLozengeWithTooltip } from "./HskLozengeWithTooltip";
@@ -22,10 +23,12 @@ export function SkillWordRows({
   hanziWords,
   showHskLozenges = true,
   sortByProgress = true,
+  renderTrailingAction,
 }: {
   hanziWords: readonly HanziWord[];
   showHskLozenges?: boolean;
   sortByProgress?: boolean;
+  renderTrailingAction?: (hanziWord: HanziWord) => ReactNode;
 }) {
   const db = useDb();
   const { data: skillStates } = useLiveQuery({
@@ -81,53 +84,66 @@ export function SkillWordRows({
   return (
     <View className="-my-1.5 gap-1">
       {rows.map((row) => (
-        <Link
-          href={`/library/${encodeURIComponent(row.hanzi)}`}
-          asChild
-          key={row.hanziWord}
-        >
-          <Pressable className="flex flex-row items-center gap-2 py-1.5">
-            <HanziPinyinText
-              className="
-                shrink-0
-
-                sm:flex-1
-              "
-              hanzi={row.hanzi}
-              pinyin={row.pinyin}
-              lozenges={
-                showHskLozenges ? (
-                  <HskLozengeWithTooltip entries={[row]} size="sm" />
-                ) : null
-              }
-            />
-            <View className="ml-4 flex-1 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-4">
-              <Text
+        <View key={row.hanziWord} className="flex-row items-center gap-2">
+          <Link
+            href={`/library/${encodeURIComponent(row.hanzi)}`}
+            asChild
+            className="min-w-0 flex-1"
+          >
+            <Pressable className="flex min-w-0 flex-1 flex-row items-center gap-2 py-1.5">
+              <HanziPinyinText
                 className="
-                  w-full text-right font-sans text-base
+                  shrink-0
 
                   sm:flex-1
                 "
-                numberOfLines={2}
+                hanzi={row.hanzi}
+                pinyin={row.pinyin}
+                lozenges={
+                  showHskLozenges ? (
+                    <HskLozengeWithTooltip entries={[row]} size="sm" />
+                  ) : null
+                }
+              />
+              <View
+                className="
+                  ml-4 flex-1 flex-col items-end gap-1
+
+                  sm:flex-row sm:items-center sm:gap-4
+                "
               >
-                {row.gloss}
-              </Text>
-              <View className="w-21 items-end">
-                <SkillProgressBar
-                  progress={row.progress}
-                  color={rankPresentation[row.rank].color}
-                  accessibilityLabel={`${rankPresentation[row.rank].label} proficiency`}
-                />
+                <Text
+                  className="
+                    w-full text-right font-sans text-base
+
+                    sm:flex-1
+                  "
+                  numberOfLines={2}
+                >
+                  {row.gloss}
+                </Text>
+                <View className="w-21 items-end">
+                  <SkillProgressBar
+                    progress={row.progress}
+                    color={rankPresentation[row.rank].color}
+                    accessibilityLabel={`${rankPresentation[row.rank].label} proficiency`}
+                  />
+                </View>
               </View>
+              <Icon
+                icon="chevron-right"
+                size={12}
+                className="ml-2"
+                tintColorClassName="accent-muted-fg"
+              />
+            </Pressable>
+          </Link>
+          {renderTrailingAction == null ? null : (
+            <View className="shrink-0">
+              {renderTrailingAction(row.hanziWord)}
             </View>
-            <Icon
-              icon="chevron-right"
-              size={12}
-              className="ml-2"
-              tintColorClassName="accent-muted-fg"
-            />
-          </Pressable>
-        </Link>
+          )}
+        </View>
       ))}
     </View>
   );

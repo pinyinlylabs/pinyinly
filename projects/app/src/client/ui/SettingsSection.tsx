@@ -39,19 +39,28 @@ export function SettingsSection({
 
 export function SettingsRow({
   title,
+  titleNumberOfLines,
   description,
   control,
   className,
+  contentStyle,
 }: {
   title: string;
+  titleNumberOfLines?: number;
   description?: string;
   control: ReactNode;
   className?: ViewProps[`className`];
+  contentStyle?: ViewProps[`style`];
 }) {
   return (
     <View className={cn(`flex-row items-center gap-4 px-4 py-3.5`, className)}>
-      <View className="min-w-0 flex-1">
-        <Text className="pyly-body-heading text-fg-loud">{title}</Text>
+      <View className="min-w-0 flex-1" style={contentStyle}>
+        <Text
+          className="pyly-body-heading text-fg-loud"
+          numberOfLines={titleNumberOfLines}
+        >
+          {title}
+        </Text>
         {description == null ? null : (
           <Text className="pyly-body-caption text-muted-fg">{description}</Text>
         )}

@@ -57,7 +57,7 @@ import { hintFirstLineLength, parseHintText } from "./hintText";
 import { parseImageCrop } from "./imageCrop";
 import { hanziFromHanziWord } from "@/dictionary";
 import { nanoid } from "@/util/nanoid";
-import { DropdownMenu2 } from "./DropdownMenu2";
+import { DropdownMenu } from "./DropdownMenu";
 import type { PronunciationMnemonicRecurringPromptAssociationStrategyKind } from "@/util/prompts/pronunciationMnemonicRecurring";
 import { toTitle } from "@/util/unicode";
 
@@ -399,8 +399,8 @@ export function LibraryHanziCharacterPronunciationBox({
                   Add image
                 </RectButton>
               )}
-              <DropdownMenu2>
-                <DropdownMenu2.Trigger asChild>
+              <DropdownMenu>
+                <DropdownMenu.Trigger asChild>
                   <RectButton
                     variant="bare"
                     iconStart="ai"
@@ -409,46 +409,46 @@ export function LibraryHanziCharacterPronunciationBox({
                   >
                     Use AI
                   </RectButton>
-                </DropdownMenu2.Trigger>
-                <DropdownMenu2.Content className="w-56" align="start">
-                  <DropdownMenu2.Item
+                </DropdownMenu.Trigger>
+                <DropdownMenu.Content className="w-56" align="start">
+                  <DropdownMenu.Item
                     onPress={() => {
                       handleUseAi();
                     }}
                   >
                     <Text>Auto</Text>
-                  </DropdownMenu2.Item>
-                  <DropdownMenu2.Separator />
-                  <DropdownMenu2.Item
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Separator />
+                  <DropdownMenu.Item
                     onPress={() => {
                       handleUseAi(`identityBinding`);
                     }}
                   >
                     <Text>Identity binding</Text>
-                  </DropdownMenu2.Item>
-                  <DropdownMenu2.Item
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Item
                     onPress={() => {
                       handleUseAi(`environmentRule`);
                     }}
                   >
                     <Text>Environment rule</Text>
-                  </DropdownMenu2.Item>
-                  <DropdownMenu2.Item
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Item
                     onPress={() => {
                       handleUseAi(`objectBinding`);
                     }}
                   >
                     <Text>Object binding</Text>
-                  </DropdownMenu2.Item>
-                  <DropdownMenu2.Item
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Item
                     onPress={() => {
                       handleUseAi(`behaviourConsequence`);
                     }}
                   >
                     <Text>Behaviour consequence</Text>
-                  </DropdownMenu2.Item>
-                </DropdownMenu2.Content>
-              </DropdownMenu2>
+                  </DropdownMenu.Item>
+                </DropdownMenu.Content>
+              </DropdownMenu>
               {pronunciationMnemonicIds.allIds.length < 2 ? null : (
                 <RectButton
                   variant="bare"

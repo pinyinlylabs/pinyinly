@@ -82,7 +82,7 @@ vi.mock(`#client/ui/PageSheetModal.tsx`, () => ({
     onDismiss: () => void;
   }) => <div role="dialog">{children({ dismiss: onDismiss })}</div>,
 }));
-vi.mock(`#client/ui/DropdownMenu2.tsx`, async () => {
+vi.mock(`#client/ui/DropdownMenu.tsx`, async () => {
   const React = await import(`react`);
   const MenuContext = React.createContext<{
     open: boolean;
@@ -141,7 +141,7 @@ vi.mock(`#client/ui/DropdownMenu2.tsx`, async () => {
   }
 
   return {
-    DropdownMenu2: Object.assign(Root, {
+    DropdownMenu: Object.assign(Root, {
       Trigger,
       Content,
       Item,

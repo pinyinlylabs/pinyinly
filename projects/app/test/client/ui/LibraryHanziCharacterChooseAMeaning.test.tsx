@@ -24,12 +24,12 @@ import { LibraryHanziProgressLozenge } from "#client/ui/LibraryHanziProgressLoze
 import { hanziCharacterToWriting } from "#data/skills.ts";
 import { getHanziWordsProgress } from "#client/ui/libraryHanziProgress.ts";
 import { LibraryHanziBookmarkMenu } from "#client/ui/LibraryHanziBookmarkMenu.tsx";
-import { DropdownMenu2 } from "#client/ui/DropdownMenu2.tsx";
+import { DropdownMenu } from "#client/ui/DropdownMenu.tsx";
 import { SkillQueueContext } from "#client/ui/contexts.ts";
 
-const { useLiveQueryMock, useBookmarkToggleMock } = vi.hoisted(() => ({
+const { useLiveQueryMock, useWordStudyListsMock } = vi.hoisted(() => ({
   useLiveQueryMock: vi.fn(),
-  useBookmarkToggleMock: vi.fn(),
+  useWordStudyListsMock: vi.fn(),
 }));
 
 vi.mock(import(`@tanstack/react-db`), async (importOriginal) => ({
@@ -41,8 +41,8 @@ vi.mock(`react-native-screens`, () => ({
   FullWindowOverlay: ({ children }: PropsWithChildren) => <>{children}</>,
 }));
 
-vi.mock(import(`#client/ui/hooks/useBookmarkToggle.ts`), () => ({
-  useBookmarkToggle: useBookmarkToggleMock,
+vi.mock(import(`#client/ui/hooks/useWordStudyLists.ts`), () => ({
+  useWordStudyLists: useWordStudyListsMock,
 }));
 
 vi.mock(
@@ -60,12 +60,20 @@ vi.mock(
 const test = testWithRizzle;
 
 beforeEach(() => {
-  useBookmarkToggleMock.mockReturnValue({
+  useWordStudyListsMock.mockReturnValue({
+    isInGlobalBookmarks: false,
+    memberListIds: new Set(),
+    listCount: 0,
     isBookmarked: false,
+    hasCustomLists: false,
+    flatTree: [],
+    quickAddTarget: { kind: `bookmarks` },
     isLoading: false,
-    toggle: vi.fn(),
-    add: vi.fn(),
-    remove: vi.fn(),
+    quickAdd: vi.fn(),
+    toggleGlobalBookmark: vi.fn(),
+    toggleCustomList: vi.fn(),
+    addToNewList: vi.fn(),
+    removeFromAllLists: vi.fn(),
   });
   vi.stubGlobal(
     `fetch`,
@@ -130,14 +138,14 @@ function providers(rizzle: Rizzle) {
 
 test(`hides a dropdown menu with no items by default`, () => {
   render(
-    <DropdownMenu2>
-      <DropdownMenu2.Trigger asChild>
+    <DropdownMenu>
+      <DropdownMenu.Trigger asChild>
         <button type="button">More options</button>
-      </DropdownMenu2.Trigger>
-      <DropdownMenu2.Content>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content>
         <span>Empty menu</span>
-      </DropdownMenu2.Content>
-    </DropdownMenu2>,
+      </DropdownMenu.Content>
+    </DropdownMenu>,
   );
 
   expect(
@@ -147,22 +155,45 @@ test(`hides a dropdown menu with no items by default`, () => {
 
 test(`keeps a dropdown menu with a custom item wrapper`, () => {
   function CustomItem() {
-    return <DropdownMenu2.Item>Bookmark</DropdownMenu2.Item>;
+    return <DropdownMenu.Item>Bookmark</DropdownMenu.Item>;
   }
 
   render(
-    <DropdownMenu2>
-      <DropdownMenu2.Trigger asChild>
+    <DropdownMenu>
+      <DropdownMenu.Trigger asChild>
         <button type="button">More options</button>
-      </DropdownMenu2.Trigger>
-      <DropdownMenu2.Content>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content>
         <CustomItem />
-      </DropdownMenu2.Content>
-    </DropdownMenu2>,
+      </DropdownMenu.Content>
+    </DropdownMenu>,
   );
 
   expect(
     screen.getByRole(`button`, { name: `More options` }),
+  ).toBeInTheDocument();
+});
+
+test(`keeps a dropdown menu with a custom content wrapper`, () => {
+  function CustomMenuContent() {
+    return (
+      <DropdownMenu.Content>
+        <DropdownMenu.Item>Option</DropdownMenu.Item>
+      </DropdownMenu.Content>
+    );
+  }
+
+  render(
+    <DropdownMenu>
+      <DropdownMenu.Trigger asChild>
+        <button type="button">Menu options</button>
+      </DropdownMenu.Trigger>
+      <CustomMenuContent />
+    </DropdownMenu>,
+  );
+
+  expect(
+    screen.getByRole(`button`, { name: `Menu options` }),
   ).toBeInTheDocument();
 });
 
@@ -347,12 +378,20 @@ test(`shows Queued instead of Not Started only for meanings in the learning queu
   rizzle,
 }) => {
   useLiveQueryMock.mockReturnValue({ data: meanings });
-  useBookmarkToggleMock.mockReturnValue({
+  useWordStudyListsMock.mockReturnValue({
+    isInGlobalBookmarks: true,
+    memberListIds: new Set(),
+    listCount: 1,
     isBookmarked: true,
+    hasCustomLists: false,
+    flatTree: [],
+    quickAddTarget: { kind: `bookmarks` },
     isLoading: false,
-    toggle: vi.fn(),
-    add: vi.fn(),
-    remove: vi.fn(),
+    quickAdd: vi.fn(),
+    toggleGlobalBookmark: vi.fn(),
+    toggleCustomList: vi.fn(),
+    addToNewList: vi.fn(),
+    removeFromAllLists: vi.fn(),
   });
   const Wrapper = providers(rizzle);
   render(
@@ -392,13 +431,21 @@ test(`shows Queued instead of Not Started only for meanings in the learning queu
 test(`tapping the inline bookmark button in LibraryHanziMeaningsPanel bookmarks without selecting the meaning`, ({
   rizzle,
 }) => {
-  const add = vi.fn();
-  useBookmarkToggleMock.mockReturnValue({
+  const quickAdd = vi.fn();
+  useWordStudyListsMock.mockReturnValue({
+    isInGlobalBookmarks: false,
+    memberListIds: new Set(),
+    listCount: 0,
     isBookmarked: false,
+    hasCustomLists: false,
+    flatTree: [],
+    quickAddTarget: { kind: `bookmarks` },
     isLoading: false,
-    toggle: vi.fn(),
-    add,
-    remove: vi.fn(),
+    quickAdd,
+    toggleGlobalBookmark: vi.fn(),
+    toggleCustomList: vi.fn(),
+    addToNewList: vi.fn(),
+    removeFromAllLists: vi.fn(),
   });
   useLiveQueryMock.mockReturnValue({
     data: meanings.map((meaning) => ({
@@ -429,7 +476,7 @@ test(`tapping the inline bookmark button in LibraryHanziMeaningsPanel bookmarks 
 
   fireEvent.click(bookmarkButtons[0]!);
 
-  expect(add).toHaveBeenCalledOnce();
+  expect(quickAdd).toHaveBeenCalledOnce();
   expect(onHanziWordSelected).not.toHaveBeenCalled();
 });
 
