@@ -1,9 +1,18 @@
+import type { CustomStudyListId, HanziWord } from "#data/model.ts";
 import {
+  buildStudyListTree,
+  findStudyListNode,
+  flattenStudyListTree,
+  getNextSubtreeToggleEnabled,
+  getRecursiveListWords,
+  getSubtreeListIds,
+  getSubtreeToggleState,
   groupBookmarkedWordsByAddedDate,
   hskStudyListIds,
   parseStudyListId,
   studyListHanziWords,
   studyListTitle,
+  summarizeActiveStudySources,
 } from "#data/studyLists.ts";
 import { loadDictionary } from "#dictionary.ts";
 import { describe, expect, test } from "vitest";
@@ -101,5 +110,213 @@ describe(`groupBookmarkedWordsByAddedDate()`, () => {
         0,
       ),
     ).toEqual([]);
+  });
+});
+
+describe(`custom study list tree helpers`, () => {
+  const id = (value: string) => value as CustomStudyListId;
+  const word = (value: string) => value as HanziWord;
+
+  test(`builds tree with natural numeric sort, counts, orphan promotion, and cycle safety`, () => {
+    const lists = [
+      {
+        listId: id(`ch10`),
+        name: `Chapter 10`,
+        parentId: id(`textbook`),
+        createdAt: new Date(2026, 0, 3),
+      },
+      {
+        listId: id(`ch2`),
+        name: `Chapter 2`,
+        parentId: id(`textbook`),
+        createdAt: new Date(2026, 0, 2),
+      },
+      {
+        listId: id(`textbook`),
+        name: `Textbook`,
+        parentId: null,
+        createdAt: new Date(2026, 0, 1),
+      },
+      {
+        listId: id(`orphan`),
+        name: `Orphan`,
+        parentId: id(`missing`),
+        createdAt: new Date(2026, 0, 4),
+      },
+      {
+        listId: id(`cycleA`),
+        name: `Cycle A`,
+        parentId: id(`cycleB`),
+        createdAt: new Date(2026, 0, 5),
+      },
+      {
+        listId: id(`cycleB`),
+        name: `Cycle B`,
+        parentId: id(`cycleA`),
+        createdAt: new Date(2026, 0, 6),
+      },
+    ];
+    const memberships = [
+      { listId: id(`ch2`), hanziWord: word(`好:good`) },
+      { listId: id(`ch10`), hanziWord: word(`好:good`) },
+      { listId: id(`ch10`), hanziWord: word(`人:person`) },
+      { listId: id(`textbook`), hanziWord: word(`大:big`) },
+    ];
+
+    const tree = buildStudyListTree(lists, memberships);
+    const flat = flattenStudyListTree(tree);
+    expect(flat.map((n) => `${`  `.repeat(n.depth)}${n.list.name}`)).toEqual([
+      `Cycle A`,
+      `  Cycle B`,
+      `Orphan`,
+      `Textbook`,
+      `  Chapter 2`,
+      `  Chapter 10`,
+    ]);
+
+    const textbookNode = findStudyListNode(tree, id(`textbook`));
+    expect(textbookNode?.directWordCount).toBe(1);
+    expect(textbookNode?.recursiveWordCount).toBe(3);
+
+    const ch10Node = findStudyListNode(tree, id(`ch10`));
+    expect(ch10Node?.path).toBe(`Textbook / Chapter 10`);
+    expect(ch10Node?.ancestors.map((a) => a.listId)).toEqual([id(`textbook`)]);
+  });
+
+  test(`computes subtree IDs and deduplicates recursive words keeping newest date`, () => {
+    const lists = [
+      {
+        listId: id(`root`),
+        name: `Root`,
+        parentId: null,
+        createdAt: new Date(2026, 0, 1),
+      },
+      {
+        listId: id(`child`),
+        name: `Child`,
+        parentId: id(`root`),
+        createdAt: new Date(2026, 0, 2),
+      },
+      {
+        listId: id(`grandchild`),
+        name: `Grandchild`,
+        parentId: id(`child`),
+        createdAt: new Date(2026, 0, 3),
+      },
+    ];
+    expect(getSubtreeListIds(id(`root`), lists)).toEqual([
+      id(`root`),
+      id(`child`),
+      id(`grandchild`),
+    ]);
+
+    const d1 = new Date(2026, 0, 1);
+    const d2 = new Date(2026, 0, 5);
+    const recursive = getRecursiveListWords(id(`root`), lists, [
+      { listId: id(`root`), hanziWord: word(`好:good`), createdAt: d1 },
+      { listId: id(`grandchild`), hanziWord: word(`好:good`), createdAt: d2 },
+      { listId: id(`child`), hanziWord: word(`人:person`), createdAt: d1 },
+    ]);
+    expect(recursive).toEqual([
+      { hanziWord: word(`好:good`), createdAt: d2 },
+      { hanziWord: word(`人:person`), createdAt: d1 },
+    ]);
+  });
+
+  test(`computes tri-state subtree toggles and active source summaries`, () => {
+    const lists = [
+      {
+        listId: id(`book`),
+        name: `Textbook`,
+        parentId: null,
+        createdAt: new Date(2026, 0, 1),
+      },
+      {
+        listId: id(`ch1`),
+        name: `Chapter 1`,
+        parentId: id(`book`),
+        createdAt: new Date(2026, 0, 2),
+      },
+      {
+        listId: id(`ch2`),
+        name: `Chapter 2`,
+        parentId: id(`book`),
+        createdAt: new Date(2026, 0, 3),
+      },
+    ];
+    const tree = buildStudyListTree(lists, []);
+
+    const allEnabled = new Map<CustomStudyListId, boolean>([
+      [id(`book`), true],
+      [id(`ch1`), true],
+      [id(`ch2`), true],
+    ]);
+    expect(getSubtreeToggleState(id(`book`), lists, allEnabled)).toEqual({
+      state: `all`,
+      enabledCount: 3,
+      totalCount: 3,
+    });
+    expect(getNextSubtreeToggleEnabled(`all`)).toBe(false);
+
+    const partial = new Map<CustomStudyListId, boolean>([
+      [id(`book`), false],
+      [id(`ch1`), true],
+      [id(`ch2`), false],
+    ]);
+    expect(getSubtreeToggleState(id(`book`), lists, partial)).toEqual({
+      state: `some`,
+      enabledCount: 1,
+      totalCount: 3,
+    });
+    expect(getNextSubtreeToggleEnabled(`some`)).toBe(true);
+
+    const allBuiltIn = [
+      { title: `Bookmarks`, enabled: true },
+      { title: `HSK 1`, enabled: true },
+    ];
+    const noBuiltIn = [
+      { title: `Bookmarks`, enabled: false },
+      { title: `HSK 1`, enabled: false },
+    ];
+
+    expect(
+      summarizeActiveStudySources({
+        builtInSources: allBuiltIn,
+        tree,
+        lists,
+        enabledByListId: allEnabled,
+      }),
+    ).toBe(`All`);
+
+    expect(
+      summarizeActiveStudySources({
+        builtInSources: noBuiltIn,
+        tree,
+        lists,
+        enabledByListId: new Map([
+          [id(`book`), false],
+          [id(`ch1`), false],
+          [id(`ch2`), false],
+        ]),
+      }),
+    ).toBe(`None`);
+
+    expect(
+      summarizeActiveStudySources({
+        builtInSources: noBuiltIn,
+        tree,
+        lists,
+        enabledByListId: partial,
+      }),
+    ).toBe(`Chapter 1`);
+
+    expect(
+      summarizeActiveStudySources({
+        builtInSources: noBuiltIn,
+        tree,
+        lists,
+        enabledByListId: allEnabled,
+      }),
+    ).toBe(`Textbook`);
   });
 });

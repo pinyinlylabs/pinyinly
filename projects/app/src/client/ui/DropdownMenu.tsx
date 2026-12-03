@@ -338,18 +338,25 @@ function DropdownMenuCheckboxItem({
   className,
   children,
   asChild = false,
+  indeterminate = false,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem> & {
   children?: React.ReactNode;
+  indeterminate?: boolean;
 }) {
   // The primitive's web adapter does not forward disabled to its Pressable.
   const Component = asChild ? Slot : Pressable;
   return (
     <Text.ClassContext.Provider value="font-sans text-sm font-semibold text-fg select-none group-active:text-accent-fg">
-      <DropdownMenuPrimitive.CheckboxItem {...props} asChild>
+      <DropdownMenuPrimitive.CheckboxItem
+        {...props}
+        checked={indeterminate ? false : props.checked}
+        asChild
+      >
         <Component
           disabled={props.disabled}
           role={Platform.OS === `web` ? `menuitemcheckbox` : `checkbox`}
+          aria-checked={indeterminate ? `mixed` : props.checked}
           className={cn(
             `
               group relative flex flex-row items-center gap-2 rounded py-2 pr-2 pl-8
@@ -369,14 +376,23 @@ function DropdownMenuCheckboxItem({
           )}
         >
           <View className="absolute left-2 flex size-3.5 items-center justify-center">
-            <DropdownMenuPrimitive.ItemIndicator>
+            {indeterminate ? (
               <Icon
-                icon="check"
+                icon="minus"
                 tintColorClassName="accent-fg"
                 size={16}
                 className={`web:pointer-events-none`}
               />
-            </DropdownMenuPrimitive.ItemIndicator>
+            ) : (
+              <DropdownMenuPrimitive.ItemIndicator>
+                <Icon
+                  icon="check"
+                  tintColorClassName="accent-fg"
+                  size={16}
+                  className={`web:pointer-events-none`}
+                />
+              </DropdownMenuPrimitive.ItemIndicator>
+            )}
           </View>
           {children}
         </Component>

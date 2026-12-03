@@ -16,8 +16,12 @@ import type {
 import type { HanziCharacterWritingQuestionRating } from "@/data/questions/hanziCharacterWriting";
 import { getAudioSourcesByPinyinMap } from "@/data/pinyinSoundAudio";
 import { transformArphicSpaceSvgPath } from "@/util/svgFont";
+import { parseHanziStrokeTypes } from "@/util/strokeType";
 import { scheduler } from "@/util/scheduler";
-import type { WritingStrokePoint } from "@/util/shapeContextGrader";
+import type {
+  WritingIssueKind,
+  WritingStrokePoint,
+} from "@/util/shapeContextGrader";
 import * as Sentry from "@sentry/react-native";
 import { emptyArray } from "@pinyinly/lib/collections";
 import { nonNullable } from "@pinyinly/lib/invariant";
@@ -36,6 +40,16 @@ import {
   hanziWritingIssuesUserToggleSetting,
   quizResultTooSlowUserToggleSetting,
 } from "@/data/userSettings";
+
+const writingIssueFeedbackLabels: Record<WritingIssueKind, string> = {
+  [`missing-stroke`]: `Missing stroke highlighted.`,
+  [`extra-stroke`]: `Extra stroke highlighted.`,
+  [`missing-hook`]: `Missing hook (gōu) highlighted.`,
+  [`wrong-hook-direction`]: `Hook (gōu) turned in the wrong direction.`,
+  [`misplaced-stroke`]: `Stroke out of position highlighted.`,
+  [`reversed-stroke`]: `Stroke drawn in the opposite direction.`,
+  [`wrong-stroke-order`]: `Stroke order differs from the reference.`,
+};
 
 export function QuizDeckHanziCharacterWritingQuestion({
   question,
@@ -81,6 +95,10 @@ export function QuizDeckHanziCharacterWritingQuestion({
     getAudioSourcesByPinyinMap().get(question.pinyin)?.[0] ?? null;
   const playPinyinSound = useSoundEffect(pinyinAudioSource);
   const medianPaths = (svgData?.medians ?? []).map(transformArphicSpaceSvgPath);
+  const strokeTypes =
+    libraryData?.strokeTypes == null
+      ? undefined
+      : parseHanziStrokeTypes(libraryData.strokeTypes);
   const similarCharacterReferences = visuallySimilar.flatMap((hanzi, index) => {
     const medians = similarCharacterQueries[index]?.data?.medians;
     return medians == null || medians.length === 0
@@ -94,6 +112,18 @@ export function QuizDeckHanziCharacterWritingQuestion({
     ) ?? null;
   const hasMissingSimilarCharacter = missingSimilarCharacter != null;
   const canGrade = medianPaths.length > 0 && !hasMissingSimilarCharacter;
+  const showWritingIssues =
+    !hanziWritingIssuesSetting.isLoading && hanziWritingIssuesSetting.isEnabled;
+  const issueFeedbackMessages =
+    showWritingIssues && rating?.correct === false
+      ? [
+          ...new Set(
+            rating.geometry.issues.map(
+              (issue) => writingIssueFeedbackLabels[issue.kind],
+            ),
+          ),
+        ]
+      : [];
 
   async function gradeAnswer(): Promise<void> {
     if (!canGrade) {
@@ -109,6 +139,7 @@ export function QuizDeckHanziCharacterWritingQuestion({
       durationMs,
       similarCharacterReferences,
       showTooSlow,
+      strokeTypes,
     );
     setRating(result);
     onRating(result.skillRatings, emptyArray);
@@ -227,16 +258,8 @@ export function QuizDeckHanziCharacterWritingQuestion({
             guidedPaths={rating == null ? undefined : medianPaths}
             animateReferencePaths={rating != null}
             drawnStrokes={drawnStrokes}
-            issues={
-              !hanziWritingIssuesSetting.isLoading &&
-              hanziWritingIssuesSetting.isEnabled
-                ? rating?.geometry.issues
-                : undefined
-            }
-            showWritingIssues={
-              !hanziWritingIssuesSetting.isLoading &&
-              hanziWritingIssuesSetting.isEnabled
-            }
+            issues={showWritingIssues ? rating?.geometry.issues : undefined}
+            showWritingIssues={showWritingIssues}
             ratingResult={
               rating == null ? null : rating.correct ? `correct` : `incorrect`
             }
@@ -260,11 +283,36 @@ export function QuizDeckHanziCharacterWritingQuestion({
             Draw each reference stroke as a separate movement.
           </Text>
         ) : null}
+        {rating?.failure === `extra-stroke` ? (
+          <Text className="text-danger">
+            There appears to be an extra stroke. Review the guide and try again.
+          </Text>
+        ) : null}
+        {rating?.failure === `hook` ? (
+          <Text className="text-danger">
+            Check the hooks (gōu) on your strokes and try again.
+          </Text>
+        ) : null}
+        {rating?.failure === `misplaced-stroke` ? (
+          <Text className="text-danger">
+            One or more strokes are out of position. Review the guide and try
+            again.
+          </Text>
+        ) : null}
         {rating?.failure === `contrastive` ? (
           <Text className="text-danger">
             A visually similar character matched at least as closely. Check the
             distinguishing strokes and try again.
           </Text>
+        ) : null}
+        {issueFeedbackMessages.length > 0 ? (
+          <View className="gap-0.5" testID="writing-issue-feedback">
+            {issueFeedbackMessages.map((message) => (
+              <Text key={message} className="text-sm text-danger">
+                {message}
+              </Text>
+            ))}
+          </View>
         ) : null}
         {rating?.correct === false ? (
           <Text className="text-danger">

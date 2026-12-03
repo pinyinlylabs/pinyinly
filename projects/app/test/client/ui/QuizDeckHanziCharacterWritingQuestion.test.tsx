@@ -23,6 +23,7 @@ import { Rating, RatingReason, ratingToReason } from "#util/fsrs.ts";
 
 const mocks = vi.hoisted(() => ({
   captureMessage: vi.fn(),
+  gradeQuestion: vi.fn(),
   rating: undefined as HanziCharacterWritingQuestionRating | undefined,
   durationMs: 0,
   showHanziWritingIssues: false,
@@ -33,7 +34,8 @@ vi.mock(`@sentry/react-native`, () => ({
   captureMessage: mocks.captureMessage,
 }));
 vi.mock(import(`#data/questions/hanziCharacterWriting.ts`), () => ({
-  gradeHanziCharacterWritingQuestion: () => {
+  gradeHanziCharacterWritingQuestion: (...args: unknown[]) => {
+    mocks.gradeQuestion(...args);
     if (mocks.rating == null) {
       throw new Error(`expected a handwriting rating fixture`);
     }
@@ -158,6 +160,11 @@ test(`renders grader issues in the writing canvas only when enabled`, async () =
           kind: `missing-stroke`,
           reference: { strokeIndex: 1, start: 0, end: 1 },
         },
+        {
+          kind: `missing-hook`,
+          handwriting: { strokeIndex: 0, start: 0.75, end: 1 },
+          reference: { strokeIndex: 0, start: 0.8, end: 1 },
+        },
       ],
     } as HanziCharacterWritingQuestionRating[`geometry`],
     similarCharacterGrades: [],
@@ -169,7 +176,7 @@ test(`renders grader issues in the writing canvas only when enabled`, async () =
     .spyOn(globalThis, `fetch`)
     .mockImplementation(async (url) =>
       url === `/raw/wiki/${encodeURIComponent(hanzi)}.json`
-        ? Response.json({ visuallySimilar: [] })
+        ? Response.json({ visuallySimilar: [], strokeTypes: `pd,p,h,hg,sg,h` })
         : Response.json({ strokes: [], medians: [`M 0 0 L 1 1`] }),
     );
 
@@ -193,9 +200,21 @@ test(`renders grader issues in the writing canvas only when enabled`, async () =
   await waitFor(() => {
     expect(screen.getByTestId(`writing-canvas`)).toHaveAttribute(
       `data-issues-count`,
-      `1`,
+      `2`,
     );
   });
+  expect(mocks.gradeQuestion).toHaveBeenCalledWith(
+    question,
+    expect.any(Array),
+    expect.any(Array),
+    0,
+    [],
+    true,
+    [`pd`, `p`, `h`, `hg`, `sg`, `h`],
+  );
+  expect(screen.getByTestId(`writing-issue-feedback`)).toHaveTextContent(
+    `Missing hook (gōu) highlighted.`,
+  );
   fetch.mockRestore();
   queryClient.clear();
 });

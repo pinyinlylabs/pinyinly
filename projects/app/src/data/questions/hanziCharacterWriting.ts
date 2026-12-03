@@ -2,6 +2,7 @@ import type {
   HanziCharacter,
   HanziCharacterWritingQuestion,
   HanziCharacterWritingSkill,
+  HanziStrokeType,
   QuestionFlagType,
   UnsavedSkillRating,
   Dictionary,
@@ -20,9 +21,12 @@ import {
   serializeShapeContextGraderExample,
 } from "@/util/shapeContextGraderExample";
 import type {
+  ShapeContextExtraHandwritingStrokeCheck,
   ShapeContextGrade,
+  ShapeContextMisplacedStrokeCheck,
   ShapeContextOptions,
   ShapeContextSustainedTangentStrokeResult,
+  ShapeContextTerminalHookCheck,
   WritingStrokePoint,
 } from "@/util/shapeContextGrader";
 import { ratingToReason } from "@/util/fsrs";
@@ -55,6 +59,7 @@ export interface HanziCharacterWritingAcceptanceDecision {
     unmatchedReferenceStrokeCount: number;
     unmatchedReferenceStrokeIndices: number[];
   };
+  extraHandwritingStrokes: ShapeContextExtraHandwritingStrokeCheck;
   contrastiveCheck: {
     ran: boolean;
     passed: boolean | null;
@@ -80,12 +85,17 @@ export interface HanziCharacterWritingAcceptanceDecision {
     tangentWindowFraction: number;
     offendingStrokes: ShapeContextSustainedTangentStrokeResult[];
   };
+  terminalHookCheck: ShapeContextTerminalHookCheck;
+  misplacedStrokeCheck: ShapeContextMisplacedStrokeCheck;
   finalAccepted: boolean;
   rejectionCondition:
     | `missingReferenceStroke`
+    | `extraHandwritingStroke`
     | `primaryShapeThresholdFailed`
     | `candidateShapeSimilarityNotLower`
     | `sustainedTangentMismatch`
+    | `terminalHookMismatch`
+    | `misplacedStroke`
     | null;
 }
 
@@ -99,6 +109,7 @@ export function evaluateHanziCharacterWritingAcceptance(
     ...geometry.unmatchedTargetStrokeIndices,
   ];
   const referenceStrokesComplete = unmatchedReferenceStrokeIndices.length === 0;
+  const extraHandwritingStrokes = geometry.extraHandwritingStrokeCheck;
   const referenceStrokeCount = geometry.targetStrokes.length;
   const candidates: HanziCharacterWritingAcceptanceDecision[`contrastiveCheck`][`candidates`] =
     similarCharacterGrades.map(({ hanzi }, index) => ({
@@ -147,20 +158,23 @@ export function evaluateHanziCharacterWritingAcceptance(
     tangentWindowFraction: sustainedTangentMismatch.tangentWindowFraction,
     offendingStrokes: sustainedTangentMismatch.offendingStrokes,
   };
-  let rejectionCondition:
-    | `missingReferenceStroke`
-    | `primaryShapeThresholdFailed`
-    | `candidateShapeSimilarityNotLower`
-    | `sustainedTangentMismatch`
-    | null = null;
+  const { terminalHookCheck, misplacedStrokeCheck } = geometry;
+  let rejectionCondition: HanziCharacterWritingAcceptanceDecision[`rejectionCondition`] =
+    null;
   if (!referenceStrokesComplete) {
     rejectionCondition = `missingReferenceStroke`;
+  } else if (!extraHandwritingStrokes.passed) {
+    rejectionCondition = `extraHandwritingStroke`;
   } else if (!primaryPassed) {
     rejectionCondition = `primaryShapeThresholdFailed`;
   } else if (contrastivePassed === false) {
     rejectionCondition = `candidateShapeSimilarityNotLower`;
   } else if (!sustainedTangentMismatch.passed) {
     rejectionCondition = `sustainedTangentMismatch`;
+  } else if (!terminalHookCheck.passed) {
+    rejectionCondition = `terminalHookMismatch`;
+  } else if (!misplacedStrokeCheck.passed) {
+    rejectionCondition = `misplacedStroke`;
   }
 
   return {
@@ -179,6 +193,7 @@ export function evaluateHanziCharacterWritingAcceptance(
       unmatchedReferenceStrokeCount: unmatchedReferenceStrokeIndices.length,
       unmatchedReferenceStrokeIndices,
     },
+    extraHandwritingStrokes,
     contrastiveCheck: {
       ran: primaryPassed,
       passed: contrastivePassed,
@@ -191,11 +206,16 @@ export function evaluateHanziCharacterWritingAcceptance(
       candidates,
     },
     sustainedTangentMismatchCheck,
+    terminalHookCheck,
+    misplacedStrokeCheck,
     finalAccepted:
       referenceStrokesComplete &&
+      extraHandwritingStrokes.passed &&
       primaryPassed &&
       contrastivePassed === true &&
-      sustainedTangentMismatch.passed,
+      sustainedTangentMismatch.passed &&
+      terminalHookCheck.passed &&
+      misplacedStrokeCheck.passed,
     rejectionCondition,
   };
 }
@@ -261,7 +281,14 @@ export interface HanziCharacterWritingQuestionRating {
   rating: Rating;
   ratingReason: RatingReasonType;
   skillRatings: UnsavedSkillRating[];
-  failure: `shape` | `stroke-segmentation` | `contrastive` | null;
+  failure:
+    | `shape`
+    | `stroke-segmentation`
+    | `extra-stroke`
+    | `hook`
+    | `misplaced-stroke`
+    | `contrastive`
+    | null;
   geometry: ShapeContextGrade;
   similarCharacterGrades: SimilarCharacterGrade[];
 }
@@ -282,6 +309,28 @@ export function createHanziCharacterWritingRatingReportJson({
   });
 }
 
+function questionFailureFromRejectionCondition(
+  rejectionCondition: HanziCharacterWritingAcceptanceDecision[`rejectionCondition`],
+): HanziCharacterWritingQuestionRating[`failure`] {
+  switch (rejectionCondition) {
+    case null:
+      return null;
+    case `missingReferenceStroke`:
+      return `stroke-segmentation`;
+    case `extraHandwritingStroke`:
+      return `extra-stroke`;
+    case `terminalHookMismatch`:
+      return `hook`;
+    case `misplacedStroke`:
+      return `misplaced-stroke`;
+    case `candidateShapeSimilarityNotLower`:
+      return `contrastive`;
+    case `primaryShapeThresholdFailed`:
+    case `sustainedTangentMismatch`:
+      return `shape`;
+  }
+}
+
 export function gradeHanziCharacterWritingQuestion(
   question: HanziCharacterWritingQuestion,
   drawnStrokes: readonly (readonly WritingStrokePoint[])[],
@@ -289,18 +338,28 @@ export function gradeHanziCharacterWritingQuestion(
   durationMs: number,
   similarCharacterReferences: readonly SimilarCharacterReference[] = [],
   showTooSlow = false,
+  strokeTypes?: readonly HanziStrokeType[],
 ): HanziCharacterWritingQuestionRating {
-  const geometry = gradeCharacterShape(drawnStrokes, medianPaths);
+  const geometry = gradeCharacterShape(
+    drawnStrokes,
+    medianPaths,
+    undefined,
+    undefined,
+    true,
+    true,
+    strokeTypes,
+  );
   const similarCharacterGrades = gradeSimilarCharacters(
     drawnStrokes,
     similarCharacterReferences,
     geometry.options,
     geometry.sampleCount,
   );
-  const correct = isHanziCharacterWritingAccepted(
+  const acceptance = evaluateHanziCharacterWritingAcceptance(
     geometry,
     similarCharacterGrades,
   );
+  const correct = acceptance.finalAccepted;
 
   const skillRating = computeSkillRating({
     skill: question.skill,
@@ -313,13 +372,9 @@ export function gradeHanziCharacterWritingQuestion(
     rating: skillRating.rating,
     ratingReason: ratingToReason(skillRating.rating, showTooSlow),
     skillRatings: [skillRating],
-    failure: correct
-      ? null
-      : geometry.unmatchedTargetStrokeIndices.length > 0
-        ? `stroke-segmentation`
-        : geometry.shapeSimilarity < hanziCharacterWritingSimilarityThreshold
-          ? `shape`
-          : `contrastive`,
+    failure: questionFailureFromRejectionCondition(
+      acceptance.rejectionCondition,
+    ),
     geometry,
     similarCharacterGrades,
   };

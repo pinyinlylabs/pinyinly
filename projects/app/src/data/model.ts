@@ -102,6 +102,15 @@ export const openAiReasoningEffortSchema = z.enum([
 export type LocationId = string & z.$brand<`LocationId`>;
 export const locationIdSchema = z.custom<LocationId>(isString);
 
+/**
+ * A user-defined study list / category identifier.
+ */
+export type CustomStudyListId = string & z.$brand<`CustomStudyListId`>;
+export const customStudyListIdSchema = z
+  .string()
+  .regex(/^[A-Za-z0-9_-]+$/u, `Invalid CustomStudyListId format`)
+  .brand<`CustomStudyListId`, `inout`>();
+
 export const locationSetKeySchema = z.enum([
   `entrance`,
   `inside`,
