@@ -205,7 +205,7 @@
     "tinyrainbow": "*",
     "ts-essentials": "^10.2.0",
     "tsx": "^4.21.0",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.0",
     "ucd-full": "^16.0.0",
     "unified": "^11.0.5",
     "vite": "^8.0.0",
