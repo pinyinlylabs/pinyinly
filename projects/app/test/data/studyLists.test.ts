@@ -1,6 +1,7 @@
 import type { CustomStudyListId, HanziWord } from "#data/model.ts";
 import {
   buildStudyListTree,
+  defaultStudyListWordSortOrder,
   findStudyListNode,
   flattenStudyListTree,
   formatStudyListSummary,
@@ -12,6 +13,7 @@ import {
   groupBookmarkedWordsByAddedDate,
   hskStudyListIds,
   parseStudyListId,
+  parseStudyListWordSortOrder,
   studyListHanziWords,
   studyListTitle,
   summarizeActiveStudySources,
@@ -112,6 +114,48 @@ describe(`groupBookmarkedWordsByAddedDate()`, () => {
         0,
       ),
     ).toEqual([]);
+  });
+
+  test(`groups oldest first when direction is asc while deduplicating to newest timestamp`, () => {
+    expect(
+      groupBookmarkedWordsByAddedDate(
+        [
+          { hanziWord: `好:like`, createdAt: new Date(2026, 0, 2, 12) },
+          {
+            hanziWord: `你好:hello`,
+            createdAt: new Date(2025, 11, 31, 23, 59),
+          },
+          { hanziWord: `好:good`, createdAt: new Date(2026, 0, 2, 8) },
+          { hanziWord: `你好:hello`, createdAt: new Date(2026, 0, 1, 9) },
+        ],
+        undefined,
+        `asc`,
+      ),
+    ).toEqual([
+      { date: new Date(2026, 0, 1), hanziWords: [`你好:hello`] },
+      { date: new Date(2026, 0, 2), hanziWords: [`好:good`, `好:like`] },
+    ]);
+  });
+});
+
+describe(`study list word sort orders`, () => {
+  test(`parses supported sort orders and rejects invalid values`, () => {
+    expect(parseStudyListWordSortOrder(`added-asc`)).toBe(`added-asc`);
+    expect(parseStudyListWordSortOrder(`added-desc`)).toBe(`added-desc`);
+    expect(parseStudyListWordSortOrder(`proficiency-desc`)).toBe(
+      `proficiency-desc`,
+    );
+    expect(parseStudyListWordSortOrder(`proficiency-asc`)).toBe(
+      `proficiency-asc`,
+    );
+    expect(parseStudyListWordSortOrder(`invalid`)).toBeNull();
+    expect(parseStudyListWordSortOrder(null)).toBeNull();
+    expect(parseStudyListWordSortOrder(undefined)).toBeNull();
+  });
+
+  test(`defaults custom lists to oldest-first and bookmarks to newest-first`, () => {
+    expect(defaultStudyListWordSortOrder(`custom`)).toBe(`added-asc`);
+    expect(defaultStudyListWordSortOrder(`bookmarks`)).toBe(`added-desc`);
   });
 });
 

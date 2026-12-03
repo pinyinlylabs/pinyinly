@@ -98,7 +98,6 @@ vi.mock(`#client/ui/hooks/useStudyLists.ts`, () => ({
     tree: [],
     flatTree: [],
     enabledByListId: new Map(),
-    lastBookmarkListId: null,
     isLoading: false,
     createList: vi.fn(),
     updateList: vi.fn(),

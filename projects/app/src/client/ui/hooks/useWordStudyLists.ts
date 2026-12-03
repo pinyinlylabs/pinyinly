@@ -2,17 +2,12 @@ import { useDb } from "@/client/ui/hooks/useDb";
 import { useStudyLists } from "@/client/ui/hooks/useStudyLists";
 import { useUserSetting } from "@/client/ui/hooks/useUserSetting";
 import type { CustomStudyListId, HanziWord } from "@/data/model";
-import type { CustomStudyList, StudyListTreeNode } from "@/data/studyLists";
+import type { StudyListTreeNode } from "@/data/studyLists";
 import {
   getStudyWordKeyParams,
-  lastBookmarkListIdSetting,
   studyWordItemSetting,
 } from "@/data/userSettings";
 import { eq, useLiveQuery } from "@tanstack/react-db";
-
-export type QuickAddBookmarkTarget =
-  | { kind: `bookmarks` }
-  | { kind: `custom`; list: CustomStudyList };
 
 export interface UseWordStudyListsResult {
   isInGlobalBookmarks: boolean;
@@ -21,16 +16,13 @@ export interface UseWordStudyListsResult {
   isBookmarked: boolean;
   hasCustomLists: boolean;
   flatTree: StudyListTreeNode[];
-  quickAddTarget: QuickAddBookmarkTarget;
   isLoading: boolean;
-  quickAdd: () => void;
   toggleGlobalBookmark: () => void;
   toggleCustomList: (listId: CustomStudyListId) => void;
   addToNewList: (input: {
     name: string;
     parentId?: CustomStudyListId | null;
   }) => CustomStudyListId;
-  removeFromAllLists: () => void;
 }
 
 export function useWordStudyLists(
@@ -42,14 +34,10 @@ export function useWordStudyLists(
     setting: studyWordItemSetting,
     key: keyParams,
   });
-  const lastBookmarkSetting = useUserSetting({
-    setting: lastBookmarkListIdSetting,
-  });
 
   const {
     lists,
     flatTree,
-    lastBookmarkListId,
     isLoading: isStudyListsLoading,
     createList,
     addWordToList,
@@ -77,42 +65,19 @@ export function useWordStudyLists(
   const isBookmarked = listCount > 0;
   const hasCustomLists = lists.length > 0;
 
-  const lastTargetList =
-    lastBookmarkListId == null
-      ? undefined
-      : lists.find((list) => list.listId === lastBookmarkListId);
-  const quickAddTarget: QuickAddBookmarkTarget =
-    lastTargetList == null
-      ? { kind: `bookmarks` }
-      : { kind: `custom`, list: lastTargetList };
-
   const isLoading =
     globalBookmarkSetting.isLoading ||
-    lastBookmarkSetting.isLoading ||
     isStudyListsLoading ||
     isWordMembershipsLoading;
-
-  const addToGlobalBookmarks = () => {
-    globalBookmarkSetting.setValue({
-      hanziWord,
-      createdAt: new Date(),
-    });
-    lastBookmarkSetting.setValue({ listId: null }, { skipHistory: true });
-  };
-
-  const quickAdd = () => {
-    if (quickAddTarget.kind === `custom`) {
-      addWordToList(quickAddTarget.list.listId, hanziWord);
-    } else {
-      addToGlobalBookmarks();
-    }
-  };
 
   const toggleGlobalBookmark = () => {
     if (isInGlobalBookmarks) {
       globalBookmarkSetting.setValue(null);
     } else {
-      addToGlobalBookmarks();
+      globalBookmarkSetting.setValue({
+        hanziWord,
+        createdAt: new Date(),
+      });
     }
   };
 
@@ -133,15 +98,6 @@ export function useWordStudyLists(
     return newListId;
   };
 
-  const removeFromAllLists = () => {
-    if (isInGlobalBookmarks) {
-      globalBookmarkSetting.setValue(null);
-    }
-    for (const listId of memberListIds) {
-      removeWordFromList(listId, hanziWord);
-    }
-  };
-
   return {
     isInGlobalBookmarks,
     memberListIds,
@@ -149,12 +105,9 @@ export function useWordStudyLists(
     isBookmarked,
     hasCustomLists,
     flatTree,
-    quickAddTarget,
     isLoading,
-    quickAdd,
     toggleGlobalBookmark,
     toggleCustomList,
     addToNewList,
-    removeFromAllLists,
   };
 }
