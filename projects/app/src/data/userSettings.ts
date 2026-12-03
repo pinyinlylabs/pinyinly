@@ -12,6 +12,7 @@ import {
   defaultPinyinSoundGroupThemes,
   isToneSoundId,
 } from "@/data/pinyin";
+import { defaultStudyListWordSortOrder } from "@/data/studyLists";
 import {
   rAssetId,
   rActorId,
@@ -815,9 +816,16 @@ export function getStudyCustomListToggleKeyParams(listId: CustomStudyListId) {
   return { listId };
 }
 
-export const lastBookmarkListIdSetting = defineUserSetting({
-  entity: r.entity(`lastBookmarkList`, {
-    listId: rCustomStudyListId().nullable().alias(`l`),
+export const studyListWordSortOrderSetting = defineUserSetting({
+  entity: r.entity(`slso/[scope]`, {
+    scope: r.string().alias(`s`),
+    order: r.string().alias(`o`),
+  }),
+  defaultValue: ({ scope }) => ({
+    order:
+      scope === `bookmarks`
+        ? defaultStudyListWordSortOrder(`bookmarks`)
+        : defaultStudyListWordSortOrder(`custom`),
   }),
 });
 
@@ -863,7 +871,7 @@ export const userSettingDefinitions = [
   studyCustomListUserToggleSetting,
   customStudyListSetting,
   customStudyListWordSetting,
-  lastBookmarkListIdSetting,
+  studyListWordSortOrderSetting,
   pinyinSoundLocationSetting,
   pronunciationMnemonicSelectedSetting,
   pronunciationMnemonicImagePromptSetting,

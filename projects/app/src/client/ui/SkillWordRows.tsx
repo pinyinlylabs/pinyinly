@@ -19,16 +19,21 @@ import { Text } from "./Text";
 import { View } from "./View";
 import { SkillProgressBar } from "./SkillProgressBar";
 
+export type SkillWordRowsSortOrder =
+  | `none`
+  | `proficiency-desc`
+  | `proficiency-asc`;
+
 export function SkillWordRows({
   hanziWords,
   showHskLozenges = true,
-  sortByProgress = true,
-  renderTrailingAction,
+  sortOrder = `proficiency-desc`,
+  renderLeadingAction,
 }: {
   hanziWords: readonly HanziWord[];
   showHskLozenges?: boolean;
-  sortByProgress?: boolean;
-  renderTrailingAction?: (hanziWord: HanziWord) => ReactNode;
+  sortOrder?: SkillWordRowsSortOrder;
+  renderLeadingAction?: (hanziWord: HanziWord) => ReactNode;
 }) {
   const db = useDb();
   const { data: skillStates } = useLiveQuery({
@@ -73,10 +78,16 @@ export function SkillWordRows({
       }),
     };
   });
-  if (sortByProgress) {
+  if (sortOrder === `proficiency-desc`) {
     rows.sort(
       (first, second) =>
         second.absoluteProgress - first.absoluteProgress ||
+        first.hanzi.localeCompare(second.hanzi),
+    );
+  } else if (sortOrder === `proficiency-asc`) {
+    rows.sort(
+      (first, second) =>
+        first.absoluteProgress - second.absoluteProgress ||
         first.hanzi.localeCompare(second.hanzi),
     );
   }
@@ -85,6 +96,11 @@ export function SkillWordRows({
     <View className="-my-1.5 gap-1">
       {rows.map((row) => (
         <View key={row.hanziWord} className="flex-row items-center gap-2">
+          {renderLeadingAction == null ? null : (
+            <View className="shrink-0">
+              {renderLeadingAction(row.hanziWord)}
+            </View>
+          )}
           <Link
             href={`/library/${encodeURIComponent(row.hanzi)}`}
             asChild
@@ -138,11 +154,6 @@ export function SkillWordRows({
               />
             </Pressable>
           </Link>
-          {renderTrailingAction == null ? null : (
-            <View className="shrink-0">
-              {renderTrailingAction(row.hanziWord)}
-            </View>
-          )}
         </View>
       ))}
     </View>

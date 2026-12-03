@@ -39,6 +39,7 @@ import {
   studyHsk2UserToggleSetting,
   studyHsk3UserToggleSetting,
   studyHsk4UserToggleSetting,
+  studyListWordSortOrderSetting,
   userDisplayNameTextSetting,
   userSettingDefinitions,
 } from "#data/userSettings.ts";
@@ -519,5 +520,19 @@ describe(`encodeUserSettingStoredValue`, () => {
 describe(`userSettingDefinitions`, () => {
   test(`has unique entries`, () => {
     expectUniqueSettingKeyPaths(userSettingDefinitions);
+  });
+
+  test(`registers studyListWordSortOrderSetting with scope-specific defaults`, () => {
+    expect(userSettingDefinitions).toContain(studyListWordSortOrderSetting);
+    expect(
+      getUserSettingDefaultValue(studyListWordSortOrderSetting, {
+        scope: `custom`,
+      }),
+    ).toEqual({ order: `added-asc` });
+    expect(
+      getUserSettingDefaultValue(studyListWordSortOrderSetting, {
+        scope: `bookmarks`,
+      }),
+    ).toEqual({ order: `added-desc` });
   });
 });

@@ -5,7 +5,6 @@ import type {
 } from "@/client/db";
 import { useDb } from "@/client/ui/hooks/useDb";
 import { useRizzle } from "@/client/ui/hooks/useRizzle";
-import { useUserSetting } from "@/client/ui/hooks/useUserSetting";
 import type { CustomStudyListId, HanziWord } from "@/data/model";
 import type { CustomStudyList, StudyListTreeNode } from "@/data/studyLists";
 import {
@@ -19,7 +18,6 @@ import {
   getCustomStudyListKeyParams,
   getCustomStudyListWordKeyParams,
   getStudyCustomListToggleKeyParams,
-  lastBookmarkListIdSetting,
   studyBookmarksUserToggleSetting,
   studyCustomListUserToggleSetting,
   studyHsk1UserToggleSetting,
@@ -37,7 +35,6 @@ export interface UseStudyListsResult {
   tree: StudyListTreeNode[];
   flatTree: StudyListTreeNode[];
   enabledByListId: ReadonlyMap<CustomStudyListId, boolean>;
-  lastBookmarkListId: CustomStudyListId | null;
   isLoading: boolean;
   createList: (input: {
     name: string;
@@ -88,27 +85,13 @@ export function useStudyLists(): UseStudyListsResult {
     query: (q) =>
       q.from({ toggle: db.customStudyListToggleSettingsCollection }),
   });
-  const lastBookmarkSetting = useUserSetting({
-    setting: lastBookmarkListIdSetting,
-  });
 
   const isLoading =
-    isListsLoading ||
-    isRawWordsLoading ||
-    isWordsLoading ||
-    isTogglesLoading ||
-    lastBookmarkSetting.isLoading;
+    isListsLoading || isRawWordsLoading || isWordsLoading || isTogglesLoading;
 
   const tree = buildStudyListTree(lists, words);
   const flatTree = flattenStudyListTree(tree);
   const enabledByListId = buildEnabledByListIdMap(lists, toggleSettings);
-
-  const rawLastBookmarkListId = lastBookmarkSetting.value?.listId ?? null;
-  const lastBookmarkListId =
-    rawLastBookmarkListId != null &&
-    lists.some((list) => list.listId === rawLastBookmarkListId)
-      ? rawLastBookmarkListId
-      : null;
 
   const createList = ({
     name,
@@ -223,23 +206,6 @@ export function useStudyLists(): UseStudyListsResult {
       }),
     );
 
-    if (
-      rawLastBookmarkListId != null &&
-      subtreeIds.has(rawLastBookmarkListId)
-    ) {
-      promises.push(
-        r.mutate.setSetting({
-          key: lastBookmarkListIdSetting.entity.marshalKey({}),
-          value: lastBookmarkListIdSetting.encodeStoredValue(
-            {},
-            { listId: null },
-          ),
-          now,
-          skipHistory: true,
-        }),
-      );
-    }
-
     await Promise.all(promises);
   };
 
@@ -256,8 +222,6 @@ export function useStudyLists(): UseStudyListsResult {
       now,
       skipHistory: true,
     });
-
-    lastBookmarkSetting.setValue({ listId }, { skipHistory: true });
   };
 
   const removeWordFromList = (
@@ -330,7 +294,6 @@ export function useStudyLists(): UseStudyListsResult {
     tree,
     flatTree,
     enabledByListId,
-    lastBookmarkListId,
     isLoading,
     createList,
     updateList,

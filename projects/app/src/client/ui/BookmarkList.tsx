@@ -1,20 +1,23 @@
-import { useDb } from "@/client/ui/hooks/useDb";
-import { groupBookmarkedWordsByAddedDate } from "@/data/studyLists";
-import { useLiveQuery } from "@tanstack/react-db";
-import { format } from "date-fns/format";
-import { isToday } from "date-fns/isToday";
-import { isYesterday } from "date-fns/isYesterday";
-import { useRouter } from "expo-router";
-import { Pressable } from "react-native";
+import { LibraryHanziMeaningBookmarkButton } from "@/client/ui/LibraryHanziBookmarkMenu";
+import { StudyListSortButton } from "@/client/ui/StudyListSortButton";
+import { StudyListWordsView } from "@/client/ui/StudyListWordsView";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
-import { SkillWordRows } from "./SkillWordRows";
+import { useDb } from "@/client/ui/hooks/useDb";
+import { useStudyListSortOrder } from "@/client/ui/hooks/useStudyListSortOrder";
+import { useLiveQuery } from "@tanstack/react-db";
+import { useRouter } from "expo-router";
+import { Pressable } from "react-native";
 
 export function BookmarkList({
   showSeeAllLink = false,
+  showSortControl = false,
+  showBookmarkAction = false,
   limit,
 }: {
   showSeeAllLink?: boolean;
+  showSortControl?: boolean;
+  showBookmarkAction?: boolean;
   limit?: number;
 }) {
   const router = useRouter();
@@ -22,7 +25,12 @@ export function BookmarkList({
   const { data: words, isLoading } = useLiveQuery({
     query: (q) => q.from({ word: db.bookmarkedHanziWordsCollection }),
   });
-  const groups = groupBookmarkedWordsByAddedDate(words, limit);
+  const { sortOrder: persistedSortOrder, setSortOrder } = useStudyListSortOrder(
+    showSortControl ? `bookmarks` : null,
+  );
+  const effectiveSortOrder = showSortControl
+    ? persistedSortOrder
+    : `added-desc`;
 
   return (
     <View className="gap-6">
@@ -46,6 +54,13 @@ export function BookmarkList({
           ) : null}
         </View>
 
+        {showSortControl && !isLoading && words.length > 0 ? (
+          <StudyListSortButton
+            sortOrder={effectiveSortOrder}
+            onChange={setSortOrder}
+          />
+        ) : null}
+
         {isLoading ? (
           <Text className="pyly-body-caption text-muted-fg">Loading...</Text>
         ) : words.length === 0 ? (
@@ -55,23 +70,21 @@ export function BookmarkList({
             </Text>
           </View>
         ) : (
-          <View className="gap-10 pt-3">
-            {groups.map((group) => (
-              <View key={group.date.getTime()} className="gap-3">
-                <Text className="pyly-body-caption font-semibold text-muted-fg">
-                  {isToday(group.date)
-                    ? `Today`
-                    : isYesterday(group.date)
-                      ? `Yesterday`
-                      : format(group.date, `MMM d, yyyy`)}
-                </Text>
-                <SkillWordRows
-                  hanziWords={group.hanziWords}
-                  sortByProgress={false}
-                />
-              </View>
-            ))}
-          </View>
+          <StudyListWordsView
+            words={words}
+            sortOrder={effectiveSortOrder}
+            limit={limit}
+            renderLeadingAction={
+              showBookmarkAction
+                ? (hanziWord) => (
+                    <LibraryHanziMeaningBookmarkButton
+                      hanziWord={hanziWord}
+                      menuAlign="start"
+                    />
+                  )
+                : undefined
+            }
+          />
         )}
       </View>
     </View>
