@@ -292,7 +292,6 @@ function PartOfSpeechLozenge({ pos }: { pos: PartOfSpeech }) {
         <Lozenge
           color="muted-fg"
           size="sm"
-          textClassName="text-muted-fg/70"
           accessibilityRole="button"
           accessibilityLabel={`Part of speech: ${fullName}`}
         >
