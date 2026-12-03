@@ -16,6 +16,7 @@ export default () => (
         <TextAnswerButton state="error" text="error" />
         <TextAnswerButton state="selected" text="selected" />
         <TextAnswerButton state="success" text="success" />
+        <TextAnswerButton state="warning" text="warning" />
       </ExampleStack>
 
       <ExampleStack
@@ -319,6 +320,7 @@ function SyncedAnswerButtonExample(
                     `selected`,
                     `success`,
                     `error`,
+                    `warning`,
                     `default`,
                     `dimmed`,
                   ] as TextAnswerButtonState[]
