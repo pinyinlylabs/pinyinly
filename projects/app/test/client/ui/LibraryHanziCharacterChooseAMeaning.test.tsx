@@ -101,7 +101,11 @@ const meanings = [
   },
 ];
 
-function TestChooser() {
+function TestChooser({
+  skillSrsStates = new Map(),
+}: {
+  skillSrsStates?: ReadonlyMap<Skill, SrsStateType>;
+}) {
   const [hanziWord, setHanziWord] = useState<HanziWord | null>(null);
 
   return (
@@ -110,7 +114,7 @@ function TestChooser() {
         hanzi={hanzi}
         hanziWord={hanziWord}
         onHanziWordChanged={setHanziWord}
-        skillSrsStates={new Map()}
+        skillSrsStates={skillSrsStates}
       />
       <LibraryHanziBookmarkMenu hanzi={hanzi} />
     </>
@@ -341,19 +345,10 @@ test(`requires a choice when a word has multiple meanings`, ({ rizzle }) => {
   expect(onHanziWordSelected).not.toHaveBeenCalled();
   expect(screen.getAllByRole(`radio`)).toHaveLength(2);
   expect(
-    screen.getAllByRole(`button`, {
+    screen.queryByRole(`button`, {
       name: `Not Started. Bookmark and proficiency details`,
     }),
-  ).toHaveLength(2);
-  for (const gloss of [`how many, a few`, `small table`]) {
-    const glossRow = screen.getByRole(`radio`, { name: gloss }).parentElement;
-    expect(glossRow).not.toBeNull();
-    expect(
-      within(glossRow!).getByRole(`button`, {
-        name: `Not Started. Bookmark and proficiency details`,
-      }),
-    ).toBeInTheDocument();
-  }
+  ).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByText(`how many, a few`));
 
@@ -362,19 +357,42 @@ test(`requires a choice when a word has multiple meanings`, ({ rizzle }) => {
   );
 });
 
-test(`shows a meaning-local lozenge for every character choice`, ({
+test(`shows a meaning-local lozenge for every started character choice`, ({
   rizzle,
 }) => {
   useLiveQueryMock.mockReturnValue({ data: meanings });
-  render(<TestChooser />, { wrapper: providers(rizzle) });
+  const skillSrsStates = new Map<Skill, SrsStateType>(
+    [`he:几:howMany`, `he:几:smallTable`].map((skill) => [
+      skill as Skill,
+      {
+        kind: SrsKind.FsrsFourPointFive,
+        prevReviewAt: new Date(),
+        nextReviewAt: new Date(),
+        stability: 1000,
+        difficulty: 0,
+      },
+    ]),
+  );
+  render(<TestChooser skillSrsStates={skillSrsStates} />, {
+    wrapper: providers(rizzle),
+  });
   expect(
     screen.getAllByRole(`button`, {
-      name: `Not Started. Bookmark and proficiency details`,
-    })[0],
-  ).toBeInTheDocument();
+      name: `Novice. Bookmark and proficiency details`,
+    }),
+  ).toHaveLength(2);
+  for (const gloss of [`how many, a few`, `small table`]) {
+    const glossRow = screen.getByRole(`radio`, { name: gloss }).parentElement;
+    expect(glossRow).not.toBeNull();
+    expect(
+      within(glossRow!).getByRole(`button`, {
+        name: `Novice. Bookmark and proficiency details`,
+      }),
+    ).toBeInTheDocument();
+  }
 });
 
-test(`shows Queued instead of Not Started only for meanings in the learning queue`, ({
+test(`shows Queued only for queued unstarted meanings and hides Not Started`, ({
   rizzle,
 }) => {
   useLiveQueryMock.mockReturnValue({ data: meanings });
@@ -422,10 +440,10 @@ test(`shows Queued instead of Not Started only for meanings in the learning queu
     }),
   ).toHaveLength(1);
   expect(
-    screen.getAllByRole(`button`, {
+    screen.queryAllByRole(`button`, {
       name: `Not Started. Bookmark and proficiency details`,
     }),
-  ).toHaveLength(1);
+  ).toHaveLength(0);
 });
 
 test(`tapping the inline bookmark button in LibraryHanziMeaningsPanel bookmarks without selecting the meaning`, ({
@@ -492,7 +510,7 @@ test(`shows no status lozenge when there are no meanings`, ({ rizzle }) => {
   expect(screen.queryByRole(`button`)).not.toBeInTheDocument();
 });
 
-test(`shows progress lozenge when the word has no progress`, ({ rizzle }) => {
+test(`hides progress lozenge when the word has no progress`, ({ rizzle }) => {
   useLiveQueryMock.mockReturnValue({ data: [] });
 
   render(
@@ -504,7 +522,8 @@ test(`shows progress lozenge when the word has no progress`, ({ rizzle }) => {
     { wrapper: providers(rizzle) },
   );
 
-  expect(screen.getByText(`Not Started`)).toBeInTheDocument();
+  expect(screen.queryByText(`Not Started`)).not.toBeInTheDocument();
+  expect(screen.queryByRole(`button`)).not.toBeInTheDocument();
 });
 
 test(`keeps each meaning's proficiency independent`, ({ rizzle }) => {

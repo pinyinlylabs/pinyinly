@@ -166,7 +166,7 @@ export function LibraryHanziMeaningBookmarkButtonDisplay({
       <RectButton
         variant="bareDim"
         iconStart="bookmark"
-        iconSize={20}
+        iconSize={24}
         accessibilityLabel={accessibilityLabel}
         className="size-9 p-0"
         disabled={isLoading}
@@ -188,7 +188,7 @@ export function LibraryHanziMeaningBookmarkButtonDisplay({
           variant="bare"
           color="blue"
           iconStart="bookmark-filled"
-          iconSize={20}
+          iconSize={24}
           accessibilityLabel={bookmarkedLabel}
           className={
             listCount >= 2

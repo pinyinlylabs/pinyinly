@@ -62,6 +62,10 @@ export function LibraryHanziProgressLozengeDisplay({
   isQueued?: boolean;
   size?: `sm` | `md`;
 }) {
+  if (rank === 0 && !isQueued) {
+    return null;
+  }
+
   const baseLevel = rankPresentation[rank];
   const level =
     rank === 0 && isQueued
@@ -74,9 +78,9 @@ export function LibraryHanziProgressLozengeDisplay({
   const style =
     rank === 0 && isQueued
       ? {
-          lozengeColor: `yellow` as const,
-          badgeClass: `border-yellow/25 bg-yellow/10`,
-          badgeProgressClass: `bg-yellow/20`,
+          lozengeColor: `amber` as const,
+          badgeClass: ``,
+          badgeProgressClass: `bg-amber/20`,
         }
       : proficiencyStyle[level.color];
   const badgeProgress = rankToWithinLevelProgress({
