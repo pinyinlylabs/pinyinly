@@ -257,6 +257,59 @@ test.for(filledColorThemes)(
   },
 );
 
+test(`filled cyanold RectButton in light mode has >=3:1 contrast against bg and subtle darker shadow`, async () => {
+  await render(
+    <Theme theme="light">
+      <View className="inline-flex gap-4 bg-bg p-8">
+        <RectButton color="cyanold" variant="filled" testID="rect-button">
+          Play
+        </RectButton>
+        <View testID="bg-probe" className="size-4 bg-bg" />
+        <View testID="cyan-probe" className="size-4 bg-cyanold" />
+      </View>
+    </Theme>,
+  );
+
+  const buttonLocator = page.getByTestId(`rect-button`);
+  await expect.element(buttonLocator).toBeInTheDocument();
+  const face = buttonLocator.element().firstElementChild;
+  if (face == null) {
+    throw new Error(`Expected RectButton to render its face`);
+  }
+
+  const expectedCyanBg = getComputedStyle(
+    page.getByTestId(`cyan-probe`).element(),
+  ).backgroundColor;
+  const pageBg = getComputedStyle(
+    page.getByTestId(`bg-probe`).element(),
+  ).backgroundColor;
+
+  const restingStyle = getComputedStyle(face);
+  expect(restingStyle.backgroundColor).toBe(expectedCyanBg);
+
+  const contrastRatio = (a: string, b: string) => {
+    const l1 = relativeLuminance(a);
+    const l2 = relativeLuminance(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  };
+
+  expect(
+    contrastRatio(restingStyle.backgroundColor, pageBg),
+  ).toBeGreaterThanOrEqual(3);
+
+  const shadowColor =
+    /([a-z-]+\([^)]+\)|#[0-9a-f]+)\s+0px\s+3px\s+0px\s+0px/iu.exec(
+      restingStyle.boxShadow,
+    )?.[1] ?? ``;
+  expect(shadowColor).not.toBe(``);
+  expect(relativeLuminance(shadowColor)).toBeLessThan(
+    relativeLuminance(restingStyle.backgroundColor),
+  );
+  expect(contrastRatio(restingStyle.backgroundColor, shadowColor)).toBeLessThan(
+    1.7,
+  );
+});
+
 function relativeLuminance(cssColor: string): number {
   const canvas = document.createElement(`canvas`);
   canvas.width = 1;
