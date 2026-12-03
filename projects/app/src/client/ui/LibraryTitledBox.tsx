@@ -107,7 +107,7 @@ export function LibraryTitledBox<T extends string = string>(
           <View
             testID={contentTestID}
             className={`
-              overflow-hidden rounded-t-lg
+              overflow-hidden rounded-t-xl
 
               ${
                 isExpanded

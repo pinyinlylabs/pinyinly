@@ -1,7 +1,9 @@
 import type { UseAuth2Data } from "@/client/auth";
 import { RectButton } from "@/client/ui/RectButton";
+import { surfaceClass } from "@/client/ui/surfaceStyles";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
+import { cn } from "tailwind-variants";
 
 type DeviceSession = UseAuth2Data[`activeDeviceSession`];
 
@@ -51,11 +53,11 @@ function SessionInfoCardInner({
 
   return (
     <View
-      className={`
-        gap-3 rounded-lg border p-4
-
-        ${isActive ? `border-fg bg-bg-high` : `bg-bg-high`}
-      `}
+      className={cn(
+        surfaceClass({ edge: isActive ? `none` : `border` }),
+        `gap-3 p-4`,
+        isActive && `border border-fg`,
+      )}
     >
       {/* Header with name and active indicator */}
       <View className="flex-row items-center justify-between">

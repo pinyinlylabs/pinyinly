@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { ViewProps } from "react-native";
 import { Pressable } from "react-native";
 import { SectionTitle } from "@/client/ui/SectionTitle";
+import { surfaceClass } from "@/client/ui/surfaceStyles";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import { cn, tv } from "tailwind-variants";
@@ -146,8 +147,10 @@ function renderTitledBoxFrame({
 
       <View
         className={cn(
-          `relative overflow-hidden rounded-lg bg-bg-high outline -outline-offset-1`,
-          boxClassName ?? `outline-fg/10`,
+          surfaceClass({ edge: boxClassName == null ? `outline` : `none` }),
+          `relative overflow-hidden`,
+          boxClassName == null ? undefined : `outline -outline-offset-1`,
+          boxClassName,
         )}
       >
         {body}

@@ -1,11 +1,13 @@
 import { passkeyErrorMessage, useSupportsPasskeys } from "@/client/passkey";
 import { useAuth } from "@/client/auth";
 import { RectButton } from "@/client/ui/RectButton";
+import { surfaceClass } from "@/client/ui/surfaceStyles";
 import { Text } from "@/client/ui/Text";
 import { TextInputSingle } from "@/client/ui/TextInputSingle";
 import { View } from "@/client/ui/View";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { cn } from "tailwind-variants";
 
 export default function CreateAccountPage() {
   const auth = useAuth();
@@ -58,7 +60,7 @@ export default function CreateAccountPage() {
           </Text>
         </View>
 
-        <View className="gap-4 rounded-lg border border-fg/10 bg-bg-high p-6">
+        <View className={cn(surfaceClass(), `gap-4 p-6`)}>
           {accountCreated ? (
             <View className="gap-4">
               <Text className="pyly-body-caption text-muted-fg">

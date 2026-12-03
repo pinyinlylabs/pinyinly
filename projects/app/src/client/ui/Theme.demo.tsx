@@ -1,8 +1,10 @@
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
+import { cn } from "tailwind-variants";
 import { Icon } from "./Icon";
 import { RectButton } from "./RectButton";
 import { ExampleStack } from "./demo/components";
+import { surfaceClass } from "./surfaceStyles";
 import { Theme } from "./Theme";
 import { themeNames } from "./demo/utils";
 
@@ -34,6 +36,11 @@ function ThemeExamples() {
       <View className="flex-row items-center gap-2">
         <View className="size-6 bg-bg-high" />
         <Text className="font-mono">bg-high</Text>
+      </View>
+
+      <View className="flex-row items-center gap-2">
+        <View className="size-6 border border-fg/10 bg-surface-border" />
+        <Text className="font-mono">surface-border</Text>
       </View>
 
       <View className="flex-row items-center gap-2">
@@ -89,11 +96,12 @@ function ThemeExamples() {
           </Text>
         </View>
         <Text
-          className={`
-            self-start rounded bg-bg-high px-2 py-1 font-sans text-[10px] leading-normal font-bold
-          `}
+          className={cn(
+            surfaceClass(),
+            `self-start px-2 py-1 font-sans text-[10px] leading-normal font-bold`,
+          )}
         >
-          BG-HIGH
+          SURFACE (BG-HIGH + SURFACE-BORDER)
         </Text>
         <Text className="pyly-body">
           Body text uses fg then{` `}
