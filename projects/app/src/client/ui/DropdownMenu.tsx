@@ -19,6 +19,7 @@ import type {
 } from "react";
 import React, { cloneElement, isValidElement } from "react";
 import { Portal } from "./Portal";
+import { ScopedVariables } from "./ScopedVariables";
 import { Theme } from "./Theme";
 import { overlayBackdropClass, overlaySurfaceClass } from "./overlayStyles";
 import { Slot } from "@rn-primitives/slot";
@@ -271,47 +272,38 @@ function DropdownMenuItem({
   inset?: boolean;
   variant?: `default` | `destructive`;
 }) {
-  return (
+  const item = (
     <Text.ClassContext.Provider
-      value={cn(
-        `
-          font-sans text-sm font-semibold text-fg select-none
+      value={`
+        font-sans text-sm font-semibold text-fg select-none
 
-          group-active:text-fg
-        `,
-        variant === `destructive` &&
-          `
-            text-destructive-fg
-
-            group-active:text-destructive-fg
-          `,
-      )}
+        group-active:text-fg
+      `}
     >
       <DropdownMenuPrimitive.Item
         className={cn(
           `
             group relative flex flex-row items-center gap-2 rounded p-2
 
+            active:bg-fg/10
+
             sm:py-1.5
 
             web:cursor-default web:outline-none
 
+            web:focus:bg-fg/10 web:focus:text-fg
+
             web:data-[disabled]:pointer-events-none
           `,
-          variant === `destructive`
-            ? `
-              active:bg-destructive/10
-
-              dark:active:bg-destructive/20
-
-              web:focus:bg-destructive/10
-
-              web:dark:focus:bg-destructive/20
+          variant === `destructive` &&
             `
-            : `
-              active:bg-fg/10
+              dark:active:bg-fg/20
 
-              web:focus:bg-fg/10 web:focus:text-fg
+              web:dark:focus:bg-fg/20
+
+              dark-popover:active:bg-fg/20
+
+              web:dark-popover:focus:bg-fg/20
             `,
           props.disabled && `opacity-50`,
           inset && `pl-8`,
@@ -321,6 +313,16 @@ function DropdownMenuItem({
       />
     </Text.ClassContext.Provider>
   );
+
+  if (variant === `destructive`) {
+    return (
+      <ScopedVariables variables={{ "--color-fg": `var(--color-danger)` }}>
+        {item}
+      </ScopedVariables>
+    );
+  }
+
+  return item;
 }
 
 function DropdownMenuCheckboxItem({

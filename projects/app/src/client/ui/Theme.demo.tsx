@@ -81,16 +81,6 @@ function ThemeExamples() {
         <Text className="font-mono">muted-fg</Text>
       </View>
 
-      <View className="flex-row items-center gap-2">
-        <View className="size-6 bg-destructive" />
-        <Text className="font-mono">destructive</Text>
-      </View>
-
-      <View className="flex-row items-center gap-2">
-        <View className="size-6 bg-destructive-fg" />
-        <Text className="font-mono">destructive-fg</Text>
-      </View>
-
       <View className="mt-2 w-[245px] gap-2 bg-bg px-3 py-2">
         <View className="flex-row items-center gap-2">
           <Icon icon="check-circled-filled" size={32} />
