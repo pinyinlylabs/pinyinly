@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { LibraryHanziCharacterStrokes } from "#client/ui/LibraryHanziCharacterStrokes.tsx";
 import { hanziCharacterSchema } from "#data/model.ts";
@@ -23,12 +23,18 @@ vi.mock(`#client/ui/HanziGraphic.tsx`, () => ({
     bgSvgPaths,
     fgSvgPaths,
     fgSvgPathsMedians,
+    autoPlay,
     accessibilityLabel,
+    animateAccessibilityLabel,
+    replayAccessibilityLabel,
   }: {
     bgSvgPaths?: string[];
     fgSvgPaths?: string[];
     fgSvgPathsMedians?: string[];
+    autoPlay?: boolean;
     accessibilityLabel?: string;
+    animateAccessibilityLabel?: string;
+    replayAccessibilityLabel?: string;
   }) => (
     <div
       role="img"
@@ -40,6 +46,9 @@ vi.mock(`#client/ui/HanziGraphic.tsx`, () => ({
           ? undefined
           : JSON.stringify(fgSvgPathsMedians)
       }
+      data-auto-play={autoPlay == null ? undefined : String(autoPlay)}
+      data-animate-label={animateAccessibilityLabel}
+      data-replay-label={replayAccessibilityLabel}
     />
   ),
 }));
@@ -152,7 +161,7 @@ describe(`LibraryHanziCharacterStrokes`, () => {
     );
   });
 
-  test(`animates only the tapped stroke and updates its button label to Replay`, () => {
+  test(`delegates tap-to-animate playback to HanziGraphic without wrapping tile labels in a button`, () => {
     mockQueries({
       libraryPayload: { strokeTypes },
       svgData: { strokes, medians },
@@ -160,38 +169,28 @@ describe(`LibraryHanziCharacterStrokes`, () => {
 
     render(<LibraryHanziCharacterStrokes hanzi={hanzi} />);
 
-    const buttons = screen.getAllByRole(`button`);
-    expect(buttons).toHaveLength(3);
-    expect(
-      screen.getByRole(`button`, { name: `Animate stroke 2 of ${hanzi}` }),
-    ).toBeInTheDocument();
+    expect(screen.queryAllByRole(`button`)).toHaveLength(0);
 
-    let graphics = screen.getAllByRole(`img`);
-    expect(graphics[0]).not.toHaveAttribute(`data-medians`);
-    expect(graphics[1]).not.toHaveAttribute(`data-medians`);
-    expect(graphics[2]).not.toHaveAttribute(`data-medians`);
-
-    fireEvent.click(
-      screen.getByRole(`button`, { name: `Animate stroke 2 of ${hanzi}` }),
-    );
-
-    expect(
-      screen.getByRole(`button`, { name: `Replay stroke 2 of ${hanzi}` }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole(`button`, { name: `Animate stroke 1 of ${hanzi}` }),
-    ).toBeInTheDocument();
-
-    graphics = screen.getAllByRole(`img`);
-    expect(graphics[0]).not.toHaveAttribute(`data-medians`);
-    expect(graphics[1]).toHaveAttribute(
-      `data-medians`,
-      JSON.stringify([medians[1]]),
-    );
-    expect(graphics[2]).not.toHaveAttribute(`data-medians`);
+    const graphics = screen.getAllByRole(`img`);
+    expect(graphics).toHaveLength(3);
+    for (const [index, graphic] of graphics.entries()) {
+      expect(graphic).toHaveAttribute(`data-auto-play`, `false`);
+      expect(graphic).toHaveAttribute(
+        `data-medians`,
+        JSON.stringify([medians[index]]),
+      );
+      expect(graphic).toHaveAttribute(
+        `data-animate-label`,
+        `Animate stroke ${index + 1} of ${hanzi}`,
+      );
+      expect(graphic).toHaveAttribute(
+        `data-replay-label`,
+        `Replay stroke ${index + 1} of ${hanzi}`,
+      );
+    }
   });
 
-  test(`renders static non-button tiles when medians are absent`, () => {
+  test(`omits median paths when medians are absent`, () => {
     mockQueries({
       libraryPayload: { strokeTypes },
       svgData: { strokes },
@@ -200,6 +199,10 @@ describe(`LibraryHanziCharacterStrokes`, () => {
     render(<LibraryHanziCharacterStrokes hanzi={hanzi} />);
 
     expect(screen.queryAllByRole(`button`)).toHaveLength(0);
-    expect(screen.getAllByRole(`img`)).toHaveLength(3);
+    const graphics = screen.getAllByRole(`img`);
+    expect(graphics).toHaveLength(3);
+    for (const graphic of graphics) {
+      expect(graphic).not.toHaveAttribute(`data-medians`);
+    }
   });
 });
