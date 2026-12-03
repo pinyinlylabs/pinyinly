@@ -12,6 +12,7 @@ import { CloseButton } from "./CloseButton";
 import { DropdownMenu2 } from "./DropdownMenu2";
 import { PageSheetModal } from "./PageSheetModal";
 import { RectButton } from "./RectButton";
+import { SettingsRow } from "./SettingsSection";
 import { Text } from "./Text";
 import { TextInputSingle } from "./TextInputSingle";
 import { View } from "./View";
@@ -58,14 +59,10 @@ export function PasskeySettings() {
 
   return (
     <>
-      <View className="gap-3">
-        <View className="flex-row items-center justify-between gap-4">
-          <View className="flex-1">
-            <Text className="pyly-body-heading text-fg-loud">Passkeys</Text>
-            <Text className="pyly-body-caption text-muted-fg">
-              Sign in securely without a password.
-            </Text>
-          </View>
+      <SettingsRow
+        title="Passkeys"
+        description="Sign in securely without a password."
+        control={
           <RectButton
             variant="bare"
             onPress={() => {
@@ -74,8 +71,8 @@ export function PasskeySettings() {
           >
             Manage
           </RectButton>
-        </View>
-      </View>
+        }
+      />
       {isOpen ? (
         <PageSheetModal
           onDismiss={() => {

@@ -1,8 +1,7 @@
 import { use, useState } from "react";
 import type { ViewProps } from "react-native";
-import { Text } from "@/client/ui/Text";
+import { TitledBox } from "@/client/ui/TitledBox";
 import { View } from "@/client/ui/View";
-import { cn } from "tailwind-variants";
 import { LibraryEditButton } from "./LibraryEditButton";
 import { RectButton } from "./RectButton";
 import { LibraryPageEditModeContext } from "./LibraryPageEditModeContext";
@@ -51,88 +50,74 @@ export function LibraryTitledBox({
     ));
 
   return (
-    <View className={cn(`gap-2`, className)} onLayout={onLayout}>
-      <View className="flex-row items-center">
-        <Text className="flex-1 font-sans text-sm/normal font-semibold text-muted-fg uppercase">
-          {title}
-        </Text>
-        {headerAction}
-      </View>
-
-      <View
-        className={`
-          relative overflow-hidden rounded-lg bg-bg-high outline -outline-offset-1
-
-          ${isEditing ? `outline-2 outline-blue` : `outline-fg/10`}
-        `}
-      >
-        {isOverflowExpandable ? (
-          <>
-            {isExpanded ? null : (
-              <>
-                <View
-                  className={`
-                    pointer-events-none absolute inset-x-0 bottom-2 z-10 h-20
-                    [mask-image:linear-gradient(to_bottom,transparent,black_45%,black)]
-                    backdrop-blur-sm
-                  `}
-                />
-                <View className="absolute inset-x-0 bottom-2 z-10 items-center">
-                  <RectButton
-                    variant="bareDim"
-                    iconStart="chevron-down-circled"
-                    onPress={() => {
-                      setIsExpanded(true);
-                    }}
-                  >
-                    Expand
-                  </RectButton>
-                </View>
-              </>
-            )}
-
-            <View className="relative">
+    <TitledBox
+      title={title}
+      headerAction={headerAction}
+      bottomCaption={bottomCaption}
+      className={className}
+      boxClassName={isEditing ? `outline-2 outline-blue` : undefined}
+      onLayout={onLayout}
+    >
+      {isOverflowExpandable ? (
+        <>
+          {isExpanded ? null : (
+            <>
               <View
-                testID={contentTestID}
                 className={`
-                  overflow-hidden rounded-t-lg
-
-                  ${
-                    isExpanded
-                      ? ``
-                      : `[mask-image:linear-gradient(to_bottom,black,black_55%,transparent)]`
-                  }
+                  pointer-events-none absolute inset-x-0 bottom-2 z-10 h-20
+                  [mask-image:linear-gradient(to_bottom,transparent,black_45%,black)]
+                  backdrop-blur-sm
                 `}
-                style={
-                  isExpanded ? undefined : { maxHeight: collapsedMaxHeight }
-                }
-              >
-                {children}
-              </View>
-            </View>
-
-            {isExpanded ? (
-              <View className="px-2 pt-1 pb-2">
+              />
+              <View className="absolute inset-x-0 bottom-2 z-10 items-center">
                 <RectButton
                   variant="bareDim"
-                  iconStart="chevron-up-circled"
+                  iconStart="chevron-down-circled"
                   onPress={() => {
-                    setIsExpanded(false);
+                    setIsExpanded(true);
                   }}
                 >
-                  Collapse
+                  Expand
                 </RectButton>
               </View>
-            ) : null}
-          </>
-        ) : (
-          <View testID={contentTestID}>{children}</View>
-        )}
-      </View>
+            </>
+          )}
 
-      {bottomCaption == null ? null : (
-        <Text className="pyly-body-caption text-muted-fg">{bottomCaption}</Text>
+          <View className="relative">
+            <View
+              testID={contentTestID}
+              className={`
+                overflow-hidden rounded-t-lg
+
+                ${
+                  isExpanded
+                    ? ``
+                    : `[mask-image:linear-gradient(to_bottom,black,black_55%,transparent)]`
+                }
+              `}
+              style={isExpanded ? undefined : { maxHeight: collapsedMaxHeight }}
+            >
+              {children}
+            </View>
+          </View>
+
+          {isExpanded ? (
+            <View className="px-2 pt-1 pb-2">
+              <RectButton
+                variant="bareDim"
+                iconStart="chevron-up-circled"
+                onPress={() => {
+                  setIsExpanded(false);
+                }}
+              >
+                Collapse
+              </RectButton>
+            </View>
+          ) : null}
+        </>
+      ) : (
+        <View testID={contentTestID}>{children}</View>
       )}
-    </View>
+    </TitledBox>
   );
 }

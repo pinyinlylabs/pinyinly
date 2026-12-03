@@ -1,6 +1,6 @@
 import { AiImageStyleSettingControl } from "@/client/ui/AiImageStyleSettingControl";
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
-import { SectionTitle } from "@/client/ui/SectionTitle";
+import { SettingsRow, SettingsSection } from "@/client/ui/SettingsSection";
 import { UserSettingToggleGuard } from "@/client/ui/UserSettingToggleGuard";
 import {
   ColorSchemeOverrideKind,
@@ -26,7 +26,6 @@ import {
   writingWeakWordRepeatCountSetting,
 } from "@/data/userSettings";
 import { RectButton } from "@/client/ui/RectButton";
-import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 
 const colorSchemeOverrideOptions = [
@@ -63,188 +62,151 @@ export default function SettingsPage() {
       </HeaderProvider.Breadcrumbs>
       <HeaderProvider.ScrollTrigger title="Settings" />
 
-      <View className="gap-5">
-        <View className="gap-2">
-          <SectionTitle>Theme</SectionTitle>
-          <View className="flex-row items-center gap-4">
-            <View className="flex-1">
-              <Text className="pyly-body-heading text-fg-loud">Dark mode</Text>
-              <Text className="pyly-body-caption text-muted-fg">
-                Auto follows your device&apos;s appearance.
-              </Text>
-            </View>
-            <DeviceStoreSelect
-              entity={colorSchemeOverrideSetting}
-              entityFromValue={(value) =>
-                value === `auto` ? null : { mode: value }
-              }
-              errorMessage="Could not save your color scheme override. Please try again."
-              valueFromEntity={(value) => value?.mode ?? `auto`}
-              accessibilityLabel="Color scheme"
-              options={colorSchemeOverrideOptions}
-              placeholder="Choose a color scheme"
-            />
-          </View>
-        </View>
-        <View className="gap-2">
-          <SectionTitle>Sound</SectionTitle>
-          <View className="flex-row items-center gap-4">
-            <View className="flex-1">
-              <Text className="pyly-body-heading text-fg-loud">
-                Sound effects
-              </Text>
-              <Text className="pyly-body-caption text-muted-fg">
-                Play sounds when interacting with audio controls.
-              </Text>
-            </View>
-            <View>
+      <View className="gap-6 pb-7">
+        <SettingsSection title="Theme">
+          <SettingsRow
+            title="Dark mode"
+            description="Auto follows your device's appearance."
+            control={
+              <DeviceStoreSelect
+                entity={colorSchemeOverrideSetting}
+                entityFromValue={(value) =>
+                  value === `auto` ? null : { mode: value }
+                }
+                errorMessage="Could not save your color scheme override. Please try again."
+                valueFromEntity={(value) => value?.mode ?? `auto`}
+                accessibilityLabel="Color scheme"
+                options={colorSchemeOverrideOptions}
+                placeholder="Choose a color scheme"
+              />
+            }
+          />
+        </SettingsSection>
+
+        <SettingsSection title="Sound">
+          <SettingsRow
+            title="Sound effects"
+            description="Play sounds when interacting with audio controls."
+            control={
               <UserSettingToggleButton
                 entity={soundEffectsUserToggleSetting}
                 accessibilityLabel="Sound effects"
               />
-            </View>
-          </View>
-        </View>
-        <View className="gap-2">
-          <SectionTitle>Learning</SectionTitle>
+            }
+          />
+        </SettingsSection>
 
-          <View className="flex-row gap-4">
-            <View className="flex-1">
-              <Text className="pyly-body-heading text-fg-loud">
-                Auto check answers
-              </Text>
-              <Text className="pyly-body-caption text-muted-fg">
-                Automatically check the answer rather than needing to press
-                &quot;Check&quot;.
-              </Text>
-            </View>
-            <View>
+        <SettingsSection title="Learning">
+          <SettingsRow
+            title="Auto check answers"
+            description='Automatically check the answer rather than needing to press "Check".'
+            control={
               <UserSettingToggleButton entity={autoCheckUserToggleSetting} />
-            </View>
-          </View>
+            }
+          />
+          <SettingsRow
+            title="Repeat meaning after a mistake"
+            description="Number of correct meaning answers required for a weak word."
+            control={
+              <Select
+                accessibilityLabel="Meaning repeat count"
+                options={weakWordRepeatCountOptions}
+                value={String(
+                  meaningWeakWordRepeatSetting.value?.count ??
+                    defaultMeaningWeakWordRepeatCount,
+                )}
+                onValueChange={(value) => {
+                  meaningWeakWordRepeatSetting.setValue({
+                    count: Number(value),
+                  });
+                }}
+                placeholder="Choose a repeat count"
+                disabled={meaningWeakWordRepeatSetting.isLoading}
+              />
+            }
+          />
+          <SettingsRow
+            title="Repeat pronunciation after a mistake"
+            description="Number of correct pinyin answers required for a weak word."
+            control={
+              <Select
+                accessibilityLabel="Pronunciation repeat count"
+                options={weakWordRepeatCountOptions}
+                value={String(
+                  pronunciationWeakWordRepeatSetting.value?.count ??
+                    defaultPronunciationWeakWordRepeatCount,
+                )}
+                onValueChange={(value) => {
+                  pronunciationWeakWordRepeatSetting.setValue({
+                    count: Number(value),
+                  });
+                }}
+                placeholder="Choose a repeat count"
+                disabled={pronunciationWeakWordRepeatSetting.isLoading}
+              />
+            }
+          />
+          <SettingsRow
+            title="Repeat writing after a mistake"
+            description="Number of correct writing answers required for a weak word."
+            control={
+              <Select
+                accessibilityLabel="Writing repeat count"
+                options={weakWordRepeatCountOptions}
+                value={String(
+                  writingWeakWordRepeatSetting.value?.count ??
+                    defaultWritingWeakWordRepeatCount,
+                )}
+                onValueChange={(value) => {
+                  writingWeakWordRepeatSetting.setValue({
+                    count: Number(value),
+                  });
+                }}
+                placeholder="Choose a repeat count"
+                disabled={writingWeakWordRepeatSetting.isLoading}
+              />
+            }
+          />
+        </SettingsSection>
 
-          <View className="flex-row items-center gap-4">
-            <View className="flex-1">
-              <Text className="pyly-body-heading text-fg-loud">
-                Repeat meaning after a mistake
-              </Text>
-              <Text className="pyly-body-caption text-muted-fg">
-                Number of correct meaning answers required for a weak word.
-              </Text>
-            </View>
-            <Select
-              accessibilityLabel="Meaning repeat count"
-              options={weakWordRepeatCountOptions}
-              value={String(
-                meaningWeakWordRepeatSetting.value?.count ??
-                  defaultMeaningWeakWordRepeatCount,
-              )}
-              onValueChange={(value) => {
-                meaningWeakWordRepeatSetting.setValue({ count: Number(value) });
-              }}
-              placeholder="Choose a repeat count"
-              disabled={meaningWeakWordRepeatSetting.isLoading}
-            />
-          </View>
-
-          <View className="flex-row items-center gap-4">
-            <View className="flex-1">
-              <Text className="pyly-body-heading text-fg-loud">
-                Repeat pronunciation after a mistake
-              </Text>
-              <Text className="pyly-body-caption text-muted-fg">
-                Number of correct pinyin answers required for a weak word.
-              </Text>
-            </View>
-            <Select
-              accessibilityLabel="Pronunciation repeat count"
-              options={weakWordRepeatCountOptions}
-              value={String(
-                pronunciationWeakWordRepeatSetting.value?.count ??
-                  defaultPronunciationWeakWordRepeatCount,
-              )}
-              onValueChange={(value) => {
-                pronunciationWeakWordRepeatSetting.setValue({
-                  count: Number(value),
-                });
-              }}
-              placeholder="Choose a repeat count"
-              disabled={pronunciationWeakWordRepeatSetting.isLoading}
-            />
-          </View>
-
-          <View className="flex-row items-center gap-4">
-            <View className="flex-1">
-              <Text className="pyly-body-heading text-fg-loud">
-                Repeat writing after a mistake
-              </Text>
-              <Text className="pyly-body-caption text-muted-fg">
-                Number of correct writing answers required for a weak word.
-              </Text>
-            </View>
-            <Select
-              accessibilityLabel="Writing repeat count"
-              options={weakWordRepeatCountOptions}
-              value={String(
-                writingWeakWordRepeatSetting.value?.count ??
-                  defaultWritingWeakWordRepeatCount,
-              )}
-              onValueChange={(value) => {
-                writingWeakWordRepeatSetting.setValue({ count: Number(value) });
-              }}
-              placeholder="Choose a repeat count"
-              disabled={writingWeakWordRepeatSetting.isLoading}
-            />
-          </View>
-
-          <View className="gap-2 pt-6">
-            <SectionTitle>Skills to practice</SectionTitle>
-            {practiceCategorySettings.map(({ title, description, entity }) => (
-              <View key={title} className="flex-row items-center gap-4">
-                <View className="flex-1">
-                  <Text className="pyly-body-heading text-fg-loud">
-                    {title}
-                  </Text>
-                  <Text className="pyly-body-caption text-muted-fg">
-                    {description}
-                  </Text>
-                </View>
-                <View>
-                  <UserSettingToggleButton
-                    entity={entity}
-                    accessibilityLabel={title}
-                  />
-                </View>
-              </View>
-            ))}
-          </View>
-        </View>
-
-        <View className="gap-2 pt-6">
-          <SectionTitle>Dictionary entries to study</SectionTitle>
-          {studySourceSettings.map(({ title, entity }) => (
-            <View key={title} className="flex-row items-center gap-4">
-              <View className="flex-1">
-                <Text className="pyly-body-heading text-fg-loud">{title}</Text>
-              </View>
-              <View>
+        <SettingsSection title="Skills to practice">
+          {practiceCategorySettings.map(({ title, description, entity }) => (
+            <SettingsRow
+              key={title}
+              title={title}
+              description={description}
+              control={
                 <UserSettingToggleButton
                   entity={entity}
                   accessibilityLabel={title}
                 />
-              </View>
-            </View>
+              }
+            />
           ))}
-        </View>
+        </SettingsSection>
+
+        <SettingsSection title="Dictionary entries to study">
+          {studySourceSettings.map(({ title, entity }) => (
+            <SettingsRow
+              key={title}
+              title={title}
+              control={
+                <UserSettingToggleButton
+                  entity={entity}
+                  accessibilityLabel={title}
+                />
+              }
+            />
+          ))}
+        </SettingsSection>
 
         <UserSettingToggleGuard setting={soundMnemonicsUserToggleSetting}>
-          <View className="gap-2 pt-6">
-            <SectionTitle>Images</SectionTitle>
+          <SettingsSection title="Images">
             <AiImageStyleSettingControl />
-          </View>
+          </SettingsSection>
         </UserSettingToggleGuard>
 
-        <View className="pt-6">
+        <View className="items-start">
           <RectButton href="/settings/developer" variant="bare">
             Developer settings
           </RectButton>
