@@ -145,11 +145,11 @@ function SelectOverlayContent<Value extends string>({
                             group relative min-h-10 flex-row items-center gap-2 rounded py-2 pr-2
                             pl-8
 
-                            active:bg-accent
+                            active:bg-fg/10
 
                             web:cursor-pointer web:outline-none
 
-                            web:focus:bg-accent web:focus:text-accent-fg
+                            web:focus:bg-fg/10 web:focus:text-fg
 
                             web:data-[disabled]:pointer-events-none
                           `}
