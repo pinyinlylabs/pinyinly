@@ -506,6 +506,19 @@
   @apply hover:transform-gpu;
 }
 
+@utility pyly-ref-subtle {
+  --pyly-ref-color: var(--color-muted-fg);
+  --pyly-ref-weight: 400;
+  --pyly-ref-thickness: 1.5px;
+  --pyly-ref-offset: 2px;
+
+  @apply web:transition-colors;
+
+  &:hover {
+    --pyly-ref-color: var(--color-fg);
+  }
+}
+
 @utility pyly-bold {
   color: var(
     --pyly-bold-color,
