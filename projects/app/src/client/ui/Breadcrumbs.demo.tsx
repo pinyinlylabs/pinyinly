@@ -24,8 +24,8 @@ export default () => (
       childrenClassName="items-start"
     >
       <Breadcrumbs>
-        <Breadcrumbs.Item href="/library">Library</Breadcrumbs.Item>
-        <Breadcrumbs.Item href="/skills/bookmark">Bookmarks</Breadcrumbs.Item>
+        <Breadcrumbs.Item href="/lists">Lists</Breadcrumbs.Item>
+        <Breadcrumbs.Item href="/lists/bookmarks">Bookmarks</Breadcrumbs.Item>
       </Breadcrumbs>
     </ExampleStack>
 

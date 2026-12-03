@@ -41,7 +41,7 @@ export function BookmarkList({
           {showSeeAllLink ? (
             <Pressable
               onPress={() => {
-                router.push(`/skills/bookmark`);
+                router.push(`/lists/bookmarks`);
               }}
               className={`
                 rounded-md px-2 py-1

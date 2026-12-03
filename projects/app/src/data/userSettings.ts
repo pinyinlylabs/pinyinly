@@ -17,6 +17,7 @@ import {
   rAssetId,
   rActorId,
   rCustomStudyListId,
+  rHanziText,
   rHanziWord,
   rLocationId,
   rPinyinlyObjectId,
@@ -413,6 +414,13 @@ export const quickSearchPickSetting = defineUserSetting({
     objectId: rPinyinlyObjectId().alias(`o`),
   }),
   historyLimit: 20,
+});
+
+export const libraryPageViewSetting = defineUserSetting({
+  entity: r.entity(`lpv`, {
+    hanzi: rHanziText().alias(`h`),
+  }),
+  historyLimit: 50,
 });
 
 export const aiImageStyleTextSetting = defineUserSetting({
@@ -904,6 +912,7 @@ export const userSettingDefinitions = [
   pinyinSoundNameTextSetting,
   studyWordItemSetting,
   quickSearchPickSetting,
+  libraryPageViewSetting,
   userDisplayNameTextSetting,
 ] as const satisfies readonly UserSetting[];
 

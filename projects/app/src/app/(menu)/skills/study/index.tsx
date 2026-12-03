@@ -1,5 +1,5 @@
 import { Redirect } from "expo-router";
 
-export default function LegacyStudyRouteRedirect() {
-  return <Redirect href="/skills/bookmark" />;
+export default function LegacySkillsStudyRouteRedirect() {
+  return <Redirect href="/lists/bookmarks" />;
 }

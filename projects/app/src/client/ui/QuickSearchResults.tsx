@@ -332,7 +332,7 @@ function RecentQueries({
                 key={item.id}
                 variant={variant}
                 onPress={onSelect}
-                href={`/skills`}
+                href={`/lists`}
               >
                 <Text className="font-sans text-lg font-semibold text-fg-loud">
                   {skillId}

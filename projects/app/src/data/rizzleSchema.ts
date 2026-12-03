@@ -84,6 +84,7 @@ const _brandedStringImpl = r.string();
 const brandedString = <T extends string>() =>
   _brandedStringImpl as RizzleCustom<T, T, T>;
 
+export const rHanziText = brandedString<HanziText>;
 export const rHanziOrHanziWord = brandedString<HanziText | HanziWord>;
 export const rActorId = brandedString<ActorId>;
 export const rLocationId = brandedString<LocationId>;
