@@ -14,6 +14,7 @@ import {
 } from "@/util/strokeSpec";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
+import { cn } from "tailwind-variants";
 import { HanziLink } from "./HanziLink";
 import { HanziGraphic } from "./HanziGraphic";
 import { Icon } from "./Icon";
@@ -40,6 +41,7 @@ export function HanziStrokesAnimatedTile({
   label = null,
   labelNumberOfLines,
   fillWidth = false,
+  variant = `default`,
   onVisualLayout,
   bold = true,
   autoPlay = false,
@@ -53,6 +55,7 @@ export function HanziStrokesAnimatedTile({
   label?: string | null;
   labelNumberOfLines?: number;
   fillWidth?: boolean;
+  variant?: `default` | `compact`;
   onVisualLayout?: (event: LayoutChangeEvent) => void;
   bold?: boolean;
   autoPlay?: boolean;
@@ -134,12 +137,21 @@ export function HanziStrokesAnimatedTile({
     return canAnimate ? graphic : null;
   }
 
+  const isCompact = variant === `compact`;
+
   return (
     <View
-      className={fillWidth ? `w-full items-center gap-2` : `items-start gap-2`}
+      className={cn(
+        fillWidth ? `w-full items-center` : `items-start`,
+        isCompact ? `gap-1.5` : `gap-2`,
+      )}
     >
       <View
-        className="size-12 items-center justify-center"
+        className={
+          isCompact
+            ? `size-14 items-center justify-center rounded-md bg-bg p-1`
+            : `size-12 items-center justify-center`
+        }
         onLayout={onVisualLayout}
       >
         {isLoading ? null : fgSvgPaths.length > 0 ? (
@@ -156,14 +168,21 @@ export function HanziStrokesAnimatedTile({
       </View>
 
       <Text
-        className="pyly-body w-full text-center"
+        className={
+          isCompact
+            ? `w-full text-center font-sans text-sm/tight text-fg`
+            : `pyly-body w-full text-center`
+        }
         ellipsizeMode={labelNumberOfLines == null ? undefined : `tail`}
         numberOfLines={labelNumberOfLines}
       >
         {componentHanzi == null ? (
           label
         ) : (
-          <HanziLink hanzi={componentHanzi}>
+          <HanziLink
+            hanzi={componentHanzi}
+            className={isCompact ? `pyly-ref-sm` : undefined}
+          >
             {hasNameLabel ? normalizedLabel : componentHanzi}
           </HanziLink>
         )}

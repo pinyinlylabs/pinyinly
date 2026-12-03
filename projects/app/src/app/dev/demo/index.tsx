@@ -84,6 +84,7 @@ export const demos: Record<string, FunctionComponent> = {
   [`TextInputSingle`]: lazyDemo(() => import(`../../../client/ui/TextInputSingle.demo`)),
   [`Theme`]: lazyDemo(() => import(`../../../client/ui/Theme.demo`)),
   [`ThreeSplitLinesDown`]: lazyDemo(() => import(`../../../client/ui/ThreeSplitLinesDown.demo`)),
+  [`TitledBox`]: lazyDemo(() => import(`../../../client/ui/TitledBox.demo`)),
   [`ToggleButton`]: lazyDemo(() => import(`../../../client/ui/ToggleButton.demo`)),
   [`Tooltip`]: lazyDemo(() => import(`../../../client/ui/Tooltip.demo`)),
   [`TutorialDialogBox`]: lazyDemo(() => import(`../../../client/ui/TutorialDialogBox.demo`)),
