@@ -6,7 +6,7 @@
   "functions": {
     "api/index.cjs": {
       "maxDuration": 25,
-      "runtime": "@vercel/node@5.10.2",
+      "runtime": "@vercel/node@33.0.0",
       "includeFiles": "dist/vercel/server/**"
     }
   },
