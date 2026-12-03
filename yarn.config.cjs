@@ -57,6 +57,62 @@ async function enforceMoonToolchainVersion(ctx) {
 }
 
 /**
+ * This rule checks that tool versions pinned in `.prototools` stay in sync
+ * with the corresponding `packageManager` fields. Moon sets
+ * `PROTO_AUTO_INSTALL=false` when running tasks, so any mismatch causes
+ * `proto` to fail (e.g. `vercel build` running `pnpm` inside
+ * `projects/app/api/`).
+ *
+ * @param {Context} ctx
+ */
+async function enforcePrototoolsVersions(ctx) {
+  const prototoolsPath = `.prototools`;
+  const prototools = await fs.readFile(__dirname + "/" + prototoolsPath, {
+    encoding: "utf-8",
+  });
+  const prototoolsPnpmVersion = /^pnpm\s*=\s*"([^"]+)"/m.exec(prototools)?.[1];
+  const prototoolsYarnVersion = /^yarn\s*=\s*"([^"]+)"/m.exec(prototools)?.[1];
+
+  const apiPackageJsonPath = `projects/app/api/package.json`;
+  const apiPackageJson = JSON.parse(
+    await fs.readFile(__dirname + "/" + apiPackageJsonPath, {
+      encoding: "utf-8",
+    }),
+  );
+  const apiPnpmVersion = apiPackageJson.packageManager?.split("pnpm@")[1];
+
+  const rootPackageJsonPath = `package.json`;
+  const rootPackageJson = JSON.parse(
+    await fs.readFile(__dirname + "/" + rootPackageJsonPath, {
+      encoding: "utf-8",
+    }),
+  );
+  const rootYarnVersion = rootPackageJson.packageManager?.split("yarn@")[1];
+
+  if (
+    prototoolsPnpmVersion == null ||
+    apiPnpmVersion == null ||
+    prototoolsPnpmVersion !== apiPnpmVersion
+  ) {
+    reportRootError(
+      ctx,
+      `pnpm version mismatch: ${prototoolsPnpmVersion} (${prototoolsPath}) != ${apiPnpmVersion} (${apiPackageJsonPath})`,
+    );
+  }
+
+  if (
+    prototoolsYarnVersion == null ||
+    rootYarnVersion == null ||
+    prototoolsYarnVersion !== rootYarnVersion
+  ) {
+    reportRootError(
+      ctx,
+      `Yarn version mismatch: ${prototoolsYarnVersion} (${prototoolsPath}) != ${rootYarnVersion} (${rootPackageJsonPath})`,
+    );
+  }
+}
+
+/**
  * This rule will enforce that a workspace MUST depend on the same version of
  * a dependency as the one used by the other workspaces.
  *
@@ -455,6 +511,7 @@ module.exports = defineConfig({
       "yargs@^18.0.0": "^17 <=17.x",
     });
     await enforceMoonToolchainVersion(ctx);
+    await enforcePrototoolsVersions(ctx);
     await enforceConsistentAppPnpmAndYarnDependencies(ctx);
     await enforceSingleDependencyVersion(ctx, [
       /^@aws-sdk\//,
