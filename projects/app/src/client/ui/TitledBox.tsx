@@ -97,20 +97,29 @@ export function TitledBox<T extends string = string>(props: TitledBoxProps<T>) {
       onLayout,
       body: (
         <>
-          <View role="tablist" className="flex-row border-b border-fg/10">
-            {tabs.map((tab) => (
-              <TitledBoxTabButton
-                key={tab.id}
-                label={tab.label}
-                isActive={tab.id === activeTab.id}
-                onPress={() => {
-                  if (activeTabId === undefined) {
-                    setUncontrolledTabId(tab.id);
-                  }
-                  onTabChange?.(tab.id);
-                }}
-              />
-            ))}
+          <View className="px-3 pt-3">
+            <View
+              role="tablist"
+              className="
+                flex-row gap-1 rounded-lg bg-fg/6 p-1
+
+                dark:bg-bg
+              "
+            >
+              {tabs.map((tab) => (
+                <TitledBoxTabButton
+                  key={tab.id}
+                  label={tab.label}
+                  isActive={tab.id === activeTab.id}
+                  onPress={() => {
+                    if (activeTabId === undefined) {
+                      setUncontrolledTabId(tab.id);
+                    }
+                    onTabChange?.(tab.id);
+                  }}
+                />
+              ))}
+            </View>
           </View>
           <View role="tabpanel">{activeTab.content}</View>
         </>
@@ -180,9 +189,9 @@ function TitledBoxTabButton({
       role="tab"
       aria-selected={isActive}
       className={`
-        flex-1
+        flex-1 rounded-md
 
-        web:focus-visible:outline-2 web:focus-visible:-outline-offset-2
+        web:focus-visible:outline-2 web:focus-visible:outline-offset-1
         web:focus-visible:outline-blue
       `}
       onPress={onPress}
@@ -207,6 +216,7 @@ function TitledBoxTabButton({
         })}
       >
         <Text
+          numberOfLines={1}
           className={tabTextClass({
             isActive,
             hoveredOrPressed: pressed || hovered,
@@ -214,9 +224,6 @@ function TitledBoxTabButton({
         >
           {label}
         </Text>
-        {isActive ? (
-          <View className="absolute inset-x-0 bottom-0 h-0.5 bg-fg-loud" />
-        ) : null}
       </View>
     </Pressable>
   );
@@ -224,14 +231,14 @@ function TitledBoxTabButton({
 
 const tabInnerClass = tv({
   base: `
-    relative items-center justify-center px-3 py-2.5 select-none
+    items-center justify-center rounded-md px-2 py-1.5 select-none
 
     web:transition-colors
   `,
   variants: {
     isActive: {
-      true: ``,
-      false: ``,
+      true: `bg-bg-high`,
+      false: `bg-transparent`,
     },
     hoveredOrPressed: {
       true: ``,
@@ -242,22 +249,21 @@ const tabInnerClass = tv({
     {
       isActive: false,
       hoveredOrPressed: true,
-      class: `bg-fg/5`,
-    },
-    {
-      isActive: true,
-      hoveredOrPressed: true,
-      class: `bg-fg/3`,
+      class: `
+        bg-fg/5
+
+        dark:bg-fg/8
+      `,
     },
   ],
 });
 
 const tabTextClass = tv({
-  base: `font-sans text-sm/normal font-semibold`,
+  base: `font-sans text-sm/normal`,
   variants: {
     isActive: {
-      true: `text-fg-loud`,
-      false: `text-muted-fg`,
+      true: `font-semibold text-fg-loud`,
+      false: `font-medium text-muted-fg`,
     },
     hoveredOrPressed: {
       true: ``,

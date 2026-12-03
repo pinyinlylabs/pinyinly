@@ -140,8 +140,8 @@ export default () => (
 
       <ExampleStack title="Three tabs" showFrame>
         <TitledBox
-          title="Overview"
-          defaultTabId="examples"
+          title="Similar items"
+          defaultTabId="visually"
           className="w-100"
           tabs={[
             {
@@ -154,20 +154,22 @@ export default () => (
               ),
             },
             {
-              id: `examples`,
-              label: `Examples`,
+              id: `visually`,
+              label: `Visually`,
               content: (
                 <View className="p-4">
-                  <Text className="pyly-body">Examples tab content.</Text>
+                  <Text className="pyly-body">
+                    Visually similar tab content.
+                  </Text>
                 </View>
               ),
             },
             {
-              id: `notes`,
-              label: `Notes`,
+              id: `pronunciation`,
+              label: `Pronunciation`,
               content: (
                 <View className="p-4">
-                  <Text className="pyly-body">Notes tab content.</Text>
+                  <Text className="pyly-body">Pronunciation tab content.</Text>
                 </View>
               ),
             },
