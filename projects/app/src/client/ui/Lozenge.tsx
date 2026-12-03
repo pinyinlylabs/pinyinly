@@ -37,7 +37,6 @@ type LozengeProps =
       size?: `sm` | `md`;
       progress?: number;
       progressClassName?: string;
-      textClassName?: string;
       children: ReactNode;
       icon?: IconName;
       iconTintColorClassName?: string;
@@ -91,7 +90,6 @@ function TextLozenge({
   className,
   progress,
   progressClassName = `bg-blue/20`,
-  textClassName,
   icon,
   iconTintColorClassName,
   children,
@@ -100,7 +98,6 @@ function TextLozenge({
   size?: `sm` | `md`;
   progress?: number;
   progressClassName?: string;
-  textClassName?: string;
   icon?: IconName;
   iconTintColorClassName?: string;
   children: ReactNode;
@@ -143,7 +140,6 @@ function TextLozenge({
       <Text
         className={`
           ${lozengeTextClass({ color, size })}
-          ${textClassName ?? ``}
           ${progress == null ? `` : `relative`}
         `}
       >
@@ -199,7 +195,7 @@ const lozengeTextClass = tv({
       rose: `text-lozenge-rose-fg`,
       orange: `text-lozenge-orange-fg`,
       amber: `text-lozenge-amber-fg`,
-      "muted-fg": `text-muted-fg`,
+      "muted-fg": `text-muted-fg/50`,
     },
     size: {
       sm: `text-[10px]`,
