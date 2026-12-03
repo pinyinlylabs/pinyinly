@@ -2,9 +2,8 @@ import type { HanziCharacter, HanziWord } from "@/data/model";
 import { View } from "@/client/ui/View";
 import { PylyMdxComponents } from "./PylyMdxComponents";
 import { LibraryAiExplanation } from "./LibraryAiExplanation";
-import { LibraryHanziCharacterDecompositionComponents } from "./LibraryHanziCharacterDecompositionComponents";
 import { LibraryHanziCharacterMeaning } from "./LibraryHanziCharacterMeaning";
-import { LibraryHanziCharacterStrokes } from "./LibraryHanziCharacterStrokes";
+import { LibraryHanziCharacterStructure } from "./LibraryHanziCharacterStructure";
 import { LibraryHanziCharacterUsedInCharacters } from "./LibraryHanziCharacterUsedInCharacters";
 import { LibraryHanziExternalResources } from "./LibraryHanziExternalResources";
 import { LibraryHanziCharacterPronunciation } from "./LibraryHanziCharacterPronunciation";
@@ -49,9 +48,7 @@ export function LibraryHanziBodyCharacterMultipleMeanings({
           hanziWord={hanziWord}
         />
 
-        <LibraryHanziCharacterDecompositionComponents hanzi={hanzi} />
-
-        <LibraryHanziCharacterStrokes hanzi={hanzi} />
+        <LibraryHanziCharacterStructure hanzi={hanzi} />
 
         <LibraryHanziCharacterUsedInCharacters hanzi={hanzi} />
 
