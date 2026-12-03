@@ -17,7 +17,7 @@ export default function BookmarksPage() {
       <HeaderProvider.ScrollTrigger title="Bookmarks" />
 
       <View className="gap-5">
-        <BookmarkList />
+        <BookmarkList showSortControl showBookmarkAction />
       </View>
     </>
   );

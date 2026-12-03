@@ -35,6 +35,7 @@ import { AssetImage } from "./AssetImage";
 import { ButtonGroup } from "./ButtonGroup";
 import { RectButton } from "./RectButton";
 import { ShimmerText } from "./ShimmerText";
+import { surfaceClass } from "./surfaceStyles";
 import { TextInputMulti } from "./TextInputMulti";
 import { Tooltip } from "./Tooltip";
 import type { GeminiImageAspectRatio } from "@/server/lib/gemini";
@@ -1412,7 +1413,7 @@ function AiImageErrorMessage({
 }) {
   return (
     <View className={cn(`items-start gap-2`, className)}>
-      <View className="max-w-140 gap-2 rounded-lg border border-fg-bg10 bg-bg-high p-3">
+      <View className={cn(surfaceClass(), `max-w-140 gap-2 p-3`)}>
         <Text className="font-sans text-sm text-[crimson]">
           {message.text ?? `Unable to generate image right now.`}
         </Text>
@@ -1704,10 +1705,15 @@ function AiImagePromptComposer({
   return (
     <View
       ref={imageDropTargetRef}
-      className={composerContainerClass({
-        isDragOver: isImageDragOver,
-        isPromptInputFocused,
-      })}
+      className={cn(
+        surfaceClass({
+          edge: isImageDragOver || isPromptInputFocused ? `none` : `border`,
+        }),
+        composerContainerClass({
+          isDragOver: isImageDragOver,
+          isPromptInputFocused,
+        }),
+      )}
     >
       <TextInputMulti
         ref={promptInputRef}
@@ -1887,14 +1893,14 @@ function AiImagePromptComposer({
 }
 
 const composerContainerClass = tv({
-  base: `gap-2 rounded-xl border border-fg-bg10 bg-bg-high px-4 py-3`,
+  base: `gap-2 px-4 py-3`,
   variants: {
     isPromptInputFocused: {
-      true: `border-blue`,
+      true: `border border-blue`,
       false: ``,
     },
     isDragOver: {
-      true: `border-blue bg-blue/10`,
+      true: `border border-blue bg-blue/10`,
       false: ``,
     },
   },

@@ -1,15 +1,9 @@
 import type { DictionaryCollectionEntry } from "@/client/db";
 import { useUserSetting } from "@/client/ui/hooks/useUserSetting";
 import { useHanziWordMeaningHint } from "@/client/ui/hooks/useHanziWordMeaningHint";
-import { parseIds, walkIdsNodeLeafs } from "@/data/hanzi";
-import type {
-  HanziCharacter,
-  HanziCharacter as HanziCharacterType,
-  HanziText,
-  HanziWord,
-  IdsNode,
-  MnemonicHanziComponent,
-} from "@/data/model";
+import { useLibraryHanziCharacterMeaning } from "@/client/ui/hooks/useLibraryHanziCharacterMeaning";
+import type { LibraryHanziCharacterMeaningData } from "@/client/ui/hooks/useLibraryHanziCharacterMeaning";
+import type { HanziCharacter, HanziText, HanziWord } from "@/data/model";
 import {
   hanziWordMeaningHintCaptionSetting,
   hanziWordMeaningHintExplanationTextSetting,
@@ -39,7 +33,6 @@ import {
   hintFirstLineLength,
   parseHintText,
 } from "./hintText";
-import { zipStrict } from "@pinyinly/lib/collections";
 
 export function LibraryHanziCharacterMeaning({
   hanzi,
@@ -49,109 +42,39 @@ export function LibraryHanziCharacterMeaning({
   hanziWord: HanziWord | null;
 }) {
   const [isEditMode, setIsEditMode] = useState(false);
-  const db = useDb();
-
-  const { data: mnemonicDecomposition } = useLiveQuery({
-    query: (q) => {
-      const mnemonicQuery = q
-        .from({ mnemonic: db.characterMnemonicIdsCollection })
-        .where(({ mnemonic }) => eq(mnemonic.hanzi, hanzi))
-        .findOne();
-
-      return q
-        .from({ decomposition: db.characterDecompositionsCollection })
-        .where(({ decomposition }) => eq(decomposition.hanzi, hanzi))
-        .innerJoin({ mnemonic: mnemonicQuery }, ({ decomposition, mnemonic }) =>
-          eq(decomposition.ids, mnemonic.ids),
-        )
-        .select(({ decomposition }) => decomposition)
-        .findOne();
-    },
-  });
-
-  // const hanziCharacterColorSafeSchema = hanziCharacterColorSchema.catch(`fg`);
-
-  const mnemonicDecompositionComponents =
-    mnemonicDecomposition?.ids == null
-      ? undefined
-      : zipStrict(
-          walkIdsNodeLeafs(
-            parseIds(mnemonicDecomposition.ids) as IdsNode<HanziCharacterType>,
-          ),
-          mnemonicDecomposition.strokeSpecs,
-        ).map(([hanzi, strokeSpec], index): MnemonicHanziComponent => ({
-          hanzi,
-          strokeSpec,
-          variantStrokeSpec:
-            mnemonicDecomposition.variantStrokeSpecs?.[index] ?? null,
-        }));
-
-  const hanziList: HanziCharacterType[] = [];
-  if (mnemonicDecompositionComponents != null) {
-    for (const component of mnemonicDecompositionComponents) {
-      if (component.hanzi !== null) {
-        hanziList.push(component.hanzi);
-      }
-    }
-  }
-  const dedupedHanziListKey = [...new Set(hanziList)].join(`|`);
-
-  const { data: dictionaryEntries } = useLiveQuery({
-    query: (q) => {
-      if (dedupedHanziListKey.length === 0) {
-        return null;
-      }
-
-      const dedupedHanziList = dedupedHanziListKey
-        .split(`|`)
-        .filter((item): item is HanziText => item.length > 0);
-
-      return q
-        .from({ entry: db.dictionaryCollection })
-        .where(({ entry }) => inArray(entry.hanzi, dedupedHanziList))
-        .select(({ entry }) => ({
-          hanzi: entry.hanzi,
-          gloss: entry.gloss,
-        }));
-    },
-  });
-
-  const { data: primaryMeaningEntries } = useLiveQuery({
-    query: (q) =>
-      q
-        .from({ entry: db.dictionaryCollection })
-        .where(({ entry }) => eq(entry.hanzi, hanzi))
-        .orderBy(({ entry }) => entry.hskSortKey, `asc`)
-        .orderBy(({ entry }) => entry.hanziWord, `asc`)
-        .select(({ entry }) => ({
-          gloss: entry.gloss,
-        })),
-  });
-
-  const primaryMeaningGloss =
-    primaryMeaningEntries[0]?.gloss[0]?.trim().length === 0
-      ? null
-      : (primaryMeaningEntries[0]?.gloss[0] ?? null);
-
-  const glossByHanzi = new Map<string, string>(
-    (dictionaryEntries ?? []).map((entry) => [
-      entry.hanzi,
-      entry.gloss[0] ?? ``,
-    ]),
-  );
+  const data = useLibraryHanziCharacterMeaning(hanzi);
 
   return (
     <LibraryTitledBox
       title="Recognize the meaning"
       onEditingChange={setIsEditMode}
-      bottomCaption={
-        mnemonicDecompositionComponents != null &&
-        mnemonicDecompositionComponents.length > 0
-          ? `Using the components of a character as cues helps build cognitive connections, so the meaning is easier to remember.`
-          : undefined
-      }
+      bottomCaption={data.bottomCaption}
       className={hanziWord == null ? `opacity-50` : undefined}
     >
+      <LibraryHanziCharacterMeaningContent
+        hanzi={hanzi}
+        isEditMode={isEditMode}
+        {...data}
+      />
+    </LibraryTitledBox>
+  );
+}
+
+export function LibraryHanziCharacterMeaningContent({
+  hanzi,
+  isEditMode,
+  mnemonicDecompositionComponents,
+  glossByHanzi,
+  primaryMeaningGloss,
+}: {
+  hanzi: HanziCharacter;
+  isEditMode: boolean;
+} & Pick<
+  LibraryHanziCharacterMeaningData,
+  `mnemonicDecompositionComponents` | `glossByHanzi` | `primaryMeaningGloss`
+>) {
+  return (
+    <>
       <View className="gap-4 p-4">
         {isEditMode ? <HanziDecompositionEditor hanzi={hanzi} /> : null}
 
@@ -173,7 +96,7 @@ export function LibraryHanziCharacterMeaning({
         aiComponents={[]}
         isEditMode={isEditMode}
       />
-    </LibraryTitledBox>
+    </>
   );
 }
 

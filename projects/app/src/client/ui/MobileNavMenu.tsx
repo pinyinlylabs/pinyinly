@@ -11,11 +11,13 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView } from "react-native";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
+import { cn } from "tailwind-variants";
 import { CloseButton } from "./CloseButton";
 import { HeaderProvider } from "./HeaderProvider";
 import { MobileSearchControl } from "./MobileSearchControl";
 import { PageSheetModal } from "./PageSheetModal";
 import { RectButton } from "./RectButton";
+import { surfaceClass } from "./surfaceStyles";
 
 interface MobileNavMenuProps {
   isOpen: boolean;
@@ -130,7 +132,10 @@ function NavMenuContent({ dismiss }: { dismiss: () => void }) {
             .map((section, sectionIndex) => (
               <View
                 key={sectionIndex}
-                className="w-full overflow-hidden rounded-xl bg-bg-high"
+                className={cn(
+                  surfaceClass({ edge: `outline` }),
+                  `w-full overflow-hidden`,
+                )}
               >
                 {section.items.map((item, itemIndex) => (
                   <UserSettingToggleGuard key={itemIndex} setting={item.guard}>

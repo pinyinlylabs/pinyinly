@@ -1,8 +1,9 @@
 import { mergeRefs } from "@/client/react";
 import type { PropsOf } from "@pinyinly/lib/types";
 import { TextInput } from "react-native";
-import { tv } from "tailwind-variants";
+import { cn, tv } from "tailwind-variants";
 import { useAutoFocusRef } from "./hooks/useAutoFocusRef";
+import { surfaceClass } from "./surfaceStyles";
 
 export type TextInputVariant = `bare` | `flat`;
 
@@ -51,13 +52,16 @@ export function TextInputSingle({
         // Disable the 1Password button in inputs.
         "1p-ignore": `true`,
       }}
-      className={inputClass({
-        textAlign: props.textAlign,
-        disabled,
-        editable: isEditable,
-        className: props.className,
-        variant,
-      })}
+      className={cn(
+        variant === `flat` && surfaceClass({ edge: `ring` }),
+        inputClass({
+          textAlign: props.textAlign,
+          disabled,
+          editable: isEditable,
+          className: props.className,
+          variant,
+        }),
+      )}
       placeholderTextColorClassName={inputPlaceholderTextColorClass({
         variant,
       })}
@@ -94,11 +98,7 @@ const inputClass = tv({
     },
     variant: {
       bare: `font-sans text-fg outline-none`,
-      flat: `
-        rounded-xl bg-bg-high px-4 py-3 pyly-body-input inset-ring inset-ring-fg/7 outline-none
-
-        dark:inset-ring-transparent
-      `,
+      flat: `px-4 py-3 pyly-body-input outline-none`,
     },
   },
   compoundVariants: [

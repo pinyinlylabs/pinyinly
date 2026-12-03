@@ -4,6 +4,8 @@ import startupLogomarkPaths from "#assets/logo/logomark2.paths.json";
 import { nonNullable } from "@pinyinly/lib/invariant";
 
 const startupLogoAverageStrokeDuration = 250;
+const defaultProgressDelayMs = 3000;
+const progressFadeDurationMs = 500;
 const startupLogoStrokeComponents = [
   [0, 1, 2, 3, 4],
   [5, 6, 7, 8],
@@ -65,10 +67,17 @@ const startupLogoStrokeAnimations = (() => {
 })();
 
 export function StartupLoader({
+  progressDelayMs = defaultProgressDelayMs,
   recoveryDelayMs = 15_000,
 }: {
+  progressDelayMs?: number;
   recoveryDelayMs?: number;
 }) {
+  const effectiveProgressDelayMs = Math.max(0, progressDelayMs);
+  const progressFillDelayMs =
+    effectiveProgressDelayMs > 0
+      ? effectiveProgressDelayMs + progressFadeDurationMs
+      : 0;
   return (
     <>
       <style>{loadingStyles}</style>
@@ -181,6 +190,11 @@ export function StartupLoader({
               overflow: `hidden`,
               borderRadius: 999,
               backgroundColor: `color-mix(in srgb, currentColor 12%, transparent)`,
+              ...(effectiveProgressDelayMs > 0
+                ? {
+                    animation: `pyly-startup-progress-reveal ${progressFadeDurationMs}ms ease-out ${effectiveProgressDelayMs}ms both`,
+                  }
+                : null),
             }}
           >
             <div
@@ -191,7 +205,7 @@ export function StartupLoader({
                 borderRadius: `inherit`,
                 backgroundColor: `currentColor`,
                 opacity: 0.5,
-                animation: `pyly-startup-fill 60s cubic-bezier(0.1, 0.8, 0.2, 1) forwards`,
+                animation: `pyly-startup-fill 60s cubic-bezier(0.1, 0.8, 0.2, 1) ${progressFillDelayMs}ms both`,
               }}
             />
           </div>
@@ -250,7 +264,14 @@ export function StartupLoader({
 }
 
 const loadingStyles = `
-@keyframes pyly-startup-fill { to { width: 94%; } }
+@keyframes pyly-startup-progress-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pyly-startup-fill {
+  from { width: 0%; }
+  to { width: 94%; }
+}
 @keyframes pyly-startup-logo-draw {
   from { stroke-dashoffset: 1; visibility: visible; }
   to { stroke-dashoffset: 0; visibility: visible; }
@@ -271,6 +292,7 @@ const loadingStyles = `
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  [data-startup-loader-progress],
   [data-startup-loader-progress-fill] { animation: none !important; }
   [data-startup-loader-stroke] {
     animation: none !important;

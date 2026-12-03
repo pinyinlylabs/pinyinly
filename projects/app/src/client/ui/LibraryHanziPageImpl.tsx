@@ -8,7 +8,7 @@ export function LibraryHanziPageImpl({ hanzi }: { hanzi: HanziText }) {
       className={`
         pt-3 pb-10
 
-        sm:pt-7
+        sm:pt-0
       `}
     >
       <LibraryHanziBody hanzi={hanzi} />

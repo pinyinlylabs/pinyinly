@@ -1,15 +1,11 @@
 import type { HanziCharacter } from "@/data/model";
-import { useState } from "react";
+import { Platform } from "react-native";
 import { View } from "@/client/ui/View";
 import { Text } from "@/client/ui/Text";
 import { HanziStrokesAnimatedTile } from "./HanziStrokesAnimatedTile";
 import { LibraryTitledBox } from "./LibraryTitledBox";
 import type { LibraryHanziCharacterDecompositionComponentsData } from "./hooks/useLibraryHanziCharacterDecompositionComponents";
 import { useLibraryHanziCharacterDecompositionComponents } from "./hooks/useLibraryHanziCharacterDecompositionComponents";
-
-const decompositionGridMinColumnWidth = 80;
-const decompositionGridColumnGap = 8;
-const decompositionGridRowGap = 14;
 
 export function LibraryHanziCharacterDecompositionComponents({
   hanzi,
@@ -41,48 +37,22 @@ export function LibraryHanziCharacterDecompositionComponentsContent({
 }: {
   hanzi: HanziCharacter;
 } & LibraryHanziCharacterDecompositionComponentsData) {
-  const [decompositionGridWidth, setDecompositionGridWidth] =
-    useState<number>(0);
-
-  const hasMeasuredWidth = decompositionGridWidth > 0;
-  const gridColumnCount = hasMeasuredWidth
-    ? Math.max(
-        1,
-        Math.floor(
-          (decompositionGridWidth + decompositionGridColumnGap) /
-            (decompositionGridMinColumnWidth + decompositionGridColumnGap),
-        ),
-      )
-    : 1;
-  const gridCellWidth = hasMeasuredWidth
-    ? (decompositionGridWidth -
-        decompositionGridColumnGap * (gridColumnCount - 1)) /
-      gridColumnCount
-    : undefined;
+  const isWeb = Platform.OS === `web`;
 
   return (
     <View className="gap-2 p-3 px-4">
       <View
-        className="flex-row flex-wrap"
-        onLayout={(event) => {
-          const nextWidth = Math.floor(event.nativeEvent.layout.width);
-          setDecompositionGridWidth((prev) =>
-            prev === nextWidth ? prev : nextWidth,
-          );
-        }}
-        style={{
-          columnGap: decompositionGridColumnGap,
-          rowGap: decompositionGridRowGap,
-        }}
+        className={
+          isWeb
+            ? `grid grid-cols-[repeat(auto-fill,minmax(80px,1fr))] gap-x-2 gap-y-3.5`
+            : `-mx-1 flex-row flex-wrap gap-y-3.5`
+        }
       >
         {sortedDecompositionComponents.map((treeItem, index) => (
           <View
             key={index}
-            className="items-center"
-            style={
-              gridCellWidth == null
-                ? { minWidth: decompositionGridMinColumnWidth }
-                : { width: gridCellWidth }
+            className={
+              isWeb ? `min-w-0 items-center` : `w-1/4 items-center px-1`
             }
           >
             <HanziStrokesAnimatedTile

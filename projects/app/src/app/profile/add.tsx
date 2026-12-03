@@ -1,9 +1,11 @@
 import { RectButton } from "@/client/ui/RectButton";
 import { Icon } from "@/client/ui/Icon";
+import { surfaceClass } from "@/client/ui/surfaceStyles";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView } from "react-native";
+import { cn } from "tailwind-variants";
 
 export default function AddProfilePage() {
   const router = useRouter();
@@ -33,7 +35,9 @@ export default function AddProfilePage() {
           </Text>
         </View>
 
-        <View className="overflow-hidden rounded-2xl bg-bg-high">
+        <View
+          className={cn(surfaceClass({ edge: `outline` }), `overflow-hidden`)}
+        >
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Sign in to an existing profile"

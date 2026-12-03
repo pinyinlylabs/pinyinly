@@ -6,7 +6,13 @@ import {
   LibraryHanziMeaningBookmarkButton,
   LibraryHanziMeaningBookmarkButtonDisplay,
 } from "#client/ui/LibraryHanziBookmarkMenu.tsx";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import type { PropsWithChildren, ReactElement } from "react";
 import { Pressable } from "react-native";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -107,17 +113,28 @@ vi.mock(`#client/ui/DropdownMenu.tsx`, async () => {
     });
   }
 
-  function Content({ children }: PropsWithChildren) {
+  function Content({
+    children,
+    align,
+  }: PropsWithChildren<{ align?: `start` | `end` }>) {
     const menu = React.useContext(MenuContext);
-    return menu.open ? <div role="menu">{children}</div> : null;
+    return menu.open ? (
+      <div role="menu" data-align={align}>
+        {children}
+      </div>
+    ) : null;
   }
 
   function Item({
     children,
     disabled,
+    closeOnPress = true,
+    accessibilityLabel,
     onPress,
   }: PropsWithChildren<{
     disabled?: boolean;
+    closeOnPress?: boolean;
+    accessibilityLabel?: string;
     onPress?: () => void;
   }>) {
     const menu = React.useContext(MenuContext);
@@ -125,10 +142,13 @@ vi.mock(`#client/ui/DropdownMenu.tsx`, async () => {
       <button
         type="button"
         role="menuitem"
+        aria-label={accessibilityLabel}
         disabled={disabled}
         onClick={() => {
           onPress?.();
-          menu.setOpen(false);
+          if (closeOnPress) {
+            menu.setOpen(false);
+          }
         }}
       >
         {children}
@@ -196,13 +216,10 @@ beforeEach(() => {
     isBookmarked: false,
     hasCustomLists: false,
     flatTree: [],
-    quickAddTarget: { kind: `bookmarks` },
     isLoading: false,
-    quickAdd: vi.fn(),
     toggleGlobalBookmark: vi.fn(),
     toggleCustomList: vi.fn(),
     addToNewList: vi.fn(),
-    removeFromAllLists: vi.fn(),
   });
 });
 
@@ -211,19 +228,60 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-test(`tapping an unbookmarked meaning immediately bookmarks without opening a menu`, () => {
-  const onQuickAdd = vi.fn();
-  const onRemoveAll = vi.fn();
+function makeFlatTree(): {
+  listA: CustomStudyListId;
+  listB: CustomStudyListId;
+  flatTree: StudyListTreeNode[];
+} {
+  const listA = `list_a` as CustomStudyListId;
+  const listB = `list_b` as CustomStudyListId;
+  return {
+    listA,
+    listB,
+    flatTree: [
+      {
+        list: {
+          listId: listA,
+          name: `Textbook`,
+          parentId: null,
+          createdAt: new Date(2026, 0, 1),
+        },
+        depth: 0,
+        path: `Textbook`,
+        ancestors: [],
+        children: [],
+        directWordCount: 1,
+        recursiveWordCount: 1,
+      },
+      {
+        list: {
+          listId: listB,
+          name: `Chapter 1`,
+          parentId: listA,
+          createdAt: new Date(2026, 0, 2),
+        },
+        depth: 1,
+        path: `Textbook / Chapter 1`,
+        ancestors: [],
+        children: [],
+        directWordCount: 0,
+        recursiveWordCount: 0,
+      },
+    ],
+  };
+}
+
+test(`tapping an unbookmarked meaning without custom lists immediately bookmarks without opening a menu`, () => {
+  const onToggleGlobalBookmark = vi.fn();
 
   const { container } = render(
     <LibraryHanziMeaningBookmarkButtonDisplay
       isBookmarked={false}
+      hasCustomLists={false}
       isLoading={false}
-      onQuickAdd={onQuickAdd}
-      onToggleGlobalBookmark={vi.fn()}
+      onToggleGlobalBookmark={onToggleGlobalBookmark}
       onToggleCustomList={vi.fn()}
       onOpenCreateList={vi.fn()}
-      onRemoveAll={onRemoveAll}
     />,
   );
 
@@ -238,14 +296,56 @@ test(`tapping an unbookmarked meaning immediately bookmarks without opening a me
 
   fireEvent.click(button);
 
-  expect(onQuickAdd).toHaveBeenCalledOnce();
-  expect(onRemoveAll).not.toHaveBeenCalled();
+  expect(onToggleGlobalBookmark).toHaveBeenCalledOnce();
   expect(screen.queryByRole(`menu`)).not.toBeInTheDocument();
+});
+
+test(`tapping an unbookmarked meaning when custom lists exist opens the list picker without auto-bookmarking`, () => {
+  const { listA, flatTree } = makeFlatTree();
+  const onToggleGlobalBookmark = vi.fn();
+  const onToggleCustomList = vi.fn();
+
+  render(
+    <LibraryHanziMeaningBookmarkButtonDisplay
+      isBookmarked={false}
+      hasCustomLists
+      flatTree={flatTree}
+      isLoading={false}
+      onToggleGlobalBookmark={onToggleGlobalBookmark}
+      onToggleCustomList={onToggleCustomList}
+      onOpenCreateList={vi.fn()}
+    />,
+  );
+
+  const button = screen.getByRole(`button`, { name: `Add to study list` });
+  fireEvent.click(button);
+
+  expect(onToggleGlobalBookmark).not.toHaveBeenCalled();
+  expect(onToggleCustomList).not.toHaveBeenCalled();
+  expect(screen.getByRole(`menu`)).toBeInTheDocument();
+
+  const addBookmarksItem = screen.getByRole(`menuitem`, {
+    name: `Add to Bookmarks`,
+  });
+  const addTextbookItem = screen.getByRole(`menuitem`, {
+    name: `Add to Textbook`,
+  });
+  expect(within(addBookmarksItem).getByText(`Bookmarks`)).toBeInTheDocument();
+  expect(
+    addBookmarksItem.querySelector(`[data-icon="plus"]`),
+  ).toBeInTheDocument();
+  expect(
+    addTextbookItem.querySelector(`[data-icon="plus"]`),
+  ).toBeInTheDocument();
+
+  fireEvent.click(addTextbookItem);
+  expect(onToggleCustomList).toHaveBeenCalledWith(listA);
+  expect(screen.getByRole(`menu`)).toBeInTheDocument();
 });
 
 test(`tapping a bookmarked meaning without custom lists opens Add to new list and Remove bookmark`, () => {
   const onOpenCreateList = vi.fn();
-  const onRemoveAll = vi.fn();
+  const onToggleGlobalBookmark = vi.fn();
 
   const { container } = render(
     <LibraryHanziMeaningBookmarkButtonDisplay
@@ -254,11 +354,9 @@ test(`tapping a bookmarked meaning without custom lists opens Add to new list an
       listCount={1}
       hasCustomLists={false}
       isLoading={false}
-      onQuickAdd={vi.fn()}
-      onToggleGlobalBookmark={vi.fn()}
+      onToggleGlobalBookmark={onToggleGlobalBookmark}
       onToggleCustomList={vi.fn()}
       onOpenCreateList={onOpenCreateList}
-      onRemoveAll={onRemoveAll}
     />,
   );
 
@@ -280,46 +378,14 @@ test(`tapping a bookmarked meaning without custom lists opens Add to new list an
 
   fireEvent.click(screen.getByRole(`menuitem`, { name: `Remove bookmark` }));
 
-  expect(onRemoveAll).toHaveBeenCalledOnce();
+  expect(onToggleGlobalBookmark).toHaveBeenCalledOnce();
   expect(screen.queryByRole(`menu`)).not.toBeInTheDocument();
 });
 
-test(`shows count badge when bookmarked in 2+ lists and toggles custom lists`, () => {
-  const listA = `list_a` as CustomStudyListId;
-  const listB = `list_b` as CustomStudyListId;
-  const flatTree: StudyListTreeNode[] = [
-    {
-      list: {
-        listId: listA,
-        name: `Textbook`,
-        parentId: null,
-        createdAt: new Date(2026, 0, 1),
-      },
-      depth: 0,
-      path: `Textbook`,
-      ancestors: [],
-      children: [],
-      directWordCount: 1,
-      recursiveWordCount: 1,
-    },
-    {
-      list: {
-        listId: listB,
-        name: `Chapter 1`,
-        parentId: listA,
-        createdAt: new Date(2026, 0, 2),
-      },
-      depth: 1,
-      path: `Textbook / Chapter 1`,
-      ancestors: [],
-      children: [],
-      directWordCount: 0,
-      recursiveWordCount: 0,
-    },
-  ];
+test(`shows count badge when bookmarked in 2+ lists, uses plus/minus icons without checkboxes or Remove from all lists`, () => {
+  const { listA, listB, flatTree } = makeFlatTree();
   const onToggleCustomList = vi.fn();
   const onToggleGlobalBookmark = vi.fn();
-  const onRemoveAll = vi.fn();
 
   render(
     <LibraryHanziMeaningBookmarkButtonDisplay
@@ -330,11 +396,9 @@ test(`shows count badge when bookmarked in 2+ lists and toggles custom lists`, (
       hasCustomLists
       flatTree={flatTree}
       isLoading={false}
-      onQuickAdd={vi.fn()}
       onToggleGlobalBookmark={onToggleGlobalBookmark}
       onToggleCustomList={onToggleCustomList}
       onOpenCreateList={vi.fn()}
-      onRemoveAll={onRemoveAll}
     />,
   );
 
@@ -343,62 +407,85 @@ test(`shows count badge when bookmarked in 2+ lists and toggles custom lists`, (
 
   fireEvent.click(button);
 
-  const bookmarksCheckbox = screen.getByRole(`menuitemcheckbox`, {
-    name: `Bookmarks`,
-  });
-  const textbookCheckbox = screen.getByRole(`menuitemcheckbox`, {
-    name: `Textbook`,
-  });
-  const ch1Checkbox = screen.getByRole(`menuitemcheckbox`, {
-    name: `Chapter 1`,
-  });
-  expect(bookmarksCheckbox).toHaveAttribute(`aria-checked`, `true`);
-  expect(textbookCheckbox).toHaveAttribute(`aria-checked`, `true`);
-  expect(ch1Checkbox).toHaveAttribute(`aria-checked`, `false`);
+  expect(screen.queryAllByRole(`menuitemcheckbox`)).toHaveLength(0);
+  expect(
+    screen.queryByRole(`menuitem`, { name: /Remove from all lists/iu }),
+  ).not.toBeInTheDocument();
 
-  fireEvent.click(ch1Checkbox);
+  const removeBookmarksItem = screen.getByRole(`menuitem`, {
+    name: `Remove from Bookmarks`,
+  });
+  const removeTextbookItem = screen.getByRole(`menuitem`, {
+    name: `Remove from Textbook`,
+  });
+  const addChapter1Item = screen.getByRole(`menuitem`, {
+    name: `Add to Chapter 1`,
+  });
+
+  expect(
+    removeBookmarksItem.querySelector(`[data-icon="minus"]`),
+  ).toHaveAttribute(`data-tint`, `accent-blue`);
+  expect(
+    removeTextbookItem.querySelector(`[data-icon="minus"]`),
+  ).toHaveAttribute(`data-tint`, `accent-blue`);
+  expect(addChapter1Item.querySelector(`[data-icon="plus"]`)).toHaveAttribute(
+    `data-tint`,
+    `accent-muted-fg`,
+  );
+
+  fireEvent.click(addChapter1Item);
   expect(onToggleCustomList).toHaveBeenCalledWith(listB);
   expect(screen.getByRole(`menu`)).toBeInTheDocument();
 
-  fireEvent.click(bookmarksCheckbox);
+  fireEvent.click(removeBookmarksItem);
   expect(onToggleGlobalBookmark).toHaveBeenCalledOnce();
+});
 
-  fireEvent.click(
-    screen.getByRole(`menuitem`, { name: `Remove from all lists` }),
+test(`forwards menuAlign to DropdownMenu.Content`, () => {
+  const { flatTree } = makeFlatTree();
+
+  render(
+    <LibraryHanziMeaningBookmarkButtonDisplay
+      isBookmarked={false}
+      hasCustomLists
+      flatTree={flatTree}
+      menuAlign="start"
+      isLoading={false}
+      onToggleGlobalBookmark={vi.fn()}
+      onToggleCustomList={vi.fn()}
+      onOpenCreateList={vi.fn()}
+    />,
   );
-  expect(onRemoveAll).toHaveBeenCalledOnce();
+
+  fireEvent.click(screen.getByRole(`button`, { name: `Add to study list` }));
+  expect(screen.getByRole(`menu`)).toHaveAttribute(`data-align`, `start`);
 });
 
 test(`disables bookmark actions while loading`, () => {
-  const onQuickAdd = vi.fn();
-  const onRemoveAll = vi.fn();
+  const onToggleGlobalBookmark = vi.fn();
 
   const { rerender } = render(
     <LibraryHanziMeaningBookmarkButtonDisplay
       isBookmarked={false}
       isLoading
-      onQuickAdd={onQuickAdd}
-      onToggleGlobalBookmark={vi.fn()}
+      onToggleGlobalBookmark={onToggleGlobalBookmark}
       onToggleCustomList={vi.fn()}
       onOpenCreateList={vi.fn()}
-      onRemoveAll={onRemoveAll}
     />,
   );
 
   const bookmarkButton = screen.getByRole(`button`, { name: `Bookmark` });
   expect(bookmarkButton).toHaveAttribute(`aria-disabled`, `true`);
   fireEvent.click(bookmarkButton);
-  expect(onQuickAdd).not.toHaveBeenCalled();
+  expect(onToggleGlobalBookmark).not.toHaveBeenCalled();
 
   rerender(
     <LibraryHanziMeaningBookmarkButtonDisplay
       isBookmarked
       isLoading
-      onQuickAdd={onQuickAdd}
-      onToggleGlobalBookmark={vi.fn()}
+      onToggleGlobalBookmark={onToggleGlobalBookmark}
       onToggleCustomList={vi.fn()}
       onOpenCreateList={vi.fn()}
-      onRemoveAll={onRemoveAll}
     />,
   );
 
@@ -410,24 +497,22 @@ test(`disables bookmark actions while loading`, () => {
 
 test(`stops press propagation to enclosing Pressable parents`, () => {
   const onParentPress = vi.fn();
-  const onQuickAdd = vi.fn();
+  const onToggleGlobalBookmark = vi.fn();
 
   const { rerender } = render(
     <Pressable onPress={onParentPress}>
       <LibraryHanziMeaningBookmarkButtonDisplay
         isBookmarked={false}
         isLoading={false}
-        onQuickAdd={onQuickAdd}
-        onToggleGlobalBookmark={vi.fn()}
+        onToggleGlobalBookmark={onToggleGlobalBookmark}
         onToggleCustomList={vi.fn()}
         onOpenCreateList={vi.fn()}
-        onRemoveAll={vi.fn()}
       />
     </Pressable>,
   );
 
   fireEvent.click(screen.getByRole(`button`, { name: `Bookmark` }));
-  expect(onQuickAdd).toHaveBeenCalledOnce();
+  expect(onToggleGlobalBookmark).toHaveBeenCalledOnce();
   expect(onParentPress).not.toHaveBeenCalled();
 
   rerender(
@@ -435,11 +520,9 @@ test(`stops press propagation to enclosing Pressable parents`, () => {
       <LibraryHanziMeaningBookmarkButtonDisplay
         isBookmarked
         isLoading={false}
-        onQuickAdd={onQuickAdd}
-        onToggleGlobalBookmark={vi.fn()}
+        onToggleGlobalBookmark={onToggleGlobalBookmark}
         onToggleCustomList={vi.fn()}
         onOpenCreateList={vi.fn()}
-        onRemoveAll={vi.fn()}
       />
     </Pressable>,
   );
@@ -450,31 +533,20 @@ test(`stops press propagation to enclosing Pressable parents`, () => {
 });
 
 test(`connects LibraryHanziMeaningBookmarkButton to useWordStudyLists and opens create modal`, async () => {
-  const quickAdd = vi.fn();
+  const toggleGlobalBookmark = vi.fn();
   const toggleCustomList = vi.fn();
-  const removeFromAllLists = vi.fn();
+  const { flatTree } = makeFlatTree();
   mocks.useWordStudyLists.mockReturnValue({
     isInGlobalBookmarks: false,
     memberListIds: new Set(),
     listCount: 0,
     isBookmarked: false,
-    hasCustomLists: false,
-    flatTree: [],
-    quickAddTarget: {
-      kind: `custom`,
-      list: {
-        listId: `ch1` as CustomStudyListId,
-        name: `Chapter 1`,
-        parentId: null,
-        createdAt: new Date(2026, 0, 1),
-      },
-    },
+    hasCustomLists: true,
+    flatTree,
     isLoading: false,
-    quickAdd,
-    toggleGlobalBookmark: vi.fn(),
+    toggleGlobalBookmark,
     toggleCustomList,
     addToNewList: vi.fn(),
-    removeFromAllLists,
   });
 
   const hanziWord = `好:good` as HanziWord;
@@ -483,10 +555,11 @@ test(`connects LibraryHanziMeaningBookmarkButton to useWordStudyLists and opens 
   );
 
   expect(mocks.useWordStudyLists).toHaveBeenCalledWith(hanziWord);
-  fireEvent.click(
-    screen.getByRole(`button`, { name: `Bookmark to Chapter 1` }),
-  );
-  expect(quickAdd).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByRole(`button`, { name: `Add to study list` }));
+  expect(toggleGlobalBookmark).not.toHaveBeenCalled();
+  expect(screen.getByRole(`menu`)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole(`button`, { name: `Add to study list` }));
+  expect(screen.queryByRole(`menu`)).not.toBeInTheDocument();
 
   mocks.useWordStudyLists.mockReturnValue({
     isInGlobalBookmarks: true,
@@ -495,13 +568,10 @@ test(`connects LibraryHanziMeaningBookmarkButton to useWordStudyLists and opens 
     isBookmarked: true,
     hasCustomLists: false,
     flatTree: [],
-    quickAddTarget: { kind: `bookmarks` },
     isLoading: false,
-    quickAdd,
-    toggleGlobalBookmark: vi.fn(),
+    toggleGlobalBookmark,
     toggleCustomList,
     addToNewList: vi.fn(),
-    removeFromAllLists,
   });
 
   rerender(<LibraryHanziMeaningBookmarkButton hanziWord={hanziWord} />);
