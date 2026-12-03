@@ -6,6 +6,7 @@ import { UserSettingToggleGuard } from "@/client/ui/UserSettingToggleGuard";
 import { navItems } from "@/client/ui/navItems";
 import { QuickSearchButton } from "@/client/ui/QuickSearchButton";
 import { RectButton } from "@/client/ui/RectButton";
+import { surfaceClass } from "@/client/ui/surfaceStyles";
 import { MobileSearchControl } from "@/client/ui/MobileSearchControl";
 import type { Href } from "expo-router";
 import { Link, Stack, usePathname } from "expo-router";
@@ -93,7 +94,12 @@ function MenuLayoutContent() {
 
             <QuickSearchButton className="mb-4" />
 
-            <View className="w-full items-stretch rounded-xl bg-bg-high py-3">
+            <View
+              className={cn(
+                surfaceClass({ edge: `outline` }),
+                `w-full items-stretch overflow-hidden py-3`,
+              )}
+            >
               {navItems
                 .filter((section) => section.primary === true)
                 .map((section, sectionIndex) => (

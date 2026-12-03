@@ -415,7 +415,21 @@ async function readPnpmLock() {
     { encoding: "utf-8" },
   );
 
-  return YAML.parse(pnpmLock);
+  const docs = YAML.parseAllDocuments(pnpmLock).map((doc) => {
+    if (doc.errors.length > 0) {
+      throw doc.errors[0];
+    }
+    return doc.toJS();
+  });
+
+  const projectDoc = docs.find(
+    (doc) => doc?.importers?.["."]?.dependencies != null,
+  );
+  invariant(
+    projectDoc != null,
+    "Could not find project dependencies document in projects/app/api/pnpm-lock.yaml",
+  );
+  return projectDoc;
 }
 
 /**
@@ -429,6 +443,8 @@ module.exports = defineConfig({
     enforceStrictTypesCompatibility(ctx, {
       "color@^5.0.0": "4.x || 5.x",
       "debug@^4.3.7": "^4 <=4.3.x",
+      // @types/fontkit is only published up to 2.0.x.
+      "fontkit@^3.0.0": "2.0.x",
       "lodash@^4.18.1": "^4 <=4.18.x",
       "react@19.3.0": "19.3.x",
       // The assets-registry type stub is only published at 0.84.0, not alongside RN 0.88.

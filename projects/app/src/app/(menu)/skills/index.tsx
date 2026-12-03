@@ -3,6 +3,7 @@ import { Icon } from "@/client/ui/Icon";
 import { RectButton } from "@/client/ui/RectButton";
 import { SectionTitle } from "@/client/ui/SectionTitle";
 import { StudyListFormModal } from "@/client/ui/StudyListFormModal";
+import { surfaceClass } from "@/client/ui/surfaceStyles";
 import { useDb } from "@/client/ui/hooks/useDb";
 import { useStudyLists } from "@/client/ui/hooks/useStudyLists";
 import { useLiveQuery } from "@tanstack/react-db";
@@ -11,6 +12,7 @@ import { useState } from "react";
 import { Pressable } from "react-native";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
+import { cn } from "tailwind-variants";
 
 function formatStudyListSummary(
   sublistCount: number,
@@ -61,12 +63,10 @@ export default function SkillsPage() {
 
           <Link href="/skills/bookmark" asChild>
             <Pressable
-              className={`
-                flex-row items-center justify-between rounded-lg border border-fg/10 bg-bg-high px-4
-                py-3
-
-                hover:bg-fg/5
-              `}
+              className={cn(
+                surfaceClass({ interactive: true }),
+                `flex-row items-center justify-between px-4 py-3`,
+              )}
             >
               <View className="min-w-0 flex-1 gap-0.5">
                 <Text className="pyly-body-title text-fg-loud">Bookmarks</Text>
@@ -87,12 +87,10 @@ export default function SkillsPage() {
               key={node.list.listId}
             >
               <Pressable
-                className={`
-                  flex-row items-center justify-between rounded-lg border border-fg/10 bg-bg-high
-                  px-4 py-3
-
-                  hover:bg-fg/5
-                `}
+                className={cn(
+                  surfaceClass({ interactive: true }),
+                  `flex-row items-center justify-between px-4 py-3`,
+                )}
               >
                 <View className="min-w-0 flex-1 gap-0.5">
                   <Text
@@ -119,12 +117,10 @@ export default function SkillsPage() {
           {([1, 2, 3, 4] as const).map((level) => (
             <Link href={`/skills/hsk/${level}`} asChild key={level}>
               <Pressable
-                className={`
-                  flex-row items-center justify-between rounded-xl border border-fg/10 bg-bg-high
-                  px-4 py-3
-
-                  hover:bg-fg/5
-                `}
+                className={cn(
+                  surfaceClass({ interactive: true }),
+                  `flex-row items-center justify-between px-4 py-3`,
+                )}
               >
                 <View className="flex-row items-center gap-3">
                   <Text className="pyly-body-title text-fg-loud">{`HSK ${level}`}</Text>

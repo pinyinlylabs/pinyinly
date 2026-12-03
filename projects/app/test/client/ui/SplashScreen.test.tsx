@@ -105,3 +105,18 @@ test(`preserves native splash dismissal without touching the document`, () => {
   expect(document.querySelector(`#pyly-startup`)).not.toBeNull();
   expect(mocks.hide).toHaveBeenCalledOnce();
 });
+
+test(`removes the HTML indicator immediately when the progress bar is still hidden`, () => {
+  const progress = document.querySelector<HTMLElement>(
+    `#pyly-startup-progress`,
+  );
+  expect(progress).not.toBeNull();
+  if (progress != null) {
+    progress.style.opacity = `0`;
+  }
+  mocks.useFonts.mockReturnValue([true, null]);
+  render(<SplashScreen />);
+  expect(mocks.animate).not.toHaveBeenCalled();
+  expect(document.querySelector(`#pyly-startup`)).toBeNull();
+  expect(mocks.hide).toHaveBeenCalledOnce();
+});
