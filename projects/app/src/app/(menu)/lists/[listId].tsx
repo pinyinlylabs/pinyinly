@@ -7,6 +7,7 @@ import { RectButton } from "@/client/ui/RectButton";
 import { SectionTitle } from "@/client/ui/SectionTitle";
 import { SkillWordRows } from "@/client/ui/SkillWordRows";
 import { StudyListFormModal } from "@/client/ui/StudyListFormModal";
+import { surfaceClass } from "@/client/ui/surfaceStyles";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import { useStudyLists } from "@/client/ui/hooks/useStudyLists";
@@ -25,6 +26,7 @@ import { isYesterday } from "date-fns/isYesterday";
 import { Link, useLocalSearchParams, useRouter } from "expo-router";
 import { Fragment, useState } from "react";
 import { Pressable } from "react-native";
+import { cn } from "tailwind-variants";
 
 export default function CustomStudyListPage() {
   const { listId: rawListId } = useLocalSearchParams<{ listId?: string }>();
@@ -197,12 +199,10 @@ export default function CustomStudyListPage() {
                 key={child.list.listId}
               >
                 <Pressable
-                  className={`
-                    flex-row items-center justify-between rounded-lg border border-fg/10 bg-bg-high
-                    px-4 py-3
-
-                    hover:bg-fg/5
-                  `}
+                  className={cn(
+                    surfaceClass({ interactive: true }),
+                    `flex-row items-center justify-between px-4 py-3`,
+                  )}
                 >
                   <View className="min-w-0 flex-1 gap-0.5">
                     <Text

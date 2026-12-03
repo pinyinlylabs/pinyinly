@@ -1,12 +1,16 @@
 import { useRizzle } from "@/client/ui/hooks/useRizzle";
 import type { HanziText } from "@/data/model";
+import type { Rizzle } from "@/data/rizzleSchema";
 import { libraryPageViewSetting } from "@/data/userSettings";
 import { nanoid } from "@/util/nanoid";
 import { useEffect } from "react";
 
+const recordQueues = new WeakMap<Rizzle, Promise<void>>();
+
 /**
  * Record a visit to a Library character or word page in profile history.
- * Reads the authoritative current setting from Replicache to skip consecutive duplicates.
+ * Serializes compare-and-write operations per Rizzle instance so concurrent
+ * mounts or rapid transitions do not append consecutive duplicate entries.
  */
 export function useRecordLibraryPageView(hanzi: HanziText): void {
   const r = useRizzle();
@@ -19,13 +23,19 @@ export function useRecordLibraryPageView(hanzi: HanziText): void {
 
     const settingKey = libraryPageViewSetting.entity.marshalKey({});
     const abortController = new AbortController();
+    const isAborted = () => abortController.signal.aborted;
 
-    void (async () => {
-      try {
+    const previous = recordQueues.get(r) ?? Promise.resolve();
+    const next = previous
+      .then(async () => {
+        if (isAborted()) {
+          return;
+        }
+
         const existing = await r.replicache.query(async (tx) =>
           r.query.setting.get(tx, { key: settingKey }),
         );
-        if (abortController.signal.aborted) {
+        if (isAborted()) {
           return;
         }
 
@@ -44,10 +54,12 @@ export function useRecordLibraryPageView(hanzi: HanziText): void {
           skipHistory: false,
           historyId: nanoid(),
         });
-      } catch (error: unknown) {
+      })
+      .catch((error: unknown) => {
         console.error(`Failed to record library page view:`, error);
-      }
-    })();
+      });
+
+    recordQueues.set(r, next);
 
     return () => {
       abortController.abort();

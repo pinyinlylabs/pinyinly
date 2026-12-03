@@ -506,6 +506,19 @@
   @apply hover:transform-gpu;
 }
 
+@utility pyly-ref-subtle {
+  --pyly-ref-color: var(--color-muted-fg);
+  --pyly-ref-weight: 400;
+  --pyly-ref-thickness: 1.5px;
+  --pyly-ref-offset: 2px;
+
+  @apply web:transition-colors;
+
+  &:hover {
+    --pyly-ref-color: var(--color-fg);
+  }
+}
+
 @utility pyly-bold {
   color: var(
     --pyly-bold-color,
@@ -545,6 +558,7 @@
       --color-fg: #d7d8d9;
       --color-muted-fg: #898989;
       --color-muted: #2d3031;
+      --color-surface-border: transparent;
     }
 
     @variant dark-popover {
@@ -559,6 +573,7 @@
       --color-fg: #d7d8d9;
       --color-muted-fg: #898989;
       --color-muted: #2d3031;
+      --color-surface-border: transparent;
     }
 
     @variant dark-danger-panel {
@@ -573,6 +588,7 @@
       --color-fg: #f2555a;
       --color-muted-fg: #db4b4f;
       --color-muted: #2d3031;
+      --color-surface-border: transparent;
     }
 
     @variant dark-grass-panel {
@@ -587,6 +603,7 @@
       --color-fg: rgb(from white r g b / 0.95);
       --color-muted-fg: rgb(from white r g b / 0.57);
       --color-muted: #2d3031;
+      --color-surface-border: transparent;
     }
 
     @variant dark-sky-panel {
@@ -601,6 +618,7 @@
       --color-fg: rgb(from white r g b / 0.95);
       --color-muted-fg: rgb(from white r g b / 0.57);
       --color-muted: #2d3031;
+      --color-surface-border: transparent;
     }
 
     @variant dark-success-panel {
@@ -615,6 +633,7 @@
       --color-fg: #13f042;
       --color-muted-fg: #0b9d2b;
       --color-muted: #2d3031;
+      --color-surface-border: transparent;
     }
 
     @variant dark-warning-panel {
@@ -629,6 +648,7 @@
       --color-fg: #ffdf20;
       --color-muted-fg: #c7ad1b;
       --color-muted: #2d3031;
+      --color-surface-border: transparent;
     }
 
     @variant dark-placeholder-panel {
@@ -643,6 +663,7 @@
       --color-fg: #484a4b;
       --color-muted-fg: #3b3c3d;
       --color-muted: #2d3031;
+      --color-surface-border: transparent;
     }
 
     @variant light {
@@ -659,6 +680,7 @@
       --color-fg: #12191d;
       --color-muted-fg: #6c6c6c;
       --color-muted: #e5e5e6;
+      --color-surface-border: rgba(18, 25, 29, 0.07);
     }
 
     @variant light-popover {
@@ -673,6 +695,7 @@
       --color-fg: #12191d;
       --color-muted-fg: #6c6c6c;
       --color-muted: #e5e5e6;
+      --color-surface-border: rgba(18, 25, 29, 0.07);
     }
 
     @variant light-danger-panel {
@@ -687,6 +710,7 @@
       --color-fg: #d8373d;
       --color-muted-fg: #d55f63;
       --color-muted: #e5e5e6;
+      --color-surface-border: rgba(18, 25, 29, 0.07);
     }
 
     @variant light-grass-panel {
@@ -701,6 +725,7 @@
       --color-fg: rgb(from white r g b / 0.95);
       --color-muted-fg: rgb(from white r g b / 0.57);
       --color-muted: #e5e5e6;
+      --color-surface-border: rgba(18, 25, 29, 0.07);
     }
 
     @variant light-sky-panel {
@@ -715,6 +740,7 @@
       --color-fg: rgb(from white r g b / 0.95);
       --color-muted-fg: rgb(from white r g b / 0.57);
       --color-muted: #e5e5e6;
+      --color-surface-border: rgba(18, 25, 29, 0.07);
     }
 
     @variant light-success-panel {
@@ -729,6 +755,7 @@
       --color-fg: #00a814;
       --color-muted-fg: #45c452;
       --color-muted: #e5e5e6;
+      --color-surface-border: rgba(18, 25, 29, 0.07);
     }
 
     @variant light-warning-panel {
@@ -743,6 +770,7 @@
       --color-fg: #d08700;
       --color-muted-fg: #c3a625;
       --color-muted: #e5e5e6;
+      --color-surface-border: rgba(18, 25, 29, 0.07);
     }
 
     @variant light-placeholder-panel {
@@ -757,6 +785,7 @@
       --color-fg: #c1c3c5;
       --color-muted-fg: #828282;
       --color-muted: #e5e5e6;
+      --color-surface-border: rgba(18, 25, 29, 0.07);
     }
   }
 }

@@ -155,3 +155,34 @@ test(`useRecordLibraryPageView records new views and skips consecutive duplicate
     expect(history).toHaveLength(2);
   });
 });
+
+test(`useRecordLibraryPageView serializes concurrent mounts to avoid duplicate entries`, async ({
+  rizzle,
+}) => {
+  const key = libraryPageViewSetting.entity.marshalKey({});
+  const wrapper = providers(rizzle);
+
+  render(
+    <>
+      <RecordPageViewHarness hanzi={`好` as HanziText} />
+      <RecordPageViewHarness hanzi={`好` as HanziText} />
+    </>,
+    { wrapper },
+  );
+
+  await waitFor(async () => {
+    const history = await rizzle.replicache.query(async (tx) =>
+      rizzle.query.settingHistory.byKey(tx, key).toArray(),
+    );
+    expect(history).toHaveLength(1);
+  });
+
+  await new Promise<void>((resolve) => {
+    setTimeout(resolve, 25);
+  });
+
+  const history = await rizzle.replicache.query(async (tx) =>
+    rizzle.query.settingHistory.byKey(tx, key).toArray(),
+  );
+  expect(history).toHaveLength(1);
+});

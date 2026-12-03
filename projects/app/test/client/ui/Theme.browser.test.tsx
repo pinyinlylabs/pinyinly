@@ -1,6 +1,9 @@
+import { Theme } from "#client/ui/Theme.tsx";
+import { surfaceClass } from "#client/ui/surfaceStyles.ts";
 import { View } from "#client/ui/View.tsx";
 import "#global.css";
 import type { CSSProperties } from "react";
+import { cn } from "tailwind-variants";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -102,3 +105,74 @@ test.for(themes)(
     expect(actual.color).toBe(expected.color);
   },
 );
+
+test(`surfaceClass resolves light and dark surface tokens including nested themes`, async () => {
+  await render(
+    <Theme theme="dark">
+      <View>
+        <View
+          testID="dark-surface-border"
+          className={cn(surfaceClass(), `size-10`)}
+        />
+        <View
+          testID="dark-surface-outline"
+          className={cn(surfaceClass({ edge: `outline` }), `size-10`)}
+        />
+        <View
+          testID="dark-surface-ring"
+          className={cn(surfaceClass({ edge: `ring` }), `size-10`)}
+        />
+        <Theme theme="light">
+          <View
+            testID="nested-light-surface-border"
+            className={cn(surfaceClass(), `size-10`)}
+          />
+          <View
+            testID="nested-light-surface-outline"
+            className={cn(surfaceClass({ edge: `outline` }), `size-10`)}
+          />
+          <View
+            testID="nested-light-surface-ring"
+            className={cn(surfaceClass({ edge: `ring` }), `size-10`)}
+          />
+        </Theme>
+      </View>
+    </Theme>,
+  );
+
+  await expect
+    .element(page.getByTestId(`dark-surface-border`))
+    .toBeInTheDocument();
+
+  const darkBorder = getComputedStyle(
+    page.getByTestId(`dark-surface-border`).element(),
+  );
+  expect(darkBorder.backgroundColor).toBe(`rgb(45, 48, 49)`);
+  expect(darkBorder.borderTopColor).toBe(`rgba(0, 0, 0, 0)`);
+
+  const darkOutline = getComputedStyle(
+    page.getByTestId(`dark-surface-outline`).element(),
+  );
+  expect(darkOutline.outlineColor).toBe(`rgba(0, 0, 0, 0)`);
+
+  const darkRing = getComputedStyle(
+    page.getByTestId(`dark-surface-ring`).element(),
+  );
+  expect(darkRing.boxShadow).toContain(`rgba(0, 0, 0, 0)`);
+
+  const lightBorder = getComputedStyle(
+    page.getByTestId(`nested-light-surface-border`).element(),
+  );
+  expect(lightBorder.backgroundColor).toBe(`rgb(255, 255, 255)`);
+  expect(lightBorder.borderTopColor).toBe(`rgba(18, 25, 29, 0.07)`);
+
+  const lightOutline = getComputedStyle(
+    page.getByTestId(`nested-light-surface-outline`).element(),
+  );
+  expect(lightOutline.outlineColor).toBe(`rgba(18, 25, 29, 0.07)`);
+
+  const lightRing = getComputedStyle(
+    page.getByTestId(`nested-light-surface-ring`).element(),
+  );
+  expect(lightRing.boxShadow).toContain(`rgba(18, 25, 29, 0.07)`);
+});

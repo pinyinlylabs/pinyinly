@@ -4,8 +4,7 @@ import { useState } from "react";
 import { PylyMdxComponents } from "./PylyMdxComponents";
 import { LibraryAiExplanation } from "./LibraryAiExplanation";
 import { LibraryHanziExternalResources } from "./LibraryHanziExternalResources";
-import { LibraryHanziRelatedMeanings } from "./LibraryHanziRelatedMeanings";
-import { LibraryHanziSamePronunciation } from "./LibraryHanziSamePronunciation";
+import { LibraryHanziSimilarItems } from "./LibraryHanziSimilarItems";
 import { LibraryHanziWordHeaderOverview } from "./LibraryHanziWordHeaderOverview";
 import { LibraryHanziWordCharacters } from "./LibraryHanziWordCharacters";
 import { useSkillSrsStates } from "./hooks/useSkillSrsStates";
@@ -33,9 +32,7 @@ export function LibraryHanziBodyWord({
 
         <LibraryHanziWordCharacters hanzi={hanzi} />
 
-        <LibraryHanziRelatedMeanings hanzi={hanzi} />
-
-        <LibraryHanziSamePronunciation hanzi={hanzi} />
+        <LibraryHanziSimilarItems hanzi={hanzi} />
 
         <LibraryAiExplanation hanzi={hanzi} />
 

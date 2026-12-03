@@ -8,6 +8,13 @@ import { LibraryEditButton } from "./LibraryEditButton";
 import { RectButton } from "./RectButton";
 import { LibraryPageEditModeContext } from "./LibraryPageEditModeContext";
 
+export interface LibraryTitledBoxTab<
+  T extends string = string,
+> extends TitledBoxTab<T> {
+  /** Enables the Edit/Done header button when this tab is active. */
+  onEditingChange?: (isEditing: boolean) => void;
+}
+
 interface LibraryTitledBoxBaseProps {
   title: string;
   bottomCaption?: string;
@@ -30,7 +37,7 @@ export type LibraryTitledBoxProps<T extends string = string> =
           onTabChange?: undefined;
         }
       | {
-          tabs: readonly TitledBoxTab<T>[];
+          tabs: readonly LibraryTitledBoxTab<T>[];
           defaultTabId?: T;
           activeTabId?: T;
           onTabChange?: (tabId: T) => void;
@@ -53,26 +60,34 @@ export function LibraryTitledBox<T extends string = string>(
   } = props;
 
   const [isEditing, setIsEditing] = useState(false);
+  const [uncontrolledTabId, setUncontrolledTabId] = useState<
+    string | undefined
+  >(props.defaultTabId);
+  const [editingTabId, setEditingTabId] = useState<string | null>(null);
   const [isExpanded, setIsExpanded] = useState(false);
   const libraryPageEditMode = use(LibraryPageEditModeContext);
   const isOverflowExpandable = collapsedMaxHeight != null;
   const isEditButtonVisible =
     libraryPageEditMode == null ||
     (libraryPageEditMode.isEditPageEnabled && libraryPageEditMode.isEditMode);
+
+  function renderEditButton(editing: boolean, onToggle: () => void) {
+    return (
+      <View style={{ visibility: isEditButtonVisible ? `visible` : `hidden` }}>
+        <LibraryEditButton editing={editing} onPress={onToggle} />
+      </View>
+    );
+  }
+
   const headerAction =
     headerCustomAction ??
-    (onEditingChange == null ? null : (
-      <View style={{ visibility: isEditButtonVisible ? `visible` : `hidden` }}>
-        <LibraryEditButton
-          editing={isEditing}
-          onPress={() => {
-            const next = !isEditing;
-            setIsEditing(next);
-            onEditingChange(next);
-          }}
-        />
-      </View>
-    ));
+    (onEditingChange == null
+      ? null
+      : renderEditButton(isEditing, () => {
+          const next = !isEditing;
+          setIsEditing(next);
+          onEditingChange(next);
+        }));
 
   function renderBoxBody(content: ReactNode) {
     if (!isOverflowExpandable) {
@@ -107,7 +122,7 @@ export function LibraryTitledBox<T extends string = string>(
           <View
             testID={contentTestID}
             className={`
-              overflow-hidden rounded-t-lg
+              overflow-hidden rounded-t-xl
 
               ${
                 isExpanded
@@ -138,13 +153,33 @@ export function LibraryTitledBox<T extends string = string>(
     );
   }
 
-  const boxClassName = isEditing ? `outline-2 outline-blue` : undefined;
-
   if (props.tabs != null) {
-    const wrappedTabs = props.tabs.map((tab) => ({
-      ...tab,
-      content: renderBoxBody(tab.content),
-    }));
+    const currentTabId = props.activeTabId ?? uncontrolledTabId;
+    const activeTab =
+      props.tabs.find((tab) => tab.id === currentTabId) ?? props.tabs[0];
+    const isActiveEditing =
+      (activeTab != null && editingTabId === activeTab.id) || isEditing;
+    const boxClassName = isActiveEditing ? `outline-2 outline-blue` : undefined;
+
+    const wrappedTabs: TitledBoxTab<T>[] = props.tabs.map((tab) => {
+      const { onEditingChange: tabOnEditingChange, ...restTab } = tab;
+      const isTabEditing = editingTabId === tab.id;
+      const tabHeaderAction =
+        tab.headerAction ??
+        (tabOnEditingChange == null
+          ? undefined
+          : renderEditButton(isTabEditing, () => {
+              const next = !isTabEditing;
+              setEditingTabId(next ? tab.id : null);
+              tabOnEditingChange(next);
+            }));
+
+      return {
+        ...restTab,
+        headerAction: tabHeaderAction,
+        content: renderBoxBody(tab.content),
+      };
+    });
 
     return (
       <TitledBox
@@ -154,6 +189,16 @@ export function LibraryTitledBox<T extends string = string>(
         activeTabId={props.activeTabId}
         onTabChange={(tabId) => {
           setIsExpanded(false);
+          if (props.activeTabId === undefined) {
+            setUncontrolledTabId(tabId);
+          }
+          if (editingTabId != null && editingTabId !== tabId) {
+            const prevEditingTab = props.tabs.find(
+              (tab) => tab.id === editingTabId,
+            );
+            prevEditingTab?.onEditingChange?.(false);
+            setEditingTabId(null);
+          }
           props.onTabChange?.(tabId);
         }}
         headerAction={headerAction}
@@ -164,6 +209,8 @@ export function LibraryTitledBox<T extends string = string>(
       />
     );
   }
+
+  const boxClassName = isEditing ? `outline-2 outline-blue` : undefined;
 
   return (
     <TitledBox

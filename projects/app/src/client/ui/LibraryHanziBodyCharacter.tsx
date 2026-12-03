@@ -2,15 +2,11 @@ import type { HanziCharacter } from "@/data/model";
 import { View } from "@/client/ui/View";
 import { PylyMdxComponents } from "./PylyMdxComponents";
 import { LibraryAiExplanation } from "./LibraryAiExplanation";
-import { LibraryHanziCharacterMeaning } from "./LibraryHanziCharacterMeaning";
-import { LibraryHanziCharacterLooksSimilarTo } from "./LibraryHanziCharacterLooksSimilarTo";
+import { LibraryHanziCharacterHowToRemember } from "./LibraryHanziCharacterHowToRemember";
 import { LibraryHanziCharacterStructure } from "./LibraryHanziCharacterStructure";
-import { LibraryHanziCharacterUsedInCharacters } from "./LibraryHanziCharacterUsedInCharacters";
+import { LibraryHanziCharacterUsedIn } from "./LibraryHanziCharacterUsedIn";
 import { LibraryHanziExternalResources } from "./LibraryHanziExternalResources";
-import { LibraryHanziCharacterPronunciation } from "./LibraryHanziCharacterPronunciation";
-import { LibraryHanziCharacterUsedInWords } from "./LibraryHanziCharacterUsedInWords";
-import { LibraryHanziRelatedMeanings } from "./LibraryHanziRelatedMeanings";
-import { LibraryHanziSamePronunciation } from "./LibraryHanziSamePronunciation";
+import { LibraryHanziSimilarItems } from "./LibraryHanziSimilarItems";
 import { eq, useLiveQuery } from "@tanstack/react-db";
 import { useDb } from "./hooks/useDb";
 import { LibraryHanziCharacterMultipleMeaningsHeaderOverview } from "./LibraryHanziCharacterMultipleMeaningsHeaderOverview";
@@ -45,24 +41,16 @@ export function LibraryHanziBodyCharacter({
           onModalDismiss={onModalDismiss}
         />
 
-        <LibraryHanziCharacterMeaning hanzi={hanzi} hanziWord={hanziWord} />
-
-        <LibraryHanziCharacterPronunciation
+        <LibraryHanziCharacterHowToRemember
           hanzi={hanzi}
           hanziWord={hanziWord}
         />
 
         <LibraryHanziCharacterStructure hanzi={hanzi} />
 
-        <LibraryHanziCharacterUsedInCharacters hanzi={hanzi} />
+        <LibraryHanziCharacterUsedIn hanzi={hanzi} />
 
-        <LibraryHanziCharacterUsedInWords hanzi={hanzi} />
-
-        <LibraryHanziRelatedMeanings hanzi={hanzi} />
-
-        <LibraryHanziCharacterLooksSimilarTo hanzi={hanzi} />
-
-        <LibraryHanziSamePronunciation hanzi={hanzi} />
+        <LibraryHanziSimilarItems hanzi={hanzi} />
 
         <LibraryAiExplanation hanzi={hanzi} />
 

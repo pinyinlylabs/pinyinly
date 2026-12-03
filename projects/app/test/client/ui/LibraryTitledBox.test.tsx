@@ -120,4 +120,56 @@ describe(`LibraryTitledBox`, () => {
     fireEvent.click(screen.getByText(`Edit`));
     expect(onEditingChange).toHaveBeenCalledWith(true);
   });
+
+  test(`supports per-tab onEditingChange and exits edit mode when switching tabs`, () => {
+    const onMeaningEditingChange = vi.fn();
+    const onPronunciationEditingChange = vi.fn();
+
+    render(
+      <TestLibraryPageEditModeProvider>
+        <EditModeToggle />
+        <LibraryTitledBox
+          title="How to remember"
+          tabs={[
+            {
+              id: `meaning`,
+              label: `Meaning`,
+              onEditingChange: onMeaningEditingChange,
+              content: <Text>Meaning body</Text>,
+            },
+            {
+              id: `pronunciation`,
+              label: `Pronunciation`,
+              onEditingChange: onPronunciationEditingChange,
+              content: <Text>Pronunciation body</Text>,
+            },
+            {
+              id: `notes`,
+              label: `Notes`,
+              content: <Text>Notes body</Text>,
+            },
+          ]}
+        />
+      </TestLibraryPageEditModeProvider>,
+    );
+
+    const editButton = screen.getByText(`Edit`);
+    expect(editButton).not.toBeVisible();
+
+    fireEvent.click(screen.getByText(`Edit page`));
+    expect(editButton).toBeVisible();
+
+    fireEvent.click(editButton);
+    expect(onMeaningEditingChange).toHaveBeenCalledWith(true);
+    expect(screen.getByText(`Done`)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole(`tab`, { name: `Pronunciation` }));
+    expect(onMeaningEditingChange).toHaveBeenCalledWith(false);
+    expect(screen.queryByText(`Done`)).not.toBeInTheDocument();
+    expect(screen.getByText(`Edit`)).toBeVisible();
+
+    fireEvent.click(screen.getByRole(`tab`, { name: `Notes` }));
+    expect(screen.queryByText(`Edit`)).not.toBeInTheDocument();
+    expect(screen.getByText(`Notes body`)).toBeInTheDocument();
+  });
 });
