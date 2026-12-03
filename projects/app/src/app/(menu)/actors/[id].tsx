@@ -118,7 +118,7 @@ export default function ActorIdPage() {
         {deleteError ? (
           <Text
             accessibilityRole="alert"
-            className="pyly-body-caption text-destructive-fg"
+            className="pyly-body-caption text-danger"
           >
             Could not delete actor. Please try again.
           </Text>

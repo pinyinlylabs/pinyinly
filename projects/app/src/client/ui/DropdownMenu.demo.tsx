@@ -2,6 +2,7 @@ import { ExampleStack } from "@/client/ui/demo/components";
 import { View } from "@/client/ui/View";
 import { useState } from "react";
 import { DropdownMenu } from "./DropdownMenu";
+import { Icon } from "./Icon";
 import { RectButton } from "./RectButton";
 import { Text } from "@/client/ui/Text";
 
@@ -192,6 +193,11 @@ export default () => {
             <DropdownMenu.Item>
               <Text>Log out</Text>
               <DropdownMenu.Shortcut>⇧⌘Q</DropdownMenu.Shortcut>
+            </DropdownMenu.Item>
+            <DropdownMenu.Separator />
+            <DropdownMenu.Item variant="destructive">
+              <Icon icon="trash" size={16} />
+              <Text>Delete</Text>
             </DropdownMenu.Item>
           </DropdownMenu.Content>
         </DropdownMenu>

@@ -472,3 +472,68 @@ test(`narrow viewport supports ArrowLeft, Escape, nested submenus, and resets on
     await page.viewport(innerWidth, innerHeight);
   }
 });
+
+test.for([`light`, `dark`] as const)(
+  `%s destructive dropdown item uses danger foreground and translucent danger highlight`,
+  async (theme) => {
+    await render(
+      <PortalProvider>
+        <Theme theme={theme}>
+          <Theme theme="popover">
+            <View testID="danger-rest-reference" className="text-fg" />
+            <View
+              testID="danger-reference"
+              className={
+                theme === `dark`
+                  ? `bg-danger/20 text-danger`
+                  : `bg-danger/10 text-danger`
+              }
+            />
+          </Theme>
+          <DropdownMenu>
+            <DropdownMenu.Trigger role="button">
+              <Text>Open</Text>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Content>
+              <DropdownMenu.Item variant="destructive">
+                <View testID="destructive-icon-probe" className="bg-fg" />
+                <Text testID="destructive-label">Delete list</Text>
+              </DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu>
+          <PortalHost name="root" />
+        </Theme>
+      </PortalProvider>,
+    );
+
+    await page.getByRole(`button`, { name: `Open` }).click();
+
+    const item = page.getByRole(`menuitem`, { name: `Delete list` });
+    await expect.element(item).toBeVisible();
+
+    const restRef = page.getByTestId(`danger-rest-reference`).element();
+    const dangerRef = page.getByTestId(`danger-reference`).element();
+    const expectedColor = getComputedStyle(dangerRef).color;
+    const expectedBg = getComputedStyle(dangerRef).backgroundColor;
+    expect(expectedColor).toBe(
+      theme === `dark` ? `rgb(242, 85, 90)` : `rgb(216, 55, 61)`,
+    );
+    expect(expectedColor).not.toBe(getComputedStyle(restRef).color);
+    expect(expectedColor).not.toBe(`rgb(255, 255, 255)`);
+    expect(expectedBg).not.toBe(`rgba(0, 0, 0, 0)`);
+
+    const label = page.getByTestId(`destructive-label`).element();
+    const iconProbe = page.getByTestId(`destructive-icon-probe`).element();
+    expect(getComputedStyle(label).color).toBe(expectedColor);
+    expect(getComputedStyle(iconProbe).backgroundColor).toBe(expectedColor);
+
+    await item.hover();
+    await expect
+      .poll(() => getComputedStyle(item.element()).backgroundColor)
+      .toBe(expectedBg);
+    await expect
+      .poll(() => getComputedStyle(item.element()).color)
+      .toBe(expectedColor);
+    expect(getComputedStyle(label).color).toBe(expectedColor);
+  },
+);

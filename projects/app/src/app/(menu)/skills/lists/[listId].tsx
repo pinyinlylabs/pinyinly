@@ -168,11 +168,7 @@ export default function CustomStudyListPage() {
                 setIsDeleteModalOpen(true);
               }}
             >
-              <Icon
-                icon="trash"
-                size={16}
-                tintColorClassName="accent-destructive-fg"
-              />
+              <Icon icon="trash" size={16} />
               <Text>Delete list</Text>
             </DropdownMenu.Item>
           </DropdownMenu.Content>
