@@ -14,12 +14,14 @@ export function AiImageStyleSettingControl() {
   const { aiImageStyle, setAiImageStyle } = useAiImageStyleSetting();
 
   return (
-    <View className="gap-3">
-      <Text className="pyly-body-heading">AI image style</Text>
-      <Text className="pyly-body-caption">
-        Used for generated mnemonic images in both Recognize the character and
-        Remember the pronunciation.
-      </Text>
+    <View className="gap-3 px-4 py-3.5">
+      <View>
+        <Text className="pyly-body-heading text-fg-loud">AI image style</Text>
+        <Text className="pyly-body-caption text-muted-fg">
+          Used for generated mnemonic images in both Recognize the character and
+          Remember the pronunciation.
+        </Text>
+      </View>
 
       <View className="flex-row gap-3">
         {aiImageStyleConfigs.map((config) => (

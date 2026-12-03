@@ -6,6 +6,7 @@ import { PageSheetModal } from "@/client/ui/PageSheetModal";
 import { PasskeySettings } from "@/client/ui/PasskeySettings";
 import { RectButton } from "@/client/ui/RectButton";
 import { SectionTitle } from "@/client/ui/SectionTitle";
+import { SettingsSection } from "@/client/ui/SettingsSection";
 import { DropdownMenu } from "@/client/ui/DropdownMenu";
 import { useDb } from "@/client/ui/hooks/useDb";
 import { useRizzle } from "@/client/ui/hooks/useRizzle";
@@ -145,7 +146,7 @@ export default function ProfileSettingsPage() {
       )}
       <HeaderProvider.ScrollTrigger title="Profile" />
 
-      <View className="gap-10">
+      <View className="gap-10 pb-7">
         <View className="gap-3">
           {canCreateProfile ? (
             <View className="min-h-[60vh] items-center justify-center gap-8 py-8">
@@ -252,12 +253,11 @@ export default function ProfileSettingsPage() {
         )}
 
         {Platform.OS === `web` && isAuthenticated ? (
-          <View className="gap-3">
-            <SectionTitle>Account security</SectionTitle>
+          <SettingsSection title="Account security">
             <PasskeySettings
               key={auth.data.activeDeviceSession.serverSessionId}
             />
-          </View>
+          </SettingsSection>
         ) : null}
 
         {!isAuthenticated && !canCreateProfile ? (
