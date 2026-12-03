@@ -16,6 +16,8 @@ tasks:
       yarn constraints ${FIX_FLAG:-}
     inputs:
       - "@group(yarnConfig)"
+      - ".moon/toolchains.yml"
+      - ".prototools"
       - "projects/app/api/package.json"
       - "projects/app/api/pnpm-lock.yaml"
       # Environment variables
