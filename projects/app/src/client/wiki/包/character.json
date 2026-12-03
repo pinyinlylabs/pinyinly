@@ -16,11 +16,48 @@
       "M 248 463 L 267 442 L 275 419 L 259 235 L 267 117 L 281 80 L 297 59 L 340 29 L 373 16 L 443 -2 L 571 -13 L 684 -3 L 809 29 L 861 56 L 897 87 L 912 243"
     ]
   },
-  "decompositions": {
-    "⿹勹巳": ["0,1", "2-4"]
-  },
-  "mnemonic": {
-    "decomposition": "⿹勹巳"
-  },
-  "strokeTypes": "p,hzg,hz,h,swg"
+  "strokeTypes": "p,hzg,hz,h,swg",
+  "decompositions": { "⿹勹巳": ["0,1", "2-4"] },
+  "mnemonic": { "decomposition": "⿹勹巳" },
+  "curriculumMeanings": [
+    {
+      "id": "包:bag",
+      "gloss": "bag",
+      "altGlosses": ["package", "packet", "bundle", "wrapper"],
+      "partOfSpeech": "n",
+      "hsk30": "2",
+      "exampleSentence": {
+        "hanzi": "我的包在桌子上。",
+        "pinyin": "Wǒ de bāo zài zhuōzi shàng.",
+        "translation": "My bag is on the table."
+      },
+      "description": "Refers to a bag, sack, or wrapped bundle or package. Common in everyday words like 书包 (schoolbag) and 面包 (bread).",
+      "cedict": [
+        "包 包 [[bao1]] 3gtFi",
+        "包 包 [[bao1]] 7j6T1",
+        "包 包 [[bao1]] ltWOU"
+      ],
+      "pinyin": "bāo"
+    },
+    {
+      "id": "包:wrap",
+      "gloss": "wrap up",
+      "altGlosses": ["wrap", "cover", "include", "hold"],
+      "partOfSpeech": "v",
+      "hsk30": "2",
+      "exampleSentence": {
+        "hanzi": "奶奶教我包饺子。",
+        "pinyin": "Nǎinai jiāo wǒ bāo jiǎozi.",
+        "translation": "Grandma teaches me how to wrap dumplings."
+      },
+      "description": "Means to wrap up, bundle, or cover something, and by extension to include or take charge of. Used in 包饺子 (to wrap dumplings) and 包括 (to include).",
+      "cedict": [
+        "包 包 [[bao1]] hqQho",
+        "包 包 [[bao1]] 1PGlo",
+        "包 包 [[bao1]] 9ZfTP",
+        "包 包 [[bao1]] Rzc6H"
+      ],
+      "pinyin": "bāo"
+    }
+  ]
 }

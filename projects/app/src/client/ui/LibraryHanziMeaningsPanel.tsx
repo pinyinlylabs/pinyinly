@@ -4,8 +4,13 @@ import type {
   HanziText,
   HanziWord,
   Hsk30Level,
+  PartOfSpeech,
   Skill,
   SrsStateType,
+} from "@/data/model";
+import {
+  partOfSpeechAbbreviationByPartOfSpeech,
+  partOfSpeechNameByPartOfSpeech,
 } from "@/data/model";
 import { libraryPayloadQuery } from "@/client/query";
 import { eq, useLiveQuery } from "@tanstack/react-db";
@@ -19,6 +24,8 @@ import { LibraryExampleSentence } from "./LibraryExampleSentence";
 import { LibraryHanziProgressLozenge } from "./LibraryHanziProgressLozenge";
 import { HskLozengeWithTooltip } from "./HskLozengeWithTooltip";
 import { LibraryHanziMeaningBookmarkButton } from "./LibraryHanziBookmarkMenu";
+import { Lozenge } from "./Lozenge";
+import { Tooltip } from "./Tooltip";
 
 interface LibraryHanziMeaningsPanelProps {
   hanzi: HanziText;
@@ -124,6 +131,7 @@ function DictionaryMeaningListItem({
       <MeaningCoreText
         pinyin={primaryPinyin}
         glosses={meaning.gloss}
+        pos={meaning.pos}
         hsk={meaning.hsk}
         hskFirstAppearance={meaning.hskFirstAppearance}
         hanziWord={meaning.hanziWord}
@@ -195,6 +203,7 @@ function MeaningSelection({
 function MeaningCoreText({
   glosses,
   pinyin,
+  pos,
   hsk,
   hskFirstAppearance,
   hanziWord,
@@ -204,6 +213,7 @@ function MeaningCoreText({
 }: {
   glosses: string[];
   pinyin?: string;
+  pos?: PartOfSpeech;
   hsk?: Hsk30Level;
   hskFirstAppearance?: Hsk30Level;
   hanziWord: HanziWord;
@@ -245,6 +255,7 @@ function MeaningCoreText({
               {gloss}
             </Pressable>
           )}
+          {pos == null ? null : <PartOfSpeechLozenge pos={pos} />}
           {hsk == null && hskFirstAppearance == null ? null : (
             <HskLozengeWithTooltip
               entries={[{ hsk, hskFirstAppearance }]}
@@ -263,6 +274,35 @@ function MeaningCoreText({
         </View>
       </View>
     </View>
+  );
+}
+
+function formatPartOfSpeechAbbr(pos: PartOfSpeech): string {
+  const abbr = partOfSpeechAbbreviationByPartOfSpeech[pos];
+  return /^[a-z]+$/u.test(abbr) ? `${abbr}.` : abbr;
+}
+
+function PartOfSpeechLozenge({ pos }: { pos: PartOfSpeech }) {
+  const abbr = formatPartOfSpeechAbbr(pos);
+  const fullName = partOfSpeechNameByPartOfSpeech[pos];
+
+  return (
+    <Tooltip placement="top" sideOffset={6}>
+      <Tooltip.Trigger asChild>
+        <Lozenge
+          color="muted-fg"
+          size="sm"
+          textClassName="text-muted-fg/70"
+          accessibilityRole="button"
+          accessibilityLabel={`Part of speech: ${fullName}`}
+        >
+          {abbr}
+        </Lozenge>
+      </Tooltip.Trigger>
+      <Tooltip.Content>
+        <Text className="font-sans text-xs">{fullName}</Text>
+      </Tooltip.Content>
+    </Tooltip>
   );
 }
 

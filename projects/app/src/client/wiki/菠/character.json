@@ -28,5 +28,15 @@
       "M 459 225 L 488 215 L 522 191 L 656 63 L 759 -5 L 938 -22"
     ]
   },
-  "strokeTypes": "h,s,s,d,d,t,hg,p,s,hp,n"
+  "strokeTypes": "h,s,s,d,d,t,hg,p,s,hp,n",
+  "curriculumMeanings": [
+    {
+      "id": "菠:spinach",
+      "gloss": "spinach",
+      "partOfSpeech": "n",
+      "description": "Bound morpheme used in vegetable and fruit names, most commonly 菠菜 (spinach) and 菠萝 (pineapple).",
+      "cedict": ["菠 菠 [[bo1]] 869B8"],
+      "pinyin": "bō"
+    }
+  ]
 }

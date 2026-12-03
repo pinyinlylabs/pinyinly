@@ -1,0 +1,21 @@
+{
+  "hanzi": "葡萄",
+  "curriculumMeanings": [
+    {
+      "id": "葡萄:grape",
+      "gloss": "grape",
+      "altGlosses": ["grapes"],
+      "partOfSpeech": "n",
+      "hsk30": "4",
+      "exampleSentence": {
+        "hanzi": "这串葡萄很甜。",
+        "pinyin": "zhè chuàn pútao hěn tián",
+        "translation": "This bunch of grapes is very sweet."
+      },
+      "description": "A sweet, juicy fruit that grows in bunches and is eaten fresh or used to make wine. Neither character is commonly used on its own in modern Mandarin.",
+      "cedict": ["葡萄 葡萄 [[pu2tao5]] zukdh"],
+      "pinyin": "pútao",
+      "charSenses": ["葡:grape", "萄:grape"]
+    }
+  ]
+}

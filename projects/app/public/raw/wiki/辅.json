@@ -1,3 +1,9 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"老师经常课后辅导学生。","pinyin":"Lǎoshī jīngcháng kèhòu fǔdǎo xuésheng.","translation":"The teacher often tutors students after class."},"id":"辅:assist"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["help","complement","auxiliary"],"description":"Means to assist, guide, or supplement, commonly used in compounds like 辅导 (to tutor or coach) and 辅助 (to assist or auxiliary).","exampleSentence":{"hanzi":"老师经常课后辅导学生。","pinyin":"Lǎoshī jīngcháng kèhòu fǔdǎo xuésheng.","translation":"The teacher often tutors students after class."},"gloss":"assist","id":"辅:assist","partOfSpeech":"v","pinyin":"fǔ"}
+  ],
   "strokeTypes":"h,pz,s,t,h,s,hzg,h,h,s,d"
 }

@@ -1,3 +1,11 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"我们的新邻居非常友好。","pinyin":"Wǒmen de xīn línjū fēicháng yǒuhǎo.","translation":"Our new neighbor is very friendly."},"id":"邻:neighbor"},
+    {"exampleSentence":{"hanzi":"这两个房间相邻。","pinyin":"Zhè liǎng gè fángjiān xiānglín.","translation":"These two rooms are adjacent."},"id":"邻:adjacent"}
+  ],
+  "curriculumMeanings":[
+    {"description":"Means a neighbor or someone living nearby, commonly used in words like 邻居 (neighbor) and 邻里 (neighborhood).","exampleSentence":{"hanzi":"我们的新邻居非常友好。","pinyin":"Wǒmen de xīn línjū fēicháng yǒuhǎo.","translation":"Our new neighbor is very friendly."},"gloss":"neighbor","id":"邻:neighbor","partOfSpeech":"n","pinyin":"lín"},
+    {"altGlosses":["neighboring","next to","close to"],"description":"Describes things that are adjacent, neighboring, or next to each other, as in 相邻 (adjacent) and 邻近 (nearby).","exampleSentence":{"hanzi":"这两个房间相邻。","pinyin":"Zhè liǎng gè fángjiān xiānglín.","translation":"These two rooms are adjacent."},"gloss":"adjacent","id":"邻:adjacent","partOfSpeech":"adj","pinyin":"lín"}
+  ],
   "strokeTypes":"p,d,d,hg,d,hpwg,s"
 }

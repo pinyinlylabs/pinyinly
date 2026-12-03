@@ -1,0 +1,8 @@
+{
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"我们的新邻居很友好。","pinyin":"wǒmen de xīn línjū hěn yǒuhǎo","translation":"Our new neighbor is very friendly."},"id":"邻居:neighbor"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["neighbour","next-door neighbor"],"charSenses":["邻:neighbor","居:reside"],"description":"Refers to a person who lives next door or in the same building or neighborhood.","exampleSentence":{"hanzi":"我们的新邻居很友好。","pinyin":"wǒmen de xīn línjū hěn yǒuhǎo","translation":"Our new neighbor is very friendly."},"gloss":"neighbor","hsk30":"3","id":"邻居:neighbor","partOfSpeech":"n","pinyin":"línjū"}
+  ]
+}

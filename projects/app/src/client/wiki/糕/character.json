@@ -40,5 +40,22 @@
   },
   "strokeTypes": "d,p,h,s,p,d,d,p,h,h,s,h,d,d,d,d",
   "decompositions": { "⿰米羔": ["0-5", "6-15"] },
-  "decompositionStrokeVariance": { "⿰米羔": ["5", null] }
+  "decompositionStrokeVariance": { "⿰米羔": ["5", null] },
+  "mnemonic": { "decomposition": "⿰米羔" },
+  "curriculumMeanings": [
+    {
+      "id": "糕:cake",
+      "gloss": "cake",
+      "altGlosses": ["pastry", "pudding"],
+      "partOfSpeech": "n",
+      "exampleSentence": {
+        "hanzi": "这家店的蛋糕很好吃。",
+        "pinyin": "Zhè jiā diàn de dàngāo hěn hǎochī.",
+        "translation": "The cake from this shop is delicious."
+      },
+      "description": "Refers to cake, steamed rice cake, or soft pastry. Common in words such as 蛋糕 (cake), 年糕 (New Year rice cake), and 糕点 (pastries).",
+      "cedict": ["糕 糕 [[gao1]] hpWeJ", "餻 糕 [[gao1]] QAm2U"],
+      "pinyin": "gāo"
+    }
+  ]
 }

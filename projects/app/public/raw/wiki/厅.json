@@ -1,3 +1,9 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"客人在客厅里喝茶。","pinyin":"Kèrén zài kètīng lǐ hē chá.","translation":"The guests are drinking tea in the living room."},"id":"厅:hall"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["living room","reception hall","office"],"description":"Refers to a large room or hall, such as a living room (客厅), dining hall (餐厅), or main lobby (大厅). It is also used for certain government offices or departments.","exampleSentence":{"hanzi":"客人在客厅里喝茶。","pinyin":"Kèrén zài kètīng lǐ hē chá.","translation":"The guests are drinking tea in the living room."},"gloss":"hall","id":"厅:hall","partOfSpeech":"n","pinyin":"tīng"}
+  ],
   "strokeTypes":"h,p,h,sg"
 }

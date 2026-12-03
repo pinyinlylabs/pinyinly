@@ -86,6 +86,7 @@ import {
   shallowDecomposeHanziCharacter,
   shallowDecomposeHanziWord,
 } from "#dictionary.ts";
+import type { CedictDictionary } from "#test/data/cedict.ts";
 import { loadCedictDictionary } from "#test/data/cedict.ts";
 import { loadCncharStrokeOrderJian } from "#test/data/cncharOrder.ts";
 import { buildCharactersToCheck } from "#test/data/helpers.ts";
@@ -878,7 +879,7 @@ test(`dictionary contains entries for decomposition`, async () => {
       "㇇ via 今, 冰[HSK4], 原, 念[HSK3], 愿, 水[HSK1], 永, 泉, 泳",
       "㇉ via 丂, 号[HSK1], 巧[HSK3], 考[HSK1]",
       "㇏ via 乂, 义, 交[HSK2], 使[HSK3], 便, 做[HSK1], 冰[HSK4], 原, 史, 微, 愿, 攵, 收[HSK2], 改[HSK2], 放[HSK1], 故, 效, 救[HSK3], 教[HSK1], 敢[HSK3], 散[HSK4], 数[HSK2], 整[HSK3], 文, 更[HSK2], 校, 水[HSK1], 永, 泉, 泳, 济, 父, 爷, 爸[HSK1], 爻, 警, 议, 败[HSK4], 较[HSK3], 这[HSK1], 饺, 齐[HSK3]",
-      "㇒ via 乎, 乐[HSK3], 乱[HSK3], 些[HSK4], 亥, 任[HSK3], 修[HSK3], 冰[HSK4], 减[HSK4], 划[HSK4], 利, 刻[HSK2], 匕, 北[HSK1], 千[HSK2], 原, 参, 受[HSK3], 吵[HSK3], 呢[HSK1], 呼, 和[HSK1], 咸[HSK4], 喊[HSK2], 嘴[HSK2], 团[HSK3], 城[HSK3], 堵[HSK4], 夭, 季[HSK4], 孩, 它[HSK2], 少[HSK1], 属[HSK3], 币, 庭, 弟[HSK1], 彡, 形, 彩, 影, 感, 愿, 懂[HSK2], 戈, 戋, 戏, 成[HSK2], 我[HSK1], 或[HSK2], 戴[HSK4], 所[HSK3], 才[HSK2], 批[HSK4], 找[HSK1], 指[HSK3], 挺[HSK2], 授, 播, 教[HSK1], 暑, 暖, 材, 桥[HSK3], 梯, 此[HSK4], 死[HSK3], 比[HSK1], 毕, 毛[HSK1], 水[HSK1], 永, 沙, 泉, 泳, 活[HSK3], 烦[HSK4], 爫, 爱[HSK1], 猪[HSK3], 甜[HSK3], 疑, 省[HSK2], 矛, 矮[HSK4], 石, 矿, 码, 研, 破[HSK3], 础, 确, 碗[HSK2], 碰[HSK2], 禾, 秀, 秋, 种[HSK3], 科[HSK2], 租[HSK2], 积, 称[HSK2], 程, 笑[HSK1], 笔[HSK2], 第[HSK1], 系[HSK3], 线[HSK3], 翻[HSK4], 老[HSK1], 耂, 考[HSK1], 者[HSK3], 聚[HSK4], 背[HSK2], 能[HSK1], 舌, 舒, 获[HSK4], 菜[HSK1], 著, 衫, 论, 诚, 话[HSK1], 该[HSK2], 谢, 豸, 越[HSK2], 身, 躺[HSK4], 适, 递, 都[HSK1], 釆, 采, 释, 重[HSK1], 钱[HSK1], 面[HSK2], 页[HSK1], 项[HSK4], 顺, 须, 顾, 顿[HSK3], 预, 领[HSK3], 题[HSK2], 颜, 饿[HSK1], 香[HSK3], 髟, 鬯, 鹿, 黍",
+      "㇒ via 乎, 乐[HSK3], 乱[HSK3], 些[HSK4], 亥, 任[HSK3], 修[HSK3], 冰[HSK4], 减[HSK4], 划[HSK4], 利, 刻[HSK2], 匕, 北[HSK1], 千[HSK2], 原, 参, 受[HSK3], 吵[HSK3], 呢[HSK1], 呼, 和[HSK1], 咸[HSK4], 喊[HSK2], 嘴[HSK2], 团[HSK3], 城[HSK3], 堵[HSK4], 夭, 季[HSK4], 孩, 它[HSK2], 少[HSK1], 属[HSK3], 币, 庭, 弟[HSK1], 彡, 形, 彩, 影, 感, 愿, 懂[HSK2], 戈, 戋, 戏, 成[HSK2], 我[HSK1], 或[HSK2], 戴[HSK4], 所[HSK3], 才[HSK2], 批[HSK4], 找[HSK1], 指[HSK3], 挺[HSK2], 授, 播, 教[HSK1], 暑, 暖, 材, 桥[HSK3], 梯, 此[HSK4], 死[HSK3], 比[HSK1], 毕, 毛[HSK1], 水[HSK1], 永, 沙, 泉, 泳, 活[HSK3], 烦[HSK4], 爫, 爱[HSK1], 猪[HSK3], 甜[HSK3], 疑, 省[HSK2], 矛, 矮[HSK4], 石, 矿, 码, 研, 破[HSK3], 础, 确, 碗[HSK2], 碰[HSK2], 禾, 秀, 秋, 种[HSK3], 科[HSK2], 租[HSK2], 积, 称[HSK2], 程, 笑[HSK1], 笔[HSK2], 第[HSK1], 系[HSK3], 线[HSK3], 翻[HSK4], 老[HSK1], 耂, 考[HSK1], 者[HSK3], 聚[HSK4], 背[HSK2], 能[HSK1], 舌, 舍, 舒, 获[HSK4], 菜[HSK1], 著, 衫, 论, 诚, 话[HSK1], 该[HSK2], 谢, 豸, 越[HSK2], 身, 躺[HSK4], 适, 递, 都[HSK1], 釆, 采, 释, 重[HSK1], 钱[HSK1], 面[HSK2], 页[HSK1], 项[HSK4], 顺, 须, 顾, 顿[HSK3], 预, 领[HSK3], 题[HSK2], 颜, 饿[HSK1], 香[HSK3], 髟, 鬯, 鹿, 黍",
       "㇖ via 楚, 疋, 疑, 蛋[HSK2]",
       "㐄 via 舛, 舞",
       "㐫 via 离[HSK2], 脑",
@@ -896,12 +897,13 @@ test(`dictionary contains entries for decomposition`, async () => {
       "丈 via 丈, 丈夫[HSK4]",
       "丌 via 鼻",
       "专 via 专, 专业[HSK3], 专家[HSK3], 专心[HSK4], 专门[HSK3], 专题[HSK3], 传[HSK3], 转[HSK3]",
+      "丘 via 乒, 乓",
       "丙 via 病[HSK1]",
       "並 via 普, 碰[HSK2]",
       "丩 via 叫[HSK1], 收[HSK2]",
       "丬 via 奖[HSK4], 将, 状, 装[HSK2]",
       "临 via 临, 临时[HSK4], 光临[HSK4], 面临[HSK4]",
-      "丷 via 䒑, 乎, 产, 亲[HSK3], 伙[HSK4], 伞[HSK4], 位[HSK2], 倍[HSK4], 关[HSK1], 养[HSK2], 判, 前[HSK1], 半[HSK1], 单[HSK4], 呼, 商, 善, 喜, 垃, 境, 墙[HSK2], 增, 差[HSK1], 平[HSK2], 并[HSK3], 康, 弟[HSK1], 录[HSK3], 总[HSK3], 意, 拉[HSK2], 接[HSK2], 播, 救[HSK3], 数[HSK2], 料, 断[HSK3], 新[HSK1], 旁, 普, 曾[HSK4], 来[HSK1], 样, 梯, 楼[HSK1], 氺, 求[HSK2], 火[HSK3], 灯[HSK2], 炼, 烟[HSK3], 烦[HSK4], 烧[HSK4], 球[HSK1], 瓶[HSK2], 登[HSK4], 着[HSK1], 短[HSK2], 碰[HSK2], 秋, 立[HSK5], 站[HSK1], 竟, 章, 童, 米[HSK2], 类[HSK3], 粗[HSK4], 精, 糖[HSK3], 继, 绿[HSK2], 羊[HSK3], 美[HSK3], 群[HSK3], 翻[HSK4], 联, 胖[HSK3], 脱[HSK4], 苹, 评, 说[HSK1], 谈[HSK3], 豆, 辛, 辣[HSK4], 迷[HSK3], 送[HSK1], 递, 道[HSK2], 部[HSK3], 釆, 释, 金[HSK3], 镜, 阅, 隶, 音, 颜, 饼, 首[HSK4], 鬲, 鲜[HSK4], 黍, 黹, 鼓",
+      "丷 via 䒑, 乎, 产, 亲[HSK3], 伙[HSK4], 伞[HSK4], 位[HSK2], 倍[HSK4], 关[HSK1], 养[HSK2], 判, 前[HSK1], 半[HSK1], 单[HSK4], 呼, 商, 善, 喜, 垃, 境, 墙[HSK2], 增, 差[HSK1], 平[HSK2], 并[HSK3], 康, 弟[HSK1], 录[HSK3], 总[HSK3], 意, 拉[HSK2], 接[HSK2], 播, 救[HSK3], 数[HSK2], 料, 断[HSK3], 新[HSK1], 旁, 普, 曾[HSK4], 来[HSK1], 样, 梯, 楼[HSK1], 氺, 求[HSK2], 洋, 火[HSK3], 灯[HSK2], 炼, 烟[HSK3], 烦[HSK4], 烧[HSK4], 球[HSK1], 瓶[HSK2], 登[HSK4], 着[HSK1], 短[HSK2], 碰[HSK2], 秋, 立[HSK5], 站[HSK1], 竟, 章, 童, 米[HSK2], 类[HSK3], 粗[HSK4], 精, 糕, 糖[HSK3], 继, 绿[HSK2], 羊[HSK3], 美[HSK3], 群[HSK3], 翻[HSK4], 联, 胖[HSK3], 脱[HSK4], 苹, 评, 说[HSK1], 谈[HSK3], 豆, 辛, 辣[HSK4], 迷[HSK3], 送[HSK1], 递, 道[HSK2], 部[HSK3], 釆, 释, 金[HSK3], 镜, 阅, 隶, 音, 颜, 饼, 首[HSK4], 鬲, 鲜[HSK4], 黍, 黹, 鼓",
       "丸 via 势, 热[HSK1], 熟[HSK2]",
       "乁 via 气[HSK2], 汽",
       "乇 via 毛[HSK1], 笔[HSK2]",
@@ -909,10 +911,10 @@ test(`dictionary contains entries for decomposition`, async () => {
       "乎 via 不在乎[HSK4], 乎, 似乎[HSK4], 几乎[HSK4], 呼, 在乎[HSK4]",
       "乑 via 聚[HSK4]",
       "乔 via 桥[HSK3]",
-      "乛 via 买[HSK1], 了[HSK1], 卖[HSK2], 厚[HSK4], 好[HSK1], 子[HSK1], 字[HSK1], 存[HSK3], 孙, 季[HSK4], 学[HSK1], 孩, 序, 教[HSK1], 李, 游[HSK3], 熟[HSK2], 矛, 续, 舒, 读[HSK1], 预",
+      "乛 via 买[HSK1], 了[HSK1], 卖[HSK2], 厚[HSK4], 好[HSK1], 子[HSK1], 字[HSK1], 存[HSK3], 孙, 季[HSK4], 学[HSK1], 孩, 序[HSK7-9], 教[HSK1], 李, 游[HSK3], 熟[HSK2], 矛, 续, 舒, 读[HSK1], 预",
       "乞 via 吃[HSK1]",
       "亇 via 竹, 笨[HSK4]",
-      "予 via 序, 舒, 预",
+      "予 via 序[HSK7-9], 舒, 预",
       "亍 via 行[HSK3], 街[HSK2]",
       "亘 via 宣",
       "亚 via 严[HSK4], 亚, 亚运会[HSK4], 普, 碰[HSK2]",
@@ -920,7 +922,7 @@ test(`dictionary contains entries for decomposition`, async () => {
       "亦 via 变[HSK2]",
       "享 via 熟[HSK2]",
       "亭 via 停[HSK2]",
-      "亽 via 今, 令, 冷[HSK1], 念[HSK3], 零[HSK1], 领[HSK3]",
+      "亽 via 今, 令, 冷[HSK1], 念[HSK3], 邻, 零[HSK1], 领[HSK3]",
       "亾 via 喝[HSK1], 渴[HSK1]",
       "仌 via 肉[HSK1]",
       "仑 via 论",
@@ -937,7 +939,7 @@ test(`dictionary contains entries for decomposition`, async () => {
       "允 via 充",
       "兆 via 跳[HSK3]",
       "兑 via 脱[HSK4], 说[HSK1], 阅",
-      "兰 via 善, 差[HSK1], 样, 着[HSK1], 羊[HSK3], 群[HSK3], 鲜[HSK4]",
+      "兰 via 善, 差[HSK1], 样, 洋, 着[HSK1], 羊[HSK3], 群[HSK3], 鲜[HSK4]",
       "冃 via 冒, 帽",
       "円 via 靑",
       "冈 via 刚[HSK2]",
@@ -954,6 +956,8 @@ test(`dictionary contains entries for decomposition`, async () => {
       "勺 via 的[HSK1], 约[HSK3], 药[HSK2]",
       "勾 via 购",
       "匃 via 喝[HSK1], 渴[HSK1]",
+      "匋 via 萄",
+      "匍 via 葡",
       "匹 via 甚",
       "卄 via 供, 借[HSK2], 共[HSK4], 其, 基, 媒, 展, 戴[HSK4], 散[HSK4], 昔, 期[HSK3], 某[HSK3], 甘, 甚, 甜[HSK3], 睡[HSK1], 错[HSK1], 黄[HSK2], 龷",
       "卅 via 带[HSK2]",
@@ -1035,7 +1039,6 @@ test(`dictionary contains entries for decomposition`, async () => {
       "尹 via 群[HSK3], 裙",
       "尼 via 呢[HSK1]",
       "尾 via 尾, 尾巴[HSK4]",
-      "居 via 剧, 居, 居住[HSK4], 居民[HSK4], 据",
       "屯 via 顿[HSK3]",
       "岸 via 岸, 岸上",
       "川 via 带[HSK2], 训, 顺",
@@ -1047,7 +1050,6 @@ test(`dictionary contains entries for decomposition`, async () => {
       "幕 via 幕, 闭幕, 闭幕式",
       "幼 via 幼, 幼儿园[HSK4]",
       "庄 via 脏[HSK2]",
-      "序 via 序, 程序[HSK4], 顺序[HSK4]",
       "库 via 裤",
       "府 via 府, 政府[HSK4]",
       "延 via 延, 延期[HSK4], 延续[HSK4], 延长[HSK4]",
@@ -1180,6 +1182,7 @@ test(`dictionary contains entries for decomposition`, async () => {
       "罒 via 慢[HSK1], 曼",
       "罙 via 深[HSK3]",
       "置 via 位置[HSK4], 安置[HSK4], 布置[HSK4], 置, 装置[HSK4], 设置[HSK4]",
+      "羔 via 糕",
       "聊 via 无聊[HSK4], 聊",
       "肀 via 健, 建[HSK3], 律, 糖[HSK3], 聿",
       "肖 via 消",
@@ -1189,7 +1192,6 @@ test(`dictionary contains entries for decomposition`, async () => {
       "胸 via 胸, 胸部[HSK4]",
       "腐 via 腐, 豆腐[HSK4]",
       "致 via 一致[HSK4], 导致[HSK4], 细致[HSK4], 致",
-      "舍 via 舒",
       "航 via 航, 航班[HSK4], 航空[HSK4]",
       "苗 via 猫[HSK2]",
       "苟 via 警",
@@ -1243,7 +1245,7 @@ test(`dictionary contains entries for decomposition`, async () => {
       "雷 via 打雷[HSK4], 雷",
       "默 via 沉默[HSK4], 默, 默默[HSK4]",
       "龱 via 卤",
-      "龴 via 令, 冷[HSK1], 勇, 序, 痛[HSK3], 矛, 舒, 通[HSK2], 零[HSK1], 预, 领[HSK3]",
+      "龴 via 令, 冷[HSK1], 勇, 序[HSK7-9], 痛[HSK3], 矛, 舒, 通[HSK2], 邻, 零[HSK1], 预, 领[HSK3]",
       "龵 via 看[HSK1]",
       "𠀎 via 赛",
       "𠀐 via 贵[HSK1]",
@@ -1258,7 +1260,7 @@ test(`dictionary contains entries for decomposition`, async () => {
       "𠃓 via 场[HSK2], 扬, 汤[HSK3]",
       "𠃜 via 声",
       "𠄎 via 乃, 仍[HSK3], 奶[HSK1], 秀",
-      "𠄐 via 序, 矛, 舒, 预",
+      "𠄐 via 序[HSK7-9], 矛, 舒, 预",
       "𠕁 via 篇[HSK2], 遍[HSK2], 龠",
       "𠕒 via 雨[HSK1], 雪[HSK2], 零[HSK1], 需",
       "𠚍 via 鬯",
@@ -3511,6 +3513,93 @@ describe(`character.json files`, async () => {
     );
   });
 
+  async function validateCurriculumMeaningsCedictAndPinyin(
+    hanzi: HanziText,
+    filePath: string,
+    meanings: readonly (CharacterCurriculumMeaning | WordCurriculumMeaning)[],
+    cedictDictionary: CedictDictionary,
+  ): Promise<boolean> {
+    const seenIds = new Set<HanziWord>();
+    const cedictEntries = cedictDictionary.lookupHanzi(hanzi);
+    const validPinyins = new Set(
+      cedictEntries.flatMap((entry) =>
+        extractDictionaryPinyinFromCedictEntry(entry),
+      ),
+    );
+
+    let didMigrateCedictRef = false;
+    for (const meaning of meanings) {
+      expect(hanziFromHanziWord(meaning.id)).toBe(hanzi);
+      expect(seenIds.has(meaning.id)).toBe(false);
+      seenIds.add(meaning.id);
+
+      if (meaning.cedict != null) {
+        const nextCedictRefs = [];
+        for (const cedictRef of meaning.cedict) {
+          const resolvedSense = await findCedictSenseById(cedictRef);
+          expect
+            .soft(
+              resolvedSense,
+              `${filePath} (${meaning.id}): unresolved cedict ref ${cedictRef}`,
+            )
+            .not.toBeNull();
+          if (resolvedSense == null) {
+            nextCedictRefs.push(cedictRef);
+            continue;
+          }
+          const canonicalRef = buildCedictSenseId(
+            resolvedSense.traditional,
+            resolvedSense.simplified,
+            resolvedSense.pinyin,
+            resolvedSense.id,
+          );
+          if (canonicalRef !== cedictRef) {
+            didMigrateCedictRef = true;
+          }
+          nextCedictRefs.push(canonicalRef);
+        }
+        (meaning as { cedict?: string[] }).cedict = nextCedictRefs;
+      }
+
+      if (validPinyins.size > 0) {
+        for (const pinyin of [meaning.pinyin, ...(meaning.altPinyin ?? [])]) {
+          expect(
+            validPinyins.has(pinyin),
+            `${filePath} (${meaning.id}): pinyin ${pinyin} not in CEDICT (${[...validPinyins].join(`, `)})`,
+          ).toBe(true);
+        }
+      }
+    }
+
+    return didMigrateCedictRef;
+  }
+
+  test(`character.json curriculumMeanings pass validation, cedict refs, and pinyin checks`, async () => {
+    const cedictDictionary = await loadCedictDictionary();
+
+    for await (const {
+      character,
+      characterJson,
+      filePath,
+    } of getAllCharacterJson()) {
+      if (characterJson.curriculumMeanings == null) {
+        continue;
+      }
+
+      const didMigrateCedictRef =
+        await validateCurriculumMeaningsCedictAndPinyin(
+          character,
+          filePath,
+          characterJson.curriculumMeanings,
+          cedictDictionary,
+        );
+
+      if (didMigrateCedictRef) {
+        await expect(characterJson).toMatchJsonFileSnapshot(filePath);
+      }
+    }
+  });
+
   test(`word.json files pass validation, cedict refs, charSenses, and pinyin checks`, async () => {
     const dict = await readDictionaryJson();
     const cedictDictionary = await loadCedictDictionary();
@@ -3522,49 +3611,16 @@ describe(`character.json files`, async () => {
       ).toBe(false);
       expect(path.basename(path.dirname(filePath))).toBe(hanzi);
 
-      const seenIds = new Set<HanziWord>();
       const chars = splitHanziText(hanzi);
-      const cedictEntries = cedictDictionary.lookupHanzi(hanzi);
-      const validPinyins = new Set(
-        cedictEntries.flatMap((entry) =>
-          extractDictionaryPinyinFromCedictEntry(entry),
-        ),
-      );
+      const didMigrateCedictRef =
+        await validateCurriculumMeaningsCedictAndPinyin(
+          hanzi,
+          filePath,
+          wordJson.curriculumMeanings,
+          cedictDictionary,
+        );
 
-      let didMigrateCedictRef = false;
       for (const meaning of wordJson.curriculumMeanings) {
-        expect(hanziFromHanziWord(meaning.id)).toBe(hanzi);
-        expect(seenIds.has(meaning.id)).toBe(false);
-        seenIds.add(meaning.id);
-
-        if (meaning.cedict != null) {
-          const nextCedictRefs = [];
-          for (const cedictRef of meaning.cedict) {
-            const resolvedSense = await findCedictSenseById(cedictRef);
-            expect
-              .soft(
-                resolvedSense,
-                `${filePath} (${meaning.id}): unresolved cedict ref ${cedictRef}`,
-              )
-              .not.toBeNull();
-            if (resolvedSense == null) {
-              nextCedictRefs.push(cedictRef);
-              continue;
-            }
-            const canonicalRef = buildCedictSenseId(
-              resolvedSense.traditional,
-              resolvedSense.simplified,
-              resolvedSense.pinyin,
-              resolvedSense.id,
-            );
-            if (canonicalRef !== cedictRef) {
-              didMigrateCedictRef = true;
-            }
-            nextCedictRefs.push(canonicalRef);
-          }
-          meaning.cedict = nextCedictRefs;
-        }
-
         if (meaning.charSenses != null) {
           expect(
             meaning.charSenses.length,
@@ -3578,15 +3634,6 @@ describe(`character.json files`, async () => {
             expect(
               dict.has(charSense),
               `${filePath} (${meaning.id}): missing charSense ${charSense} in dictionary`,
-            ).toBe(true);
-          }
-        }
-
-        if (validPinyins.size > 0) {
-          for (const pinyin of [meaning.pinyin, ...(meaning.altPinyin ?? [])]) {
-            expect(
-              validPinyins.has(pinyin),
-              `${filePath} (${meaning.id}): pinyin ${pinyin} not in CEDICT (${[...validPinyins].join(`, `)})`,
             ).toBe(true);
           }
         }

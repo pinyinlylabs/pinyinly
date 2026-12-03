@@ -1,0 +1,23 @@
+{
+  "hanzi": "草莓",
+  "curriculumMeanings": [
+    {
+      "id": "草莓:strawberry",
+      "gloss": "strawberry",
+      "altGlosses": ["strawberries"],
+      "partOfSpeech": "n",
+      "exampleSentence": {
+        "hanzi": "我最喜欢吃新鲜的草莓。",
+        "pinyin": "wǒ zuì xǐhuan chī xīnxiān de cǎoméi",
+        "translation": "My favorite thing to eat is fresh strawberries."
+      },
+      "description": "A sweet, bright red fruit with tiny seeds on the outside. It is commonly measured with the classifier 颗 (kē).",
+      "cedict": [
+        "草莓 草莓 [[cao3mei2]] dFzjC",
+        "草莓 草莓 [[cao3mei2]] akEEh"
+      ],
+      "pinyin": "cǎoméi",
+      "charSenses": [null, "莓:berry"]
+    }
+  ]
+}

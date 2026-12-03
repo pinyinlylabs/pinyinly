@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { SrsKind } from "#data/model.ts";
+import { PartOfSpeech, SrsKind } from "#data/model.ts";
 import type {
   HanziCharacter,
   HanziWord,
@@ -686,4 +686,39 @@ test(`averages current-rank progress across meanings and completes the final ran
   });
   expect(progress.rank).toBe(3);
   expect(progress.progress).toBeCloseTo(5 / 6);
+});
+
+test(`renders part of speech lozenge only when meaning.pos is set`, ({
+  rizzle,
+}) => {
+  useLiveQueryMock.mockReturnValue({
+    data: [
+      {
+        id: `几:howMany`,
+        hanzi,
+        hanziWord: `几:howMany` as HanziWord,
+        gloss: [`how many`],
+        pinyin: [`jǐ`],
+        pos: PartOfSpeech.Pronoun,
+      },
+      {
+        id: `几:smallTable`,
+        hanzi,
+        hanziWord: `几:smallTable` as HanziWord,
+        gloss: [`small table`],
+        pinyin: [`jī`],
+      },
+    ],
+  });
+
+  render(
+    <LibraryHanziMeaningsPanel hanzi={hanzi} skillSrsStates={new Map()} />,
+    { wrapper: providers(rizzle) },
+  );
+
+  expect(screen.getByText(`pron.`)).toBeInTheDocument();
+  expect(
+    screen.getByRole(`button`, { name: `Part of speech: pronoun` }),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(`n.`)).not.toBeInTheDocument();
 });
