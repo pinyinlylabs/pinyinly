@@ -536,113 +536,335 @@
 
       --color-accent-fg: #1c9cf0;
       --color-accent: #061622;
+      --color-amber: #ffb900;
       --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #2d3031;
       --color-bg: #1a1d1e;
+      --color-blue: #2b7fff;
       --color-border: #242628;
+      --color-brick: #f2555a;
+      --color-cloud: #d9d9d9;
+      --color-cyan: #00d3f2;
+      --color-cyanold: #00d3f2;
       --color-danger: #f2555a;
+      --color-emerald: #00d492;
       --color-fg-loud: #ffffff;
       --color-fg: #d7d8d9;
+      --color-fuchsia: #e12afb;
+      --color-gray: #99a1af;
+      --color-green: #05df72;
+      --color-indigo: #615fff;
+      --color-lime: #9ae600;
       --color-muted-fg: #898989;
       --color-muted: #2d3031;
+      --color-neutral: #a1a1a1;
+      --color-orange: #ff8904;
+      --color-pink: #f6339a;
+      --color-purple: #ad46ff;
+      --color-red: #e7000b;
+      --color-rose: #ff2056;
+      --color-sky: #075985;
+      --color-slate: #90a1b9;
+      --color-stone: #a6a09b;
+      --color-teal: #00d5be;
+      --color-violet: #8e51ff;
+      --color-wasabi: #13f042;
+      --color-yellow: #fcbc14;
+      --color-zinc: #9f9fa9;
     }
 
     @variant dark-popover {
+      color-scheme: dark;
+
       --color-accent-fg: #78c5f9;
       --color-accent: #39474b;
+      --color-amber: #ffb900;
       --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #2d3031;
       --color-bg: #2d3031;
+      --color-blue: #2b7fff;
       --color-border: #35393a;
+      --color-brick: #f2555a;
+      --color-cloud: #d9d9d9;
+      --color-cyan: #00d3f2;
+      --color-cyanold: #00d3f2;
       --color-danger: #f2555a;
+      --color-emerald: #00d492;
       --color-fg-loud: #ffffff;
       --color-fg: #d7d8d9;
+      --color-fuchsia: #e12afb;
+      --color-gray: #99a1af;
+      --color-green: #05df72;
+      --color-indigo: #615fff;
+      --color-lime: #9ae600;
       --color-muted-fg: #898989;
       --color-muted: #2d3031;
+      --color-neutral: #a1a1a1;
+      --color-orange: #ff8904;
+      --color-pink: #f6339a;
+      --color-purple: #ad46ff;
+      --color-red: #e7000b;
+      --color-rose: #ff2056;
+      --color-sky: #075985;
+      --color-slate: #90a1b9;
+      --color-stone: #a6a09b;
+      --color-teal: #00d5be;
+      --color-violet: #8e51ff;
+      --color-wasabi: #13f042;
+      --color-yellow: #fcbc14;
+      --color-zinc: #9f9fa9;
     }
 
     @variant dark-danger-panel {
+      color-scheme: dark;
+
       --color-accent-fg: #1c9cf0;
       --color-accent: #061622;
+      --color-amber: #ffb900;
       --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #4a2a2d;
       --color-bg: #361f21;
+      --color-blue: #2b7fff;
       --color-border: #242628;
+      --color-brick: #f2555a;
+      --color-cloud: #d9d9d9;
+      --color-cyan: #00d3f2;
+      --color-cyanold: #00d3f2;
       --color-danger: #f2555a;
+      --color-emerald: #00d492;
       --color-fg-loud: #ff7377;
       --color-fg: #f2555a;
+      --color-fuchsia: #e12afb;
+      --color-gray: #99a1af;
+      --color-green: #05df72;
+      --color-indigo: #615fff;
+      --color-lime: #9ae600;
       --color-muted-fg: #db4b4f;
       --color-muted: #2d3031;
+      --color-neutral: #a1a1a1;
+      --color-orange: #ff8904;
+      --color-pink: #f6339a;
+      --color-purple: #ad46ff;
+      --color-red: #e7000b;
+      --color-rose: #ff2056;
+      --color-sky: #075985;
+      --color-slate: #90a1b9;
+      --color-stone: #a6a09b;
+      --color-teal: #00d5be;
+      --color-violet: #8e51ff;
+      --color-wasabi: #13f042;
+      --color-yellow: #fcbc14;
+      --color-zinc: #9f9fa9;
     }
 
     @variant dark-grass-panel {
+      color-scheme: dark;
+
       --color-accent-fg: #1c9cf0;
       --color-accent: #061622;
+      --color-amber: #ffb900;
       --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #19c892;
       --color-bg: #00c286;
+      --color-blue: #2b7fff;
       --color-border: #242628;
+      --color-brick: #f2555a;
+      --color-cloud: #d9d9d9;
+      --color-cyan: #00d3f2;
+      --color-cyanold: #00d3f2;
       --color-danger: #f2555a;
+      --color-emerald: #00d492;
       --color-fg-loud: white;
       --color-fg: rgb(from white r g b / 0.95);
+      --color-fuchsia: #e12afb;
+      --color-gray: #99a1af;
+      --color-green: #05df72;
+      --color-indigo: #615fff;
+      --color-lime: #9ae600;
       --color-muted-fg: rgb(from white r g b / 0.57);
       --color-muted: #2d3031;
+      --color-neutral: #a1a1a1;
+      --color-orange: #ff8904;
+      --color-pink: #f6339a;
+      --color-purple: #ad46ff;
+      --color-red: #e7000b;
+      --color-rose: #ff2056;
+      --color-sky: #075985;
+      --color-slate: #90a1b9;
+      --color-stone: #a6a09b;
+      --color-teal: #00d5be;
+      --color-violet: #8e51ff;
+      --color-wasabi: #13f042;
+      --color-yellow: #fcbc14;
+      --color-zinc: #9f9fa9;
     }
 
     @variant dark-sky-panel {
+      color-scheme: dark;
+
       --color-accent-fg: #1c9cf0;
       --color-accent: #061622;
+      --color-amber: #ffb900;
       --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #1f6991;
       --color-bg: var(--color-sky);
+      --color-blue: #2b7fff;
       --color-border: #242628;
+      --color-brick: #f2555a;
+      --color-cloud: #d9d9d9;
+      --color-cyan: #00d3f2;
+      --color-cyanold: #00d3f2;
       --color-danger: #f2555a;
+      --color-emerald: #00d492;
       --color-fg-loud: white;
       --color-fg: rgb(from white r g b / 0.95);
+      --color-fuchsia: #e12afb;
+      --color-gray: #99a1af;
+      --color-green: #05df72;
+      --color-indigo: #615fff;
+      --color-lime: #9ae600;
       --color-muted-fg: rgb(from white r g b / 0.57);
       --color-muted: #2d3031;
+      --color-neutral: #a1a1a1;
+      --color-orange: #ff8904;
+      --color-pink: #f6339a;
+      --color-purple: #ad46ff;
+      --color-red: #e7000b;
+      --color-rose: #ff2056;
+      --color-sky: #075985;
+      --color-slate: #90a1b9;
+      --color-stone: #a6a09b;
+      --color-teal: #00d5be;
+      --color-violet: #8e51ff;
+      --color-wasabi: #13f042;
+      --color-yellow: #fcbc14;
+      --color-zinc: #9f9fa9;
     }
 
     @variant dark-success-panel {
+      color-scheme: dark;
+
       --color-accent-fg: #1c9cf0;
       --color-accent: #061622;
+      --color-amber: #ffb900;
       --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #184525;
       --color-bg: #193222;
+      --color-blue: #2b7fff;
       --color-border: #242628;
+      --color-brick: #f2555a;
+      --color-cloud: #d9d9d9;
+      --color-cyan: #00d3f2;
+      --color-cyanold: #00d3f2;
       --color-danger: #f2555a;
+      --color-emerald: #00d492;
       --color-fg-loud: #4dff73;
       --color-fg: #13f042;
+      --color-fuchsia: #e12afb;
+      --color-gray: #99a1af;
+      --color-green: #05df72;
+      --color-indigo: #615fff;
+      --color-lime: #9ae600;
       --color-muted-fg: #0b9d2b;
       --color-muted: #2d3031;
+      --color-neutral: #a1a1a1;
+      --color-orange: #ff8904;
+      --color-pink: #f6339a;
+      --color-purple: #ad46ff;
+      --color-red: #e7000b;
+      --color-rose: #ff2056;
+      --color-sky: #075985;
+      --color-slate: #90a1b9;
+      --color-stone: #a6a09b;
+      --color-teal: #00d5be;
+      --color-violet: #8e51ff;
+      --color-wasabi: #13f042;
+      --color-yellow: #fcbc14;
+      --color-zinc: #9f9fa9;
     }
 
     @variant dark-warning-panel {
+      color-scheme: dark;
+
       --color-accent-fg: #1c9cf0;
       --color-accent: #061622;
+      --color-amber: #ffb900;
       --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #563307;
       --color-bg: #432004;
+      --color-blue: #2b7fff;
       --color-border: #242628;
+      --color-brick: #f2555a;
+      --color-cloud: #d9d9d9;
+      --color-cyan: #00d3f2;
+      --color-cyanold: #00d3f2;
       --color-danger: #f2555a;
+      --color-emerald: #00d492;
       --color-fg-loud: #ffe962;
       --color-fg: #ffdf20;
+      --color-fuchsia: #e12afb;
+      --color-gray: #99a1af;
+      --color-green: #05df72;
+      --color-indigo: #615fff;
+      --color-lime: #9ae600;
       --color-muted-fg: #c7ad1b;
       --color-muted: #2d3031;
+      --color-neutral: #a1a1a1;
+      --color-orange: #ff8904;
+      --color-pink: #f6339a;
+      --color-purple: #ad46ff;
+      --color-red: #e7000b;
+      --color-rose: #ff2056;
+      --color-sky: #075985;
+      --color-slate: #90a1b9;
+      --color-stone: #a6a09b;
+      --color-teal: #00d5be;
+      --color-violet: #8e51ff;
+      --color-wasabi: #13f042;
+      --color-yellow: #fcbc14;
+      --color-zinc: #9f9fa9;
     }
 
     @variant dark-placeholder-panel {
+      color-scheme: dark;
+
       --color-accent-fg: #1c9cf0;
       --color-accent: #061622;
+      --color-amber: #ffb900;
       --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #2d3031;
       --color-bg: #242727;
+      --color-blue: #2b7fff;
       --color-border: #242628;
+      --color-brick: #f2555a;
+      --color-cloud: #d9d9d9;
+      --color-cyan: #00d3f2;
+      --color-cyanold: #00d3f2;
       --color-danger: #f2555a;
+      --color-emerald: #00d492;
       --color-fg-loud: #898989;
       --color-fg: #484a4b;
+      --color-fuchsia: #e12afb;
+      --color-gray: #99a1af;
+      --color-green: #05df72;
+      --color-indigo: #615fff;
+      --color-lime: #9ae600;
       --color-muted-fg: #3b3c3d;
       --color-muted: #2d3031;
+      --color-neutral: #a1a1a1;
+      --color-orange: #ff8904;
+      --color-pink: #f6339a;
+      --color-purple: #ad46ff;
+      --color-red: #e7000b;
+      --color-rose: #ff2056;
+      --color-sky: #075985;
+      --color-slate: #90a1b9;
+      --color-stone: #a6a09b;
+      --color-teal: #00d5be;
+      --color-violet: #8e51ff;
+      --color-wasabi: #13f042;
+      --color-yellow: #fcbc14;
+      --color-zinc: #9f9fa9;
     }
 
     @variant light {
@@ -650,113 +872,335 @@
 
       --color-accent-fg: #1e9df1;
       --color-accent: #e3ecf6;
+      --color-amber: #e17100;
       --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #ffffff;
       --color-bg: #f8f9fa;
+      --color-blue: #1447e6;
       --color-border: #e1eaef;
+      --color-brick: #dc3e43;
+      --color-cloud: #cdcdcd;
+      --color-cyan: #007595;
+      --color-cyanold: #0099c7;
       --color-danger: #d8373d;
+      --color-emerald: #007a55;
       --color-fg-loud: #000000;
       --color-fg: #12191d;
+      --color-fuchsia: #c800de;
+      --color-gray: #4a5565;
+      --color-green: #008236;
+      --color-indigo: #4f39f6;
+      --color-lime: #5ea500;
       --color-muted-fg: #6c6c6c;
       --color-muted: #e5e5e6;
+      --color-neutral: #525252;
+      --color-orange: #f54900;
+      --color-pink: #e60076;
+      --color-purple: #9810fa;
+      --color-red: #e7000b;
+      --color-rose: #ec003f;
+      --color-sky: #3b82f6;
+      --color-slate: #45556c;
+      --color-stone: #57534d;
+      --color-teal: #00786f;
+      --color-violet: #7f22fe;
+      --color-wasabi: #00c410;
+      --color-yellow: #fcbc14;
+      --color-zinc: #52525c;
     }
 
     @variant light-popover {
+      color-scheme: light;
+
       --color-accent-fg: #1e9df1;
       --color-accent: #e3ecf6;
+      --color-amber: #e17100;
       --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #ffffff;
       --color-bg: #f8f9fa;
+      --color-blue: #1447e6;
       --color-border: #d7e0e5;
+      --color-brick: #dc3e43;
+      --color-cloud: #cdcdcd;
+      --color-cyan: #007595;
+      --color-cyanold: #0099c7;
       --color-danger: #d8373d;
+      --color-emerald: #007a55;
       --color-fg-loud: #000000;
       --color-fg: #12191d;
+      --color-fuchsia: #c800de;
+      --color-gray: #4a5565;
+      --color-green: #008236;
+      --color-indigo: #4f39f6;
+      --color-lime: #5ea500;
       --color-muted-fg: #6c6c6c;
       --color-muted: #e5e5e6;
+      --color-neutral: #525252;
+      --color-orange: #f54900;
+      --color-pink: #e60076;
+      --color-purple: #9810fa;
+      --color-red: #e7000b;
+      --color-rose: #ec003f;
+      --color-sky: #3b82f6;
+      --color-slate: #45556c;
+      --color-stone: #57534d;
+      --color-teal: #00786f;
+      --color-violet: #7f22fe;
+      --color-wasabi: #00c410;
+      --color-yellow: #fcbc14;
+      --color-zinc: #52525c;
     }
 
     @variant light-danger-panel {
+      color-scheme: light;
+
       --color-accent-fg: #1e9df1;
       --color-accent: #e3ecf6;
+      --color-amber: #e17100;
       --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #f8d7d8;
       --color-bg: #fdecec;
+      --color-blue: #1447e6;
       --color-border: #e1eaef;
+      --color-brick: #dc3e43;
+      --color-cloud: #cdcdcd;
+      --color-cyan: #007595;
+      --color-cyanold: #0099c7;
       --color-danger: #d8373d;
+      --color-emerald: #007a55;
       --color-fg-loud: #b91c22;
       --color-fg: #d8373d;
+      --color-fuchsia: #c800de;
+      --color-gray: #4a5565;
+      --color-green: #008236;
+      --color-indigo: #4f39f6;
+      --color-lime: #5ea500;
       --color-muted-fg: #d55f63;
       --color-muted: #e5e5e6;
+      --color-neutral: #525252;
+      --color-orange: #f54900;
+      --color-pink: #e60076;
+      --color-purple: #9810fa;
+      --color-red: #e7000b;
+      --color-rose: #ec003f;
+      --color-sky: #3b82f6;
+      --color-slate: #45556c;
+      --color-stone: #57534d;
+      --color-teal: #00786f;
+      --color-violet: #7f22fe;
+      --color-wasabi: #00c410;
+      --color-yellow: #fcbc14;
+      --color-zinc: #52525c;
     }
 
     @variant light-grass-panel {
+      color-scheme: light;
+
       --color-accent-fg: #1e9df1;
       --color-accent: #e3ecf6;
+      --color-amber: #e17100;
       --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #18c892;
       --color-bg: #00c286;
+      --color-blue: #1447e6;
       --color-border: #e1eaef;
+      --color-brick: #dc3e43;
+      --color-cloud: #cdcdcd;
+      --color-cyan: #007595;
+      --color-cyanold: #0099c7;
       --color-danger: #d8373d;
+      --color-emerald: #007a55;
       --color-fg-loud: white;
       --color-fg: rgb(from white r g b / 0.95);
+      --color-fuchsia: #c800de;
+      --color-gray: #4a5565;
+      --color-green: #008236;
+      --color-indigo: #4f39f6;
+      --color-lime: #5ea500;
       --color-muted-fg: rgb(from white r g b / 0.57);
       --color-muted: #e5e5e6;
+      --color-neutral: #525252;
+      --color-orange: #f54900;
+      --color-pink: #e60076;
+      --color-purple: #9810fa;
+      --color-red: #e7000b;
+      --color-rose: #ec003f;
+      --color-sky: #3b82f6;
+      --color-slate: #45556c;
+      --color-stone: #57534d;
+      --color-teal: #00786f;
+      --color-violet: #7f22fe;
+      --color-wasabi: #00c410;
+      --color-yellow: #fcbc14;
+      --color-zinc: #52525c;
     }
 
     @variant light-sky-panel {
+      color-scheme: light;
+
       --color-accent-fg: #1e9df1;
       --color-accent: #e3ecf6;
+      --color-amber: #e17100;
       --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #4e8ef7;
       --color-bg: var(--color-sky);
+      --color-blue: #1447e6;
       --color-border: #e1eaef;
+      --color-brick: #dc3e43;
+      --color-cloud: #cdcdcd;
+      --color-cyan: #007595;
+      --color-cyanold: #0099c7;
       --color-danger: #d8373d;
+      --color-emerald: #007a55;
       --color-fg-loud: white;
       --color-fg: rgb(from white r g b / 0.95);
+      --color-fuchsia: #c800de;
+      --color-gray: #4a5565;
+      --color-green: #008236;
+      --color-indigo: #4f39f6;
+      --color-lime: #5ea500;
       --color-muted-fg: rgb(from white r g b / 0.57);
       --color-muted: #e5e5e6;
+      --color-neutral: #525252;
+      --color-orange: #f54900;
+      --color-pink: #e60076;
+      --color-purple: #9810fa;
+      --color-red: #e7000b;
+      --color-rose: #ec003f;
+      --color-sky: #3b82f6;
+      --color-slate: #45556c;
+      --color-stone: #57534d;
+      --color-teal: #00786f;
+      --color-violet: #7f22fe;
+      --color-wasabi: #00c410;
+      --color-yellow: #fcbc14;
+      --color-zinc: #52525c;
     }
 
     @variant light-success-panel {
+      color-scheme: light;
+
       --color-accent-fg: #1e9df1;
       --color-accent: #e3ecf6;
+      --color-amber: #e17100;
       --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #d4f7d6;
       --color-bg: #ebfde9;
+      --color-blue: #1447e6;
       --color-border: #e1eaef;
+      --color-brick: #dc3e43;
+      --color-cloud: #cdcdcd;
+      --color-cyan: #007595;
+      --color-cyanold: #0099c7;
       --color-danger: #d8373d;
+      --color-emerald: #007a55;
       --color-fg-loud: #00750a;
       --color-fg: #00a814;
+      --color-fuchsia: #c800de;
+      --color-gray: #4a5565;
+      --color-green: #008236;
+      --color-indigo: #4f39f6;
+      --color-lime: #5ea500;
       --color-muted-fg: #45c452;
       --color-muted: #e5e5e6;
+      --color-neutral: #525252;
+      --color-orange: #f54900;
+      --color-pink: #e60076;
+      --color-purple: #9810fa;
+      --color-red: #e7000b;
+      --color-rose: #ec003f;
+      --color-sky: #3b82f6;
+      --color-slate: #45556c;
+      --color-stone: #57534d;
+      --color-teal: #00786f;
+      --color-violet: #7f22fe;
+      --color-wasabi: #00c410;
+      --color-yellow: #fcbc14;
+      --color-zinc: #52525c;
     }
 
     @variant light-warning-panel {
+      color-scheme: light;
+
       --color-accent-fg: #1e9df1;
       --color-accent: #e3ecf6;
+      --color-amber: #e17100;
       --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #f9f0d1;
       --color-bg: #fefce8;
+      --color-blue: #1447e6;
       --color-border: #e1eaef;
+      --color-brick: #dc3e43;
+      --color-cloud: #cdcdcd;
+      --color-cyan: #007595;
+      --color-cyanold: #0099c7;
       --color-danger: #d8373d;
+      --color-emerald: #007a55;
       --color-fg-loud: #a65f00;
       --color-fg: #d08700;
+      --color-fuchsia: #c800de;
+      --color-gray: #4a5565;
+      --color-green: #008236;
+      --color-indigo: #4f39f6;
+      --color-lime: #5ea500;
       --color-muted-fg: #c3a625;
       --color-muted: #e5e5e6;
+      --color-neutral: #525252;
+      --color-orange: #f54900;
+      --color-pink: #e60076;
+      --color-purple: #9810fa;
+      --color-red: #e7000b;
+      --color-rose: #ec003f;
+      --color-sky: #3b82f6;
+      --color-slate: #45556c;
+      --color-stone: #57534d;
+      --color-teal: #00786f;
+      --color-violet: #7f22fe;
+      --color-wasabi: #00c410;
+      --color-yellow: #fcbc14;
+      --color-zinc: #52525c;
     }
 
     @variant light-placeholder-panel {
+      color-scheme: light;
+
       --color-accent-fg: #1e9df1;
       --color-accent: #e3ecf6;
+      --color-amber: #e17100;
       --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #ffffff;
       --color-bg: #ecedee;
+      --color-blue: #1447e6;
       --color-border: #e1eaef;
+      --color-brick: #dc3e43;
+      --color-cloud: #cdcdcd;
+      --color-cyan: #007595;
+      --color-cyanold: #0099c7;
       --color-danger: #d8373d;
+      --color-emerald: #007a55;
       --color-fg-loud: #6c6c6c;
       --color-fg: #c1c3c5;
+      --color-fuchsia: #c800de;
+      --color-gray: #4a5565;
+      --color-green: #008236;
+      --color-indigo: #4f39f6;
+      --color-lime: #5ea500;
       --color-muted-fg: #828282;
       --color-muted: #e5e5e6;
+      --color-neutral: #525252;
+      --color-orange: #f54900;
+      --color-pink: #e60076;
+      --color-purple: #9810fa;
+      --color-red: #e7000b;
+      --color-rose: #ec003f;
+      --color-sky: #3b82f6;
+      --color-slate: #45556c;
+      --color-stone: #57534d;
+      --color-teal: #00786f;
+      --color-violet: #7f22fe;
+      --color-wasabi: #00c410;
+      --color-yellow: #fcbc14;
+      --color-zinc: #52525c;
     }
   }
 }
@@ -949,59 +1393,6 @@ body {
 }
 
 :root {
-  --color-cloud-light: #cdcdcd;
-  --color-cloud-dark: #d9d9d9;
-  --color-brick-light: #dc3e43;
-  --color-brick-dark: #f2555a;
-  --color-red-light: #e7000b;
-  --color-red-dark: #e7000b;
-  --color-orange-light: #f54900;
-  --color-orange-dark: #ff8904;
-  --color-amber-light: #e17100;
-  --color-amber-dark: #ffb900;
-  --color-yellow-light: #fcbc14;
-  --color-yellow-dark: #fcbc14;
-  --color-lime-light: #5ea500;
-  --color-lime-dark: #9ae600;
-  --color-wasabi-light: #00c410;
-  --color-wasabi-dark: #13f042;
-  --color-green-light: #008236;
-  --color-green-dark: #05df72;
-  --color-emerald-light: #007a55;
-  --color-emerald-dark: #00d492;
-  --color-teal-light: #00786f;
-  --color-teal-dark: #00d5be;
-  --color-cyan-light: #007595;
-  --color-cyan-dark: #00d3f2;
-  --color-cyanold-light: #0099c7;
-  --color-cyanold-dark: #00d3f2;
-  --color-sky-light: #3b82f6;
-  --color-sky-dark: #075985;
-  --color-blue-light: #1447e6;
-  --color-blue-dark: #2b7fff;
-  --color-indigo-light: #4f39f6;
-  --color-indigo-dark: #615fff;
-  --color-violet-light: #7f22fe;
-  --color-violet-dark: #8e51ff;
-  --color-purple-light: #9810fa;
-  --color-purple-dark: #ad46ff;
-  --color-fuchsia-light: #c800de;
-  --color-fuchsia-dark: #e12afb;
-  --color-pink-light: #e60076;
-  --color-pink-dark: #f6339a;
-  --color-rose-light: #ec003f;
-  --color-rose-dark: #ff2056;
-  --color-slate-light: #45556c;
-  --color-slate-dark: #90a1b9;
-  --color-gray-light: #4a5565;
-  --color-gray-dark: #99a1af;
-  --color-zinc-light: #52525c;
-  --color-zinc-dark: #9f9fa9;
-  --color-neutral-light: #525252;
-  --color-neutral-dark: #a1a1a1;
-  --color-stone-light: #57534d;
-  --color-stone-dark: #a6a09b;
-
   /* <tailwind-colors> */
   --color-tw-red-50: oklch(0.971 0.013 17.38);
   --color-tw-red-100: oklch(0.936 0.032 17.717);
@@ -1249,33 +1640,6 @@ body {
   --color-tw-white: #fff;
   /* </tailwind-colors> */
 
-  --color-red: var(--color-red-light);
-  --color-orange: var(--color-orange-light);
-  --color-amber: var(--color-amber-light);
-  --color-yellow: var(--color-yellow-light);
-  --color-lime: var(--color-lime-light);
-  --color-wasabi: var(--color-wasabi-light);
-  --color-green: var(--color-green-light);
-  --color-emerald: var(--color-emerald-light);
-  --color-teal: var(--color-teal-light);
-  --color-cyan: var(--color-cyan-light);
-  --color-cyanold: var(--color-cyanold-light);
-  --color-sky: var(--color-sky-light);
-  --color-blue: var(--color-blue-light);
-  --color-indigo: var(--color-indigo-light);
-  --color-violet: var(--color-violet-light);
-  --color-purple: var(--color-purple-light);
-  --color-fuchsia: var(--color-fuchsia-light);
-  --color-pink: var(--color-pink-light);
-  --color-rose: var(--color-rose-light);
-  --color-brick: var(--color-brick-light);
-  --color-slate: var(--color-slate-light);
-  --color-gray: var(--color-gray-light);
-  --color-zinc: var(--color-zinc-light);
-  --color-neutral: var(--color-neutral-light);
-  --color-stone: var(--color-stone-light);
-  --color-cloud: var(--color-cloud-light);
-
   /* Keep in sync with light/dark-success-panel --color-fg
      (direct literals are required by ScopedVariables and Rive color parsing). */
   --color-success: light-dark(#00a814, #13f042);
@@ -1309,33 +1673,6 @@ body {
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-red: var(--color-red-dark);
-    --color-orange: var(--color-orange-dark);
-    --color-amber: var(--color-amber-dark);
-    --color-yellow: var(--color-yellow-dark);
-    --color-lime: var(--color-lime-dark);
-    --color-wasabi: var(--color-wasabi-dark);
-    --color-green: var(--color-green-dark);
-    --color-emerald: var(--color-emerald-dark);
-    --color-teal: var(--color-teal-dark);
-    --color-cyan: var(--color-cyan-dark);
-    --color-cyanold: var(--color-cyanold-dark);
-    --color-sky: var(--color-sky-dark);
-    --color-blue: var(--color-blue-dark);
-    --color-indigo: var(--color-indigo-dark);
-    --color-violet: var(--color-violet-dark);
-    --color-purple: var(--color-purple-dark);
-    --color-fuchsia: var(--color-fuchsia-dark);
-    --color-pink: var(--color-pink-dark);
-    --color-rose: var(--color-rose-dark);
-    --color-brick: var(--color-brick-dark);
-    --color-slate: var(--color-slate-dark);
-    --color-gray: var(--color-gray-dark);
-    --color-zinc: var(--color-zinc-dark);
-    --color-neutral: var(--color-neutral-dark);
-    --color-stone: var(--color-stone-dark);
-    --color-cloud: var(--color-cloud-dark);
-
     --color-theme-grass-panel-bg: #00c286;
     --color-theme-grass-panel-bg-high: #19c892;
     --color-theme-grass-panel-fg: rgb(from white r g b / 0.95);
