@@ -49,9 +49,15 @@ export const SplashScreen = ({ children: _children }: { children?: never }) => {
       ExpoSplashScreen.hide();
       if (Platform.OS === `web`) {
         const startup = document.querySelector(`#pyly-startup`);
+        const progress = startup?.querySelector(`#pyly-startup-progress`);
         const fill = startup?.querySelector(`#pyly-startup-progress > div`);
+        const progressOpacity =
+          progress == null ? `` : window.getComputedStyle(progress).opacity;
+        const isProgressHidden =
+          progressOpacity !== `` && Number(progressOpacity) === 0;
         if (
           fill == null ||
+          isProgressHidden ||
           window.matchMedia(`(prefers-reduced-motion: reduce)`).matches
         ) {
           startup?.remove();
