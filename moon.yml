@@ -16,6 +16,8 @@ tasks:
       yarn constraints ${FIX_FLAG:-}
     inputs:
       - "@group(yarnConfig)"
+      - ".moon/toolchains.yml"
+      - ".prototools"
       - "projects/app/api/package.json"
       - "projects/app/api/pnpm-lock.yaml"
       # Environment variables
@@ -39,7 +41,7 @@ tasks:
       - ci
 
   renovateCheck:
-    command: yarn dlx -p renovate@45.4.0 renovate-config-validator --strict
+    command: yarn dlx -p renovate@45.6.3 renovate-config-validator --strict
     inputs:
       - renovate.json5
     tags:

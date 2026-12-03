@@ -439,7 +439,7 @@ test(`renders NavMenuTrigger on the top-left of main practice`, () => {
 
 test(`renders Back on the top-left before title without NavMenuTrigger in list practice`, () => {
   mocks.skillQueue = skillQueue([firstSkill]);
-  const view = render(<QuizDeck title="HSK 1" backHref="/skills/hsk/1" />);
+  const view = render(<QuizDeck title="HSK 1" backHref="/lists/hsk/1" />);
 
   expect(screen.queryByTestId(`nav-menu-trigger`)).not.toBeInTheDocument();
 

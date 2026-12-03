@@ -128,10 +128,10 @@ function HeaderProviderBreadcrumbsDemo() {
 
         <ScrollView contentContainerClassName="gap-4 p-4 pb-10">
           <HeaderProvider.Breadcrumbs>
-            <HeaderProvider.Breadcrumbs.Item href="/skills">
-              Skills
+            <HeaderProvider.Breadcrumbs.Item href="/lists">
+              Lists
             </HeaderProvider.Breadcrumbs.Item>
-            <HeaderProvider.Breadcrumbs.Item href="/skills/bookmark">
+            <HeaderProvider.Breadcrumbs.Item href="/lists/bookmarks">
               Bookmarks
             </HeaderProvider.Breadcrumbs.Item>
           </HeaderProvider.Breadcrumbs>

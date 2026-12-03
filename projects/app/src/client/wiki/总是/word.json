@@ -1,0 +1,21 @@
+{
+  "hanzi": "总是",
+  "curriculumMeanings": [
+    {
+      "id": "总是:always",
+      "gloss": "always",
+      "altGlosses": ["invariably", "all the time"],
+      "partOfSpeech": "adv",
+      "hsk30": "3",
+      "exampleSentence": {
+        "hanzi": "他早上总是喝咖啡。",
+        "pinyin": "Tā zǎoshang zǒngshì hē kāfēi.",
+        "translation": "He always drinks coffee in the morning."
+      },
+      "description": "An adverb meaning 'always' or 'all the time', placed before a verb or adjective to express consistency.",
+      "cedict": ["總是 总是 [[zong3shi4]] Luwpw"],
+      "pinyin": "zǒngshì",
+      "charSenses": ["总:total", null]
+    }
+  ]
+}

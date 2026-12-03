@@ -1,3 +1,11 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"桌子上有两个玻璃瓶。","pinyin":"zhuōzi shàng yǒu liǎng gè bōli píng.","translation":"There are two glass bottles on the table."},"id":"瓶:bottle"},
+    {"exampleSentence":{"hanzi":"请给我一瓶水。","pinyin":"qǐng gěi wǒ yī píng shuǐ.","translation":"Please give me a bottle of water."},"id":"瓶:classifierBottle"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["vase","pitcher"],"description":"A bottle, vase, or similar narrow-necked container for holding liquids or flowers.","exampleSentence":{"hanzi":"桌子上有两个玻璃瓶。","pinyin":"zhuōzi shàng yǒu liǎng gè bōli píng.","translation":"There are two glass bottles on the table."},"gloss":"bottle","hsk30":"2","id":"瓶:bottle","partOfSpeech":"n","pinyin":"píng"},
+    {"altGlosses":["bottleful","jar of"],"description":"Used as a measure word after a number or demonstrative to count bottles or jars of liquid.","exampleSentence":{"hanzi":"请给我一瓶水。","pinyin":"qǐng gěi wǒ yī píng shuǐ.","translation":"Please give me a bottle of water."},"gloss":"bottle of","hsk30":"2","id":"瓶:classifierBottle","partOfSpeech":"m","pinyin":"píng"}
+  ],
   "strokeTypes":"d,p,h,h,p,s,h,st,hxg,d"
 }

@@ -117,8 +117,8 @@ describe(`HeaderProvider`, () => {
       <HeaderProvider breadcrumbsSlotEnabled>
         <View testID="source">
           <HeaderProvider.Breadcrumbs>
-            <HeaderProvider.Breadcrumbs.Item href="/skills">
-              Skills
+            <HeaderProvider.Breadcrumbs.Item href="/lists">
+              Lists
             </HeaderProvider.Breadcrumbs.Item>
             <HeaderProvider.Breadcrumbs.Item>
               Bookmarks
@@ -133,7 +133,7 @@ describe(`HeaderProvider`, () => {
     );
 
     expect(screen.getByTestId(`source`).textContent).toBe(``);
-    expect(screen.getByTestId(`slot`).textContent).toBe(`Skills/Bookmarks`);
+    expect(screen.getByTestId(`slot`).textContent).toBe(`Lists/Bookmarks`);
     expect(screen.getByTestId(`has-breadcrumbs`).textContent).toBe(`true`);
   });
 
@@ -142,8 +142,8 @@ describe(`HeaderProvider`, () => {
       <HeaderProvider>
         <View testID="source">
           <HeaderProvider.Breadcrumbs>
-            <HeaderProvider.Breadcrumbs.Item href="/skills">
-              Skills
+            <HeaderProvider.Breadcrumbs.Item href="/lists">
+              Lists
             </HeaderProvider.Breadcrumbs.Item>
             <HeaderProvider.Breadcrumbs.Item>
               Bookmarks
@@ -157,7 +157,7 @@ describe(`HeaderProvider`, () => {
       </HeaderProvider>,
     );
 
-    expect(screen.getByTestId(`source`).textContent).toBe(`Skills/Bookmarks`);
+    expect(screen.getByTestId(`source`).textContent).toBe(`Lists/Bookmarks`);
     expect(screen.getByTestId(`slot`).textContent).toBe(``);
     expect(screen.getByTestId(`has-breadcrumbs`).textContent).toBe(`false`);
   });
@@ -167,8 +167,8 @@ describe(`HeaderProvider`, () => {
       return (
         <HeaderProvider breadcrumbsSlotEnabled>
           <HeaderProvider.Breadcrumbs>
-            <HeaderProvider.Breadcrumbs.Item href="/skills">
-              Skills
+            <HeaderProvider.Breadcrumbs.Item href="/lists">
+              Lists
             </HeaderProvider.Breadcrumbs.Item>
             <HeaderProvider.Breadcrumbs.Item>
               Bookmarks
@@ -183,7 +183,7 @@ describe(`HeaderProvider`, () => {
     }
 
     const { rerender } = render(<Demo />);
-    expect(screen.getByTestId(`slot`).textContent).toBe(`Skills/Bookmarks`);
+    expect(screen.getByTestId(`slot`).textContent).toBe(`Lists/Bookmarks`);
     expect(screen.getByTestId(`has-breadcrumbs`).textContent).toBe(`true`);
 
     focus.isFocused = false;
@@ -193,7 +193,7 @@ describe(`HeaderProvider`, () => {
 
     focus.isFocused = true;
     rerender(<Demo />);
-    expect(screen.getByTestId(`slot`).textContent).toBe(`Skills/Bookmarks`);
+    expect(screen.getByTestId(`slot`).textContent).toBe(`Lists/Bookmarks`);
     expect(screen.getByTestId(`has-breadcrumbs`).textContent).toBe(`true`);
   });
 
@@ -203,8 +203,8 @@ describe(`HeaderProvider`, () => {
         <HeaderProvider breadcrumbsSlotEnabled>
           {showPage ? (
             <HeaderProvider.Breadcrumbs>
-              <HeaderProvider.Breadcrumbs.Item href="/skills">
-                Skills
+              <HeaderProvider.Breadcrumbs.Item href="/lists">
+                Lists
               </HeaderProvider.Breadcrumbs.Item>
               <HeaderProvider.Breadcrumbs.Item>
                 Bookmarks
@@ -220,7 +220,7 @@ describe(`HeaderProvider`, () => {
     }
 
     const { rerender } = render(<Demo showPage />);
-    expect(screen.getByTestId(`slot`).textContent).toBe(`Skills/Bookmarks`);
+    expect(screen.getByTestId(`slot`).textContent).toBe(`Lists/Bookmarks`);
     expect(screen.getByTestId(`has-breadcrumbs`).textContent).toBe(`true`);
 
     rerender(<Demo showPage={false} />);

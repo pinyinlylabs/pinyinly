@@ -28,11 +28,24 @@
       "M 479 274 L 463 251 L 457 228 L 367 131 L 259 46 L 167 -2"
     ]
   },
-  "decompositions": {
-    "⿱𥫗𢎨": ["0-5", "6-10"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱𥫗𢎨"
-  },
-  "strokeTypes": "p,h,d,p,h,d,hz,h,szzg,s,p"
+  "strokeTypes": "p,h,d,p,h,d,hz,h,szzg,s,p",
+  "decompositions": { "⿱𥫗𢎨": ["0-5", "6-10"] },
+  "mnemonic": { "decomposition": "⿱𥫗𢎨" },
+  "curriculumMeanings": [
+    {
+      "id": "第:ordinal",
+      "gloss": "ordinal number",
+      "altGlosses": ["ordinal"],
+      "partOfSpeech": "pref",
+      "hsk30": "1",
+      "exampleSentence": {
+        "hanzi": "这是第一课。",
+        "pinyin": "zhè shì dì yī kè.",
+        "translation": "This is the first lesson."
+      },
+      "description": "Placed directly before a number to form an ordinal number, such as first, second, or third.",
+      "cedict": ["第 第 [[di4]] 0ey86"],
+      "pinyin": "dì"
+    }
+  ]
 }

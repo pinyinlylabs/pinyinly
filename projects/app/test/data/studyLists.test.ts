@@ -1,8 +1,11 @@
 import type { CustomStudyListId, HanziWord } from "#data/model.ts";
 import {
   buildStudyListTree,
+  defaultStudyListWordSortOrder,
   findStudyListNode,
   flattenStudyListTree,
+  formatStudyListSummary,
+  formatWordsSectionHeading,
   getNextSubtreeToggleEnabled,
   getRecursiveListWords,
   getSubtreeListIds,
@@ -10,6 +13,7 @@ import {
   groupBookmarkedWordsByAddedDate,
   hskStudyListIds,
   parseStudyListId,
+  parseStudyListWordSortOrder,
   studyListHanziWords,
   studyListTitle,
   summarizeActiveStudySources,
@@ -110,6 +114,48 @@ describe(`groupBookmarkedWordsByAddedDate()`, () => {
         0,
       ),
     ).toEqual([]);
+  });
+
+  test(`groups oldest first when direction is asc while deduplicating to newest timestamp`, () => {
+    expect(
+      groupBookmarkedWordsByAddedDate(
+        [
+          { hanziWord: `好:like`, createdAt: new Date(2026, 0, 2, 12) },
+          {
+            hanziWord: `你好:hello`,
+            createdAt: new Date(2025, 11, 31, 23, 59),
+          },
+          { hanziWord: `好:good`, createdAt: new Date(2026, 0, 2, 8) },
+          { hanziWord: `你好:hello`, createdAt: new Date(2026, 0, 1, 9) },
+        ],
+        undefined,
+        `asc`,
+      ),
+    ).toEqual([
+      { date: new Date(2026, 0, 1), hanziWords: [`你好:hello`] },
+      { date: new Date(2026, 0, 2), hanziWords: [`好:good`, `好:like`] },
+    ]);
+  });
+});
+
+describe(`study list word sort orders`, () => {
+  test(`parses supported sort orders and rejects invalid values`, () => {
+    expect(parseStudyListWordSortOrder(`added-asc`)).toBe(`added-asc`);
+    expect(parseStudyListWordSortOrder(`added-desc`)).toBe(`added-desc`);
+    expect(parseStudyListWordSortOrder(`proficiency-desc`)).toBe(
+      `proficiency-desc`,
+    );
+    expect(parseStudyListWordSortOrder(`proficiency-asc`)).toBe(
+      `proficiency-asc`,
+    );
+    expect(parseStudyListWordSortOrder(`invalid`)).toBeNull();
+    expect(parseStudyListWordSortOrder(null)).toBeNull();
+    expect(parseStudyListWordSortOrder(undefined)).toBeNull();
+  });
+
+  test(`defaults custom lists to oldest-first and bookmarks to newest-first`, () => {
+    expect(defaultStudyListWordSortOrder(`custom`)).toBe(`added-asc`);
+    expect(defaultStudyListWordSortOrder(`bookmarks`)).toBe(`added-desc`);
   });
 });
 
@@ -318,5 +364,22 @@ describe(`custom study list tree helpers`, () => {
         enabledByListId: allEnabled,
       }),
     ).toBe(`Textbook`);
+  });
+});
+
+describe(`study list formatting helpers`, () => {
+  test(`formats study list summary`, () => {
+    expect(formatStudyListSummary(0, 0)).toBe(`0 words`);
+    expect(formatStudyListSummary(0, 1)).toBe(`1 word`);
+    expect(formatStudyListSummary(0, 7)).toBe(`7 words`);
+    expect(formatStudyListSummary(1, 1)).toBe(`1 sublist · 1 word`);
+    expect(formatStudyListSummary(2, 15)).toBe(`2 sublists · 15 words`);
+  });
+
+  test(`formats words section heading without duplicating leaf count`, () => {
+    expect(formatWordsSectionHeading(0, 7, 7)).toBe(`Words`);
+    expect(formatWordsSectionHeading(1, 7, 7)).toBe(`Words`);
+    expect(formatWordsSectionHeading(2, 3, 10)).toBe(`Words (3)`);
+    expect(formatWordsSectionHeading(2, 0, 5)).toBe(`Words (0)`);
   });
 });

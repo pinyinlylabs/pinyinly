@@ -3,6 +3,7 @@ import {
   encodeUserSettingStoredValue,
   getEffectiveToneSetKeyForSoundId,
   getUserSettingDefaultValue,
+  getUserSettingHistoryLimitFromKey,
   getUserSettingKeyInfo,
   getToneSoundNameFromSetKey,
   getImageSettingKeyPatterns,
@@ -39,6 +40,8 @@ import {
   studyHsk2UserToggleSetting,
   studyHsk3UserToggleSetting,
   studyHsk4UserToggleSetting,
+  libraryPageViewSetting,
+  studyListWordSortOrderSetting,
   userDisplayNameTextSetting,
   userSettingDefinitions,
 } from "#data/userSettings.ts";
@@ -519,5 +522,28 @@ describe(`encodeUserSettingStoredValue`, () => {
 describe(`userSettingDefinitions`, () => {
   test(`has unique entries`, () => {
     expectUniqueSettingKeyPaths(userSettingDefinitions);
+  });
+
+  test(`registers libraryPageViewSetting with a 50-item history limit`, () => {
+    expect(userSettingDefinitions).toContain(libraryPageViewSetting);
+    expect(
+      getUserSettingHistoryLimitFromKey(
+        libraryPageViewSetting.entity.marshalKey({}),
+      ),
+    ).toBe(50);
+  });
+
+  test(`registers studyListWordSortOrderSetting with scope-specific defaults`, () => {
+    expect(userSettingDefinitions).toContain(studyListWordSortOrderSetting);
+    expect(
+      getUserSettingDefaultValue(studyListWordSortOrderSetting, {
+        scope: `custom`,
+      }),
+    ).toEqual({ order: `added-asc` });
+    expect(
+      getUserSettingDefaultValue(studyListWordSortOrderSetting, {
+        scope: `bookmarks`,
+      }),
+    ).toEqual({ order: `added-desc` });
   });
 });

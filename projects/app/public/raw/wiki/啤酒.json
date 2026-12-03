@@ -1,4 +1,10 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"你想喝杯啤酒吗？","pinyin":"Nǐ xiǎng hē bēi píjiǔ ma?","translation":"Would you like to drink a glass of beer?"},"id":"啤酒:beer"}
+  ],
+  "curriculumMeanings":[
+    {"charSenses":["啤:beer","酒:alcoholicBeverage"],"description":"Beer, an alcoholic beverage. The first character adapts the sound of 'beer', while the second means alcoholic drink.","exampleSentence":{"hanzi":"你想喝杯啤酒吗？","pinyin":"Nǐ xiǎng hē bēi píjiǔ ma?","translation":"Would you like to drink a glass of beer?"},"gloss":"beer","hsk30":"3","id":"啤酒:beer","partOfSpeech":"n","pinyin":"píjiǔ"}
+  ],
   "mdast":{
     "children":[{"children":[{"type":"text","value":"An alcoholic drink made from malt and hops."}],"type":"paragraph"}],
     "type":"root"

@@ -1,11 +1,13 @@
 import { FinalSoundTile } from "@/client/ui/FinalSoundTile";
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
 import { RectButton } from "@/client/ui/RectButton";
+import { surfaceClass } from "@/client/ui/surfaceStyles";
 import { usePinyinSoundLocations } from "@/client/ui/hooks/usePinyinSoundLocations";
 import { Link } from "expo-router";
 import { useState } from "react";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
+import { cn } from "tailwind-variants";
 
 export default function LocationsPage() {
   const { locations, createLocation, isLoading } = usePinyinSoundLocations();
@@ -55,7 +57,7 @@ export default function LocationsPage() {
 
         <View className="gap-3">
           {locations.length === 0 ? (
-            <View className="rounded-lg border border-fg/10 bg-bg-high p-4">
+            <View className={cn(surfaceClass(), `p-4`)}>
               <Text className="font-sans text-sm text-muted-fg">
                 No locations yet. Create one to start building the directory.
               </Text>

@@ -1,0 +1,25 @@
+{
+  "hanzi": "口语",
+  "curriculumMeanings": [
+    {
+      "id": "口语:speech",
+      "gloss": "spoken language",
+      "altGlosses": ["speaking", "colloquial speech", "oral language"],
+      "partOfSpeech": "n",
+      "hsk30": "4",
+      "exampleSentence": {
+        "hanzi": "我想多练习汉语口语。",
+        "pinyin": "Wǒ xiǎng duō liànxí Hànyǔ kǒuyǔ.",
+        "translation": "I want to practice spoken Chinese more."
+      },
+      "description": "Spoken language used in everyday conversation, often contrasted with written language or reading and listening skills.",
+      "cedict": [
+        "口語 口语 [[kou3yu3]] VIC0Q",
+        "口語 口语 [[kou3yu3]] IGFmC",
+        "口語 口语 [[kou3yu3]] ALy2c"
+      ],
+      "pinyin": "kǒuyǔ",
+      "charSenses": ["口:mouth", "语:language"]
+    }
+  ]
+}

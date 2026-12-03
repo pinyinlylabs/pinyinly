@@ -1,8 +1,12 @@
+import { KeyboardShortcutProvider } from "#client/ui/KeyboardShortcutProvider.tsx";
+import { PageSheetModal } from "#client/ui/PageSheetModal.tsx";
 import { Select } from "#client/ui/Select.tsx";
 import { Theme } from "#client/ui/Theme.tsx";
 import { View } from "#client/ui/View.tsx";
 import type { IconProps } from "#client/ui/Icon.tsx";
 import "#global.css";
+import { useState } from "react";
+import { PortalProvider } from "react-native-teleport";
 import { expect, test, vi } from "vitest";
 import { cdp, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -38,18 +42,20 @@ const options = [
 
 async function renderSelect(theme: `light` | `dark`, disabled = false) {
   await render(
-    <Theme theme={theme}>
-      <View testID="select-snapshot" className="inline-flex bg-bg p-8">
-        <Select
-          accessibilityLabel="Color scheme"
-          options={options}
-          value="first"
-          onValueChange={() => {}}
-          placeholder=""
-          disabled={disabled}
-        />
-      </View>
-    </Theme>,
+    <PortalProvider>
+      <Theme theme={theme}>
+        <View testID="select-snapshot" className="inline-flex bg-bg p-8">
+          <Select
+            accessibilityLabel="Color scheme"
+            options={options}
+            value="first"
+            onValueChange={() => {}}
+            placeholder=""
+            disabled={disabled}
+          />
+        </View>
+      </Theme>
+    </PortalProvider>,
   );
 }
 
@@ -116,18 +122,20 @@ test(`select trigger has a visible focus outline`, async () => {
 
 test(`appearance-style Select trigger is right-aligned without stretching`, async () => {
   await render(
-    <Theme theme="dark">
-      <View testID="select-snapshot" className="flex w-80 flex-col bg-bg p-8">
-        <Select
-          accessibilityLabel="Color scheme"
-          options={options}
-          value="first"
-          onValueChange={() => {}}
-          placeholder=""
-          className="self-end"
-        />
-      </View>
-    </Theme>,
+    <PortalProvider>
+      <Theme theme="dark">
+        <View testID="select-snapshot" className="flex w-80 flex-col bg-bg p-8">
+          <Select
+            accessibilityLabel="Color scheme"
+            options={options}
+            value="first"
+            onValueChange={() => {}}
+            placeholder=""
+            className="self-end"
+          />
+        </View>
+      </Theme>
+    </PortalProvider>,
   );
 
   await expect.element(page.getByTestId(`select-snapshot`)).toBeInTheDocument();
@@ -223,4 +231,165 @@ test(`disabled select trigger visual snapshot`, async () => {
   await expect(page.getByTestId(`select-snapshot`)).toMatchScreenshot(
     `disabled-trigger`,
   );
+});
+
+const listOptions = [
+  { value: `none`, label: `None (top-level list)` },
+  { value: `hsk-1`, label: `HSK 1` },
+  { value: `hsk-2`, label: `HSK 2` },
+] as const;
+
+test(`Select inside PageSheetModal renders above the sheet and is selectable`, async () => {
+  const onValueChange = vi.fn();
+  const onSheetDismiss = vi.fn();
+
+  function SheetWithSelect() {
+    const [value, setValue] = useState<string>(`none`);
+    return (
+      <PortalProvider>
+        <Theme theme="light">
+          <KeyboardShortcutProvider>
+            <PageSheetModal onDismiss={onSheetDismiss} suspenseFallback={null}>
+              {() => (
+                <View testID="sheet-body" className="gap-4 p-4">
+                  <Select
+                    accessibilityLabel="Parent list"
+                    options={listOptions}
+                    value={value}
+                    onValueChange={(next) => {
+                      setValue(next);
+                      onValueChange(next);
+                    }}
+                    placeholder="None (top-level list)"
+                  />
+                </View>
+              )}
+            </PageSheetModal>
+          </KeyboardShortcutProvider>
+        </Theme>
+      </PortalProvider>
+    );
+  }
+
+  await render(<SheetWithSelect />);
+
+  const trigger = page.getByRole(`button`, { name: `Parent list` });
+  await expect.element(trigger).toBeVisible();
+  await trigger.click();
+
+  const listbox = page.getByRole(`listbox`);
+  await expect.element(listbox).toBeVisible();
+  const listboxEl = listbox.element();
+  await expect
+    .poll(() => {
+      const rect = listboxEl.getBoundingClientRect();
+      return listboxEl.contains(
+        document.elementFromPoint(
+          rect.x + rect.width / 2,
+          rect.y + rect.height / 2,
+        ),
+      );
+    })
+    .toBe(true);
+
+  const option = page.getByRole(`option`, { name: `HSK 2` });
+  await expect.element(option).toBeVisible();
+  await option.click();
+
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith(`hsk-2`);
+  await expect.element(listbox).not.toBeInTheDocument();
+  await expect.element(page.getByTestId(`sheet-body`)).toBeVisible();
+  expect(onSheetDismiss).not.toHaveBeenCalled();
+});
+
+test(`tapping Select backdrop inside PageSheetModal closes only Select without triggering buttons underneath`, async () => {
+  const { innerWidth, innerHeight } = window;
+  await page.viewport(390, 844);
+  try {
+    const onUnderlyingClick = vi.fn();
+    const onSheetDismiss = vi.fn();
+
+    await render(
+      <PortalProvider>
+        <Theme theme="light">
+          <KeyboardShortcutProvider>
+            <PageSheetModal onDismiss={onSheetDismiss} suspenseFallback={null}>
+              {() => (
+                <View testID="sheet-body" className="flex-1 gap-4 p-4">
+                  <Select
+                    accessibilityLabel="Parent list"
+                    options={listOptions}
+                    value="none"
+                    onValueChange={() => {}}
+                    placeholder="None (top-level list)"
+                  />
+                  <div className="mt-auto">
+                    <button
+                      data-testid="underlying-sheet-button"
+                      type="button"
+                      onClick={onUnderlyingClick}
+                      className="h-12 w-full"
+                    >
+                      Underlying action
+                    </button>
+                  </div>
+                </View>
+              )}
+            </PageSheetModal>
+          </KeyboardShortcutProvider>
+        </Theme>
+      </PortalProvider>,
+    );
+
+    const trigger = page.getByRole(`button`, { name: `Parent list` });
+    await trigger.click();
+    await expect.element(page.getByRole(`listbox`)).toBeVisible();
+
+    const underlyingRect = page
+      .getByTestId(`underlying-sheet-button`)
+      .element()
+      .getBoundingClientRect();
+    const tapX = underlyingRect.left + underlyingRect.width / 2;
+    const tapY = underlyingRect.top + underlyingRect.height / 2;
+
+    const session = cdp();
+    await session.send(`Input.dispatchTouchEvent`, {
+      type: `touchStart`,
+      touchPoints: [{ x: tapX, y: tapY }],
+    });
+    await session.send(`Input.dispatchTouchEvent`, {
+      type: `touchEnd`,
+      touchPoints: [],
+    });
+
+    await expect.element(page.getByRole(`listbox`)).not.toBeInTheDocument();
+    await expect.element(page.getByTestId(`sheet-body`)).toBeVisible();
+    expect(onSheetDismiss).not.toHaveBeenCalled();
+    expect(onUnderlyingClick).not.toHaveBeenCalled();
+
+    // Also verify mouse click on backdrop does not click through.
+    await trigger.click();
+    await expect.element(page.getByRole(`listbox`)).toBeVisible();
+    await session.send(`Input.dispatchMouseEvent`, {
+      type: `mousePressed`,
+      x: tapX,
+      y: tapY,
+      button: `left`,
+      clickCount: 1,
+    });
+    await session.send(`Input.dispatchMouseEvent`, {
+      type: `mouseReleased`,
+      x: tapX,
+      y: tapY,
+      button: `left`,
+      clickCount: 1,
+    });
+
+    await expect.element(page.getByRole(`listbox`)).not.toBeInTheDocument();
+    await expect.element(page.getByTestId(`sheet-body`)).toBeVisible();
+    expect(onSheetDismiss).not.toHaveBeenCalled();
+    expect(onUnderlyingClick).not.toHaveBeenCalled();
+  } finally {
+    await page.viewport(innerWidth, innerHeight);
+  }
 });

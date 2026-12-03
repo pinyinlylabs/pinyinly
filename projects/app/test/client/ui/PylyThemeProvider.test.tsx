@@ -32,6 +32,7 @@ import {
 import type { PropsWithChildren } from "react";
 import { Suspense } from "react";
 import { useColorScheme } from "react-native";
+import { PortalProvider } from "react-native-teleport";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 vi.mock(`react-native`, async () => ({
@@ -98,7 +99,6 @@ vi.mock(`#client/ui/hooks/useStudyLists.ts`, () => ({
     tree: [],
     flatTree: [],
     enabledByListId: new Map(),
-    lastBookmarkListId: null,
     isLoading: false,
     createList: vi.fn(),
     updateList: vi.fn(),
@@ -128,9 +128,11 @@ let queryClient: QueryClient;
 
 function Wrapper({ children }: PropsWithChildren) {
   return (
-    <DeviceStoreContext.Provider value={{ queryClient }}>
-      <Suspense fallback={<div>Loading theme</div>}>{children}</Suspense>
-    </DeviceStoreContext.Provider>
+    <PortalProvider>
+      <DeviceStoreContext.Provider value={{ queryClient }}>
+        <Suspense fallback={<div>Loading theme</div>}>{children}</Suspense>
+      </DeviceStoreContext.Provider>
+    </PortalProvider>
   );
 }
 

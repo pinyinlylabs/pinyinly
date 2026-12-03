@@ -1,0 +1,21 @@
+{
+  "hanzi": "饺子",
+  "curriculumMeanings": [
+    {
+      "id": "饺子:dumpling",
+      "gloss": "dumpling",
+      "altGlosses": ["Chinese dumpling", "jiaozi"],
+      "partOfSpeech": "n",
+      "hsk30": "1",
+      "exampleSentence": {
+        "hanzi": "我们晚上吃饺子吧。",
+        "pinyin": "Wǒmen wǎnshang chī jiǎozi ba.",
+        "translation": "Let's eat dumplings tonight."
+      },
+      "description": "A traditional Chinese dumpling with a thin dough wrapper and savory filling, usually boiled, steamed, or pan-fried.",
+      "cedict": ["餃子 饺子 [[jiao3zi5]] 6eUOH"],
+      "pinyin": "jiǎozi",
+      "charSenses": ["饺:dumpling", "子:noun"]
+    }
+  ]
+}

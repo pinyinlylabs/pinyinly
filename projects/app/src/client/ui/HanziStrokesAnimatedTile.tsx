@@ -149,7 +149,7 @@ export function HanziStrokesAnimatedTile({
       <View
         className={
           isCompact
-            ? `size-14 items-center justify-center rounded-md bg-bg p-1`
+            ? `size-14 items-center justify-center rounded-md bg-fg/5 p-1`
             : `size-12 items-center justify-center`
         }
         onLayout={onVisualLayout}
@@ -170,7 +170,7 @@ export function HanziStrokesAnimatedTile({
       <Text
         className={
           isCompact
-            ? `w-full text-center font-sans text-sm/tight text-fg`
+            ? `w-full text-center font-sans text-xs/tight text-muted-fg`
             : `pyly-body w-full text-center`
         }
         ellipsizeMode={labelNumberOfLines == null ? undefined : `tail`}
@@ -181,7 +181,7 @@ export function HanziStrokesAnimatedTile({
         ) : (
           <HanziLink
             hanzi={componentHanzi}
-            className={isCompact ? `pyly-ref-sm` : undefined}
+            className={isCompact ? `pyly-ref-subtle` : undefined}
           >
             {hasNameLabel ? normalizedLabel : componentHanzi}
           </HanziLink>

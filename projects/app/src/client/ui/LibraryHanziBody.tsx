@@ -6,6 +6,7 @@ import { eq, useLiveQuery } from "@tanstack/react-db";
 import { useDb } from "./hooks/useDb";
 import { LibraryHanziBodyCharacterMultipleMeanings } from "./LibraryHanziBodyCharacterMultipleMeanings";
 import { LibraryPageEditModeProvider } from "./LibraryPageEditModeProvider";
+import { useRecordLibraryPageView } from "./hooks/useRecordLibraryPageView";
 
 export function LibraryHanziBody({
   hanzi,
@@ -14,6 +15,8 @@ export function LibraryHanziBody({
   hanzi: HanziText;
   onModalDismiss?: () => void;
 }) {
+  useRecordLibraryPageView(hanzi);
+
   return (
     <LibraryPageEditModeProvider key={hanzi}>
       <LibraryHanziBodyContent hanzi={hanzi} onModalDismiss={onModalDismiss} />

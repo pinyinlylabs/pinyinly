@@ -14,7 +14,7 @@ import { expect } from "vitest";
 
 const test = testWithDb;
 
-test(`creates, updates, cascades delete, toggles subtrees, and updates lastBookmarkListId`, async ({
+test(`creates, updates, cascades delete, and toggles subtrees`, async ({
   db,
   rizzle,
 }) => {
@@ -100,14 +100,13 @@ test(`creates, updates, cascades delete, toggles subtrees, and updates lastBookm
     ).toBe(`Integrated Chinese`);
   });
 
-  // Add word updates lastBookmarkListId
+  // Add word to list
   act(() => {
     result.current.addWordToList(chapter1Id, `你好:hello`);
   });
 
   await waitFor(() => {
     expect(result.current.words).toHaveLength(1);
-    expect(result.current.lastBookmarkListId).toBe(chapter1Id);
   });
 
   // Subtree toggle disables parent and all children
@@ -131,7 +130,7 @@ test(`creates, updates, cascades delete, toggles subtrees, and updates lastBookm
     expect(result.current.enabledByListId.get(chapter1Id)).toBe(true);
   });
 
-  // Cascade delete removes textbook, children, memberships, and resets lastBookmarkListId
+  // Cascade delete removes textbook, children, and memberships
   await act(async () => {
     await result.current.deleteList(textbookId);
   });
@@ -139,7 +138,6 @@ test(`creates, updates, cascades delete, toggles subtrees, and updates lastBookm
   await waitFor(() => {
     expect(result.current.lists).toEqual([]);
     expect(result.current.words).toEqual([]);
-    expect(result.current.lastBookmarkListId).toBeNull();
   });
 
   unmount();

@@ -1,0 +1,25 @@
+{
+  "hanzi": "怎么",
+  "curriculumMeanings": [
+    {
+      "id": "怎么:how",
+      "gloss": "how",
+      "altGlosses": ["why", "what", "how come"],
+      "partOfSpeech": "pron",
+      "hsk30": "1",
+      "exampleSentence": {
+        "hanzi": "这个字怎么写？",
+        "pinyin": "Zhège zì zěnme xiě?",
+        "translation": "How do you write this character?"
+      },
+      "description": "An interrogative pronoun used to ask how an action is done or why something happened. Placed before a verb or adjective, it can also ask about the state or cause of a situation.",
+      "cedict": [
+        "怎麼 怎么 [[zen3me5]] 6PvEQ",
+        "怎麼 怎么 [[zen3me5]] 1bT0G",
+        "怎麼 怎么 [[zen3me5]] 9modS"
+      ],
+      "pinyin": "zěnme",
+      "charSenses": ["怎:how", "么:question"]
+    }
+  ]
+}

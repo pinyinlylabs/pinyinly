@@ -5,7 +5,9 @@ import { Link } from "expo-router";
 import { Pressable } from "react-native";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
+import { cn } from "tailwind-variants";
 import { useDb } from "./hooks/useDb";
+import { surfaceClass } from "./surfaceStyles";
 import type { Mutable } from "@pinyinly/lib/types";
 
 export function GroupedHanziWords({
@@ -40,11 +42,10 @@ export function GroupedHanziWords({
           key={entry.hanziWord}
         >
           <Pressable
-            className={`
-              flex-row items-center gap-3 rounded-xl border border-fg/10 bg-bg-high px-4 py-3
-
-              hover:bg-fg/5
-            `}
+            className={cn(
+              surfaceClass({ interactive: true }),
+              `flex-row items-center gap-3 px-4 py-3`,
+            )}
           >
             <Text className="font-sans text-2xl font-semibold text-fg-loud">
               {entry.hanzi}

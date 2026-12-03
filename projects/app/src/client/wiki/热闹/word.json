@@ -1,0 +1,21 @@
+{
+  "hanzi": "热闹",
+  "curriculumMeanings": [
+    {
+      "id": "热闹:excitement",
+      "gloss": "lively",
+      "altGlosses": ["bustling", "bustling with excitement"],
+      "partOfSpeech": "adj",
+      "hsk30": "4",
+      "exampleSentence": {
+        "hanzi": "春节的时候，街上非常热闹。",
+        "pinyin": "Chūnjié de shíhou, jiē shàng fēicháng rènao.",
+        "translation": "During the Spring Festival, the streets are very lively."
+      },
+      "description": "Describes a place, event, or atmosphere that is lively, bustling, and full of people and excitement.",
+      "cedict": ["熱鬧 热闹 [[re4nao5]] fCMSD"],
+      "pinyin": "rènao",
+      "charSenses": ["热:hot", "闹:noisy"]
+    }
+  ]
+}

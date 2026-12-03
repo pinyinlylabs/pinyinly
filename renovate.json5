@@ -69,6 +69,13 @@
       automerge: true,
     },
     {
+      description: "proto tool pins: match tooling deps 3-day release age so .prototools stays in sync with packageManager",
+      matchManagers: ["proto"],
+      minimumReleaseAge: "3 days",
+      internalChecksFilter: "strict",
+      automerge: true,
+    },
+    {
       description: "runtime deps defaults: automerge, wait 7 days",
       matchDatasources: ["npm"],
       matchDepTypes: ["dependencies"],

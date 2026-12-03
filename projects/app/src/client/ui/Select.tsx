@@ -1,19 +1,19 @@
 // oxlint-disable import/namespace -- See https://github.com/oxc-project/oxc/issues/13258#issuecomment-4582968867
 import * as SelectPrimitive from "@rn-primitives/select";
 import { hapticImpactIfMobile } from "@/client/ui/hooks/hapticImpactIfMobile";
+import { useRadixWebBackdropDismiss } from "@/client/ui/hooks/useRadixWebBackdropDismiss";
 import { Icon } from "@/client/ui/Icon";
 import { NativeOnlyAnimatedView } from "@/client/ui/NativeOnlyAnimatedView";
 import {
   overlayBackdropClass,
   overlaySurfaceClass,
 } from "@/client/ui/overlayStyles";
+import { Portal } from "@/client/ui/Portal";
 import { Text } from "@/client/ui/Text";
 import { Theme } from "@/client/ui/Theme";
 import { View } from "@/client/ui/View";
 import { cn } from "tailwind-variants";
-import { ScopedTheme, useUniwind } from "uniwind";
 import { Fragment } from "react";
-import type { PropsWithChildren } from "react";
 import { Platform, StyleSheet } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
 import { FadeIn, ReduceMotion } from "react-native-reanimated";
@@ -99,19 +99,34 @@ function SelectOverlayContent<Value extends string>({
 }: {
   options: readonly SelectOption<Value>[];
 }) {
-  const { open } = SelectPrimitive.useRootContext();
+  const { open, onOpenChange } = SelectPrimitive.useRootContext();
+  const backdropDismiss = useRadixWebBackdropDismiss({
+    open,
+    onDismiss: () => {
+      onOpenChange(false);
+    },
+  });
+
+  if (Platform.OS !== `web` && !open) {
+    return null;
+  }
 
   return (
     <Theme theme="default">
-      <SelectPortal>
+      <Portal>
         <FullWindowOverlay>
           <SelectPrimitive.Overlay
+            ref={
+              Platform.OS === `web` ? backdropDismiss.setBackdropRef : undefined
+            }
             style={Platform.select<StyleProp<ViewStyle>>({
               web: undefined,
               native: StyleSheet.absoluteFill,
             })}
             className={cn(
               `web:fixed web:inset-0 web:z-40`,
+              open &&
+                `web:pointer-events-auto web:cursor-default web:touch-none`,
               overlayBackdropClass({ visible: open }),
             )}
             asChild={Platform.OS !== `web`}
@@ -134,6 +149,7 @@ function SelectOverlayContent<Value extends string>({
                       `,
                     )}
                     sideOffset={4}
+                    onPointerDownOutside={backdropDismiss.onPointerDownOutside}
                   >
                     <SelectPrimitive.Viewport className="gap-1">
                       {options.map((option) => (
@@ -178,7 +194,7 @@ function SelectOverlayContent<Value extends string>({
             </NativeOnlyAnimatedView>
           </SelectPrimitive.Overlay>
         </FullWindowOverlay>
-      </SelectPortal>
+      </Portal>
     </Theme>
   );
 }
@@ -195,16 +211,6 @@ function SelectTriggerChevron() {
     >
       <Icon icon="chevron-down" size={16} />
     </View>
-  );
-}
-
-function SelectPortal({ children }: PropsWithChildren) {
-  const { theme } = useUniwind();
-
-  return (
-    <SelectPrimitive.Portal hostName="root">
-      <ScopedTheme theme={theme}>{children}</ScopedTheme>
-    </SelectPrimitive.Portal>
   );
 }
 

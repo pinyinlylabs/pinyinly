@@ -15,25 +15,52 @@ export function studyListTitle(listId: StudyListId): string {
   return listId === `study` ? `Bookmarks` : `HSK ${listId.slice(4)}`;
 }
 
+export const studyListWordSortOrders = [
+  `added-asc`,
+  `added-desc`,
+  `proficiency-desc`,
+  `proficiency-asc`,
+] as const;
+export type StudyListWordSortOrder = (typeof studyListWordSortOrders)[number];
+
+export type StudyListSortScope = `custom` | `bookmarks`;
+
+export function parseStudyListWordSortOrder(
+  value: string | null | undefined,
+): StudyListWordSortOrder | null {
+  return studyListWordSortOrders.find((order) => order === value) ?? null;
+}
+
+export function defaultStudyListWordSortOrder(
+  scope: StudyListSortScope,
+): StudyListWordSortOrder {
+  return scope === `custom` ? `added-asc` : `added-desc`;
+}
+
 export function groupBookmarkedWordsByAddedDate(
   words: readonly { hanziWord: HanziWord; createdAt: Date }[],
   limit?: number,
+  direction: `desc` | `asc` = `desc`,
 ): { date: Date; hanziWords: HanziWord[] }[] {
-  const seen = new Set<HanziWord>();
-  const visibleWords = [...words]
-    .sort(
-      (first, second) =>
-        second.createdAt.getTime() - first.createdAt.getTime() ||
-        first.hanziWord.localeCompare(second.hanziWord),
-    )
-    .filter(({ hanziWord }) => {
-      if (seen.has(hanziWord)) {
-        return false;
-      }
-      seen.add(hanziWord);
-      return true;
+  const newestByWord = new Map<HanziWord, Date>();
+  for (const { hanziWord, createdAt } of words) {
+    const existing = newestByWord.get(hanziWord);
+    if (existing == null || createdAt.getTime() > existing.getTime()) {
+      newestByWord.set(hanziWord, createdAt);
+    }
+  }
+
+  const visibleWords = [...newestByWord.entries()]
+    .map(([hanziWord, createdAt]) => ({ hanziWord, createdAt }))
+    .sort((first, second) => {
+      const timeDiff =
+        direction === `asc`
+          ? first.createdAt.getTime() - second.createdAt.getTime()
+          : second.createdAt.getTime() - first.createdAt.getTime();
+      return timeDiff || first.hanziWord.localeCompare(second.hanziWord);
     })
     .slice(0, limit);
+
   const groups = new Map<number, { date: Date; hanziWords: HanziWord[] }>();
   for (const { hanziWord, createdAt } of visibleWords) {
     const date = startOfDay(createdAt);
@@ -404,4 +431,28 @@ export function summarizeActiveStudySources({
 
   const totalEnabled = enabledBuiltIn.length + enabledCustomCount;
   return totalEnabled === 1 ? `1 source` : `${totalEnabled} sources`;
+}
+
+export function formatStudyListSummary(
+  sublistCount: number,
+  wordCount: number,
+): string {
+  const wordsLabel = wordCount === 1 ? `1 word` : `${wordCount} words`;
+  if (sublistCount === 0) {
+    return wordsLabel;
+  }
+  const sublistsLabel =
+    sublistCount === 1 ? `1 sublist` : `${sublistCount} sublists`;
+  return `${sublistsLabel} · ${wordsLabel}`;
+}
+
+export function formatWordsSectionHeading(
+  sublistCount: number,
+  directWordCount: number,
+  recursiveWordCount: number,
+): string {
+  if (sublistCount > 0 && directWordCount !== recursiveWordCount) {
+    return `Words (${directWordCount})`;
+  }
+  return `Words`;
 }

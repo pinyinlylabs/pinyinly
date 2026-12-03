@@ -1,0 +1,8 @@
+{
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"我想多练习汉语口语。","pinyin":"Wǒ xiǎng duō liànxí Hànyǔ kǒuyǔ.","translation":"I want to practice spoken Chinese more."},"id":"口语:speech"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["speaking","colloquial speech","oral language"],"charSenses":["口:mouth","语:language"],"description":"Spoken language used in everyday conversation, often contrasted with written language or reading and listening skills.","exampleSentence":{"hanzi":"我想多练习汉语口语。","pinyin":"Wǒ xiǎng duō liànxí Hànyǔ kǒuyǔ.","translation":"I want to practice spoken Chinese more."},"gloss":"spoken language","hsk30":"4","id":"口语:speech","partOfSpeech":"n","pinyin":"kǒuyǔ"}
+  ]
+}

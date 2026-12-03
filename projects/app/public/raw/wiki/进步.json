@@ -1,4 +1,12 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"他的汉语有了很大的进步。","pinyin":"Tā de Hànyǔ yǒu le hěn dà de jìnbù.","translation":"His Chinese has made great progress."},"id":"进步:progress"},
+    {"exampleSentence":{"hanzi":"每天练习，你的中文会进步得很快。","pinyin":"Měitiān liànxí, nǐ de Zhōngwén huì jìnbù de hěn kuài.","translation":"If you practice every day, your Chinese will improve quickly."},"id":"进步:improve"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["improvement","advancement"],"charSenses":["进:enter","步:step"],"description":"Forward development, improvement, or growth in skill, knowledge, or conditions.","exampleSentence":{"hanzi":"他的汉语有了很大的进步。","pinyin":"Tā de Hànyǔ yǒu le hěn dà de jìnbù.","translation":"His Chinese has made great progress."},"gloss":"progress","hsk30":"5","id":"进步:progress","partOfSpeech":"n","pinyin":"jìnbù"},
+    {"altGlosses":["progress","make progress","advance"],"charSenses":["进:enter","步:step"],"description":"To make progress, improve, or advance to a higher level.","exampleSentence":{"hanzi":"每天练习，你的中文会进步得很快。","pinyin":"Měitiān liànxí, nǐ de Zhōngwén huì jìnbù de hěn kuài.","translation":"If you practice every day, your Chinese will improve quickly."},"gloss":"improve","hsk30":"5","id":"进步:improve","partOfSpeech":"v","pinyin":"jìnbù"}
+  ],
   "mdast":{
     "children":[{"children":[{"type":"text","value":"Advancement or improvement in a certain area or skill."}],"type":"paragraph"}],
     "type":"root"

@@ -21,7 +21,7 @@ describe(`Breadcrumbs`, () => {
     const { container } = render(
       <PortalProvider>
         <Breadcrumbs>
-          <Breadcrumbs.Item href="/skills">Skills</Breadcrumbs.Item>
+          <Breadcrumbs.Item href="/lists">Lists</Breadcrumbs.Item>
           <Breadcrumbs.Item
             menu={
               <DropdownMenu.Content align="start" sideOffset={4}>

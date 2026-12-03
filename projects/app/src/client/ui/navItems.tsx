@@ -34,7 +34,7 @@ export const navItems: NavGroup[] = [
         href: `/sounds`,
         guard: soundMnemonicsUserToggleSetting,
       },
-      { name: `Skills`, href: `/skills` },
+      { name: `Lists`, href: `/lists` },
       { name: `History`, href: `/history` },
     ] satisfies NavItem[],
   },

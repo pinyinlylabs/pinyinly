@@ -28,6 +28,38 @@
   },
   "strokeTypes": "hp,d,p,s,d,h,h,h,s,h",
   "decompositions": { "⿰又隹": ["0,1", "2-9"] },
+  "decompositionStrokeVariance": { "⿰又隹": ["1", null] },
   "mnemonic": { "decomposition": "⿰又隹" },
-  "decompositionStrokeVariance": { "⿰又隹": ["1", null] }
+  "curriculumMeanings": [
+    {
+      "id": "难:difficult",
+      "gloss": "difficult",
+      "altGlosses": ["hard", "challenging"],
+      "partOfSpeech": "adj",
+      "hsk30": "3",
+      "exampleSentence": {
+        "hanzi": "这个问题不太难。",
+        "pinyin": "zhège wèntí bù tài nán.",
+        "translation": "This question is not too difficult."
+      },
+      "description": "Hard to do, understand, or deal with. Also placed before a verb to mean difficult to do something.",
+      "cedict": ["難 难 [[nan2]] lUsAA", "難 难 [[nan2]] npkmb"],
+      "pinyin": "nán"
+    },
+    {
+      "id": "难:disaster",
+      "gloss": "disaster",
+      "altGlosses": ["calamity", "hardship", "distress"],
+      "partOfSpeech": "n",
+      "hsk30": "3",
+      "exampleSentence": {
+        "hanzi": "地震带来了很大的灾难。",
+        "pinyin": "dìzhèn dàilái le hěn dà de zāinàn.",
+        "translation": "The earthquake brought a huge disaster."
+      },
+      "description": "A disaster, calamity, or severe hardship, commonly appearing in fourth-tone compounds like 灾难 (disaster) and 难民 (refugee).",
+      "cedict": ["難 难 [[nan4]] rTNeY", "難 难 [[nan4]] SPapE"],
+      "pinyin": "nàn"
+    }
+  ]
 }

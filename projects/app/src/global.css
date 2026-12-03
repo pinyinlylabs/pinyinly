@@ -506,6 +506,19 @@
   @apply hover:transform-gpu;
 }
 
+@utility pyly-ref-subtle {
+  --pyly-ref-color: var(--color-muted-fg);
+  --pyly-ref-weight: 400;
+  --pyly-ref-thickness: 1.5px;
+  --pyly-ref-offset: 2px;
+
+  @apply web:transition-colors;
+
+  &:hover {
+    --pyly-ref-color: var(--color-fg);
+  }
+}
+
 @utility pyly-bold {
   color: var(
     --pyly-bold-color,
@@ -566,6 +579,7 @@
       --color-sky: #075985;
       --color-slate: #90a1b9;
       --color-stone: #a6a09b;
+      --color-surface-border: transparent;
       --color-teal: #00d5be;
       --color-violet: #8e51ff;
       --color-wasabi: #13f042;
@@ -608,6 +622,7 @@
       --color-sky: #075985;
       --color-slate: #90a1b9;
       --color-stone: #a6a09b;
+      --color-surface-border: transparent;
       --color-teal: #00d5be;
       --color-violet: #8e51ff;
       --color-wasabi: #13f042;
@@ -650,6 +665,7 @@
       --color-sky: #075985;
       --color-slate: #90a1b9;
       --color-stone: #a6a09b;
+      --color-surface-border: transparent;
       --color-teal: #00d5be;
       --color-violet: #8e51ff;
       --color-wasabi: #13f042;
@@ -692,6 +708,7 @@
       --color-sky: #075985;
       --color-slate: #90a1b9;
       --color-stone: #a6a09b;
+      --color-surface-border: transparent;
       --color-teal: #00d5be;
       --color-violet: #8e51ff;
       --color-wasabi: #13f042;
@@ -734,6 +751,7 @@
       --color-sky: #075985;
       --color-slate: #90a1b9;
       --color-stone: #a6a09b;
+      --color-surface-border: transparent;
       --color-teal: #00d5be;
       --color-violet: #8e51ff;
       --color-wasabi: #13f042;
@@ -776,6 +794,7 @@
       --color-sky: #075985;
       --color-slate: #90a1b9;
       --color-stone: #a6a09b;
+      --color-surface-border: transparent;
       --color-teal: #00d5be;
       --color-violet: #8e51ff;
       --color-wasabi: #13f042;
@@ -818,6 +837,7 @@
       --color-sky: #075985;
       --color-slate: #90a1b9;
       --color-stone: #a6a09b;
+      --color-surface-border: transparent;
       --color-teal: #00d5be;
       --color-violet: #8e51ff;
       --color-wasabi: #13f042;
@@ -860,6 +880,7 @@
       --color-sky: #075985;
       --color-slate: #90a1b9;
       --color-stone: #a6a09b;
+      --color-surface-border: transparent;
       --color-teal: #00d5be;
       --color-violet: #8e51ff;
       --color-wasabi: #13f042;
@@ -902,6 +923,7 @@
       --color-sky: #3b82f6;
       --color-slate: #45556c;
       --color-stone: #57534d;
+      --color-surface-border: rgba(18, 25, 29, 0.07);
       --color-teal: #00786f;
       --color-violet: #7f22fe;
       --color-wasabi: #00c410;
@@ -944,6 +966,7 @@
       --color-sky: #3b82f6;
       --color-slate: #45556c;
       --color-stone: #57534d;
+      --color-surface-border: rgba(18, 25, 29, 0.07);
       --color-teal: #00786f;
       --color-violet: #7f22fe;
       --color-wasabi: #00c410;
@@ -986,6 +1009,7 @@
       --color-sky: #3b82f6;
       --color-slate: #45556c;
       --color-stone: #57534d;
+      --color-surface-border: rgba(18, 25, 29, 0.07);
       --color-teal: #00786f;
       --color-violet: #7f22fe;
       --color-wasabi: #00c410;
@@ -1028,6 +1052,7 @@
       --color-sky: #3b82f6;
       --color-slate: #45556c;
       --color-stone: #57534d;
+      --color-surface-border: rgba(18, 25, 29, 0.07);
       --color-teal: #00786f;
       --color-violet: #7f22fe;
       --color-wasabi: #00c410;
@@ -1070,6 +1095,7 @@
       --color-sky: #3b82f6;
       --color-slate: #45556c;
       --color-stone: #57534d;
+      --color-surface-border: rgba(18, 25, 29, 0.07);
       --color-teal: #00786f;
       --color-violet: #7f22fe;
       --color-wasabi: #00c410;
@@ -1112,6 +1138,7 @@
       --color-sky: #3b82f6;
       --color-slate: #45556c;
       --color-stone: #57534d;
+      --color-surface-border: rgba(18, 25, 29, 0.07);
       --color-teal: #00786f;
       --color-violet: #7f22fe;
       --color-wasabi: #00c410;
@@ -1154,6 +1181,7 @@
       --color-sky: #3b82f6;
       --color-slate: #45556c;
       --color-stone: #57534d;
+      --color-surface-border: rgba(18, 25, 29, 0.07);
       --color-teal: #00786f;
       --color-violet: #7f22fe;
       --color-wasabi: #00c410;
@@ -1196,6 +1224,7 @@
       --color-sky: #3b82f6;
       --color-slate: #45556c;
       --color-stone: #57534d;
+      --color-surface-border: rgba(18, 25, 29, 0.07);
       --color-teal: #00786f;
       --color-violet: #7f22fe;
       --color-wasabi: #00c410;

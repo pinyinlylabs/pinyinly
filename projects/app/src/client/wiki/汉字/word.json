@@ -1,0 +1,21 @@
+{
+  "hanzi": "汉字",
+  "curriculumMeanings": [
+    {
+      "id": "汉字:chineseCharacter",
+      "gloss": "Chinese character",
+      "altGlosses": ["Chinese characters", "hanzi"],
+      "partOfSpeech": "n",
+      "hsk30": "1",
+      "exampleSentence": {
+        "hanzi": "我每天练习写汉字。",
+        "pinyin": "Wǒ měitiān liànxí xiě hànzì.",
+        "translation": "I practice writing Chinese characters every day."
+      },
+      "description": "A written character used in the Chinese writing system. Unlike letters in an alphabet, each character represents one syllable and typically carries meaning.",
+      "cedict": ["漢字 汉字 [[han4zi4]] OubyK"],
+      "pinyin": "hànzì",
+      "charSenses": ["汉:chinese", "字:character"]
+    }
+  ]
+}

@@ -57,6 +57,62 @@ async function enforceMoonToolchainVersion(ctx) {
 }
 
 /**
+ * This rule checks that tool versions pinned in `.prototools` stay in sync
+ * with the corresponding `packageManager` fields. Moon sets
+ * `PROTO_AUTO_INSTALL=false` when running tasks, so any mismatch causes
+ * `proto` to fail (e.g. `vercel build` running `pnpm` inside
+ * `projects/app/api/`).
+ *
+ * @param {Context} ctx
+ */
+async function enforcePrototoolsVersions(ctx) {
+  const prototoolsPath = `.prototools`;
+  const prototools = await fs.readFile(__dirname + "/" + prototoolsPath, {
+    encoding: "utf-8",
+  });
+  const prototoolsPnpmVersion = /^pnpm\s*=\s*"([^"]+)"/m.exec(prototools)?.[1];
+  const prototoolsYarnVersion = /^yarn\s*=\s*"([^"]+)"/m.exec(prototools)?.[1];
+
+  const apiPackageJsonPath = `projects/app/api/package.json`;
+  const apiPackageJson = JSON.parse(
+    await fs.readFile(__dirname + "/" + apiPackageJsonPath, {
+      encoding: "utf-8",
+    }),
+  );
+  const apiPnpmVersion = apiPackageJson.packageManager?.split("pnpm@")[1];
+
+  const rootPackageJsonPath = `package.json`;
+  const rootPackageJson = JSON.parse(
+    await fs.readFile(__dirname + "/" + rootPackageJsonPath, {
+      encoding: "utf-8",
+    }),
+  );
+  const rootYarnVersion = rootPackageJson.packageManager?.split("yarn@")[1];
+
+  if (
+    prototoolsPnpmVersion == null ||
+    apiPnpmVersion == null ||
+    prototoolsPnpmVersion !== apiPnpmVersion
+  ) {
+    reportRootError(
+      ctx,
+      `pnpm version mismatch: ${prototoolsPnpmVersion} (${prototoolsPath}) != ${apiPnpmVersion} (${apiPackageJsonPath})`,
+    );
+  }
+
+  if (
+    prototoolsYarnVersion == null ||
+    rootYarnVersion == null ||
+    prototoolsYarnVersion !== rootYarnVersion
+  ) {
+    reportRootError(
+      ctx,
+      `Yarn version mismatch: ${prototoolsYarnVersion} (${prototoolsPath}) != ${rootYarnVersion} (${rootPackageJsonPath})`,
+    );
+  }
+}
+
+/**
  * This rule will enforce that a workspace MUST depend on the same version of
  * a dependency as the one used by the other workspaces.
  *
@@ -415,7 +471,21 @@ async function readPnpmLock() {
     { encoding: "utf-8" },
   );
 
-  return YAML.parse(pnpmLock);
+  const docs = YAML.parseAllDocuments(pnpmLock).map((doc) => {
+    if (doc.errors.length > 0) {
+      throw doc.errors[0];
+    }
+    return doc.toJS();
+  });
+
+  const projectDoc = docs.find(
+    (doc) => doc?.importers?.["."]?.dependencies != null,
+  );
+  invariant(
+    projectDoc != null,
+    "Could not find project dependencies document in projects/app/api/pnpm-lock.yaml",
+  );
+  return projectDoc;
 }
 
 /**
@@ -429,6 +499,8 @@ module.exports = defineConfig({
     enforceStrictTypesCompatibility(ctx, {
       "color@^5.0.0": "4.x || 5.x",
       "debug@^4.3.7": "^4 <=4.3.x",
+      // @types/fontkit is only published up to 2.0.x.
+      "fontkit@^3.0.0": "2.0.x",
       "lodash@^4.18.1": "^4 <=4.18.x",
       "react@19.3.0": "19.3.x",
       // The assets-registry type stub is only published at 0.84.0, not alongside RN 0.88.
@@ -439,6 +511,7 @@ module.exports = defineConfig({
       "yargs@^18.0.0": "^17 <=17.x",
     });
     await enforceMoonToolchainVersion(ctx);
+    await enforcePrototoolsVersions(ctx);
     await enforceConsistentAppPnpmAndYarnDependencies(ctx);
     await enforceSingleDependencyVersion(ctx, [
       /^@aws-sdk\//,

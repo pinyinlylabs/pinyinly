@@ -1,0 +1,37 @@
+{
+  "hanzi": "进步",
+  "curriculumMeanings": [
+    {
+      "id": "进步:progress",
+      "gloss": "progress",
+      "altGlosses": ["improvement", "advancement"],
+      "partOfSpeech": "n",
+      "hsk30": "5",
+      "exampleSentence": {
+        "hanzi": "他的汉语有了很大的进步。",
+        "pinyin": "Tā de Hànyǔ yǒu le hěn dà de jìnbù.",
+        "translation": "His Chinese has made great progress."
+      },
+      "description": "Forward development, improvement, or growth in skill, knowledge, or conditions.",
+      "cedict": ["進步 进步 [[jin4bu4]] ICXwb"],
+      "pinyin": "jìnbù",
+      "charSenses": ["进:enter", "步:step"]
+    },
+    {
+      "id": "进步:improve",
+      "gloss": "improve",
+      "altGlosses": ["progress", "make progress", "advance"],
+      "partOfSpeech": "v",
+      "hsk30": "5",
+      "exampleSentence": {
+        "hanzi": "每天练习，你的中文会进步得很快。",
+        "pinyin": "Měitiān liànxí, nǐ de Zhōngwén huì jìnbù de hěn kuài.",
+        "translation": "If you practice every day, your Chinese will improve quickly."
+      },
+      "description": "To make progress, improve, or advance to a higher level.",
+      "cedict": ["進步 进步 [[jin4bu4]] ZuCqz"],
+      "pinyin": "jìnbù",
+      "charSenses": ["进:enter", "步:step"]
+    }
+  ]
+}

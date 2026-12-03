@@ -20,11 +20,45 @@
       "M 229 290 L 262 287 L 318 264 L 362 237 L 544 96 L 649 33 L 697 11 L 764 -1 L 939 1"
     ]
   },
-  "decompositions": {
-    "⿱一⿻日乂": ["0", "1-4", "5,6"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱一⿻日乂"
-  },
-  "strokeTypes": "h,s,hz,h,h,p,n"
+  "strokeTypes": "h,s,hz,h,h,p,n",
+  "decompositions": { "⿱一⿻日乂": ["0", "1-4", "5,6"] },
+  "mnemonic": { "decomposition": "⿱一⿻日乂" },
+  "curriculumMeanings": [
+    {
+      "id": "更:more",
+      "gloss": "more",
+      "altGlosses": ["even more", "still more"],
+      "partOfSpeech": "adv",
+      "hsk30": "3",
+      "exampleSentence": {
+        "hanzi": "今天比昨天更冷。",
+        "pinyin": "jīntiān bǐ zuótiān gèng lěng.",
+        "translation": "Today is even colder than yesterday."
+      },
+      "description": "Placed before an adjective or certain verbs to express a higher degree, meaning more or even more.",
+      "cedict": [
+        "更 更 [[geng4]] tLW8o",
+        "更 更 [[geng4]] DMaaE",
+        "更 更 [[geng4]] gbCaP",
+        "更 更 [[geng4]] jX6ch",
+        "更 更 [[geng4]] SBrBc"
+      ],
+      "pinyin": "gèng"
+    },
+    {
+      "id": "更:change",
+      "gloss": "change",
+      "altGlosses": ["replace"],
+      "partOfSpeech": "v",
+      "hsk30": "3",
+      "exampleSentence": {
+        "hanzi": "他更换了手机号码。",
+        "pinyin": "tā gēnghuàn le shǒujī hàomǎ.",
+        "translation": "He changed his phone number."
+      },
+      "description": "To change or replace something, commonly used in words like 更换 (replace) and 更新 (update).",
+      "cedict": ["更 更 [[geng1]] wmwht"],
+      "pinyin": "gēng"
+    }
+  ]
 }

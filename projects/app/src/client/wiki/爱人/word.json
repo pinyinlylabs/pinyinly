@@ -1,0 +1,21 @@
+{
+  "hanzi": "爱人",
+  "curriculumMeanings": [
+    {
+      "id": "爱人:spouse",
+      "gloss": "spouse",
+      "altGlosses": ["husband or wife"],
+      "partOfSpeech": "n",
+      "hsk30": "3",
+      "exampleSentence": {
+        "hanzi": "我爱人在医院工作。",
+        "pinyin": "Wǒ àiren zài yīyuàn gōngzuò.",
+        "translation": "My spouse works at a hospital."
+      },
+      "description": "One's husband or wife in mainland Chinese usage. Outside mainland China, it can also refer to a romantic partner or lover.",
+      "cedict": ["愛人 爱人 [[ai4ren5]] J7wtu"],
+      "pinyin": "àiren",
+      "charSenses": ["爱:love", "人:person"]
+    }
+  ]
+}

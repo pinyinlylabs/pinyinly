@@ -23,11 +23,12 @@ import type { ViewProps } from "react-native";
 import { Pressable, ScrollView } from "react-native";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
-import { tv } from "tailwind-variants";
+import { cn, tv } from "tailwind-variants";
 import type { QuickSearchResult } from "./hooks/useQuickSearch";
 import { useQuickSearch } from "./hooks/useQuickSearch";
 import { useDb } from "./hooks/useDb";
 import { useUserSetting } from "./hooks/useUserSetting";
+import { surfaceClass } from "./surfaceStyles";
 import { useUserSettingHistory } from "./hooks/useUserSettingHistory";
 import { RectButton } from "./RectButton";
 import { LibraryHanziMeaningBookmarkButton } from "./LibraryHanziBookmarkMenu";
@@ -331,7 +332,7 @@ function RecentQueries({
                 key={item.id}
                 variant={variant}
                 onPress={onSelect}
-                href={`/skills`}
+                href={`/lists`}
               >
                 <Text className="font-sans text-lg font-semibold text-fg-loud">
                   {skillId}
@@ -392,7 +393,12 @@ function SearchResultRow({
   const hasTrailingAction = trailingAction != null;
 
   return (
-    <View className={resultRowClass({ variant })}>
+    <View
+      className={cn(
+        variant === `cards` && surfaceClass(),
+        resultRowClass({ variant }),
+      )}
+    >
       <Link href={href} asChild>
         <Pressable
           onPress={onPress}
@@ -420,7 +426,12 @@ function NoResults({
   variant: QuickSearchResultsVariant;
 }) {
   return (
-    <View className={noResultsClass({ variant })}>
+    <View
+      className={cn(
+        variant === `cards` && surfaceClass(),
+        noResultsClass({ variant }),
+      )}
+    >
       <Text className={noResultsHeadingClass({ variant })}>
         No results for &quot;<Text className={``}>{query}</Text>&quot;
       </Text>
@@ -465,7 +476,7 @@ const resultRowClass = tv({
   variants: {
     variant: {
       list: `border-t border-t-fg/10`,
-      cards: `rounded-xl border border-fg/10 bg-bg-high`,
+      cards: ``,
     },
   },
 });
@@ -510,7 +521,7 @@ const noResultsClass = tv({
   variants: {
     variant: {
       list: `px-4 pt-10 pb-8`,
-      cards: `rounded-xl border border-fg/10 bg-bg-high px-4 py-6`,
+      cards: `px-4 py-6`,
     },
   },
 });

@@ -28,7 +28,6 @@ import {
   pronunciationMnemonicSelectedSetting,
   soundMnemonicsUserToggleSetting,
 } from "@/data/userSettings";
-import { eq, useLiveQuery } from "@tanstack/react-db";
 import { useMutation } from "@tanstack/react-query";
 import type { Href } from "expo-router";
 import { Link } from "expo-router";
@@ -48,8 +47,7 @@ import { ThreeSplitLinesDown } from "./ThreeSplitLinesDown";
 import { ToneLabelText } from "./ToneLabelText";
 import { Tooltip } from "./Tooltip";
 import { LibraryTitledBox } from "./LibraryTitledBox";
-import { getSharedPrimaryPronunciation } from "./LibraryHanziCharacterPronunciation.utils";
-import { useDb } from "./hooks/useDb";
+import { useLibraryHanziCharacterPronunciation } from "./hooks/useLibraryHanziCharacterPronunciation";
 import { useUserSettingToggle } from "./hooks/useUserSettingToggle";
 import { useHanziPronunciationMnemonicId as useHanziPronunciationMnemonicIds } from "./hooks/useHanziPronunciationMnemonicIds";
 import { usePointerHoverCapability } from "./hooks/usePointerHoverCapability";
@@ -68,37 +66,17 @@ export function LibraryHanziCharacterPronunciation({
   hanzi: HanziCharacter;
   hanziWord: HanziWord | null;
 }) {
-  const db = useDb();
-  const { data: meanings } = useLiveQuery({
-    query: (q) =>
-      q
-        .from({ entry: db.dictionaryCollection })
-        .where(({ entry }) => eq(entry.hanzi, hanzi))
-        .orderBy(({ entry }) => entry.freq, {
-          direction: `desc`,
-          nulls: `last`,
-        })
-        .orderBy(({ entry }) => entry.hskSortKey, `asc`)
-        .orderBy(({ entry }) => entry.hanziWord, `asc`)
-        .select(({ entry }) => ({
-          hanziWord: entry.hanziWord,
-          freq: entry.freq,
-          gloss: entry.gloss,
-          pos: entry.pos,
-          pinyin: entry.pinyin,
-        })),
-  });
-  const pronunciation = getSharedPrimaryPronunciation(meanings, hanziWord);
+  const data = useLibraryHanziCharacterPronunciation(hanzi, hanziWord);
 
-  if (pronunciation == null) {
+  if (data == null) {
     return null;
   }
 
   return (
     <View className={hanziWord == null ? `opacity-50` : undefined}>
       <LibraryHanziCharacterPronunciationBox
-        hanziWord={pronunciation.hanziWord}
-        pinyinUnit={pronunciation.pinyinUnit}
+        hanziWord={data.hanziWord}
+        pinyinUnit={data.pinyinUnit}
       />
     </View>
   );
@@ -114,6 +92,39 @@ export function LibraryHanziCharacterPronunciationBox({
   const { isEnabled: showMnemonic } = useUserSettingToggle(
     soundMnemonicsUserToggleSetting,
   );
+  const [isEditMode, setIsEditMode] = useState(false);
+
+  return (
+    <LibraryTitledBox
+      title="Remember the pronunciation"
+      onEditingChange={showMnemonic ? setIsEditMode : undefined}
+      bottomCaption={
+        showMnemonic
+          ? `Using a story can create a memorable association between the meaning and the pronunciation that you can use until you’ve memorized it.`
+          : undefined
+      }
+    >
+      <LibraryHanziCharacterPronunciationContent
+        hanziWord={hanziWord}
+        pinyinUnit={pinyinUnit}
+        isEditMode={isEditMode}
+        showMnemonic={showMnemonic}
+      />
+    </LibraryTitledBox>
+  );
+}
+
+export function LibraryHanziCharacterPronunciationContent({
+  hanziWord,
+  pinyinUnit,
+  isEditMode,
+  showMnemonic,
+}: {
+  hanziWord: HanziWord;
+  pinyinUnit: PinyinUnit;
+  isEditMode: boolean;
+  showMnemonic: boolean;
+}) {
   const hanzi = hanziFromHanziWord(hanziWord);
   const splitPinyin = splitPinyinUnit(pinyinUnit);
 
@@ -198,7 +209,6 @@ export function LibraryHanziCharacterPronunciationBox({
   const hasMnemonicContent =
     (mnemonicTextSetting?.value?.text ?? ``).trim().length > 0;
 
-  const [isEditMode, setIsEditMode] = useState(false);
   const [showMnemonicEditor, setShowMnemonicEditor] = useState<boolean | null>(
     null,
   );
@@ -217,9 +227,6 @@ export function LibraryHanziCharacterPronunciationBox({
     ? (showImageEditor ?? hasImageContent)
     : hasImageContent;
 
-  const handleEditingChange = (editing: boolean) => {
-    setIsEditMode(editing);
-  };
   const selectedMnemonicSetting = useUserSetting({
     setting: pronunciationMnemonicSelectedSetting,
     key: {
@@ -247,15 +254,7 @@ export function LibraryHanziCharacterPronunciationBox({
   };
 
   return (
-    <LibraryTitledBox
-      title="Remember the pronunciation"
-      onEditingChange={showMnemonic ? handleEditingChange : undefined}
-      bottomCaption={
-        showMnemonic
-          ? `Using a story can create a memorable association between the meaning and the pronunciation that you can use until you’ve memorized it.`
-          : undefined
-      }
-    >
+    <>
       {splitPinyin == null ? null : (
         <View className="gap-4 p-4 py-10">
           <View className="">
@@ -501,7 +500,7 @@ export function LibraryHanziCharacterPronunciationBox({
           ) : null}
         </View>
       ) : null}
-    </LibraryTitledBox>
+    </>
   );
 }
 

@@ -6,7 +6,7 @@ import "#global.css";
 import { useState } from "react";
 import { PortalHost, PortalProvider } from "react-native-teleport";
 import { expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { cdp, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 
 vi.mock(`#client/ui/Icon.tsx`, () => ({ Icon: () => null }));
@@ -537,3 +537,339 @@ test.for([`light`, `dark`] as const)(
     expect(getComputedStyle(label).color).toBe(expectedColor);
   },
 );
+
+test.for([
+  { name: `mobile`, width: 390, height: 844 },
+  { name: `desktop`, width: 1024, height: 768 },
+] as const)(
+  `backdrop click and touch tap dismiss DropdownMenu without triggering underlying button ($name)`,
+  async ({ width, height }) => {
+    const { innerWidth, innerHeight } = window;
+    await page.viewport(width, height);
+    try {
+      const onUnderlyingClick = vi.fn();
+      await render(
+        <PortalProvider>
+          <Theme theme="light">
+            <View className="min-h-screen justify-between p-4">
+              <DropdownMenu>
+                <DropdownMenu.Trigger asChild>
+                  <button data-testid="trigger" type="button">
+                    Open
+                  </button>
+                </DropdownMenu.Trigger>
+                <DropdownMenu.Content testID="dropdown-content">
+                  <DropdownMenu.Item>
+                    <Text>Option</Text>
+                  </DropdownMenu.Item>
+                </DropdownMenu.Content>
+              </DropdownMenu>
+              <button
+                data-testid="underlying-button"
+                type="button"
+                onClick={onUnderlyingClick}
+                className="h-12 w-40"
+              >
+                Underlying button
+              </button>
+            </View>
+            <PortalHost name="root" />
+          </Theme>
+        </PortalProvider>,
+      );
+
+      const trigger = page.getByTestId(`trigger`);
+      const underlyingButton = page.getByTestId(`underlying-button`);
+      await expect.element(trigger).toBeVisible();
+      await expect.element(underlyingButton).toBeVisible();
+      const underlyingRect = underlyingButton.element().getBoundingClientRect();
+      const tapX = underlyingRect.left + underlyingRect.width / 2;
+      const tapY = underlyingRect.top + underlyingRect.height / 2;
+
+      const session = cdp();
+
+      // Dismiss via mouse click on backdrop over underlying button.
+      await trigger.click();
+      await expect.element(page.getByTestId(`dropdown-content`)).toBeVisible();
+      await session.send(`Input.dispatchMouseEvent`, {
+        type: `mousePressed`,
+        x: tapX,
+        y: tapY,
+        button: `left`,
+        clickCount: 1,
+      });
+      await session.send(`Input.dispatchMouseEvent`, {
+        type: `mouseReleased`,
+        x: tapX,
+        y: tapY,
+        button: `left`,
+        clickCount: 1,
+      });
+
+      await expect
+        .element(page.getByTestId(`dropdown-content`))
+        .not.toBeInTheDocument();
+      expect(onUnderlyingClick).not.toHaveBeenCalled();
+
+      // Dismiss via touch tap on backdrop over underlying button.
+      await trigger.click();
+      await expect.element(page.getByTestId(`dropdown-content`)).toBeVisible();
+      await session.send(`Input.dispatchTouchEvent`, {
+        type: `touchStart`,
+        touchPoints: [{ x: tapX, y: tapY }],
+      });
+      await session.send(`Input.dispatchTouchEvent`, {
+        type: `touchEnd`,
+        touchPoints: [],
+      });
+
+      await expect
+        .element(page.getByTestId(`dropdown-content`))
+        .not.toBeInTheDocument();
+      expect(onUnderlyingClick).not.toHaveBeenCalled();
+    } finally {
+      await page.viewport(innerWidth, innerHeight);
+    }
+  },
+);
+
+test(`desktop backdrop click while flyout submenu is open dismisses menu without triggering underlying button`, async () => {
+  const { innerWidth, innerHeight } = window;
+  await page.viewport(1024, 768);
+  try {
+    const onUnderlyingClick = vi.fn();
+    await render(
+      <PortalProvider>
+        <Theme theme="light">
+          <View className="min-h-screen justify-between p-4">
+            <DropdownMenu>
+              <DropdownMenu.Trigger asChild>
+                <button data-testid="trigger" type="button">
+                  Open
+                </button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Content testID="dropdown-content">
+                <DropdownMenu.Sub>
+                  <DropdownMenu.SubTrigger>
+                    <Text>More</Text>
+                  </DropdownMenu.SubTrigger>
+                  <DropdownMenu.SubContent testID="submenu">
+                    <DropdownMenu.Item>
+                      <Text>Sub option</Text>
+                    </DropdownMenu.Item>
+                  </DropdownMenu.SubContent>
+                </DropdownMenu.Sub>
+              </DropdownMenu.Content>
+            </DropdownMenu>
+            <button
+              data-testid="underlying-button"
+              type="button"
+              onClick={onUnderlyingClick}
+              className="h-12 w-40"
+            >
+              Underlying button
+            </button>
+          </View>
+          <PortalHost name="root" />
+        </Theme>
+      </PortalProvider>,
+    );
+
+    await page.getByTestId(`trigger`).click();
+    await page.getByRole(`menuitem`, { name: `More` }).hover();
+    await expect.element(page.getByTestId(`submenu`)).toBeVisible();
+
+    const underlyingRect = page
+      .getByTestId(`underlying-button`)
+      .element()
+      .getBoundingClientRect();
+    const session = cdp();
+    await session.send(`Input.dispatchMouseEvent`, {
+      type: `mousePressed`,
+      x: underlyingRect.left + underlyingRect.width / 2,
+      y: underlyingRect.top + underlyingRect.height / 2,
+      button: `left`,
+      clickCount: 1,
+    });
+    await session.send(`Input.dispatchMouseEvent`, {
+      type: `mouseReleased`,
+      x: underlyingRect.left + underlyingRect.width / 2,
+      y: underlyingRect.top + underlyingRect.height / 2,
+      button: `left`,
+      clickCount: 1,
+    });
+
+    await expect
+      .element(page.getByTestId(`dropdown-content`))
+      .not.toBeInTheDocument();
+    await expect.element(page.getByTestId(`submenu`)).not.toBeInTheDocument();
+    expect(onUnderlyingClick).not.toHaveBeenCalled();
+  } finally {
+    await page.viewport(innerWidth, innerHeight);
+  }
+});
+
+test(`compact viewport renders DropdownMenu over the trigger without activating the first item on open`, async () => {
+  const { innerWidth, innerHeight } = window;
+  await page.viewport(390, 844);
+  try {
+    const onFirstItemPress = vi.fn();
+    await render(
+      <PortalProvider>
+        <Theme theme="light">
+          <View className="p-4">
+            <DropdownMenu>
+              <DropdownMenu.Trigger asChild>
+                <button
+                  data-testid="trigger"
+                  type="button"
+                  className="h-10 w-24"
+                >
+                  Open
+                </button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Content sideOffset={10} testID="dropdown-content">
+                <DropdownMenu.Item
+                  testID="first-item"
+                  onPress={onFirstItemPress}
+                >
+                  <Text>First action</Text>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item>
+                  <Text>Second action</Text>
+                </DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu>
+          </View>
+          <PortalHost name="root" />
+        </Theme>
+      </PortalProvider>,
+    );
+
+    const trigger = page.getByTestId(`trigger`);
+    await expect.element(trigger).toBeVisible();
+    const triggerRect = trigger.element().getBoundingClientRect();
+
+    await trigger.click();
+
+    const menu = page.getByTestId(`dropdown-content`);
+    await expect.element(menu).toBeVisible();
+    expect(onFirstItemPress).not.toHaveBeenCalled();
+
+    await expect
+      .poll(() => {
+        const menuRect = menu.element().getBoundingClientRect();
+        return Math.abs(menuRect.top - triggerRect.top);
+      })
+      .toBeLessThanOrEqual(1);
+
+    await page.getByTestId(`first-item`).click();
+    expect(onFirstItemPress).toHaveBeenCalledOnce();
+    await expect.element(menu).not.toBeInTheDocument();
+  } finally {
+    await page.viewport(innerWidth, innerHeight);
+  }
+});
+
+test(`compact viewport aligns bottom edge over trigger when flipped upward`, async () => {
+  const { innerWidth, innerHeight } = window;
+  await page.viewport(390, 844);
+  try {
+    await render(
+      <PortalProvider>
+        <Theme theme="light">
+          <View className="min-h-screen justify-end p-4">
+            <DropdownMenu>
+              <DropdownMenu.Trigger asChild>
+                <button
+                  data-testid="trigger"
+                  type="button"
+                  className="h-10 w-24"
+                >
+                  Open
+                </button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Content sideOffset={10} testID="dropdown-content">
+                <DropdownMenu.Item>
+                  <Text>Item 1</Text>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item>
+                  <Text>Item 2</Text>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item>
+                  <Text>Item 3</Text>
+                </DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu>
+          </View>
+          <PortalHost name="root" />
+        </Theme>
+      </PortalProvider>,
+    );
+
+    const trigger = page.getByTestId(`trigger`);
+    await expect.element(trigger).toBeVisible();
+    const triggerRect = trigger.element().getBoundingClientRect();
+
+    await trigger.click();
+
+    const menu = page.getByTestId(`dropdown-content`);
+    await expect.element(menu).toBeVisible();
+
+    await expect
+      .poll(() => {
+        const menuRect = menu.element().getBoundingClientRect();
+        return Math.abs(menuRect.bottom - triggerRect.bottom);
+      })
+      .toBeLessThanOrEqual(1);
+  } finally {
+    await page.viewport(innerWidth, innerHeight);
+  }
+});
+
+test(`desktop viewport keeps sideOffset below trigger without overlapping`, async () => {
+  const { innerWidth, innerHeight } = window;
+  await page.viewport(1024, 768);
+  try {
+    await render(
+      <PortalProvider>
+        <Theme theme="light">
+          <View className="p-4">
+            <DropdownMenu>
+              <DropdownMenu.Trigger asChild>
+                <button
+                  data-testid="trigger"
+                  type="button"
+                  className="h-10 w-24"
+                >
+                  Open
+                </button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Content sideOffset={10} testID="dropdown-content">
+                <DropdownMenu.Item>
+                  <Text>Item 1</Text>
+                </DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu>
+          </View>
+          <PortalHost name="root" />
+        </Theme>
+      </PortalProvider>,
+    );
+
+    const trigger = page.getByTestId(`trigger`);
+    await expect.element(trigger).toBeVisible();
+    const triggerRect = trigger.element().getBoundingClientRect();
+
+    await trigger.click();
+
+    const menu = page.getByTestId(`dropdown-content`);
+    await expect.element(menu).toBeVisible();
+
+    await expect
+      .poll(() => menu.element().getBoundingClientRect().top)
+      .toBeGreaterThanOrEqual(triggerRect.bottom + 9);
+  } finally {
+    await page.viewport(innerWidth, innerHeight);
+  }
+});

@@ -10,6 +10,7 @@ import {
 import { cn } from "tailwind-variants";
 import { Icon } from "./Icon";
 import { QuickSearchModal } from "./QuickSearchModal";
+import { surfaceClass } from "./surfaceStyles";
 
 const searchShortcut = `Mod+K`;
 
@@ -33,11 +34,8 @@ export function QuickSearchButton({
         }}
         collapsable={false}
         className={cn(
-          `
-            w-full flex-row items-center justify-between gap-6 rounded-xl bg-bg-high px-3 py-2
-
-            hover:bg-fg/5
-          `,
+          surfaceClass({ interactive: true }),
+          `w-full flex-row items-center justify-between gap-6 px-3 py-2`,
           className,
         )}
       >

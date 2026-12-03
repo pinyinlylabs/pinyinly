@@ -1,0 +1,37 @@
+{
+  "hanzi": "努力",
+  "curriculumMeanings": [
+    {
+      "id": "努力:diligent",
+      "gloss": "hardworking",
+      "altGlosses": ["hard-working", "diligent", "conscientious"],
+      "partOfSpeech": "adj",
+      "hsk30": "3",
+      "exampleSentence": {
+        "hanzi": "我的朋友都很努力。",
+        "pinyin": "Wǒ de péngyou dōu hěn nǔlì.",
+        "translation": "My friends are all very hardworking."
+      },
+      "description": "Describes someone who works or studies hard and puts in steady effort.",
+      "cedict": ["努力 努力 [[nu3li4]] omo9X"],
+      "pinyin": "nǔlì",
+      "charSenses": ["努:exert", "力:strength"]
+    },
+    {
+      "id": "努力:tryHard",
+      "gloss": "try hard",
+      "altGlosses": ["make an effort", "strive", "work hard"],
+      "partOfSpeech": "v",
+      "hsk30": "3",
+      "exampleSentence": {
+        "hanzi": "我会继续努力的。",
+        "pinyin": "Wǒ huì jìxù nǔlì de.",
+        "translation": "I will keep trying hard."
+      },
+      "description": "To make an effort, strive, or work hard toward a goal.",
+      "cedict": ["努力 努力 [[nu3li4]] 3aOdg"],
+      "pinyin": "nǔlì",
+      "charSenses": ["努:exert", "力:strength"]
+    }
+  ]
+}

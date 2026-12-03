@@ -3,6 +3,8 @@ import * as DropdownMenuPrimitive from "@rn-primitives/dropdown-menu";
 import { mergeRefs } from "@/client/react";
 import { breakpoints } from "@/client/ui/breakpoints";
 import { useEventCallback } from "@/client/ui/hooks/useEventCallback";
+import type { RadixWebPointerDownOutsideEvent } from "@/client/ui/hooks/useRadixWebBackdropDismiss";
+import { useRadixWebBackdropDismiss } from "@/client/ui/hooks/useRadixWebBackdropDismiss";
 import { useVisualViewportSize } from "@/client/ui/hooks/useVisualViewportSize";
 import { Text } from "./Text";
 import {
@@ -36,6 +38,8 @@ import React, {
   use,
   useEffect,
   useId,
+  useInsertionEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -59,12 +63,29 @@ interface DrilldownEntry {
 
 type DrilldownDirection = `forward` | `backward` | null;
 
+interface TriggerSize {
+  width: number;
+  height: number;
+}
+
 interface DropdownDrilldownContextValue {
   isDrilldown: boolean;
+  isCompactViewport: boolean;
   submenuHostName: string;
   stack: readonly DrilldownEntry[];
   direction: DrilldownDirection;
   triggerRefsRef: RefObject<Map<string, unknown>>;
+  triggerSize: TriggerSize | null;
+  setTriggerNode: (node: unknown) => void;
+  setOpeningPointerDownPos: (pos: { x: number; y: number } | null) => void;
+  getOpeningPointerDownPos: () => { x: number; y: number } | null;
+  syncTriggerSize: () => void;
+  setBackdropPointerDownOutside: (
+    handler: ((event: RadixWebPointerDownOutsideEvent) => void) | null,
+  ) => void;
+  handleBackdropPointerDownOutside: (
+    event: RadixWebPointerDownOutsideEvent,
+  ) => void;
   pushSubmenu: (entry: DrilldownEntry) => void;
   popSubmenu: (expectedTopId?: string) => void;
   resetSubmenu: () => void;
@@ -358,11 +379,18 @@ function SubContentWeb({
   ref,
   ...props
 }: SubContentComponentProps) {
+  const drilldown = use(DropdownDrilldownContext);
   const Component = asChild ? Slot : Pressable;
   // Keep Radix's DOM wrapper: React Native Web drops its focus-capture handlers.
   return (
     <Portal>
-      <RadixDropdownMenu.SubContent forceMount={forceMount} className="z-50">
+      <RadixDropdownMenu.SubContent
+        forceMount={forceMount}
+        className="z-50"
+        onPointerDownOutside={(event) => {
+          drilldown?.handleBackdropPointerDownOutside(event);
+        }}
+      >
         <Component ref={ref} {...props} />
       </RadixDropdownMenu.SubContent>
     </Portal>
@@ -594,6 +622,8 @@ function DropdownMenuContent({
   overlayStyle,
   children,
   onAccessibilityEscape,
+  onPointerDownOutside,
+  sideOffset,
   ...props
 }: Omit<
   React.ComponentProps<typeof DropdownMenuPrimitive.Content>,
@@ -603,9 +633,11 @@ function DropdownMenuContent({
   overlayStyle?: StyleProp<ViewStyle>;
   overlayClassName?: string;
 }) {
-  const { open } = DropdownMenuPrimitive.useRootContext();
+  const { open, onOpenChange, triggerPosition } =
+    DropdownMenuPrimitive.useRootContext();
   const drilldown = use(DropdownDrilldownContext);
   const isDrilldown = drilldown?.isDrilldown ?? false;
+  const isCompactViewport = drilldown?.isCompactViewport ?? false;
   const stackLength = drilldown?.stack.length ?? 0;
 
   const resetSubmenu = useEventCallback(() => {
@@ -616,11 +648,121 @@ function DropdownMenuContent({
     drilldown?.popSubmenu();
   });
 
+  const syncTriggerSizeEvent = useEventCallback(() => {
+    drilldown?.syncTriggerSize();
+  });
+
+  const backdropDismiss = useRadixWebBackdropDismiss({
+    open,
+    onDismiss: () => {
+      onOpenChange(false);
+    },
+  });
+
+  const latestDrilldownRef = useRef(drilldown);
+  useInsertionEffect(() => {
+    latestDrilldownRef.current = drilldown;
+  }, [drilldown]);
+
+  useEffect(() => {
+    latestDrilldownRef.current?.setBackdropPointerDownOutside(
+      backdropDismiss.onPointerDownOutside,
+    );
+    return () => {
+      latestDrilldownRef.current?.setBackdropPointerDownOutside(null);
+    };
+  }, [backdropDismiss.onPointerDownOutside]);
+
   useEffect(() => {
     if (!open) {
       resetSubmenu();
     }
   }, [open, resetSubmenu]);
+
+  useLayoutEffect(() => {
+    if (Platform.OS !== `web` || !open || !isCompactViewport) {
+      return;
+    }
+    syncTriggerSizeEvent();
+  }, [isCompactViewport, open, syncTriggerSizeEvent]);
+
+  useLayoutEffect(() => {
+    if (
+      Platform.OS !== `web` ||
+      !open ||
+      !isCompactViewport ||
+      typeof document === `undefined`
+    ) {
+      return;
+    }
+
+    const startPos = latestDrilldownRef.current?.getOpeningPointerDownPos();
+    if (startPos == null) {
+      return;
+    }
+
+    let maxDelta = 0;
+    let cleanupClickSuppressor: (() => void) | null = null;
+
+    const onPointerMove = (event: PointerEvent) => {
+      const delta = Math.hypot(
+        event.clientX - startPos.x,
+        event.clientY - startPos.y,
+      );
+      if (delta > maxDelta) {
+        maxDelta = delta;
+      }
+    };
+
+    const onPointerUp = (event: PointerEvent) => {
+      document.removeEventListener(`pointermove`, onPointerMove, true);
+      document.removeEventListener(`pointerup`, onPointerUp, true);
+      latestDrilldownRef.current?.setOpeningPointerDownPos(null);
+
+      if (maxDelta > 10) {
+        return;
+      }
+
+      // Radix MenuItem activates on pointerup when !isPointerDownRef.current.
+      // Block the opening tap's release from immediately triggering an item.
+      event.preventDefault();
+      event.stopPropagation();
+
+      let timeoutId: ReturnType<typeof setTimeout> | null = null;
+      const disarm = () => {
+        if (timeoutId != null) {
+          clearTimeout(timeoutId);
+          timeoutId = null;
+        }
+        document.removeEventListener(`click`, suppressClick, true);
+        document.removeEventListener(`pointerdown`, disarm, true);
+        document.removeEventListener(`touchstart`, disarm, true);
+        document.removeEventListener(`keydown`, disarm, true);
+        cleanupClickSuppressor = null;
+      };
+      const suppressClick = (clickEvent: MouseEvent) => {
+        clickEvent.preventDefault();
+        clickEvent.stopPropagation();
+        disarm();
+      };
+
+      cleanupClickSuppressor = disarm;
+      document.addEventListener(`click`, suppressClick, true);
+      document.addEventListener(`pointerdown`, disarm, true);
+      document.addEventListener(`touchstart`, disarm, true);
+      document.addEventListener(`keydown`, disarm, true);
+      timeoutId = setTimeout(disarm, 400);
+    };
+
+    document.addEventListener(`pointermove`, onPointerMove, true);
+    document.addEventListener(`pointerup`, onPointerUp, true);
+
+    return () => {
+      document.removeEventListener(`pointermove`, onPointerMove, true);
+      document.removeEventListener(`pointerup`, onPointerUp, true);
+      cleanupClickSuppressor?.();
+    };
+  }, [isCompactViewport, open]);
 
   useEffect(() => {
     if (
@@ -667,86 +809,129 @@ function DropdownMenuContent({
   }
 
   const isRootHidden = isDrilldown && stackLength > 0;
+  const side: string = props.side ?? `bottom`;
+  const isHorizontalSide = side === `left` || side === `right`;
+  const triggerAxisSize =
+    Platform.OS === `web`
+      ? isHorizontalSide
+        ? drilldown?.triggerSize?.width
+        : drilldown?.triggerSize?.height
+      : isHorizontalSide
+        ? triggerPosition?.width
+        : triggerPosition?.height;
+  const resolvedSideOffset =
+    isCompactViewport && triggerAxisSize != null && triggerAxisSize > 0
+      ? -triggerAxisSize
+      : sideOffset;
+
+  const contentNode = (
+    <Text.ClassContext.Provider value="text-fg">
+      <DropdownMenuPrimitive.Content
+        className={cn(
+          overlaySurfaceClass({ kind: `floating` }),
+          `
+            min-w-[190px] bg-bg p-3
+
+            web:z-50 web:max-h-(--radix-dropdown-menu-content-available-height)
+            web:origin-(--radix-dropdown-menu-content-transform-origin) web:cursor-default
+            web:overflow-y-auto web:animate-in web:fade-in-0 web:zoom-in-95
+          `,
+          !isDrilldown && `gap-1`,
+          !isCompactViewport &&
+            props.side === `bottom` &&
+            `web:slide-in-from-top-2`,
+          !isCompactViewport &&
+            props.side === `top` &&
+            `web:slide-in-from-bottom-2`,
+          className,
+        )}
+        sideOffset={resolvedSideOffset}
+        onPointerDownOutside={(event) => {
+          onPointerDownOutside?.(event);
+          backdropDismiss.onPointerDownOutside(event);
+        }}
+        onAccessibilityEscape={
+          isRootHidden
+            ? () => {
+                drilldown?.popSubmenu();
+              }
+            : onAccessibilityEscape
+        }
+        {...props}
+      >
+        {isDrilldown && drilldown != null ? (
+          <>
+            <View
+              className={cn(
+                `gap-1`,
+                isRootHidden && `hidden`,
+                !isRootHidden &&
+                  drilldown.direction === `backward` &&
+                  `
+                    web:duration-150 web:animate-in web:fade-in-0 web:slide-in-from-left-2
+
+                    web:motion-reduce:animate-none
+                  `,
+              )}
+              aria-hidden={isRootHidden || undefined}
+            >
+              {children}
+            </View>
+            <PortalHost name={drilldown.submenuHostName} />
+          </>
+        ) : (
+          children
+        )}
+      </DropdownMenuPrimitive.Content>
+    </Text.ClassContext.Provider>
+  );
 
   return (
     <Theme theme="default">
       <DropdownPortal>
-        <FullWindowOverlay>
-          <DropdownMenuPrimitive.Overlay
-            style={Platform.select<StyleProp<ViewStyle>>({
-              web: overlayStyle ?? undefined,
-              native:
+        {Platform.OS === `web` ? (
+          <>
+            <View
+              ref={backdropDismiss.setBackdropRef}
+              accessible={false}
+              style={overlayStyle ?? undefined}
+              className={cn(
+                `fixed inset-0 z-40 cursor-default touch-none`,
+                open && `pointer-events-auto`,
+                overlayBackdropClass({ visible: open }),
+                overlayClassName,
+              )}
+            />
+            <View className="pointer-events-none fixed inset-0 z-50">
+              {contentNode}
+            </View>
+          </>
+        ) : (
+          <FullWindowOverlay>
+            <DropdownMenuPrimitive.Overlay
+              style={
                 overlayStyle == null
                   ? StyleSheet.absoluteFill
                   : StyleSheet.flatten([
                       StyleSheet.absoluteFill as ViewStyle,
                       overlayStyle as ViewStyle,
-                    ]),
-            })}
-            className={cn(
-              `web:fixed web:inset-0 web:z-40`,
-              overlayBackdropClass({ visible: open }),
-              overlayClassName,
-            )}
-            asChild={Platform.OS !== `web`}
-          >
-            <NativeOnlyAnimatedView
-              entering={FadeIn.reduceMotion(ReduceMotion.System)}
-              as="Pressable"
+                    ])
+              }
+              className={cn(
+                overlayBackdropClass({ visible: open }),
+                overlayClassName,
+              )}
+              asChild
             >
-              <Text.ClassContext.Provider value="text-fg">
-                <DropdownMenuPrimitive.Content
-                  className={cn(
-                    overlaySurfaceClass({ kind: `floating` }),
-                    `
-                      min-w-[190px] bg-bg p-3
-
-                      web:z-50 web:max-h-(--radix-dropdown-menu-content-available-height)
-                      web:origin-(--radix-dropdown-menu-content-transform-origin) web:cursor-default
-                      web:overflow-y-auto web:animate-in web:fade-in-0 web:zoom-in-95
-                    `,
-                    !isDrilldown && `gap-1`,
-                    props.side === `bottom` && `web:slide-in-from-top-2`,
-                    props.side === `top` && `web:slide-in-from-bottom-2`,
-                    className,
-                  )}
-                  onAccessibilityEscape={
-                    isRootHidden
-                      ? () => {
-                          drilldown?.popSubmenu();
-                        }
-                      : onAccessibilityEscape
-                  }
-                  {...props}
-                >
-                  {isDrilldown && drilldown != null ? (
-                    <>
-                      <View
-                        className={cn(
-                          `gap-1`,
-                          isRootHidden && `hidden`,
-                          !isRootHidden &&
-                            drilldown.direction === `backward` &&
-                            `
-                              web:duration-150 web:animate-in web:fade-in-0 web:slide-in-from-left-2
-
-                              web:motion-reduce:animate-none
-                            `,
-                        )}
-                        aria-hidden={isRootHidden || undefined}
-                      >
-                        {children}
-                      </View>
-                      <PortalHost name={drilldown.submenuHostName} />
-                    </>
-                  ) : (
-                    children
-                  )}
-                </DropdownMenuPrimitive.Content>
-              </Text.ClassContext.Provider>
-            </NativeOnlyAnimatedView>
-          </DropdownMenuPrimitive.Overlay>
-        </FullWindowOverlay>
+              <NativeOnlyAnimatedView
+                entering={FadeIn.reduceMotion(ReduceMotion.System)}
+                as="Pressable"
+              >
+                {contentNode}
+              </NativeOnlyAnimatedView>
+            </DropdownMenuPrimitive.Overlay>
+          </FullWindowOverlay>
+        )}
       </DropdownPortal>
     </Theme>
   );
@@ -756,12 +941,46 @@ function DropdownMenuTrigger({
   asChild = false,
   children,
   className,
+  ref,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
   const { open } = DropdownMenuPrimitive.useRootContext();
+  const drilldown = use(DropdownDrilldownContext);
+  const [triggerEl, setTriggerEl] = useState<unknown>(null);
+
+  const onTriggerPointerDown = useEventCallback((event: PointerEvent) => {
+    if (drilldown == null || open || event.button !== 0 || event.ctrlKey) {
+      return;
+    }
+    drilldown.setOpeningPointerDownPos({
+      x: event.clientX,
+      y: event.clientY,
+    });
+    drilldown.syncTriggerSize();
+  });
+
+  useEffect(() => {
+    if (
+      Platform.OS !== `web` ||
+      typeof HTMLElement === `undefined` ||
+      !(triggerEl instanceof HTMLElement)
+    ) {
+      return;
+    }
+    triggerEl.addEventListener(`pointerdown`, onTriggerPointerDown, true);
+    return () => {
+      triggerEl.removeEventListener(`pointerdown`, onTriggerPointerDown, true);
+    };
+  }, [onTriggerPointerDown, triggerEl]);
+
+  const composedRef = mergeRefs(ref, (node: unknown) => {
+    setTriggerEl(node);
+    drilldown?.setTriggerNode(node);
+  });
 
   return (
     <DropdownMenuPrimitive.Trigger
+      ref={composedRef}
       asChild={asChild}
       {...props}
       className={cn(`web:select-none`, className)}
@@ -1028,10 +1247,11 @@ export function DropdownMenu(
   const windowDimensions = useWindowDimensions();
   const visualViewport = useVisualViewportSize();
   const viewportWidth = visualViewport?.width ?? windowDimensions.width;
+  const isCompactViewport = viewportWidth < breakpoints.sm;
   const isDrilldown =
     submenuPresentation === `drilldown` ||
     (submenuPresentation === `responsive` &&
-      (Platform.OS !== `web` || viewportWidth < breakpoints.sm));
+      (Platform.OS !== `web` || isCompactViewport));
 
   const [drilldownState, setDrilldownState] = useState<{
     stack: readonly DrilldownEntry[];
@@ -1046,7 +1266,55 @@ export function DropdownMenu(
   const effectiveDirection = isDrilldown ? drilldownState.direction : null;
   const submenuHostName = `dropdown-submenu-${useId()}`;
   const triggerRefsRef = useRef<Map<string, unknown>>(new Map());
+  const triggerNodeRef = useRef<unknown>(null);
+  const [triggerSize, setTriggerSize] = useState<TriggerSize | null>(null);
+  const openingPointerDownPosRef = useRef<{ x: number; y: number } | null>(
+    null,
+  );
+  const onPointerDownOutsideBackdropRef = useRef<
+    ((event: RadixWebPointerDownOutsideEvent) => void) | null
+  >(null);
   const prevStackRef = useRef<readonly DrilldownEntry[]>(effectiveStack);
+
+  function setTriggerNode(node: unknown) {
+    triggerNodeRef.current = node;
+  }
+
+  function setOpeningPointerDownPos(pos: { x: number; y: number } | null) {
+    openingPointerDownPosRef.current = pos;
+  }
+
+  function getOpeningPointerDownPos() {
+    return openingPointerDownPosRef.current;
+  }
+
+  function setBackdropPointerDownOutside(
+    handler: ((event: RadixWebPointerDownOutsideEvent) => void) | null,
+  ) {
+    onPointerDownOutsideBackdropRef.current = handler;
+  }
+
+  function handleBackdropPointerDownOutside(
+    event: RadixWebPointerDownOutsideEvent,
+  ) {
+    onPointerDownOutsideBackdropRef.current?.(event);
+  }
+
+  function syncTriggerSize() {
+    if (Platform.OS !== `web` || typeof HTMLElement === `undefined`) {
+      return;
+    }
+    const node = triggerNodeRef.current;
+    if (!(node instanceof HTMLElement)) {
+      return;
+    }
+    const rect = node.getBoundingClientRect();
+    setTriggerSize((prev) =>
+      prev != null && prev.width === rect.width && prev.height === rect.height
+        ? prev
+        : { width: rect.width, height: rect.height },
+    );
+  }
 
   function resetSubmenu() {
     setDrilldownState((prev) =>
@@ -1120,7 +1388,10 @@ export function DropdownMenu(
   }
 
   function handleOpenChange(nextOpen: boolean) {
-    if (!nextOpen) {
+    if (nextOpen) {
+      syncTriggerSize();
+    } else {
+      openingPointerDownPosRef.current = null;
       resetSubmenu();
     }
     onOpenChange?.(nextOpen);
@@ -1130,10 +1401,18 @@ export function DropdownMenu(
     <DropdownDrilldownContext.Provider
       value={{
         isDrilldown,
+        isCompactViewport,
         submenuHostName,
         stack: effectiveStack,
         direction: effectiveDirection,
         triggerRefsRef,
+        triggerSize,
+        setTriggerNode,
+        setOpeningPointerDownPos,
+        getOpeningPointerDownPos,
+        syncTriggerSize,
+        setBackdropPointerDownOutside,
+        handleBackdropPointerDownOutside,
         pushSubmenu,
         popSubmenu,
         resetSubmenu,

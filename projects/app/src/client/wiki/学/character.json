@@ -22,17 +22,11 @@
       "M 168 251 L 231 233 L 449 265 L 815 296 L 896 268"
     ]
   },
-  "decompositions": {
-    "⿱𰃮子": ["0-4", "5-7"]
-  },
+  "strokeTypes": "d,d,p,d,hg,hg,sg,h",
+  "decompositions": { "⿱𰃮子": ["0-4", "5-7"] },
   "mnemonic": {
     "decomposition": "⿱𰃮子",
-    "components": {
-      "子": {
-        "label": "a child",
-        "color": "blue"
-      }
-    },
+    "components": { "子": { "label": "a child", "color": "blue" } },
     "hints": [
       {
         "meaningKey": "learn",
@@ -41,5 +35,21 @@
       }
     ]
   },
-  "strokeTypes": "d,d,p,d,hg,hg,sg,h"
+  "curriculumMeanings": [
+    {
+      "id": "学:learn",
+      "gloss": "learn",
+      "altGlosses": ["study"],
+      "partOfSpeech": "v",
+      "hsk30": "1",
+      "exampleSentence": {
+        "hanzi": "我在学中文。",
+        "pinyin": "wǒ zài xué Zhōngwén.",
+        "translation": "I am learning Chinese."
+      },
+      "description": "To learn or study a language, skill, or academic subject.",
+      "cedict": ["學 学 [[xue2]] had1Y"],
+      "pinyin": "xué"
+    }
+  ]
 }

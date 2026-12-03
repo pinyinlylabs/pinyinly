@@ -1,4 +1,10 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"这个字怎么写？","pinyin":"Zhège zì zěnme xiě?","translation":"How do you write this character?"},"id":"怎么:how"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["why","what","how come"],"charSenses":["怎:how","么:question"],"description":"An interrogative pronoun used to ask how an action is done or why something happened. Placed before a verb or adjective, it can also ask about the state or cause of a situation.","exampleSentence":{"hanzi":"这个字怎么写？","pinyin":"Zhège zì zěnme xiě?","translation":"How do you write this character?"},"gloss":"how","hsk30":"1","id":"怎么:how","partOfSpeech":"pron","pinyin":"zěnme"}
+  ],
   "mdast":{
     "children":[{"children":[{"type":"text","value":"Used to ask about manner or method."}],"type":"paragraph"}],
     "type":"root"
