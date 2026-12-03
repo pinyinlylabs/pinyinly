@@ -1,3 +1,4 @@
+import type { HanziStrokeType } from "@/data/model";
 import SVGPathCommander from "svg-path-commander";
 
 // shortcut: 4096 points and 64 strokes, raise if valid handwriting is clipped.
@@ -19,7 +20,10 @@ export type WritingIssueKind =
   | `missing-stroke`
   | `extra-stroke`
   | `reversed-stroke`
-  | `wrong-stroke-order`;
+  | `wrong-stroke-order`
+  | `missing-hook`
+  | `wrong-hook-direction`
+  | `misplaced-stroke`;
 
 export interface WritingIssue {
   kind: WritingIssueKind;
@@ -253,6 +257,39 @@ export interface ShapeContextSustainedTangentRejection {
   offendingStrokes: ShapeContextSustainedTangentStrokeResult[];
 }
 
+export interface ShapeContextExtraHandwritingStrokeCheck {
+  passed: boolean;
+  genuineExtraStrokeIndices: number[];
+  splitContinuationStrokeIndices: number[];
+}
+
+export interface ShapeContextTerminalHookStrokeResult {
+  handwritingStrokeIndex: number;
+  referenceStrokeIndex: number;
+  strokeType: HanziStrokeType;
+  issueKind: `missing-hook` | `wrong-hook-direction`;
+  alignedTurnDegrees: number;
+  wrongDirectionTurnDegrees: number;
+}
+
+export interface ShapeContextTerminalHookCheck {
+  enabled: boolean;
+  passed: boolean;
+  offendingStrokes: ShapeContextTerminalHookStrokeResult[];
+}
+
+export interface ShapeContextMisplacedStrokeResult {
+  handwritingStrokeIndex: number;
+  referenceStrokeIndex: number;
+  centroidDistance: number;
+}
+
+export interface ShapeContextMisplacedStrokeCheck {
+  passed: boolean;
+  maximumCentroidDistance: number;
+  offendingStrokes: ShapeContextMisplacedStrokeResult[];
+}
+
 export function createShapeContextSustainedTangentRejection(
   settings: ShapeContextOptions,
 ): ShapeContextSustainedTangentRejection {
@@ -297,6 +334,14 @@ const shapeContextScoreWeights = {
 
 const emptyGeometryBaseCost = 2;
 const minimumReversedStrokeEndpointDistance = 0.02;
+const maximumSplitContinuationGap = 0.16;
+const maximumSplitContinuationReferenceDistance = 0.25;
+const maximumSplitContinuationMergedLengthRatio = 1.35;
+const minimumValidTerminalTurnDegrees = 40;
+const maximumWrongDirectionTerminalTurnDegrees = -45;
+const maximumShortDotLengthRatio = 2.5;
+const maximumShortDotChordAngleDifferenceDegrees = 55;
+const maximumMatchedStrokeCentroidDistance = 0.6;
 
 export interface ThinPlateSplineTransform {
   controlPoints: WritingStrokePoint[];
@@ -351,6 +396,9 @@ export interface ShapeContextGrade {
   transform: ThinPlateSplineTransform;
   options: ShapeContextOptions;
   sustainedTangentMismatchRejection: ShapeContextSustainedTangentRejection;
+  extraHandwritingStrokeCheck: ShapeContextExtraHandwritingStrokeCheck;
+  terminalHookCheck: ShapeContextTerminalHookCheck;
+  misplacedStrokeCheck: ShapeContextMisplacedStrokeCheck;
 }
 
 export const shapeContextGraderDefaults: ShapeContextOptions = {
@@ -2252,8 +2300,642 @@ export function measureStrokeDirection(points: readonly WritingStrokePoint[]): {
   };
 }
 
+function rotateStroke(
+  stroke: readonly WritingStrokePoint[],
+  rotationRadians: number,
+): WritingStrokePoint[] {
+  const cosine = Math.cos(rotationRadians);
+  const sine = Math.sin(rotationRadians);
+  return stroke.map((point) => ({
+    x: cosine * point.x - sine * point.y,
+    y: sine * point.x + cosine * point.y,
+  }));
+}
+
+function meanDistanceToPolyline(
+  sourcePoints: readonly WritingStrokePoint[],
+  targetStroke: readonly WritingStrokePoint[],
+): number {
+  if (sourcePoints.length === 0 || targetStroke.length === 0) {
+    return Infinity;
+  }
+  const sampledSource = resampleShapeContextStrokeByArcLength(sourcePoints, 16);
+  const sampledTarget = resampleShapeContextStrokeByArcLength(targetStroke, 32);
+  let totalDistance = 0;
+  for (const point of sampledSource) {
+    let minimumDistance = Infinity;
+    for (const targetPoint of sampledTarget) {
+      minimumDistance = Math.min(minimumDistance, distance(point, targetPoint));
+    }
+    totalDistance += minimumDistance;
+  }
+  return sampledSource.length > 0
+    ? totalDistance / sampledSource.length
+    : Infinity;
+}
+
+function classifyUnmatchedSourceStrokes({
+  sourceStrokes,
+  targetStrokes,
+  originalSourceStrokes,
+  originalTargetStrokes,
+  sourceStrokeOriginalIndices,
+  targetStrokeOriginalIndices,
+  strokeAssignments,
+  unmatchedSourceStrokeIndices,
+  rotationRadians,
+}: {
+  sourceStrokes: readonly (readonly WritingStrokePoint[])[];
+  targetStrokes: readonly (readonly WritingStrokePoint[])[];
+  originalSourceStrokes: readonly (readonly WritingStrokePoint[])[];
+  originalTargetStrokes: readonly (readonly WritingStrokePoint[])[];
+  sourceStrokeOriginalIndices: readonly number[];
+  targetStrokeOriginalIndices: readonly number[];
+  strokeAssignments: readonly ShapeContextStrokeAssignment[];
+  unmatchedSourceStrokeIndices: readonly number[];
+  rotationRadians: number;
+}): {
+  extraHandwritingStrokeCheck: ShapeContextExtraHandwritingStrokeCheck;
+  endContinuations: Map<number, WritingStrokePoint[]>;
+  continuationsByHost: Map<number, WritingStrokePoint[][]>;
+} {
+  const genuineExtraStrokeIndices: number[] = [];
+  const splitContinuationStrokeIndices: number[] = [];
+  const endContinuations = new Map<number, WritingStrokePoint[]>();
+  const continuationsByHost = new Map<number, WritingStrokePoint[][]>();
+
+  for (const unmatchedCompactIndex of unmatchedSourceStrokeIndices) {
+    const unmatchedOriginalIndex =
+      sourceStrokeOriginalIndices[unmatchedCompactIndex] ??
+      unmatchedCompactIndex;
+    const unmatchedCompact =
+      originalSourceStrokes[unmatchedOriginalIndex] ??
+      sourceStrokes[unmatchedCompactIndex];
+    if (unmatchedCompact == null || unmatchedCompact.length === 0) {
+      genuineExtraStrokeIndices.push(unmatchedOriginalIndex);
+      continue;
+    }
+    const unmatchedPoints = rotateStroke(unmatchedCompact, rotationRadians);
+    const unmatchedStart = unmatchedPoints[0];
+    const unmatchedEnd = unmatchedPoints.at(-1);
+    if (unmatchedStart == null || unmatchedEnd == null) {
+      genuineExtraStrokeIndices.push(unmatchedOriginalIndex);
+      continue;
+    }
+    const unmatchedLength = polylineLength(unmatchedPoints);
+
+    let matchedSplitHostOriginalIndex: number | null = null;
+    let isEndContinuation = false;
+    let bestGap = Infinity;
+
+    for (const assignment of strokeAssignments) {
+      if (assignment.direction !== `forward`) {
+        continue;
+      }
+      const matchedOriginalIndex =
+        sourceStrokeOriginalIndices[assignment.sourceStrokeIndex] ??
+        assignment.sourceStrokeIndex;
+      const referenceOriginalIndex =
+        targetStrokeOriginalIndices[assignment.targetStrokeIndex] ??
+        assignment.targetStrokeIndex;
+      const matchedCompact =
+        originalSourceStrokes[matchedOriginalIndex] ??
+        sourceStrokes[assignment.sourceStrokeIndex];
+      const referenceCompact =
+        originalTargetStrokes[referenceOriginalIndex] ??
+        targetStrokes[assignment.targetStrokeIndex];
+      if (matchedCompact == null || referenceCompact == null) {
+        continue;
+      }
+      const matchedPoints = rotateStroke(matchedCompact, rotationRadians);
+      const matchedStart = matchedPoints[0];
+      const matchedEnd = matchedPoints.at(-1);
+      if (matchedStart == null || matchedEnd == null) {
+        continue;
+      }
+      const gapAfterMatched = distance(unmatchedStart, matchedEnd);
+      const gapBeforeMatched = distance(unmatchedEnd, matchedStart);
+      const gap = Math.min(gapAfterMatched, gapBeforeMatched);
+      if (gap > maximumSplitContinuationGap || gap >= bestGap) {
+        continue;
+      }
+      const referenceLength = Math.max(polylineLength(referenceCompact), 1e-6);
+      const mergedLengthRatio =
+        (polylineLength(matchedPoints) + unmatchedLength) / referenceLength;
+      if (mergedLengthRatio > maximumSplitContinuationMergedLengthRatio) {
+        continue;
+      }
+      if (
+        meanDistanceToPolyline(unmatchedPoints, referenceCompact) <=
+        maximumSplitContinuationReferenceDistance
+      ) {
+        bestGap = gap;
+        matchedSplitHostOriginalIndex = matchedOriginalIndex;
+        isEndContinuation = gapAfterMatched <= gapBeforeMatched;
+      }
+    }
+
+    if (matchedSplitHostOriginalIndex == null) {
+      genuineExtraStrokeIndices.push(unmatchedOriginalIndex);
+    } else {
+      splitContinuationStrokeIndices.push(unmatchedOriginalIndex);
+      const hostContinuations =
+        continuationsByHost.get(matchedSplitHostOriginalIndex) ?? [];
+      hostContinuations.push(unmatchedPoints);
+      continuationsByHost.set(matchedSplitHostOriginalIndex, hostContinuations);
+      if (
+        isEndContinuation &&
+        !endContinuations.has(matchedSplitHostOriginalIndex)
+      ) {
+        endContinuations.set(matchedSplitHostOriginalIndex, unmatchedPoints);
+      }
+    }
+  }
+
+  return {
+    extraHandwritingStrokeCheck: {
+      passed: genuineExtraStrokeIndices.length === 0,
+      genuineExtraStrokeIndices,
+      splitContinuationStrokeIndices,
+    },
+    endContinuations,
+    continuationsByHost,
+  };
+}
+
+interface TerminalTurnSpec {
+  expectedSign: 1 | -1;
+  minimumSplitFraction: number;
+  bodySpanSamples: number;
+  bodyValid: (bx: number, by: number) => boolean;
+  tailValid: (tx: number, ty: number) => boolean;
+}
+
+function getTerminalTurnSpec(
+  strokeType: HanziStrokeType,
+): TerminalTurnSpec | null {
+  switch (strokeType) {
+    case `sg`:
+    case `hzg`:
+    case `wg`:
+    case `szzg`:
+    case `hpwg`:
+    case `hzzzg`:
+    case `pg`:
+      return {
+        expectedSign: 1,
+        minimumSplitFraction: 0.56,
+        bodySpanSamples: 14,
+        bodyValid: (_bx, by) => by >= 0.35,
+        tailValid: (tx, ty) => tx < 0 && ty <= 0.55,
+      };
+    case `hg`:
+      return {
+        expectedSign: 1,
+        minimumSplitFraction: 0.4,
+        bodySpanSamples: 16,
+        bodyValid: (bx, _by) => bx >= 0.45,
+        tailValid: (tx, ty) => tx <= -0.25 && ty >= 0.25,
+      };
+    case `swg`:
+    case `hzwg`:
+    case `xg`:
+    case `bxg`:
+    case `hxwg`:
+    case `hxg`:
+      return {
+        expectedSign: -1,
+        minimumSplitFraction: 0.56,
+        bodySpanSamples: 14,
+        bodyValid: (bx, _by) => bx >= 0.25,
+        tailValid: (_tx, ty) => ty <= -0.35,
+      };
+    case `st`:
+    case `hzt`:
+      return {
+        expectedSign: -1,
+        minimumSplitFraction: 0.56,
+        bodySpanSamples: 14,
+        bodyValid: (_bx, by) => by >= 0.35,
+        tailValid: (tx, ty) => tx > 0 && ty <= 0.55,
+      };
+    case `d`:
+    case `h`:
+    case `hp`:
+    case `hz`:
+    case `hzw`:
+    case `hzz`:
+    case `hzzp`:
+    case `hzzz`:
+    case `n`:
+    case `p`:
+    case `pd`:
+    case `pz`:
+    case `q`:
+    case `s`:
+    case `sp`:
+    case `sw`:
+    case `swz`:
+    case `sz`:
+    case `szp`:
+    case `szz`:
+    case `t`:
+    case `tn`:
+      return null;
+  }
+}
+
+function signedAngleBetweenVectorsDegrees(
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+): number {
+  return (Math.atan2(ax * by - ay * bx, ax * bx + ay * by) * 180) / Math.PI;
+}
+
+function measureTerminalTurn(
+  stroke: readonly WritingStrokePoint[],
+  spec: TerminalTurnSpec,
+): {
+  bestValidAlignedDegrees: number;
+  bestValidSplitFraction: number;
+  bestWrongAlignedDegrees: number;
+  bestWrongSplitFraction: number;
+} {
+  const sampleSteps = 64;
+  const resampled = resampleShapeContextStrokeByArcLength(
+    stroke,
+    sampleSteps + 1,
+  );
+  const strokeLength = polylineLength(stroke);
+  const minK = Math.round(spec.minimumSplitFraction * sampleSteps);
+  const maxK = sampleSteps - 2;
+  const minTailChord = Math.max(strokeLength * 0.035, 0.02);
+  const minWrongTailChord = Math.max(strokeLength * 0.08, 0.06);
+
+  let bestValidAligned = -Infinity;
+  let bestValidK = sampleSteps;
+  let bestWrongAligned = 0;
+  let bestWrongK = sampleSteps;
+
+  const endPoint = resampled[sampleSteps];
+  if (endPoint == null) {
+    return {
+      bestValidAlignedDegrees: 0,
+      bestValidSplitFraction: 0.75,
+      bestWrongAlignedDegrees: 0,
+      bestWrongSplitFraction: 0.75,
+    };
+  }
+
+  for (let k = minK; k <= maxK; k++) {
+    const cornerPoint = resampled[k];
+    if (cornerPoint == null) {
+      continue;
+    }
+    const tx = endPoint.x - cornerPoint.x;
+    const ty = endPoint.y - cornerPoint.y;
+    const tailChord = Math.hypot(tx, ty);
+    if (tailChord < minTailChord) {
+      continue;
+    }
+    let tailArc = 0;
+    for (let index = k + 1; index <= sampleSteps; index++) {
+      const prev = resampled[index - 1];
+      const curr = resampled[index];
+      if (prev != null && curr != null) {
+        tailArc += distance(prev, curr);
+      }
+    }
+    if (tailArc > 0 && tailChord / tailArc < 0.72) {
+      continue;
+    }
+
+    const bodyStart = Math.max(0, k - Math.min(k, spec.bodySpanSamples));
+    const bodyPoint = resampled[bodyStart];
+    if (bodyPoint == null) {
+      continue;
+    }
+    const bx = cornerPoint.x - bodyPoint.x;
+    const by = cornerPoint.y - bodyPoint.y;
+    const bodyLength = Math.hypot(bx, by);
+    if (bodyLength <= 1e-6 || tailChord <= 1e-6) {
+      continue;
+    }
+
+    const signedTurn = signedAngleBetweenVectorsDegrees(bx, by, tx, ty);
+    const aligned = signedTurn * spec.expectedSign;
+    if (spec.bodyValid(bx / bodyLength, by / bodyLength)) {
+      if (
+        spec.tailValid(tx / tailChord, ty / tailChord) &&
+        aligned > bestValidAligned
+      ) {
+        bestValidAligned = aligned;
+        bestValidK = k;
+      }
+      if (tailChord >= minWrongTailChord && aligned < bestWrongAligned) {
+        bestWrongAligned = aligned;
+        bestWrongK = k;
+      }
+    }
+  }
+
+  return {
+    bestValidAlignedDegrees:
+      bestValidAligned === -Infinity ? 0 : bestValidAligned,
+    bestValidSplitFraction: bestValidK / sampleSteps,
+    bestWrongAlignedDegrees: bestWrongAligned,
+    bestWrongSplitFraction: bestWrongK / sampleSteps,
+  };
+}
+
+function evaluateTerminalHookCheck({
+  sourceStrokes,
+  targetStrokes,
+  originalSourceStrokes,
+  originalTargetStrokes,
+  sourceStrokeOriginalIndices,
+  targetStrokeOriginalIndices,
+  strokeAssignments,
+  rotationRadians,
+  referenceStrokeTypes,
+  endContinuations,
+}: {
+  sourceStrokes: readonly (readonly WritingStrokePoint[])[];
+  targetStrokes: readonly (readonly WritingStrokePoint[])[];
+  originalSourceStrokes: readonly (readonly WritingStrokePoint[])[];
+  originalTargetStrokes: readonly (readonly WritingStrokePoint[])[];
+  sourceStrokeOriginalIndices: readonly number[];
+  targetStrokeOriginalIndices: readonly number[];
+  strokeAssignments: readonly ShapeContextStrokeAssignment[];
+  rotationRadians: number;
+  referenceStrokeTypes: readonly HanziStrokeType[] | undefined;
+  endContinuations: ReadonlyMap<number, readonly WritingStrokePoint[]>;
+}): {
+  terminalHookCheck: ShapeContextTerminalHookCheck;
+  terminalHookIssues: WritingIssue[];
+} {
+  if (referenceStrokeTypes == null || referenceStrokeTypes.length === 0) {
+    return {
+      terminalHookCheck: {
+        enabled: false,
+        passed: true,
+        offendingStrokes: [],
+      },
+      terminalHookIssues: [],
+    };
+  }
+
+  const offendingStrokes: ShapeContextTerminalHookStrokeResult[] = [];
+  const terminalHookIssues: WritingIssue[] = [];
+
+  for (const assignment of strokeAssignments) {
+    const handwritingOriginalIndex =
+      sourceStrokeOriginalIndices[assignment.sourceStrokeIndex] ??
+      assignment.sourceStrokeIndex;
+    const referenceOriginalIndex =
+      targetStrokeOriginalIndices[assignment.targetStrokeIndex] ??
+      assignment.targetStrokeIndex;
+    const strokeType = referenceStrokeTypes[referenceOriginalIndex];
+    if (strokeType == null) {
+      continue;
+    }
+    const spec = getTerminalTurnSpec(strokeType);
+    if (spec == null) {
+      continue;
+    }
+    const handwritingCompact =
+      originalSourceStrokes[handwritingOriginalIndex] ??
+      sourceStrokes[assignment.sourceStrokeIndex];
+    const referenceCompact =
+      originalTargetStrokes[referenceOriginalIndex] ??
+      targetStrokes[assignment.targetStrokeIndex];
+    if (handwritingCompact == null || referenceCompact == null) {
+      continue;
+    }
+
+    const rotated = rotateStroke(handwritingCompact, rotationRadians);
+    const oriented =
+      assignment.direction === `reverse` ? [...rotated].reverse() : rotated;
+    const continuation = endContinuations.get(handwritingOriginalIndex);
+    const evaluatedPoints =
+      continuation == null ? oriented : [...oriented, ...continuation];
+
+    const measurement = measureTerminalTurn(evaluatedPoints, spec);
+    if (
+      measurement.bestValidAlignedDegrees >= minimumValidTerminalTurnDegrees
+    ) {
+      continue;
+    }
+
+    const wrongDirection =
+      measurement.bestWrongAlignedDegrees <=
+      maximumWrongDirectionTerminalTurnDegrees;
+    const issueKind: `missing-hook` | `wrong-hook-direction` = wrongDirection
+      ? `wrong-hook-direction`
+      : `missing-hook`;
+
+    offendingStrokes.push({
+      handwritingStrokeIndex: handwritingOriginalIndex,
+      referenceStrokeIndex: referenceOriginalIndex,
+      strokeType,
+      issueKind,
+      alignedTurnDegrees: measurement.bestValidAlignedDegrees,
+      wrongDirectionTurnDegrees: measurement.bestWrongAlignedDegrees,
+    });
+
+    const referenceMeasurement = measureTerminalTurn(referenceCompact, spec);
+    const referenceSplit =
+      referenceMeasurement.bestValidAlignedDegrees >=
+      minimumValidTerminalTurnDegrees
+        ? Math.max(
+            0.5,
+            Math.min(0.92, referenceMeasurement.bestValidSplitFraction),
+          )
+        : 0.75;
+    const handwritingSplit = wrongDirection
+      ? Math.max(0.4, Math.min(0.95, measurement.bestWrongSplitFraction))
+      : 0.75;
+    const handwritingSegment =
+      assignment.direction === `reverse`
+        ? {
+            strokeIndex: handwritingOriginalIndex,
+            start: 0,
+            end: 1 - handwritingSplit,
+          }
+        : {
+            strokeIndex: handwritingOriginalIndex,
+            start: handwritingSplit,
+            end: 1,
+          };
+
+    terminalHookIssues.push({
+      kind: issueKind,
+      handwriting: handwritingSegment,
+      reference: {
+        strokeIndex: referenceOriginalIndex,
+        start: referenceSplit,
+        end: 1,
+      },
+    });
+  }
+
+  return {
+    terminalHookCheck: {
+      enabled: true,
+      passed: offendingStrokes.length === 0,
+      offendingStrokes,
+    },
+    terminalHookIssues,
+  };
+}
+
+function evaluateMisplacedStrokeCheck({
+  sourceStrokes,
+  targetStrokes,
+  originalSourceStrokes,
+  originalTargetStrokes,
+  sourceStrokeOriginalIndices,
+  targetStrokeOriginalIndices,
+  strokeAssignments,
+  strokePairCosts,
+  rotationRadians,
+  continuationsByHost,
+}: {
+  sourceStrokes: readonly (readonly WritingStrokePoint[])[];
+  targetStrokes: readonly (readonly WritingStrokePoint[])[];
+  originalSourceStrokes: readonly (readonly WritingStrokePoint[])[];
+  originalTargetStrokes: readonly (readonly WritingStrokePoint[])[];
+  sourceStrokeOriginalIndices: readonly number[];
+  targetStrokeOriginalIndices: readonly number[];
+  strokeAssignments: readonly ShapeContextStrokeAssignment[];
+  strokePairCosts: readonly (readonly ShapeContextStrokePairCost[])[];
+  rotationRadians: number;
+  continuationsByHost: ReadonlyMap<
+    number,
+    readonly (readonly WritingStrokePoint[])[]
+  >;
+}): {
+  misplacedStrokeCheck: ShapeContextMisplacedStrokeCheck;
+  misplacedStrokeIssues: WritingIssue[];
+} {
+  const offendingStrokes: ShapeContextMisplacedStrokeResult[] = [];
+  const misplacedStrokeIssues: WritingIssue[] = [];
+  let maximumCentroidDistance = 0;
+
+  for (const assignment of strokeAssignments) {
+    const pairCost =
+      strokePairCosts[assignment.sourceStrokeIndex]?.[
+        assignment.targetStrokeIndex
+      ];
+    if (pairCost == null) {
+      continue;
+    }
+    const handwritingStrokeIndex =
+      sourceStrokeOriginalIndices[assignment.sourceStrokeIndex] ??
+      assignment.sourceStrokeIndex;
+    const referenceStrokeIndex =
+      targetStrokeOriginalIndices[assignment.targetStrokeIndex] ??
+      assignment.targetStrokeIndex;
+
+    let effectiveCentroidDistance = pairCost.centroidDistance;
+    const continuations = continuationsByHost.get(handwritingStrokeIndex);
+    if (
+      effectiveCentroidDistance > maximumMatchedStrokeCentroidDistance &&
+      continuations != null &&
+      continuations.length > 0
+    ) {
+      const matchedCompact =
+        originalSourceStrokes[handwritingStrokeIndex] ??
+        sourceStrokes[assignment.sourceStrokeIndex];
+      const referenceCompact =
+        originalTargetStrokes[referenceStrokeIndex] ??
+        targetStrokes[assignment.targetStrokeIndex];
+      if (matchedCompact != null && referenceCompact != null) {
+        const mergedCentroid = geometryMetrics([
+          rotateStroke(matchedCompact, rotationRadians),
+          ...continuations,
+        ]).centroid;
+        const referenceCentroid = geometryMetrics([referenceCompact]).centroid;
+        effectiveCentroidDistance = distance(mergedCentroid, referenceCentroid);
+      }
+    }
+
+    maximumCentroidDistance = Math.max(
+      maximumCentroidDistance,
+      effectiveCentroidDistance,
+    );
+    if (effectiveCentroidDistance <= maximumMatchedStrokeCentroidDistance) {
+      continue;
+    }
+
+    offendingStrokes.push({
+      handwritingStrokeIndex,
+      referenceStrokeIndex,
+      centroidDistance: effectiveCentroidDistance,
+    });
+    misplacedStrokeIssues.push({
+      kind: `misplaced-stroke`,
+      handwriting: { strokeIndex: handwritingStrokeIndex, start: 0, end: 1 },
+      reference: { strokeIndex: referenceStrokeIndex, start: 0, end: 1 },
+    });
+  }
+
+  return {
+    misplacedStrokeCheck: {
+      passed: offendingStrokes.length === 0,
+      maximumCentroidDistance,
+      offendingStrokes,
+    },
+    misplacedStrokeIssues,
+  };
+}
+
+function shouldExemptShortDotTangentMismatch(
+  handwritingStroke: readonly WritingStrokePoint[],
+  referenceStroke: readonly WritingStrokePoint[],
+): boolean {
+  const referenceLength = polylineLength(referenceStroke);
+  if (!(referenceLength > 0)) {
+    return false;
+  }
+  const lengthRatio = polylineLength(handwritingStroke) / referenceLength;
+  if (lengthRatio > maximumShortDotLengthRatio) {
+    return false;
+  }
+  const handwritingFirst = handwritingStroke[0];
+  const handwritingLast = handwritingStroke.at(-1);
+  const referenceFirst = referenceStroke[0];
+  const referenceLast = referenceStroke.at(-1);
+  if (
+    handwritingFirst == null ||
+    handwritingLast == null ||
+    referenceFirst == null ||
+    referenceLast == null
+  ) {
+    return false;
+  }
+  const hdx = handwritingLast.x - handwritingFirst.x;
+  const hdy = handwritingLast.y - handwritingFirst.y;
+  const rdx = referenceLast.x - referenceFirst.x;
+  const rdy = referenceLast.y - referenceFirst.y;
+  const hNorm = Math.hypot(hdx, hdy);
+  const rNorm = Math.hypot(rdx, rdy);
+  if (hNorm <= 1e-6 || rNorm <= 1e-6) {
+    return false;
+  }
+  const cosine = Math.max(
+    -1,
+    Math.min(1, (hdx * rdx + hdy * rdy) / (hNorm * rNorm)),
+  );
+  const angleDegrees = (Math.acos(cosine) * 180) / Math.PI;
+  return angleDegrees <= maximumShortDotChordAngleDifferenceDegrees;
+}
+
 export function calculateShapeContextSustainedTangentRejection(
   geometry: ShapeContextGrade,
+  referenceStrokeTypes?: readonly HanziStrokeType[],
 ): ShapeContextSustainedTangentRejection {
   const settings = geometry.options;
   const baseResult: ShapeContextSustainedTangentRejection = {
@@ -2270,8 +2952,6 @@ export function calculateShapeContextSustainedTangentRejection(
   if (!settings.sustainedTangentMismatchEnabled) {
     return baseResult;
   }
-  const cosine = Math.cos(geometry.transform.rotationRadians);
-  const sine = Math.sin(geometry.transform.rotationRadians);
   const offendingStrokes: ShapeContextSustainedTangentStrokeResult[] = [];
   for (const assignment of geometry.strokeAssignments) {
     const handwritingOriginalIndex =
@@ -2289,14 +2969,20 @@ export function calculateShapeContextSustainedTangentRejection(
     if (handwritingCompact == null || referenceCompact == null) {
       continue;
     }
-    const rotatedHandwriting = handwritingCompact.map((point) => ({
-      x: cosine * point.x - sine * point.y,
-      y: sine * point.x + cosine * point.y,
-    }));
+    const rotatedHandwriting = rotateStroke(
+      handwritingCompact,
+      geometry.transform.rotationRadians,
+    );
     const handwritingStroke =
       assignment.direction === `reverse`
         ? [...rotatedHandwriting].reverse()
         : rotatedHandwriting;
+    if (
+      referenceStrokeTypes?.[referenceOriginalIndex] === `d` &&
+      shouldExemptShortDotTangentMismatch(rotatedHandwriting, referenceCompact)
+    ) {
+      continue;
+    }
     const handwritingSampled =
       resampleShapeContextStrokeByArcLength(handwritingStroke);
     const referenceSampled =
@@ -2370,8 +3056,10 @@ function detectWritingIssues({
   targetStrokeOriginalIndices,
   strokeAssignments,
   strokePairCosts,
-  unmatchedSourceStrokeIndices,
+  genuineExtraStrokeIndices,
   unmatchedTargetStrokeIndices,
+  terminalHookIssues,
+  misplacedStrokeIssues,
   unmatchedCost,
 }: {
   sourceStrokes: readonly (readonly WritingStrokePoint[])[];
@@ -2380,8 +3068,10 @@ function detectWritingIssues({
   targetStrokeOriginalIndices: readonly number[];
   strokeAssignments: readonly ShapeContextStrokeAssignment[];
   strokePairCosts: readonly (readonly ShapeContextStrokePairCost[])[];
-  unmatchedSourceStrokeIndices: readonly number[];
+  genuineExtraStrokeIndices: readonly number[];
   unmatchedTargetStrokeIndices: readonly number[];
+  terminalHookIssues: readonly WritingIssue[];
+  misplacedStrokeIssues: readonly WritingIssue[];
   unmatchedCost: number;
 }): WritingIssue[] {
   const issues: WritingIssue[] = [];
@@ -2394,14 +3084,11 @@ function detectWritingIssues({
       });
     }
   }
-  for (const compactIndex of unmatchedSourceStrokeIndices) {
-    const strokeIndex = sourceStrokeOriginalIndices[compactIndex];
-    if (strokeIndex != null) {
-      issues.push({
-        kind: `extra-stroke`,
-        handwriting: { strokeIndex, start: 0, end: 1 },
-      });
-    }
+  for (const strokeIndex of genuineExtraStrokeIndices) {
+    issues.push({
+      kind: `extra-stroke`,
+      handwriting: { strokeIndex, start: 0, end: 1 },
+    });
   }
 
   for (const assignment of strokeAssignments) {
@@ -2455,6 +3142,7 @@ function detectWritingIssues({
       reference: { strokeIndex: targetStrokeIndex, start: 0, end: 1 },
     });
   }
+  issues.push(...terminalHookIssues, ...misplacedStrokeIssues);
   return issues;
 }
 
@@ -2465,6 +3153,7 @@ export function gradeCharacterShape(
   sampleCountOverride?: number,
   includeIssues = true,
   includeOriginalStrokeGeometry = true,
+  referenceStrokeTypes?: readonly HanziStrokeType[],
 ): ShapeContextGrade {
   const settings = { ...shapeContextGraderDefaults, ...options };
   validateOptions(settings);
@@ -2537,6 +3226,28 @@ export function gradeCharacterShape(
       weightedScoreContributions.missingReferenceStrokePenalty +
       weightedScoreContributions.extraHandwritingStrokePenalty +
       weightedScoreContributions.emptyGeometryPenalty;
+    const genuineExtraStrokeIndices = unmatchedSourceStrokeIndices.flatMap(
+      (compactIndex) => {
+        const originalIndex = source.strokeOriginalIndices[compactIndex];
+        return originalIndex == null ? [] : [originalIndex];
+      },
+    );
+    const extraHandwritingStrokeCheck: ShapeContextExtraHandwritingStrokeCheck =
+      {
+        passed: genuineExtraStrokeIndices.length === 0,
+        genuineExtraStrokeIndices,
+        splitContinuationStrokeIndices: [],
+      };
+    const terminalHookCheck: ShapeContextTerminalHookCheck = {
+      enabled: referenceStrokeTypes != null && referenceStrokeTypes.length > 0,
+      passed: true,
+      offendingStrokes: [],
+    };
+    const misplacedStrokeCheck: ShapeContextMisplacedStrokeCheck = {
+      passed: true,
+      maximumCentroidDistance: 0,
+      offendingStrokes: [],
+    };
     const issues = includeIssues
       ? detectWritingIssues({
           sourceStrokes: source.strokes,
@@ -2545,8 +3256,10 @@ export function gradeCharacterShape(
           targetStrokeOriginalIndices: target.strokeOriginalIndices,
           strokeAssignments: [],
           strokePairCosts: [],
-          unmatchedSourceStrokeIndices,
+          genuineExtraStrokeIndices,
           unmatchedTargetStrokeIndices,
+          terminalHookIssues: [],
+          misplacedStrokeIssues: [],
           unmatchedCost: settings.unmatchedCost,
         })
       : [];
@@ -2592,9 +3305,15 @@ export function gradeCharacterShape(
       options: settings,
       sustainedTangentMismatchRejection:
         createShapeContextSustainedTangentRejection(settings),
+      extraHandwritingStrokeCheck,
+      terminalHookCheck,
+      misplacedStrokeCheck,
     };
     grade.sustainedTangentMismatchRejection =
-      calculateShapeContextSustainedTangentRejection(grade);
+      calculateShapeContextSustainedTangentRejection(
+        grade,
+        referenceStrokeTypes,
+      );
     return grade;
   }
 
@@ -2753,6 +3472,42 @@ export function gradeCharacterShape(
       },
     ];
   });
+  const unmatchedSourceClassification = classifyUnmatchedSourceStrokes({
+    sourceStrokes: source.strokes,
+    targetStrokes: target.strokes,
+    originalSourceStrokes: source.originalStrokes,
+    originalTargetStrokes: target.originalStrokes,
+    sourceStrokeOriginalIndices: source.strokeOriginalIndices,
+    targetStrokeOriginalIndices: target.strokeOriginalIndices,
+    strokeAssignments: strokeMatching.assignments,
+    unmatchedSourceStrokeIndices: strokeMatching.unmatchedSourceStrokeIndices,
+    rotationRadians,
+  });
+  const { terminalHookCheck, terminalHookIssues } = evaluateTerminalHookCheck({
+    sourceStrokes: source.strokes,
+    targetStrokes: target.strokes,
+    originalSourceStrokes: source.originalStrokes,
+    originalTargetStrokes: target.originalStrokes,
+    sourceStrokeOriginalIndices: source.strokeOriginalIndices,
+    targetStrokeOriginalIndices: target.strokeOriginalIndices,
+    strokeAssignments: strokeMatching.assignments,
+    rotationRadians,
+    referenceStrokeTypes,
+    endContinuations: unmatchedSourceClassification.endContinuations,
+  });
+  const { misplacedStrokeCheck, misplacedStrokeIssues } =
+    evaluateMisplacedStrokeCheck({
+      sourceStrokes: source.strokes,
+      targetStrokes: target.strokes,
+      originalSourceStrokes: source.originalStrokes,
+      originalTargetStrokes: target.originalStrokes,
+      sourceStrokeOriginalIndices: source.strokeOriginalIndices,
+      targetStrokeOriginalIndices: target.strokeOriginalIndices,
+      strokeAssignments: strokeMatching.assignments,
+      strokePairCosts: strokeMatching.pairCosts,
+      rotationRadians,
+      continuationsByHost: unmatchedSourceClassification.continuationsByHost,
+    });
   const issues = includeIssues
     ? detectWritingIssues({
         sourceStrokes: source.strokes,
@@ -2761,10 +3516,13 @@ export function gradeCharacterShape(
         targetStrokeOriginalIndices: target.strokeOriginalIndices,
         strokeAssignments: strokeMatching.assignments,
         strokePairCosts: strokeMatching.pairCosts,
-        unmatchedSourceStrokeIndices:
-          strokeMatching.unmatchedSourceStrokeIndices,
+        genuineExtraStrokeIndices:
+          unmatchedSourceClassification.extraHandwritingStrokeCheck
+            .genuineExtraStrokeIndices,
         unmatchedTargetStrokeIndices:
           strokeMatching.unmatchedTargetStrokeIndices,
+        terminalHookIssues,
+        misplacedStrokeIssues,
         unmatchedCost: settings.unmatchedCost,
       })
     : [];
@@ -2809,8 +3567,12 @@ export function gradeCharacterShape(
     options: settings,
     sustainedTangentMismatchRejection:
       createShapeContextSustainedTangentRejection(settings),
+    extraHandwritingStrokeCheck:
+      unmatchedSourceClassification.extraHandwritingStrokeCheck,
+    terminalHookCheck,
+    misplacedStrokeCheck,
   };
   grade.sustainedTangentMismatchRejection =
-    calculateShapeContextSustainedTangentRejection(grade);
+    calculateShapeContextSustainedTangentRejection(grade, referenceStrokeTypes);
   return grade;
 }

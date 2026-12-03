@@ -21,6 +21,12 @@
       enabled: false,
     },
     {
+      description: "Disable Renovate for Babel: Expo's Babel preset determines the supported Babel version, so let Expo upgrades pull in Babel updates",
+      matchDatasources: ["npm"],
+      matchPackageNames: ["@babel/*"],
+      enabled: false,
+    },
+    {
       description: "Don't let @types/* packages get ahead of the actual package it's providing types for.",
       matchDatasources: ["npm"],
       matchDepNames: ["@types/*"],
@@ -55,19 +61,12 @@
       groupName: "expo monorepo",
     },
     {
-      description: "tooling deps defaults: automerge, wait 3 days",
+      description: "tooling deps defaults (including major updates): automerge, wait 3 days",
       matchDatasources: ["npm", "github-releases"],
       matchDepTypes: ["devDependencies", "packageManager"],
       minimumReleaseAge: "3 days",
       internalChecksFilter: "strict",
       automerge: true,
-    },
-    {
-      description: "tooling deps major updates: manual merge",
-      matchDatasources: ["npm", "github-releases"],
-      matchDepTypes: ["devDependencies", "packageManager"],
-      matchUpdateTypes: ["major"],
-      automerge: false,
     },
     {
       description: "runtime deps defaults: automerge, wait 7 days",

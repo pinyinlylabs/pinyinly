@@ -1,5 +1,6 @@
 import type {
   AssetId,
+  CustomStudyListId,
   HanziText,
   HanziWord,
   LocationSetKey,
@@ -14,6 +15,7 @@ import {
 import {
   rAssetId,
   rActorId,
+  rCustomStudyListId,
   rHanziWord,
   rLocationId,
   rPinyinlyObjectId,
@@ -391,6 +393,13 @@ export const studyHsk4UserToggleSetting = defineUserSetting({
   defaultValue: () => ({ enabled: true }),
 });
 
+export const studyIncludeOtherDueReviewsUserToggleSetting = defineUserSetting({
+  entity: r.entity(`studyIncludeOtherDueReviews`, {
+    enabled: r.boolean(`e`),
+  }) satisfies UserSettingToggleableEntity,
+  defaultValue: () => ({ enabled: false }),
+});
+
 export const userDisplayNameTextSetting = defineUserSetting({
   // Keep the persisted key so existing display names continue to load.
   entity: r.entity(`userName`, {
@@ -766,6 +775,52 @@ export function getStudyWordKeyParams(hanziWord: HanziWord) {
   return { hanziWord };
 }
 
+export const customStudyListSetting = defineUserSetting({
+  entity: r.entity(`sl/[listId]`, {
+    listId: rCustomStudyListId().alias(`i`),
+    name: r.string().alias(`n`),
+    parentId: rCustomStudyListId().nullable().optional().alias(`p`),
+    createdAt: r.datetime().alias(`c`),
+  }),
+});
+
+export function getCustomStudyListKeyParams(listId: CustomStudyListId) {
+  return { listId };
+}
+
+export const customStudyListWordSetting = defineUserSetting({
+  entity: r.entity(`sli/[listId]/[hanziWord]`, {
+    listId: rCustomStudyListId().alias(`l`),
+    hanziWord: rHanziWord().alias(`w`),
+    createdAt: r.datetime().alias(`c`),
+  }),
+});
+
+export function getCustomStudyListWordKeyParams(
+  listId: CustomStudyListId,
+  hanziWord: HanziWord,
+) {
+  return { listId, hanziWord };
+}
+
+export const studyCustomListUserToggleSetting = defineUserSetting({
+  entity: r.entity(`studyList/[listId]`, {
+    listId: rCustomStudyListId().alias(`l`),
+    enabled: r.boolean(`e`),
+  }),
+  defaultValue: () => ({ enabled: true }),
+});
+
+export function getStudyCustomListToggleKeyParams(listId: CustomStudyListId) {
+  return { listId };
+}
+
+export const lastBookmarkListIdSetting = defineUserSetting({
+  entity: r.entity(`lastBookmarkList`, {
+    listId: rCustomStudyListId().nullable().alias(`l`),
+  }),
+});
+
 /**
  * All user settings that contain image references.
  * Used for syncing assets between servers.
@@ -804,6 +859,11 @@ export const userSettingDefinitions = [
   studyHsk2UserToggleSetting,
   studyHsk3UserToggleSetting,
   studyHsk4UserToggleSetting,
+  studyIncludeOtherDueReviewsUserToggleSetting,
+  studyCustomListUserToggleSetting,
+  customStudyListSetting,
+  customStudyListWordSetting,
+  lastBookmarkListIdSetting,
   pinyinSoundLocationSetting,
   pronunciationMnemonicSelectedSetting,
   pronunciationMnemonicImagePromptSetting,

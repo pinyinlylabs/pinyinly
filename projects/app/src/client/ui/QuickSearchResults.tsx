@@ -1,4 +1,3 @@
-import { useBookmarkToggle } from "@/client/ui/hooks/useBookmarkToggle";
 import type { HanziWord, PinyinlyObjectId } from "@/data/model";
 import {
   assetIdFromPinyinlyObjectId,
@@ -31,7 +30,7 @@ import { useDb } from "./hooks/useDb";
 import { useUserSetting } from "./hooks/useUserSetting";
 import { useUserSettingHistory } from "./hooks/useUserSettingHistory";
 import { RectButton } from "./RectButton";
-import { Tooltip } from "./Tooltip";
+import { LibraryHanziMeaningBookmarkButton } from "./LibraryHanziBookmarkMenu";
 
 export type QuickSearchResultsVariant = `list` | `cards`;
 
@@ -236,32 +235,7 @@ function HanziWordSearchRowContent({ hanziWord }: { hanziWord: HanziWord }) {
 }
 
 function SearchResultBookmarkButton({ hanziWord }: { hanziWord: HanziWord }) {
-  const { isBookmarked, isLoading, toggle } = useBookmarkToggle(hanziWord);
-
-  return (
-    <Tooltip>
-      <Tooltip.Trigger asChild>
-        <RectButton
-          variant="bare"
-          iconStart={isBookmarked ? `bookmark-filled` : `bookmark`}
-          iconSize={20}
-          accessibilityLabel={isBookmarked ? `Bookmarked` : `Bookmark`}
-          className="text-muted-fg"
-          disabled={isLoading}
-          onPress={(event) => {
-            event.stopPropagation();
-            event.preventDefault();
-            toggle();
-          }}
-        />
-      </Tooltip.Trigger>
-      <Tooltip.Content>
-        <Text className="font-sans text-sm">
-          {isBookmarked ? `Bookmarked` : `Bookmark`}
-        </Text>
-      </Tooltip.Content>
-    </Tooltip>
-  );
+  return <LibraryHanziMeaningBookmarkButton hanziWord={hanziWord} />;
 }
 
 function RecentQueries({

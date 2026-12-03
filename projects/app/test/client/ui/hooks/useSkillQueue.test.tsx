@@ -8,7 +8,11 @@ import { RizzleProvider } from "#client/ui/RizzleProvider.tsx";
 import { TrpcProvider } from "#client/ui/TrpcProvider.tsx";
 import { SkillQueueProvider } from "#client/ui/SkillQueueProvider.tsx";
 import { QuestionFlagKind } from "#data/model.js";
-import type { HanziCharacter, HanziWord } from "#data/model.js";
+import type {
+  CustomStudyListId,
+  HanziCharacter,
+  HanziWord,
+} from "#data/model.js";
 import {
   hanziCharacterToWriting,
   hanziWordToGloss,
@@ -19,14 +23,21 @@ import {
 } from "#data/skills.ts";
 import type { StudyListId } from "#data/studyLists.ts";
 import {
+  customStudyListSetting,
+  customStudyListWordSetting,
+  getCustomStudyListKeyParams,
+  getCustomStudyListWordKeyParams,
+  getStudyCustomListToggleKeyParams,
   practiceMeaningUserToggleSetting,
   practicePronunciationUserToggleSetting,
   practiceWritingUserToggleSetting,
   studyBookmarksUserToggleSetting,
+  studyCustomListUserToggleSetting,
   studyHsk1UserToggleSetting,
   studyHsk2UserToggleSetting,
   studyHsk3UserToggleSetting,
   studyHsk4UserToggleSetting,
+  studyIncludeOtherDueReviewsUserToggleSetting,
   studyWordItemSetting,
 } from "#data/userSettings.ts";
 import { Rating } from "#util/fsrs.ts";
@@ -645,4 +656,130 @@ test(`exposes listId, isSkillEligible, and emptyQueueReason`, async ({
   });
 
   unmountGlobal();
+});
+
+test(`custom study lists and includeOtherDueReviews toggle control global queue`, async ({
+  rizzle,
+}) => {
+  const now = new Date();
+  for (const setting of [
+    studyBookmarksUserToggleSetting,
+    studyHsk1UserToggleSetting,
+    studyHsk2UserToggleSetting,
+    studyHsk3UserToggleSetting,
+    studyHsk4UserToggleSetting,
+  ]) {
+    await rizzle.mutate.setSetting({
+      key: setting.entity.marshalKey({}),
+      value: setting.entity.marshalValue({ enabled: false }),
+      now,
+      skipHistory: true,
+    });
+  }
+
+  const listId = `chapter1` as CustomStudyListId;
+  const listKeyParams = getCustomStudyListKeyParams(listId);
+  await rizzle.mutate.setSetting({
+    key: customStudyListSetting.entity.marshalKey(listKeyParams),
+    value: customStudyListSetting.encodeStoredValue(listKeyParams, {
+      ...listKeyParams,
+      name: `Chapter 1`,
+      parentId: null,
+      createdAt: now,
+    }),
+    now,
+    skipHistory: true,
+  });
+
+  const listWord = `你好:hello` as HanziWord;
+  const wordKeyParams = getCustomStudyListWordKeyParams(listId, listWord);
+  await rizzle.mutate.setSetting({
+    key: customStudyListWordSetting.entity.marshalKey(wordKeyParams),
+    value: customStudyListWordSetting.encodeStoredValue(wordKeyParams, {
+      ...wordKeyParams,
+      createdAt: now,
+    }),
+    now,
+    skipHistory: true,
+  });
+
+  // Rate an off-list skill 10 days ago with Again so it is due now (not forgotten, not in Chapter 1)
+  const offListDueSkill = hanziWordToGlossTyped(`人:person`);
+  await rizzle.mutate.rateSkill({
+    id: `off-list-due`,
+    reviewId: `off-list-review`,
+    skill: offListDueSkill,
+    rating: Rating.Again,
+    now: now.getTime() - 2 * 60 * 60 * 1000,
+    durationMs: 1000,
+  });
+
+  // Rate an off-list skill Easy so it is not due
+  const offListNotDueSkill = hanziWordToGlossTyped(`大:big`);
+  await rizzle.mutate.rateSkill({
+    id: `off-list-not-due`,
+    reviewId: `off-list-review-2`,
+    skill: offListNotDueSkill,
+    rating: Rating.Easy,
+    now: now.getTime() - 1000,
+    durationMs: 1000,
+  });
+
+  const { result, unmount } = renderHook(useSkillQueue, {
+    wrapper: testContextProviders({ rizzle }),
+  });
+
+  await waitFor(() => {
+    invariant(!result.current.loading);
+    expect(result.current.emptyQueueReason).toBeUndefined();
+    expect(
+      result.current.isSkillEligible?.(hanziWordToGlossTyped(listWord)),
+    ).toBe(true);
+    expect(result.current.isSkillEligible?.(offListDueSkill)).toBe(false);
+    expect(result.current.isSkillEligible?.(offListNotDueSkill)).toBe(false);
+  });
+
+  // Enable includeOtherDueReviews -> due off-list skill is eligible, not-due stays excluded
+  await act(async () => {
+    await rizzle.mutate.setSetting({
+      key: studyIncludeOtherDueReviewsUserToggleSetting.entity.marshalKey({}),
+      value: studyIncludeOtherDueReviewsUserToggleSetting.encodeStoredValue(
+        {},
+        { enabled: true },
+      ),
+      now: new Date(),
+      skipHistory: true,
+    });
+  });
+
+  await waitFor(() => {
+    invariant(!result.current.loading);
+    expect(result.current.isSkillEligible?.(offListDueSkill)).toBe(true);
+    expect(result.current.isSkillEligible?.(offListNotDueSkill)).toBe(false);
+  });
+
+  // Disable Chapter 1 while includeOtherDueReviews is ON -> no noStudySources empty reason
+  const toggleParams = getStudyCustomListToggleKeyParams(listId);
+  await act(async () => {
+    await rizzle.mutate.setSetting({
+      key: studyCustomListUserToggleSetting.entity.marshalKey(toggleParams),
+      value: studyCustomListUserToggleSetting.encodeStoredValue(toggleParams, {
+        ...toggleParams,
+        enabled: false,
+      }),
+      now: new Date(),
+      skipHistory: true,
+    });
+  });
+
+  await waitFor(() => {
+    invariant(!result.current.loading);
+    expect(result.current.emptyQueueReason).toBeUndefined();
+    expect(result.current.isSkillEligible?.(offListDueSkill)).toBe(true);
+    expect(
+      result.current.isSkillEligible?.(hanziWordToGlossTyped(listWord)),
+    ).toBe(false);
+  });
+
+  unmount();
 });

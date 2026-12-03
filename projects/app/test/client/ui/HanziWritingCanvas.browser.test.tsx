@@ -311,6 +311,69 @@ test(`renders missing and extra stroke issue highlights`, async () => {
   expect(extra?.getAttribute(`stroke`)).toBe(`#ef4444`);
 });
 
+test(`renders missing-hook, wrong-hook-direction, and misplaced-stroke issue highlights`, async () => {
+  await render(
+    <div data-testid="hook-issue-writing-canvas">
+      <HanziWritingCanvas
+        guidedPaths={[
+          `M 200 200 L 200 800 L 120 720`,
+          `M 500 200 L 500 800 L 650 650`,
+          `M 700 200 L 900 200`,
+        ]}
+        drawnStrokes={[
+          [
+            { x: 200, y: 200 },
+            { x: 200, y: 800 },
+          ],
+          [
+            { x: 500, y: 200 },
+            { x: 500, y: 800 },
+            { x: 380, y: 700 },
+          ],
+          [
+            { x: 700, y: 700 },
+            { x: 900, y: 700 },
+          ],
+        ]}
+        issues={[
+          {
+            kind: `missing-hook`,
+            handwriting: { strokeIndex: 0, start: 0.75, end: 1 },
+            reference: { strokeIndex: 0, start: 0.8, end: 1 },
+          },
+          {
+            kind: `wrong-hook-direction`,
+            handwriting: { strokeIndex: 1, start: 0.75, end: 1 },
+            reference: { strokeIndex: 1, start: 0.8, end: 1 },
+          },
+          {
+            kind: `misplaced-stroke`,
+            handwriting: { strokeIndex: 2, start: 0, end: 1 },
+            reference: { strokeIndex: 2, start: 0, end: 1 },
+          },
+        ]}
+        onStrokesChange={vi.fn()}
+      />
+    </div>,
+  );
+
+  const root = page.getByTestId(`hook-issue-writing-canvas`);
+  await expect.element(root).toBeInTheDocument();
+  const svg = root.element().querySelector(`svg`);
+  assert(svg != null);
+  expect(
+    svg.querySelectorAll(`[data-writing-issue-highlight="missing-hook"]`),
+  ).toHaveLength(1);
+  expect(
+    svg.querySelectorAll(
+      `[data-writing-issue-highlight="wrong-hook-direction"]`,
+    ),
+  ).toHaveLength(1);
+  expect(
+    svg.querySelectorAll(`[data-writing-issue-highlight="misplaced-stroke"]`),
+  ).toHaveLength(1);
+});
+
 test.for([false, true])(
   `does not submit cancelled strokes (disabled: %s)`,
   async (disabled) => {

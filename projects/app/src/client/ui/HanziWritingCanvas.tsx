@@ -210,6 +210,57 @@ function GuidedWritingProgress({
   );
 }
 
+function renderStrokeSegmentHighlight({
+  key,
+  highlightAttribute,
+  points,
+  stroke,
+  strokeDasharray,
+  opacity,
+}: {
+  key: string;
+  highlightAttribute?: string;
+  points: readonly WritingStrokePoint[];
+  stroke: string;
+  strokeDasharray?: string;
+  opacity?: number;
+}): ReactNode {
+  if (points.length === 1) {
+    return (
+      <circle
+        key={key}
+        data-writing-issue-highlight={highlightAttribute}
+        cx={points[0]?.x}
+        cy={points[0]?.y}
+        r="24"
+        fill={stroke}
+        stroke="white"
+        strokeWidth="8"
+        opacity={opacity}
+        pointerEvents="none"
+      />
+    );
+  }
+  if (points.length > 1) {
+    return (
+      <path
+        key={key}
+        data-writing-issue-highlight={highlightAttribute}
+        d={pathFromPoints(points)}
+        fill="none"
+        stroke={stroke}
+        strokeWidth="32"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeDasharray={strokeDasharray}
+        opacity={opacity}
+        pointerEvents="none"
+      />
+    );
+  }
+  return null;
+}
+
 function WritingResult({
   drawnStrokes,
   guidedPaths,
@@ -244,82 +295,131 @@ function WritingResult({
         />
       ))}
       {issues.flatMap((issue, issueIndex) => {
+        const handwritingSegment =
+          issue.handwriting == null
+            ? null
+            : extractWritingStrokeSegment(
+                drawnStrokes[issue.handwriting.strokeIndex] ?? [],
+                issue.handwriting.start,
+                issue.handwriting.end,
+              );
+        const referencePath =
+          issue.reference == null
+            ? undefined
+            : guidedPaths?.[issue.reference.strokeIndex];
+        const referenceSegment =
+          issue.reference == null || referencePath == null
+            ? null
+            : extractReferenceStrokeSegment(
+                referencePath,
+                issue.reference.start,
+                issue.reference.end,
+              );
+
         const output: ReactNode[] = [];
-        if (issue.kind === `extra-stroke` && issue.handwriting != null) {
-          const stroke = drawnStrokes[issue.handwriting.strokeIndex] ?? [];
-          const segment = extractWritingStrokeSegment(
-            stroke,
-            issue.handwriting.start,
-            issue.handwriting.end,
-          );
-          if (segment.length === 1) {
-            output.push(
-              <circle
-                key={`issue-extra:${issueIndex}`}
-                data-writing-issue-highlight="extra-stroke"
-                cx={segment[0]?.x}
-                cy={segment[0]?.y}
-                r="24"
-                fill="#ef4444"
-                stroke="white"
-                strokeWidth="8"
-                pointerEvents="none"
-              />,
-            );
-          } else if (segment.length > 1) {
-            output.push(
-              <path
-                key={`issue-extra:${issueIndex}`}
-                data-writing-issue-highlight="extra-stroke"
-                d={pathFromPoints(segment)}
-                fill="none"
-                stroke="#ef4444"
-                strokeWidth="32"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                pointerEvents="none"
-              />,
-            );
-          }
-        }
-        if (issue.kind === `missing-stroke` && issue.reference != null) {
-          const referencePath = guidedPaths?.[issue.reference.strokeIndex];
-          if (referencePath != null) {
-            const segment = extractReferenceStrokeSegment(
-              referencePath,
-              issue.reference.start,
-              issue.reference.end,
-            );
-            if (segment.length === 1) {
-              output.push(
-                <circle
-                  key={`issue-missing:${issueIndex}`}
-                  data-writing-issue-highlight="missing-stroke"
-                  cx={segment[0]?.x}
-                  cy={segment[0]?.y}
-                  r="24"
-                  fill="#ef4444"
-                  stroke="white"
-                  strokeWidth="8"
-                  pointerEvents="none"
-                />,
-              );
-            } else if (segment.length > 1) {
-              output.push(
-                <path
-                  key={`issue-missing:${issueIndex}`}
-                  data-writing-issue-highlight="missing-stroke"
-                  d={pathFromPoints(segment)}
-                  fill="none"
-                  stroke="#ef4444"
-                  strokeWidth="32"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  pointerEvents="none"
-                />,
-              );
+        switch (issue.kind) {
+          case `extra-stroke`:
+            if (handwritingSegment != null) {
+              const node = renderStrokeSegmentHighlight({
+                key: `issue-extra:${issueIndex}`,
+                highlightAttribute: `extra-stroke`,
+                points: handwritingSegment,
+                stroke: `#ef4444`,
+              });
+              if (node != null) {
+                output.push(node);
+              }
             }
-          }
+            break;
+          case `missing-stroke`:
+            if (referenceSegment != null) {
+              const node = renderStrokeSegmentHighlight({
+                key: `issue-missing:${issueIndex}`,
+                highlightAttribute: `missing-stroke`,
+                points: referenceSegment,
+                stroke: `#ef4444`,
+              });
+              if (node != null) {
+                output.push(node);
+              }
+            }
+            break;
+          case `missing-hook`:
+            if (handwritingSegment != null) {
+              const node = renderStrokeSegmentHighlight({
+                key: `issue-missing-hook-handwriting:${issueIndex}`,
+                points: handwritingSegment,
+                stroke: `#f59e0b`,
+              });
+              if (node != null) {
+                output.push(node);
+              }
+            }
+            if (referenceSegment != null) {
+              const node = renderStrokeSegmentHighlight({
+                key: `issue-missing-hook:${issueIndex}`,
+                highlightAttribute: `missing-hook`,
+                points: referenceSegment,
+                stroke: `#ef4444`,
+                strokeDasharray: `16 14`,
+              });
+              if (node != null) {
+                output.push(node);
+              }
+            }
+            break;
+          case `wrong-hook-direction`:
+            if (referenceSegment != null) {
+              const node = renderStrokeSegmentHighlight({
+                key: `issue-wrong-hook-reference:${issueIndex}`,
+                points: referenceSegment,
+                stroke: `#22c55e`,
+                strokeDasharray: `16 14`,
+              });
+              if (node != null) {
+                output.push(node);
+              }
+            }
+            if (handwritingSegment != null) {
+              const node = renderStrokeSegmentHighlight({
+                key: `issue-wrong-hook:${issueIndex}`,
+                highlightAttribute: `wrong-hook-direction`,
+                points: handwritingSegment,
+                stroke: `#ef4444`,
+              });
+              if (node != null) {
+                output.push(node);
+              }
+            }
+            break;
+          case `misplaced-stroke`:
+            if (referenceSegment != null) {
+              const node = renderStrokeSegmentHighlight({
+                key: `issue-misplaced-reference:${issueIndex}`,
+                points: referenceSegment,
+                stroke: `#ef4444`,
+                strokeDasharray: `16 14`,
+                opacity: 0.55,
+              });
+              if (node != null) {
+                output.push(node);
+              }
+            }
+            if (handwritingSegment != null) {
+              const node = renderStrokeSegmentHighlight({
+                key: `issue-misplaced:${issueIndex}`,
+                highlightAttribute: `misplaced-stroke`,
+                points: handwritingSegment,
+                stroke: `#ef4444`,
+              });
+              if (node != null) {
+                output.push(node);
+              }
+            }
+            break;
+          case `reversed-stroke`:
+          case `wrong-stroke-order`:
+            break;
         }
         return output;
       })}
