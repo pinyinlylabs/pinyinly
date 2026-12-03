@@ -4,6 +4,7 @@ import { useDb } from "@/client/ui/hooks/useDb";
 import { RectButton } from "@/client/ui/RectButton";
 import { SessionStoreProvider } from "@/client/ui/SessionStoreProvider";
 import { SignInWithAppleButton } from "@/client/ui/SignInWithAppleButton";
+import { surfaceClass } from "@/client/ui/surfaceStyles";
 import { TextInputSingle } from "@/client/ui/TextInputSingle";
 import { useLiveQuery } from "@tanstack/react-db";
 import { Link, useRouter } from "expo-router";
@@ -11,6 +12,7 @@ import { useState } from "react";
 import { Platform, ScrollView } from "react-native";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
+import { cn } from "tailwind-variants";
 
 export default function LoginPage() {
   const auth = useAuth();
@@ -61,9 +63,7 @@ export default function LoginPage() {
           </View>
 
           {/* Sign Up Section */}
-          <View
-            className={`w-full max-w-lg gap-4 rounded-lg border bg-bg-high p-6`}
-          >
+          <View className={cn(surfaceClass(), `w-full max-w-lg gap-4 p-6`)}>
             <View className="gap-2">
               <Text className="font-sans text-lg font-semibold">New here?</Text>
               <Text className="font-sans text-sm text-muted-fg">
@@ -111,9 +111,7 @@ export default function LoginPage() {
           </View>
 
           {/* Log In Section */}
-          <View
-            className={`w-full max-w-lg gap-4 rounded-lg border bg-bg-high p-6`}
-          >
+          <View className={cn(surfaceClass(), `w-full max-w-lg gap-4 p-6`)}>
             <View className="gap-2">
               <Text className="font-sans text-lg font-semibold">
                 Already have an account?
@@ -303,9 +301,7 @@ function DevToolsSection({
           {isOpen ? `Hide` : `Show`} Dev Tools
         </RectButton>
         {isOpen ? (
-          <View className="gap-3 rounded-lg border bg-bg-high p-4">
-            {content}
-          </View>
+          <View className={cn(surfaceClass(), `gap-3 p-4`)}>{content}</View>
         ) : null}
       </>
     );

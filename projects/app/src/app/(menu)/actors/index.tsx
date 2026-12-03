@@ -1,11 +1,13 @@
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
 import { InitialSoundTile } from "@/client/ui/InitialSoundTile";
 import { RectButton } from "@/client/ui/RectButton";
+import { surfaceClass } from "@/client/ui/surfaceStyles";
 import { usePinyinSoundActors } from "@/client/ui/hooks/usePinyinSoundActors";
 import { Link } from "expo-router";
 import { useState } from "react";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
+import { cn } from "tailwind-variants";
 
 export default function ActorsPage() {
   const { actors, createActor, isLoading } = usePinyinSoundActors();
@@ -48,7 +50,7 @@ export default function ActorsPage() {
 
       <View className="gap-3">
         {actors.length === 0 ? (
-          <View className="rounded-lg border border-fg/10 bg-bg-high p-4">
+          <View className={cn(surfaceClass(), `p-4`)}>
             <Text className="font-sans text-sm text-muted-fg">
               No actors yet. Create one to start building the directory.
             </Text>
