@@ -5862,9 +5862,9 @@ __metadata:
     "@testing-library/jest-dom": "npm:^8.0.0"
     "@testing-library/react": "npm:^16.3.0"
     "@testing-library/react-native": "npm:^14.1.0"
-    "@trpc/client": "npm:11.31.3"
-    "@trpc/server": "npm:11.31.3"
-    "@trpc/tanstack-react-query": "npm:11.31.3"
+    "@trpc/client": "npm:11.31.6"
+    "@trpc/server": "npm:11.31.6"
+    "@trpc/tanstack-react-query": "npm:11.31.6"
     "@types/apple-signin-api": "npm:^1.5.3"
     "@types/babel__core": "npm:7.20.x"
     "@types/color": "npm:4.x || 5.x"
@@ -9313,19 +9313,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@trpc/client@npm:11.31.3":
-  version: 11.31.3
-  resolution: "@trpc/client@npm:11.31.3"
+"@trpc/client@npm:11.31.6":
+  version: 11.31.6
+  resolution: "@trpc/client@npm:11.31.6"
   peerDependencies:
-    "@trpc/server": 11.31.3
+    "@trpc/server": 11.31.6
     typescript: ">=5.7.2"
-  checksum: 10c0/42355f9f764a5705a1e6f4efbe9ab1aa02d67430eb97246f5fb0246565b7930aca408713a61062d51a8bed17a0f8d17cd6a14dc51586db4481da82323a9ef71c
+  checksum: 10c0/de85d6c327aab551ae834268fc1807bc61a117e735665f91532ffdf6cf866ae3d2f95fe062fc357575747c79eb7dfe5e5ebf0b001dc0777d83c19f210694cd09
   languageName: node
   linkType: hard
 
-"@trpc/server@npm:11.31.3":
-  version: 11.31.3
-  resolution: "@trpc/server@npm:11.31.3"
+"@trpc/server@npm:11.31.6":
+  version: 11.31.6
+  resolution: "@trpc/server@npm:11.31.6"
   peerDependencies:
     "@types/aws-lambda": "*"
     "@types/express": "*"
@@ -9344,20 +9344,20 @@ __metadata:
       optional: true
     next:
       optional: true
-  checksum: 10c0/5837a32524ef07c4642c930565df82db50176c7745990b4275deccf0cb058c69af60bdf68b3e6fc4a241cfccf8d018b0996313ffb78c65c680a7537a9d2bf12a
+  checksum: 10c0/6b0d8d3f804c3420163e3a3ab63a9f08a5f03d20992171471b8c69678b735ed14622a11a5c0d5f0374fbeb56d5bc5fb8fe177c91dcb82fabe36b8a615a21c6d4
   languageName: node
   linkType: hard
 
-"@trpc/tanstack-react-query@npm:11.31.3":
-  version: 11.31.3
-  resolution: "@trpc/tanstack-react-query@npm:11.31.3"
+"@trpc/tanstack-react-query@npm:11.31.6":
+  version: 11.31.6
+  resolution: "@trpc/tanstack-react-query@npm:11.31.6"
   peerDependencies:
     "@tanstack/react-query": ^5.106.0
-    "@trpc/client": 11.31.3
-    "@trpc/server": 11.31.3
+    "@trpc/client": 11.31.6
+    "@trpc/server": 11.31.6
     react: ">=18.2.0"
     typescript: ">=5.7.2"
-  checksum: 10c0/699cc4f2288c62c3410c53e44cef7f07093aa68a7ea056bc1b20227c27b561df97f9e961ab80e02a0954ae169e22c1ef59c6219122dc70e6033acd0ea22490e8
+  checksum: 10c0/82e61eb188ab8fb0cdfd9eddd5e8c9ff02721fdc98b3eef26e99165debc7d755a851cb0de472349fc1f13aec530cdf14b627f2e116e399445e2272c3c3c1dbf3
   languageName: node
   linkType: hard
 
