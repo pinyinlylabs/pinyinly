@@ -415,7 +415,21 @@ async function readPnpmLock() {
     { encoding: "utf-8" },
   );
 
-  return YAML.parse(pnpmLock);
+  const docs = YAML.parseAllDocuments(pnpmLock).map((doc) => {
+    if (doc.errors.length > 0) {
+      throw doc.errors[0];
+    }
+    return doc.toJS();
+  });
+
+  const projectDoc = docs.find(
+    (doc) => doc?.importers?.["."]?.dependencies != null,
+  );
+  invariant(
+    projectDoc != null,
+    "Could not find project dependencies document in projects/app/api/pnpm-lock.yaml",
+  );
+  return projectDoc;
 }
 
 /**
