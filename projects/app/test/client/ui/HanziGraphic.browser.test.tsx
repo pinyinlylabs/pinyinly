@@ -184,3 +184,77 @@ test(`matches static and animated foreground colors`, async () => {
   ).toEqual([`20`, `20`, `20`]);
   expect(staticForeground.getAttribute(`stroke-width`)).toBe(`20`);
 });
+
+test(`animates on tap when autoPlay is false and replays on subsequent taps`, async () => {
+  await render(
+    <Theme theme="default">
+      <HanziGraphic
+        bgSvgPaths={strokes}
+        fgSvgPaths={strokes.slice(0, 1)}
+        fgSvgPathsMedians={medians.slice(0, 1)}
+        autoPlay={false}
+        accessibilityLabel="first stroke"
+        animateAccessibilityLabel="Animate first stroke"
+        replayAccessibilityLabel="Replay first stroke"
+      />
+    </Theme>,
+  );
+
+  const graphic = page.getByRole(`img`, { name: `first stroke` });
+  await expect.element(graphic).toBeInTheDocument();
+  expect(graphic.element().querySelectorAll(`path[mask]`)).toHaveLength(0);
+  expect(graphic.element().getAnimations({ subtree: true })).toHaveLength(0);
+
+  await page.getByRole(`button`, { name: `Animate first stroke` }).click();
+
+  const replayButton = page.getByRole(`button`, {
+    name: `Replay first stroke`,
+  });
+  await expect.element(replayButton).toBeInTheDocument();
+
+  const animatedGraphic = page.getByRole(`img`, { name: `first stroke` });
+  const animatedMasks = [
+    ...animatedGraphic.element().querySelectorAll<SVGPathElement>(`path[mask]`),
+  ];
+  expect(animatedMasks.map((path) => path.getAttribute(`d`))).toEqual([
+    medians[0],
+  ]);
+
+  const prefersReducedMotion = window.matchMedia(
+    `(prefers-reduced-motion: reduce)`,
+  ).matches;
+  const firstAnimations = animatedGraphic
+    .element()
+    .getAnimations({ subtree: true });
+  expect(firstAnimations).toHaveLength(prefersReducedMotion ? 0 : 2);
+
+  await replayButton.click();
+  await expect
+    .poll(
+      () =>
+        page
+          .getByRole(`img`, { name: `first stroke` })
+          .element()
+          .querySelectorAll(`path[mask]`).length,
+    )
+    .toBe(1);
+});
+
+test(`omits tap-to-replay button when disableTapToReplay is true`, async () => {
+  await render(
+    <Theme theme="default">
+      <HanziGraphic
+        bgSvgPaths={strokes}
+        fgSvgPaths={strokes.slice(0, 1)}
+        fgSvgPathsMedians={medians.slice(0, 1)}
+        disableTapToReplay
+        accessibilityLabel="non-interactive stroke"
+      />
+    </Theme>,
+  );
+
+  const graphic = page.getByRole(`img`, { name: `non-interactive stroke` });
+  await expect.element(graphic).toBeInTheDocument();
+  expect(graphic.element().querySelectorAll(`path[mask]`)).toHaveLength(1);
+  expect(page.getByRole(`button`).query()).toBeNull();
+});
