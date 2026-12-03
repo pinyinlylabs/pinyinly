@@ -1,5 +1,3 @@
-import { HeaderProvider } from "@/client/ui/HeaderProvider";
-import { use } from "react";
 import type { HanziCharacter, HanziWord } from "@/data/model";
 import type { IsExhaustedRest } from "@pinyinly/lib/types";
 import { View } from "@/client/ui/View";
@@ -14,12 +12,9 @@ import { useDb } from "./hooks/useDb";
 import { deepDecomposeHanziWithStrokeSpecs } from "@/dictionary";
 import { intersperse } from "@/client/react";
 import { arrayFilterUnique } from "@pinyinly/lib/collections";
-import {
-  LibraryHanziBookmarkMenu,
-  LibraryHanziMeaningBookmarkButton,
-} from "./LibraryHanziBookmarkMenu";
+import { LibraryHanziMeaningBookmarkButton } from "./LibraryHanziBookmarkMenu";
 import { HanziStrokesAnimatedTile } from "./HanziStrokesAnimatedTile";
-import { LibraryPageEditModeContext } from "./LibraryPageEditModeContext";
+import { LibraryHanziHeaderOverview } from "./LibraryHanziHeaderOverview";
 
 export function LibraryHanziCharacterHeaderOverview({
   hanzi,
@@ -34,7 +29,6 @@ export function LibraryHanziCharacterHeaderOverview({
   true satisfies IsExhaustedRest<typeof rest>;
 
   const db = useDb();
-  const libraryPageEditMode = use(LibraryPageEditModeContext);
 
   const { data: decompositionEntries } = useLiveQuery({
     query: (q) =>
@@ -65,38 +59,28 @@ export function LibraryHanziCharacterHeaderOverview({
   ).filter(arrayFilterUnique((x) => x.hanzi));
 
   return (
-    <View className="gap-[10px]">
-      {hasHskLozenge || characterData?.isComponent ? (
-        <View className="flex-row items-center gap-1">
-          <HskLozengeWithTooltip entries={hskEntries} />
-          {characterData?.isComponent ? (
-            <ComponentLozenge isStructural={characterData.isStructural} />
-          ) : null}
-        </View>
-      ) : null}
-      <View>
-        <HeaderProvider.ScrollTrigger title={hanzi} />
-        <View className="flex-row items-center gap-3">
-          <View className="min-w-0 flex-1 flex-row items-center gap-3">
-            <Text className="font-sans text-[48px] font-semibold text-fg-loud">
-              {hanzi}
-            </Text>
-            <HanziStrokesAnimatedTile hanzi={hanzi} autoPlay hideFgWhenIdle />
+    <LibraryHanziHeaderOverview
+      hanzi={hanzi}
+      onModalDismiss={onModalDismiss}
+      topLozenges={
+        hasHskLozenge || characterData?.isComponent ? (
+          <View className="flex-row items-center gap-1">
+            <HskLozengeWithTooltip entries={hskEntries} />
+            {characterData?.isComponent ? (
+              <ComponentLozenge isStructural={characterData.isStructural} />
+            ) : null}
           </View>
-          <HeaderProvider.ActionsPortal>
-            <View className="flex-row items-center">
-              {hanziWord == null ? null : (
-                <LibraryHanziMeaningBookmarkButton hanziWord={hanziWord} />
-              )}
-              <LibraryHanziBookmarkMenu
-                hanzi={hanzi}
-                onModalDismiss={onModalDismiss}
-                libraryPageEditMode={libraryPageEditMode}
-              />
-            </View>
-          </HeaderProvider.ActionsPortal>
-        </View>
-      </View>
+        ) : null
+      }
+      headingAccessory={
+        <HanziStrokesAnimatedTile hanzi={hanzi} autoPlay hideFgWhenIdle />
+      }
+      leadingActions={
+        hanziWord == null ? null : (
+          <LibraryHanziMeaningBookmarkButton hanziWord={hanziWord} />
+        )
+      }
+    >
       <View className="flex-row items-center gap-3">
         <Text className="text-xs text-muted-fg">
           {characterData == null
@@ -126,6 +110,6 @@ export function LibraryHanziCharacterHeaderOverview({
           </Text>
         </View>
       )}
-    </View>
+    </LibraryHanziHeaderOverview>
   );
 }

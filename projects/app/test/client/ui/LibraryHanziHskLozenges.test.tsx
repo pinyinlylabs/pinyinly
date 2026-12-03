@@ -14,8 +14,45 @@ import type { Rizzle } from "#data/rizzleSchema.ts";
 import { testWithRizzle } from "#test/util/rizzleHelpers.ts";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
-import type { PropsWithChildren } from "react";
+import type { PropsWithChildren, ReactNode } from "react";
 import { afterEach, expect, vi } from "vitest";
+
+vi.mock(`#client/ui/View.tsx`, () => ({
+  View: ({
+    children,
+    className,
+    testID,
+  }: {
+    children?: ReactNode;
+    className?: string;
+    testID?: string;
+  }) => (
+    <div className={className} data-testid={testID}>
+      {children}
+    </div>
+  ),
+}));
+
+vi.mock(`#client/ui/Text.tsx`, async () => {
+  const React = await import(`react`);
+  const TextClassContext = React.createContext<string | undefined>(undefined);
+  function Text({
+    children,
+    className,
+  }: {
+    children?: ReactNode;
+    className?: string;
+  }) {
+    const textClass = React.useContext(TextClassContext);
+    return (
+      <span className={[textClass, className].filter(Boolean).join(` `)}>
+        {children}
+      </span>
+    );
+  }
+  Text.ClassContext = TextClassContext;
+  return { Text };
+});
 
 vi.mock(`expo-router`, () => ({
   useIsFocused: () => true,
@@ -217,4 +254,67 @@ test(`reinstates top HSK lozenge in LibraryHanziWordHeaderOverview for HSK word 
     expect(screen.getByText(`不存在词`)).toBeInTheDocument();
   });
   expect(screen.queryByRole(`button`, { name: /HSK/u })).toBeNull();
+});
+
+test(`renders consistent root spacing without horizontal padding and 72px hanzi headings across all header variants`, async ({
+  rizzle,
+}) => {
+  const cases = [
+    {
+      name: `single-meaning character`,
+      hanzi: `月`,
+      element: (
+        <LibraryHanziCharacterMultipleMeaningsHeaderOverview
+          hanzi={`月` as HanziCharacter}
+          skillSrsStates={new Map()}
+        />
+      ),
+    },
+    {
+      name: `multi-meaning character`,
+      hanzi: `几`,
+      element: (
+        <LibraryHanziCharacterHeaderOverview
+          hanzi={`几` as HanziCharacter}
+          hanziWord={null}
+        />
+      ),
+    },
+    {
+      name: `multi-character word`,
+      hanzi: `成立`,
+      element: (
+        <LibraryHanziWordHeaderOverview
+          hanzi={`成立` as HanziText}
+          studyHanziWord={null}
+          onHanziWordSelected={vi.fn()}
+          skillSrsStates={new Map()}
+        />
+      ),
+    },
+  ];
+
+  for (const testCase of cases) {
+    const { container, unmount } = render(testCase.element, {
+      wrapper: providers(rizzle),
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText(testCase.hanzi)).toBeInTheDocument();
+    });
+
+    const root = container.firstElementChild;
+    expect(root, testCase.name).not.toBeNull();
+    expect(root?.classList.contains(`gap-[10px]`), testCase.name).toBe(true);
+    for (const cls of root?.classList ?? []) {
+      expect(cls, `${testCase.name}: unexpected padding ${cls}`).not.toMatch(
+        /^p[lxr]-/u,
+      );
+    }
+
+    const heading = screen.getByText(testCase.hanzi);
+    expect(heading.classList.contains(`text-[72px]`), testCase.name).toBe(true);
+
+    unmount();
+  }
 });
