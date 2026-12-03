@@ -1,6 +1,6 @@
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
-import { BookmarkList } from "@/client/ui/BookmarkList";
 import { LibraryDictionarySearch } from "@/client/ui/LibraryDictionarySearch";
+import { LibraryRecentPages } from "@/client/ui/LibraryRecentPages";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 
@@ -22,7 +22,7 @@ export default function LibraryIndexPage() {
 
         <LibraryDictionarySearch />
 
-        <BookmarkList showSeeAllLink limit={10} />
+        <LibraryRecentPages />
       </View>
     </>
   );

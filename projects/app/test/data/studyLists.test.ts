@@ -3,6 +3,8 @@ import {
   buildStudyListTree,
   findStudyListNode,
   flattenStudyListTree,
+  formatStudyListSummary,
+  formatWordsSectionHeading,
   getNextSubtreeToggleEnabled,
   getRecursiveListWords,
   getSubtreeListIds,
@@ -318,5 +320,22 @@ describe(`custom study list tree helpers`, () => {
         enabledByListId: allEnabled,
       }),
     ).toBe(`Textbook`);
+  });
+});
+
+describe(`study list formatting helpers`, () => {
+  test(`formats study list summary`, () => {
+    expect(formatStudyListSummary(0, 0)).toBe(`0 words`);
+    expect(formatStudyListSummary(0, 1)).toBe(`1 word`);
+    expect(formatStudyListSummary(0, 7)).toBe(`7 words`);
+    expect(formatStudyListSummary(1, 1)).toBe(`1 sublist · 1 word`);
+    expect(formatStudyListSummary(2, 15)).toBe(`2 sublists · 15 words`);
+  });
+
+  test(`formats words section heading without duplicating leaf count`, () => {
+    expect(formatWordsSectionHeading(0, 7, 7)).toBe(`Words`);
+    expect(formatWordsSectionHeading(1, 7, 7)).toBe(`Words`);
+    expect(formatWordsSectionHeading(2, 3, 10)).toBe(`Words (3)`);
+    expect(formatWordsSectionHeading(2, 0, 5)).toBe(`Words (0)`);
   });
 });

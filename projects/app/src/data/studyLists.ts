@@ -405,3 +405,27 @@ export function summarizeActiveStudySources({
   const totalEnabled = enabledBuiltIn.length + enabledCustomCount;
   return totalEnabled === 1 ? `1 source` : `${totalEnabled} sources`;
 }
+
+export function formatStudyListSummary(
+  sublistCount: number,
+  wordCount: number,
+): string {
+  const wordsLabel = wordCount === 1 ? `1 word` : `${wordCount} words`;
+  if (sublistCount === 0) {
+    return wordsLabel;
+  }
+  const sublistsLabel =
+    sublistCount === 1 ? `1 sublist` : `${sublistCount} sublists`;
+  return `${sublistsLabel} · ${wordsLabel}`;
+}
+
+export function formatWordsSectionHeading(
+  sublistCount: number,
+  directWordCount: number,
+  recursiveWordCount: number,
+): string {
+  if (sublistCount > 0 && directWordCount !== recursiveWordCount) {
+    return `Words (${directWordCount})`;
+  }
+  return `Words`;
+}

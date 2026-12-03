@@ -15,8 +15,8 @@ export default function ListPracticePage() {
     return (
       <View className="flex-1 items-center justify-center gap-4 bg-bg">
         <Text className="pyly-body-title">List unavailable</Text>
-        <RectButton href="/skills" iconStart="chevron-left">
-          Skills
+        <RectButton href="/lists" iconStart="chevron-left">
+          Lists
         </RectButton>
       </View>
     );
@@ -24,8 +24,8 @@ export default function ListPracticePage() {
 
   const backHref =
     parsedListId === `study`
-      ? (`/skills/bookmark` as const)
-      : (`/skills/hsk/${parsedListId.slice(4)}` as const);
+      ? (`/lists/bookmarks` as const)
+      : (`/lists/hsk/${parsedListId.slice(4)}` as const);
 
   return (
     <View
