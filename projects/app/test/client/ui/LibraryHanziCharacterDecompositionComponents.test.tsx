@@ -84,7 +84,9 @@ describe(`LibraryHanziCharacterDecompositionComponents`, () => {
       isEnabled: false,
     });
 
-    render(<LibraryHanziCharacterDecompositionComponents hanzi={hanzi} />);
+    const { getByTestId } = render(
+      <LibraryHanziCharacterDecompositionComponents hanzi={hanzi} />,
+    );
 
     expect(useUserSettingToggleMock).toHaveBeenCalledWith(
       characterStrokeConformanceUserToggleSetting,
@@ -93,6 +95,9 @@ describe(`LibraryHanziCharacterDecompositionComponents`, () => {
     expect(getTileCalls()[0]?.[`variant`]).toBe(`compact`);
     expect(getTileCalls()[0]?.[`labelNumberOfLines`]).toBe(2);
     expect(getTileCalls()[0]?.[`componentVariantStrokeSpec`]).toBeNull();
+    const tileWrapper = getByTestId(`animated-tile`).parentElement;
+    expect(tileWrapper?.style.width).toBe(``);
+    expect(tileWrapper?.style.minWidth).toBe(``);
     expect(
       screen.queryByText(
         `Highlighted strokes differ from the standalone component.`,

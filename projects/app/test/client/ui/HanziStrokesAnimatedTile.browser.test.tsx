@@ -368,3 +368,52 @@ test(`highlights variant component strokes in amber statically and when animated
     `var(--color-amber)`,
   ]);
 });
+
+test(`renders compact tile with subtle muted label and translucent surface`, async () => {
+  useQueryMock.mockReturnValue({
+    data: { strokes: subsetStrokes, medians: subsetMedians },
+  });
+  const componentStrokeSpec = strokeSpecStringSchema.parse(`0,2`);
+  await render(
+    <div className="dark">
+      <span className="text-muted-fg" data-testid="muted-ref">
+        muted
+      </span>
+      <span className="text-fg-loud" data-testid="loud-ref">
+        loud
+      </span>
+      <div className="bg-fg/5" data-testid="tile-bg-ref" />
+      <div data-testid="tile">
+        <HanziStrokesAnimatedTile
+          hanzi={hanzi}
+          componentHanzi={hanzi}
+          componentStrokeSpec={componentStrokeSpec}
+          variant="compact"
+          label="Wood"
+        />
+      </div>
+    </div>,
+  );
+
+  const labelEl = page.getByText(`Wood`);
+  await expect.element(labelEl).toBeInTheDocument();
+
+  const labelStyle = getComputedStyle(labelEl.element());
+  const mutedRefColor = getComputedStyle(
+    page.getByTestId(`muted-ref`).element(),
+  ).color;
+  const loudRefColor = getComputedStyle(
+    page.getByTestId(`loud-ref`).element(),
+  ).color;
+  expect(mutedRefColor).not.toBe(loudRefColor);
+  expect(labelStyle.color).toBe(mutedRefColor);
+  expect(labelStyle.fontWeight).toBe(`400`);
+
+  const tileBox = page.getByTestId(`tile`).element()
+    .firstElementChild?.firstElementChild;
+  expect(tileBox).not.toBeNull();
+  const expectedTileBg = getComputedStyle(
+    page.getByTestId(`tile-bg-ref`).element(),
+  ).backgroundColor;
+  expect(getComputedStyle(tileBox!).backgroundColor).toBe(expectedTileBg);
+});

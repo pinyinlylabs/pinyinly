@@ -2,15 +2,11 @@ import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import type { HanziCharacter, HanziStrokeType } from "@/data/model";
 import { getHanziStrokeTypeDetail } from "@/util/strokeType";
-import { useState } from "react";
+import { Platform } from "react-native";
 import { HanziGraphic } from "./HanziGraphic";
 import { LibraryTitledBox } from "./LibraryTitledBox";
 import type { LibraryHanziCharacterStrokesData } from "./hooks/useLibraryHanziCharacterStrokes";
 import { useLibraryHanziCharacterStrokes } from "./hooks/useLibraryHanziCharacterStrokes";
-
-const strokeGridMinColumnWidth = 80;
-const strokeGridColumnGap = 8;
-const strokeGridRowGap = 14;
 
 export function LibraryHanziCharacterStrokes({
   hanzi,
@@ -38,35 +34,16 @@ export function LibraryHanziCharacterStrokesContent({
 }: {
   hanzi: HanziCharacter;
 } & LibraryHanziCharacterStrokesData) {
-  const [gridWidth, setGridWidth] = useState<number>(0);
-
-  const hasMeasuredWidth = gridWidth > 0;
-  const gridColumnCount = hasMeasuredWidth
-    ? Math.max(
-        1,
-        Math.floor(
-          (gridWidth + strokeGridColumnGap) /
-            (strokeGridMinColumnWidth + strokeGridColumnGap),
-        ),
-      )
-    : 1;
-  const gridCellWidth = hasMeasuredWidth
-    ? (gridWidth - strokeGridColumnGap * (gridColumnCount - 1)) /
-      gridColumnCount
-    : undefined;
+  const isWeb = Platform.OS === `web`;
 
   return (
     <View className="p-3 px-4">
       <View
-        className="flex-row flex-wrap"
-        onLayout={(event) => {
-          const nextWidth = Math.floor(event.nativeEvent.layout.width);
-          setGridWidth((prev) => (prev === nextWidth ? prev : nextWidth));
-        }}
-        style={{
-          columnGap: strokeGridColumnGap,
-          rowGap: strokeGridRowGap,
-        }}
+        className={
+          isWeb
+            ? `grid grid-cols-[repeat(auto-fill,minmax(80px,1fr))] gap-x-2 gap-y-3.5`
+            : `-mx-1 flex-row flex-wrap gap-y-3.5`
+        }
       >
         {strokeTypes.map((strokeType, index) => {
           const strokePath = strokePaths[index];
@@ -77,11 +54,8 @@ export function LibraryHanziCharacterStrokesContent({
           return (
             <View
               key={`${hanzi}-${index}`}
-              className="items-center"
-              style={
-                gridCellWidth == null
-                  ? { minWidth: strokeGridMinColumnWidth }
-                  : { width: gridCellWidth }
+              className={
+                isWeb ? `min-w-0 items-center` : `w-1/4 items-center px-1`
               }
             >
               <LibraryHanziCharacterStrokeTile
@@ -125,7 +99,7 @@ function LibraryHanziCharacterStrokeTile({
         {strokeNumber}
       </Text>
 
-      <View className="size-14 items-center justify-center rounded-md bg-bg p-1">
+      <View className="size-14 items-center justify-center rounded-md bg-fg/5 p-1">
         <HanziGraphic
           className="size-12 text-fg"
           bgSvgPaths={allStrokePaths}
@@ -139,7 +113,7 @@ function LibraryHanziCharacterStrokeTile({
       </View>
 
       <View className="items-center">
-        <Text className="text-center font-sans text-sm/tight font-medium text-fg-loud">
+        <Text className="text-center font-sans text-sm/tight font-medium text-fg">
           {detail.chineseName}
         </Text>
         <Text className="text-center font-sans text-xs/tight text-muted-fg">
