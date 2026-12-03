@@ -139,6 +139,10 @@ export const QuizDeck = ({
           continue;
         }
 
+        if (isSkillEligible != null && !isSkillEligible(skill)) {
+          continue;
+        }
+
         try {
           const generatedQuestion = await generateQuestionForSkillOrThrow(
             skill,
@@ -175,9 +179,11 @@ export const QuizDeck = ({
         setNextQuestionSource(reviewQueue);
       } else {
         setQuestionSource(reviewQueue);
-        console.error(
-          `No question found for review in queue of ${reviewQueue.items.length} items`,
-        );
+        if (reviewQueue.items.length > 0) {
+          console.error(
+            `No question found for review in queue of ${reviewQueue.items.length} items`,
+          );
+        }
       }
     };
 
@@ -189,6 +195,7 @@ export const QuizDeck = ({
     };
   }, [
     currentSkill,
+    isSkillEligible,
     nextQuestion,
     nextQuestionSource,
     question,

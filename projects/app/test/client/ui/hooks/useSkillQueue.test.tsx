@@ -17,6 +17,7 @@ import {
   hanziCharacterToWriting,
   hanziWordToGloss,
   hanziWordToGlossTyped,
+  hanziWordToPinyinTone,
   hanziWordToPinyinTyped,
   skillKindFromSkill,
   skillPracticeCategoryFromSkillKind,
@@ -779,6 +780,139 @@ test(`custom study lists and includeOtherDueReviews toggle control global queue`
     expect(
       result.current.isSkillEligible?.(hanziWordToGlossTyped(listWord)),
     ).toBe(false);
+  });
+
+  unmount();
+});
+
+test(`tone remediation stays eligible and advances when not all study sources are enabled`, async ({
+  rizzle,
+}) => {
+  const now = new Date();
+  for (const setting of [
+    studyBookmarksUserToggleSetting,
+    studyHsk2UserToggleSetting,
+    studyHsk3UserToggleSetting,
+    studyHsk4UserToggleSetting,
+  ]) {
+    await rizzle.mutate.setSetting({
+      key: setting.entity.marshalKey({}),
+      value: setting.entity.marshalValue({ enabled: false }),
+      now,
+      skipHistory: true,
+    });
+  }
+  await rizzle.mutate.setSetting({
+    key: studyHsk1UserToggleSetting.entity.marshalKey({}),
+    value: studyHsk1UserToggleSetting.entity.marshalValue({ enabled: true }),
+    now,
+    skipHistory: true,
+  });
+
+  const hanziWord = `人:person` as HanziWord;
+  const typedSkill = hanziWordToPinyinTyped(hanziWord);
+  const toneSkill = hanziWordToPinyinTone(hanziWord);
+
+  // Introduce the typed pinyin skill first so failure triggers remediation.
+  await rizzle.mutate.rateSkill({
+    id: `intro-typed`,
+    reviewId: `intro-review`,
+    skill: typedSkill,
+    rating: Rating.Good,
+    now: now.getTime() - 10 * 60 * 1000,
+    durationMs: 1000,
+  });
+
+  // Fail with a wrong-tone mistake (rèn instead of rén).
+  await rizzle.mutate.rateSkill({
+    id: `fail-typed`,
+    reviewId: `fail-review`,
+    skill: typedSkill,
+    rating: Rating.Again,
+    now: now.getTime() - 5 * 60 * 1000,
+    durationMs: 1000,
+  });
+  await rizzle.mutate.saveHanziPinyinMistake({
+    id: `mistake-tone`,
+    reviewId: `fail-review`,
+    hanziOrHanziWord: hanziWord,
+    pinyin: `rèn`,
+    now: now.getTime() - 5 * 60 * 1000,
+  });
+
+  const { result, unmount } = renderHook(useSkillQueue, {
+    wrapper: testContextProviders({ rizzle }),
+  });
+
+  await waitFor(() => {
+    invariant(!result.current.loading);
+    expect(result.current.reviewQueue.items[0]?.skill).toBe(toneSkill);
+    expect(result.current.isSkillEligible?.(toneSkill)).toBe(true);
+  });
+
+  // Complete the 3 required tone remediation attempts.
+  for (let i = 1; i <= 3; i++) {
+    await act(async () => {
+      await rizzle.mutate.rateSkill({
+        id: `tone-pass-${i}`,
+        reviewId: `tone-review-${i}`,
+        skill: toneSkill,
+        rating: Rating.Good,
+        now: now.getTime() - (4 - i) * 60 * 1000,
+        durationMs: 1000,
+      });
+    });
+  }
+
+  await waitFor(() => {
+    invariant(!result.current.loading);
+    expect(result.current.reviewQueue.items[0]?.skill).toBe(typedSkill);
+    expect(result.current.isSkillEligible?.(typedSkill)).toBe(true);
+  });
+
+  unmount();
+});
+
+test(`list-scoped queue marks queued pronunciation remediation skills as eligible`, async ({
+  rizzle,
+}) => {
+  const now = new Date();
+  const hanziWord = `人:person` as HanziWord;
+  const typedSkill = hanziWordToPinyinTyped(hanziWord);
+  const toneSkill = hanziWordToPinyinTone(hanziWord);
+
+  await rizzle.mutate.rateSkill({
+    id: `list-intro-typed`,
+    reviewId: `list-intro-review`,
+    skill: typedSkill,
+    rating: Rating.Good,
+    now: now.getTime() - 10 * 60 * 1000,
+    durationMs: 1000,
+  });
+  await rizzle.mutate.rateSkill({
+    id: `list-fail-typed`,
+    reviewId: `list-fail-review`,
+    skill: typedSkill,
+    rating: Rating.Again,
+    now: now.getTime() - 5 * 60 * 1000,
+    durationMs: 1000,
+  });
+  await rizzle.mutate.saveHanziPinyinMistake({
+    id: `list-mistake-tone`,
+    reviewId: `list-fail-review`,
+    hanziOrHanziWord: hanziWord,
+    pinyin: `rèn`,
+    now: now.getTime() - 5 * 60 * 1000,
+  });
+
+  const { result, unmount } = renderHook(useSkillQueue, {
+    wrapper: testContextProviders({ rizzle, listId: `hsk-1` }),
+  });
+
+  await waitFor(() => {
+    invariant(!result.current.loading);
+    expect(result.current.reviewQueue.items[0]?.skill).toBe(toneSkill);
+    expect(result.current.isSkillEligible?.(toneSkill)).toBe(true);
   });
 
   unmount();
