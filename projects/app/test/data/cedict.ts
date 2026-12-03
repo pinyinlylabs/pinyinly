@@ -4380,10 +4380,10 @@ export function parseCedictV2Text(
   });
 }
 
-export const cedictPath = path.join(testVendorDir, `cedict/cedict_ts-2.u8`);
+export const cedictPath = path.join(testVendorDir, `cedict/cedict_ts.u8`);
 export const cedictDerivativePrefixPath = path.join(
   import.meta.dirname,
-  `cedict_ts-2.u8`,
+  `cedict_ts.u8`,
 );
 export const cedictIdsPath = cedictDerivativePrefixPath + `.ids`;
 export const cedictEditsPath = cedictDerivativePrefixPath + `.edits`;
