@@ -283,24 +283,26 @@ const IosImpl = ({ onDismiss, onDismissRequest, children }: ImplProps) => {
       presentationStyle="pageSheet"
       onRequestClose={requestDismiss}
     >
-      <View
-        className={
-          // On iOS there is 72px of the page sheet content that is off the
-          // bottom of the screen. Normally this meant that if there's a
-          // `flex-1` view the bottom 72px of its content is cropped off.
-          //
-          // For debugging the background is set to purple, but this should
-          // never be seen. If you see a purple line on iOS then this is the
-          // cause and needs to be set more carefully.
-          `
-            flex-1 pb-18
+      <PortalProvider>
+        <View
+          className={
+            // On iOS there is 72px of the page sheet content that is off the
+            // bottom of the screen. Normally this meant that if there's a
+            // `flex-1` view the bottom 72px of its content is cropped off.
+            //
+            // For debugging the background is set to purple, but this should
+            // never be seen. If you see a purple line on iOS then this is the
+            // cause and needs to be set more carefully.
+            `
+              flex-1 pb-18
 
-            ${__DEV__ ? `bg-[purple]` : ``}
-          `
-        }
-      >
-        <View className={`flex-1 bg-bg`}>{children(api)}</View>
-      </View>
+              ${__DEV__ ? `bg-[purple]` : ``}
+            `
+          }
+        >
+          <View className={`flex-1 bg-bg`}>{children(api)}</View>
+        </View>
+      </PortalProvider>
     </Modal>
   );
 };
@@ -327,7 +329,9 @@ const DefaultImpl = ({ children, onDismiss, onDismissRequest }: ImplProps) => {
       presentationStyle="pageSheet"
       onRequestClose={requestDismiss}
     >
-      <View className={`flex-1 bg-bg`}>{children(api)}</View>
+      <PortalProvider>
+        <View className={`flex-1 bg-bg`}>{children(api)}</View>
+      </PortalProvider>
     </Modal>
   );
 };
