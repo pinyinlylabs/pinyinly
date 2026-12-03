@@ -138,6 +138,24 @@ describe(`buildCharacterCurriculumMeaningsPrompt`, () => {
       transformCharacterCurriculumMeaningsOutput(sampleInput, {
         meanings: [
           {
+            meaningKey: `radical`,
+            gloss: `bag`,
+            altGlosses: [],
+            pinyin: `bāo`,
+            altPinyin: [],
+            partOfSpeech: PartOfSpeechName.Noun,
+            description: ``,
+            exampleSentence: null,
+            cedictSenseIds: [`3gtFi`],
+          },
+        ],
+      }),
+    ).toThrow(`Invalid meaningKey "radical"`);
+
+    expect(() =>
+      transformCharacterCurriculumMeaningsOutput(sampleInput, {
+        meanings: [
+          {
             meaningKey: `bag`,
             gloss: `bag, pouch`,
             altGlosses: [],

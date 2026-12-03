@@ -117,7 +117,7 @@ export type CurriculumMeaningRawItem = {
 
 const MAX_PRIMARY_GLOSS_WORDS = 5;
 const BANNED_GLOSS_REGEX = /measure ?word|radical|particle/iu;
-const BANNED_MEANING_KEY_REGEX = /measure ?word| radical/iu;
+const BANNED_MEANING_KEY_REGEX = /measure ?word|radical/iu;
 
 /**
  * Validates gloss formatting constraints matching `dictionary.test.ts` lint checks.
@@ -188,12 +188,16 @@ export function normalizeAndValidateCurriculumMeanings<
     ),
   );
   const seenIds = new Set<HanziWord>();
+  const existingKeys = new Set(
+    existingEntries.map((entry) => meaningKeyFromHanziWord(entry.id)),
+  );
   const meaningKeys: string[] = [];
 
   const meanings = rawMeanings.map((raw) => {
     invariant(
       /^[a-zA-Z0-9]+$/u.test(raw.meaningKey) &&
-        !BANNED_MEANING_KEY_REGEX.test(raw.meaningKey),
+        (existingKeys.has(raw.meaningKey) ||
+          !BANNED_MEANING_KEY_REGEX.test(raw.meaningKey)),
       `Invalid meaningKey "${raw.meaningKey}" for ${hanzi}`,
     );
     const id = buildHanziWord(hanzi, raw.meaningKey);
@@ -264,9 +268,6 @@ export function normalizeAndValidateCurriculumMeanings<
     };
   });
 
-  const existingKeys = new Set(
-    existingEntries.map((entry) => meaningKeyFromHanziWord(entry.id)),
-  );
   const sortedKeys = [...meaningKeys].sort(
     mergeSortComparators(
       sortComparatorNumber((x) => x.length),

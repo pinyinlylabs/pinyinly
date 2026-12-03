@@ -64,7 +64,8 @@ import path from "node:path";
 import yargs from "yargs";
 import { z } from "zod";
 
-export type CurriculumMode = `characters` | `words` | `auto`;
+const curriculumModeSchema = z.enum([`characters`, `words`, `auto`]);
+export type CurriculumMode = z.infer<typeof curriculumModeSchema>;
 
 export type PrepareBatchItem =
   | ({ kind: `character` } & CharacterCurriculumMeaningsInputType)
@@ -109,7 +110,13 @@ export type CurriculumCliDeps = {
 };
 
 const applyRecordSchema = z.object({
-  hanzi: z.string().min(1),
+  hanzi: z
+    .string()
+    .min(1)
+    .refine(
+      (s) => !s.includes(`/`) && !s.includes(`\\`) && s !== `.` && s !== `..`,
+      `hanzi must not contain path separators or dot segments`,
+    ),
   meanings: z.array(z.unknown()),
 });
 
@@ -581,8 +588,15 @@ function createDictionaryOverlay(existingDict: Dictionary) {
     hanzi: HanziText,
     meanings: readonly (CharacterCurriculumMeaning | WordCurriculumMeaning)[],
   ) {
+    const seenGp = new Set<string>();
     for (const meaning of meanings) {
       const gpKey = `${meaning.gloss}:${meaning.pinyin}`;
+      if (seenGp.has(gpKey)) {
+        throw new Error(
+          `Duplicate (primary gloss, primary pinyin) "${gpKey}" within ${hanzi}`,
+        );
+      }
+      seenGp.add(gpKey);
       const existingGp = [...(glossPinyinOwners.get(gpKey) ?? [])].filter(
         (id) => hanziFromHanziWord(id) !== hanzi,
       );
@@ -930,7 +944,7 @@ if (isEntrypoint) {
         const words = parseWordsInput(argv.words, fileContent);
         const manifest = await prepareCurriculumBatches({
           words,
-          mode: argv.mode,
+          mode: curriculumModeSchema.parse(argv.mode),
           includeMissingChars: argv.includeMissingChars,
           skipExistingFiles: argv.skipExistingFiles,
           batchSize: argv.batchSize,
