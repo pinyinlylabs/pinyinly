@@ -443,11 +443,7 @@ function SkillQueueProvider({
             skillSrsStates: effectiveSkillSrsStates,
             recentSkillRatingEvents: skillRatingHistoryData.filter(
               ({ skill }) =>
-                isPracticeCategoryEnabled(skill, excludedPracticeCategories) &&
-                (listId != null ||
-                  allStudySourcesEnabled ||
-                  includeOtherDueReviews ||
-                  graph.has(skill)),
+                isPracticeCategoryEnabled(skill, excludedPracticeCategories),
             ),
             remediationConfig: {
               ...skillReviewQueueRemediationConfig,
@@ -472,8 +468,6 @@ function SkillQueueProvider({
       studySkills,
       customListSkills,
       bookmarksEnabled,
-      allStudySourcesEnabled,
-      includeOtherDueReviews,
       excludedPracticeCategories,
     ],
   );
@@ -503,11 +497,11 @@ function SkillQueueProvider({
               if (graph?.has(skill)) {
                 return true;
               }
+              if (reviewQueue.items.some((item) => item.skill === skill)) {
+                return true;
+              }
               if (listId == null && includeOtherDueReviews) {
-                return (
-                  effectiveSkillSrsStates?.has(skill) === true ||
-                  reviewQueue.items.some((item) => item.skill === skill)
-                );
+                return effectiveSkillSrsStates?.has(skill) === true;
               }
               return false;
             },

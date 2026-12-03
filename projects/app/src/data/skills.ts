@@ -1,6 +1,7 @@
 import type { CharactersJson } from "@/dictionary";
 import {
   hanziFromHanziWord,
+  oneUnitPinyinOrNull,
   shallowDecomposeHanziCharacter,
   shallowDecomposeHanziWord,
 } from "@/dictionary";
@@ -1137,9 +1138,14 @@ function typedPinyinMistakeMask(
     return PinyinDiffMask.None;
   }
 
-  const expectedPinyin = dictionary.lookupHanziWord(
-    hanziWordFromSkill(event.skill),
-  )?.pinyin?.[0];
+  const hanziWord = hanziWordFromSkill(event.skill);
+  if (!isHanziCharacter(hanziFromHanziWord(hanziWord))) {
+    return PinyinDiffMask.None;
+  }
+
+  const expectedPinyin = oneUnitPinyinOrNull(
+    dictionary.lookupHanziWord(hanziWord),
+  );
   return expectedPinyin == null
     ? PinyinDiffMask.None
     : pinyinDiff(event.pinyinMistake, expectedPinyin);
