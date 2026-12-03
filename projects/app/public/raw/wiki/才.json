@@ -1,3 +1,9 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"他昨晚十点才到家。","pinyin":"tā zuówǎn shí diǎn cái dào jiā.","translation":"He didn't get home until ten o'clock last night."},"id":"才:justNow"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["only then","only","actually"],"description":"Indicates that something happened just now, later than expected (only then), or in a small amount. Placed before the verb or quantity expression.","exampleSentence":{"hanzi":"他昨晚十点才到家。","pinyin":"tā zuówǎn shí diǎn cái dào jiā.","translation":"He didn't get home until ten o'clock last night."},"gloss":"just now","hsk30":"3","id":"才:justNow","partOfSpeech":"adv","pinyin":"cái"}
+  ],
   "strokeTypes":"h,sg,p"
 }

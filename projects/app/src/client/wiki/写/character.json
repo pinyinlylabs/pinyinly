@@ -16,11 +16,23 @@
       "M 169 180 L 194 171 L 239 170 L 320 191 L 551 230 L 625 212"
     ]
   },
-  "decompositions": {
-    "⿱冖与": ["0,1", "2-4"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱冖与"
-  },
-  "strokeTypes": "d,hg,h,szzg,h"
+  "strokeTypes": "d,hg,h,szzg,h",
+  "decompositions": { "⿱冖与": ["0,1", "2-4"] },
+  "mnemonic": { "decomposition": "⿱冖与" },
+  "curriculumMeanings": [
+    {
+      "id": "写:write",
+      "gloss": "write",
+      "partOfSpeech": "v",
+      "hsk30": "1",
+      "exampleSentence": {
+        "hanzi": "我会写我的名字。",
+        "pinyin": "wǒ huì xiě wǒ de míngzi.",
+        "translation": "I can write my name."
+      },
+      "description": "To write characters, letters, notes, or articles by hand or on a keyboard.",
+      "cedict": ["寫 写 [[xie3]] 4h3Qd"],
+      "pinyin": "xiě"
+    }
+  ]
 }

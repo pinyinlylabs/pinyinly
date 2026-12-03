@@ -12,11 +12,31 @@
       "M 533 532 L 517 515 L 506 477 L 486 447 L 428 373 L 362 302 L 248 203 L 159 148 L 136 141"
     ]
   },
-  "decompositions": {
-    "⿻丆亅": ["0,2", "1"]
-  },
-  "mnemonic": {
-    "decomposition": "⿻丆亅"
-  },
-  "strokeTypes": "h,sg,p"
+  "strokeTypes": "h,sg,p",
+  "decompositions": { "⿻丆亅": ["0,2", "1"] },
+  "mnemonic": { "decomposition": "⿻丆亅" },
+  "curriculumMeanings": [
+    {
+      "id": "才:justNow",
+      "gloss": "just now",
+      "altGlosses": ["only then", "only", "actually"],
+      "partOfSpeech": "adv",
+      "hsk30": "3",
+      "exampleSentence": {
+        "hanzi": "他昨晚十点才到家。",
+        "pinyin": "tā zuówǎn shí diǎn cái dào jiā.",
+        "translation": "He didn't get home until ten o'clock last night."
+      },
+      "description": "Indicates that something happened just now, later than expected (only then), or in a small amount. Placed before the verb or quantity expression.",
+      "cedict": [
+        "才 才 [[cai2]] eTwuy",
+        "才 才 [[cai2]] litLo",
+        "才 才 [[cai2]] 5XuZE",
+        "才 才 [[cai2]] 8c7IN",
+        "纔 才 [[cai2]] 862NJ",
+        "纔 才 [[cai2]] uN1qY"
+      ],
+      "pinyin": "cái"
+    }
+  ]
 }

@@ -1,0 +1,24 @@
+{
+  "hanzi": "声调",
+  "curriculumMeanings": [
+    {
+      "id": "声调:tone",
+      "gloss": "tone",
+      "altGlosses": ["syllable tone", "pitch"],
+      "partOfSpeech": "n",
+      "hsk30": "6",
+      "exampleSentence": {
+        "hanzi": "学习汉语时，声调非常重要。",
+        "pinyin": "Xuéxí Hànyǔ shí, shēngdiào fēicháng zhòngyào.",
+        "translation": "When learning Chinese, tones are very important."
+      },
+      "description": "The pitch contour of a spoken syllable, such as the four main tones in Mandarin Chinese, which distinguishes word meanings.",
+      "cedict": [
+        "聲調 声调 [[sheng1diao4]] LSNDD",
+        "聲調 声调 [[sheng1diao4]] qmvM3"
+      ],
+      "pinyin": "shēngdiào",
+      "charSenses": ["声:sound", "调:tone"]
+    }
+  ]
+}

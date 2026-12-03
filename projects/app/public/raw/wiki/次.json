@@ -1,3 +1,9 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"我去过两次上海。","pinyin":"wǒ qùguò liǎng cì Shànghǎi.","translation":"I have been to Shanghai twice."},"id":"次:occasion"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["time","occurrence"],"description":"Used as a measure word to count the number of times or occasions an action or event takes place.","exampleSentence":{"hanzi":"我去过两次上海。","pinyin":"wǒ qùguò liǎng cì Shànghǎi.","translation":"I have been to Shanghai twice."},"gloss":"occasion","hsk30":"2","id":"次:occasion","partOfSpeech":"m","pinyin":"cì"}
+  ],
   "strokeTypes":"d,t,p,hg,p,n"
 }

@@ -1,3 +1,9 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"我会写我的名字。","pinyin":"wǒ huì xiě wǒ de míngzi.","translation":"I can write my name."},"id":"写:write"}
+  ],
+  "curriculumMeanings":[
+    {"description":"To write characters, letters, notes, or articles by hand or on a keyboard.","exampleSentence":{"hanzi":"我会写我的名字。","pinyin":"wǒ huì xiě wǒ de míngzi.","translation":"I can write my name."},"gloss":"write","hsk30":"1","id":"写:write","partOfSpeech":"v","pinyin":"xiě"}
+  ],
   "strokeTypes":"d,hg,h,szzg,h"
 }

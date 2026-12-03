@@ -1,0 +1,10 @@
+{
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"你的中文发音很标准。","pinyin":"Nǐ de Zhōngwén fāyīn hěn biāozhǔn.","translation":"Your Chinese pronunciation is very standard."},"id":"发音:pronunciation"},
+    {"exampleSentence":{"hanzi":"请问，这个字怎么发音？","pinyin":"Qǐngwèn, zhège zì zěnme fāyīn?","translation":"Excuse me, how is this character pronounced?"},"id":"发音:pronounce"}
+  ],
+  "curriculumMeanings":[
+    {"charSenses":["发:send","音:sound"],"description":"The way a word or language is pronounced, literally combining 'send out' and 'sound'.","exampleSentence":{"hanzi":"你的中文发音很标准。","pinyin":"Nǐ de Zhōngwén fāyīn hěn biāozhǔn.","translation":"Your Chinese pronunciation is very standard."},"gloss":"pronunciation","id":"发音:pronunciation","partOfSpeech":"n","pinyin":"fāyīn"},
+    {"altGlosses":["articulate","enunciate"],"charSenses":["发:send","音:sound"],"description":"To produce the sounds of a word or character when speaking.","exampleSentence":{"hanzi":"请问，这个字怎么发音？","pinyin":"Qǐngwèn, zhège zì zěnme fāyīn?","translation":"Excuse me, how is this character pronounced?"},"gloss":"pronounce","id":"发音:pronounce","partOfSpeech":"v","pinyin":"fāyīn"}
+  ]
+}

@@ -1,4 +1,10 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"多听中文歌可以提高听力。","pinyin":"Duō tīng Zhōngwén gē kěyǐ tígāo tīnglì.","translation":"Listening to Chinese songs often can improve your listening comprehension."},"id":"听力:listeningComprehension"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["listening","listening ability","hearing"],"charSenses":["听:listen","力:strength"],"description":"The ability to hear or understand spoken language. In language learning, it commonly refers to listening practice or listening tests.","exampleSentence":{"hanzi":"多听中文歌可以提高听力。","pinyin":"Duō tīng Zhōngwén gē kěyǐ tígāo tīnglì.","translation":"Listening to Chinese songs often can improve your listening comprehension."},"gloss":"listening comprehension","hsk30":"4","id":"听力:listeningComprehension","partOfSpeech":"n","pinyin":"tīnglì"}
+  ],
   "mdast":{
     "children":[{"children":[{"type":"text","value":"The ability to understand spoken language and sounds."}],"type":"paragraph"}],
     "type":"root"

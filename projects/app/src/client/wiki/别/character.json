@@ -20,11 +20,54 @@
       "M 760 788 L 777 780 L 811 748 L 811 461 L 824 75 L 804 25 L 754 39 L 679 72 L 677 78 L 666 78"
     ]
   },
-  "decompositions": {
-    "⿰另刂": ["0-4", "5,6"]
-  },
-  "mnemonic": {
-    "decomposition": "⿰另刂"
-  },
-  "strokeTypes": "s,hz,h,hzg,p,s,sg"
+  "strokeTypes": "s,hz,h,hzg,p,s,sg",
+  "decompositions": { "⿰另刂": ["0-4", "5,6"] },
+  "mnemonic": { "decomposition": "⿰另刂" },
+  "curriculumMeanings": [
+    {
+      "id": "别:doNot",
+      "gloss": "don't",
+      "altGlosses": ["do not"],
+      "partOfSpeech": "adv",
+      "hsk30": "2",
+      "exampleSentence": {
+        "hanzi": "别忘了带雨伞。",
+        "pinyin": "bié wàngle dài yǔsǎn.",
+        "translation": "Don't forget to bring an umbrella."
+      },
+      "description": "Used before a verb or adjective to tell someone not to do something.",
+      "cedict": ["別 别 [[bie2]] YaBEp"],
+      "pinyin": "bié"
+    },
+    {
+      "id": "别:other",
+      "gloss": "other",
+      "altGlosses": ["another", "different"],
+      "partOfSpeech": "adj",
+      "hsk30": "2",
+      "exampleSentence": {
+        "hanzi": "你还有别的问题吗？",
+        "pinyin": "nǐ hái yǒu bié de wèntí ma?",
+        "translation": "Do you have any other questions?"
+      },
+      "description": "Used before a noun or 的 to mean other, another, or different.",
+      "cedict": ["別 别 [[bie2]] M8My6"],
+      "pinyin": "bié"
+    },
+    {
+      "id": "别:leave",
+      "gloss": "leave",
+      "altGlosses": ["part", "say goodbye"],
+      "partOfSpeech": "v",
+      "hsk30": "2",
+      "exampleSentence": {
+        "hanzi": "出发前，他去向朋友们告别。",
+        "pinyin": "chūfā qián, tā qù xiàng péngyoumen gàobié.",
+        "translation": "Before setting off, he went to say goodbye to his friends."
+      },
+      "description": "To leave or part from someone, commonly seen in words like 告别 (say goodbye) and 分别 (part ways).",
+      "cedict": ["別 别 [[bie2]] eKT5F"],
+      "pinyin": "bié"
+    }
+  ]
 }

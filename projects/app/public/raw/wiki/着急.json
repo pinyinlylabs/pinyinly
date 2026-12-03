@@ -1,0 +1,8 @@
+{
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"别着急，时间还早呢。","pinyin":"Bié zháojí, shíjiān hái zǎo ne.","translation":"Don't worry, there's still plenty of time."},"id":"着急:worry"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["anxious","in a hurry","to worry"],"charSenses":[null,"急:urgent"],"description":"Describes feeling worried, anxious, or in a hurry when something is urgent or delayed. It is commonly paired with 别 (bié) to reassure someone not to panic or rush.","exampleSentence":{"hanzi":"别着急，时间还早呢。","pinyin":"Bié zháojí, shíjiān hái zǎo ne.","translation":"Don't worry, there's still plenty of time."},"gloss":"worried","hsk30":"3","id":"着急:worry","partOfSpeech":"adj","pinyin":"zháojí"}
+  ]
+}

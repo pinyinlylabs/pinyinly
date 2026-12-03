@@ -1,0 +1,24 @@
+{
+  "hanzi": "最近",
+  "curriculumMeanings": [
+    {
+      "id": "最近:recently",
+      "gloss": "recently",
+      "altGlosses": ["lately", "these days", "soon"],
+      "partOfSpeech": "adv",
+      "hsk30": "3",
+      "exampleSentence": {
+        "hanzi": "你最近工作忙吗？",
+        "pinyin": "Nǐ zuìjìn gōngzuò máng ma?",
+        "translation": "Have you been busy with work lately?"
+      },
+      "description": "Refers to the recent past ('recently', 'lately') or the near future ('soon'), depending on context. As a time word, it can appear either before or after the subject.",
+      "cedict": [
+        "最近 最近 [[zui4jin4]] H8wZw",
+        "最近 最近 [[zui4jin4]] eRZDm"
+      ],
+      "pinyin": "zuìjìn",
+      "charSenses": ["最:most", "近:near"]
+    }
+  ]
+}

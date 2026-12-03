@@ -1,0 +1,20 @@
+{
+  "hanzi": "第一",
+  "curriculumMeanings": [
+    {
+      "id": "第一:first",
+      "gloss": "first",
+      "altGlosses": ["number one", "primary"],
+      "partOfSpeech": "num",
+      "exampleSentence": {
+        "hanzi": "这是我第一次来北京。",
+        "pinyin": "Zhè shì wǒ dì-yī cì lái Běijīng.",
+        "translation": "This is my first time coming to Beijing."
+      },
+      "description": "The ordinal number 'first', formed by adding the ordinal prefix 第 before 一 (one). It can also mean primary or most important.",
+      "cedict": ["第一 第一 [[di4-yi1]] hXPLP", "第一 第一 [[di4-yi1]] K448J"],
+      "pinyin": "dì-yī",
+      "charSenses": ["第:ordinal", "一:one"]
+    }
+  ]
+}

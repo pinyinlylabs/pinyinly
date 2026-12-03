@@ -1,3 +1,13 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"她教我们中文。","pinyin":"tā jiāo wǒmen Zhōngwén.","translation":"She teaches us Chinese."},"id":"教:teach"},
+    {"exampleSentence":{"hanzi":"世界上有很多不同的宗教。","pinyin":"shìjiè shàng yǒu hěn duō bùtóng de zōngjiào.","translation":"There are many different religions in the world."},"id":"教:religion"},
+    {"exampleSentence":{"hanzi":"父母从小教育我们要诚实。","pinyin":"fùmǔ cóngxiǎo jiàoyù wǒmen yào chéngshí.","translation":"Our parents taught us from a young age to be honest."},"id":"教:instruct"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["instruct"],"description":"To teach or instruct someone in a subject or skill. Used as an everyday standalone verb with the first tone.","exampleSentence":{"hanzi":"她教我们中文。","pinyin":"tā jiāo wǒmen Zhōngwén.","translation":"She teaches us Chinese."},"gloss":"teach","hsk30":"2","id":"教:teach","partOfSpeech":"v","pinyin":"jiāo"},
+    {"altGlosses":["faith","creed"],"description":"A religion or system of faith, commonly appearing in words like 宗教 (religion) and 佛教 (Buddhism).","exampleSentence":{"hanzi":"世界上有很多不同的宗教。","pinyin":"shìjiè shàng yǒu hěn duō bùtóng de zōngjiào.","translation":"There are many different religions in the world."},"gloss":"religion","hsk30":"2","id":"教:religion","partOfSpeech":"n","pinyin":"jiào"},
+    {"altGlosses":["educate","tell"],"description":"To instruct, educate, or tell someone to do something, commonly used in fourth-tone compound words like 教育 (education) and 教师 (teacher).","exampleSentence":{"hanzi":"父母从小教育我们要诚实。","pinyin":"fùmǔ cóngxiǎo jiàoyù wǒmen yào chéngshí.","translation":"Our parents taught us from a young age to be honest."},"gloss":"instruct","hsk30":"2","id":"教:instruct","partOfSpeech":"v","pinyin":"jiào"}
+  ],
   "strokeTypes":"h,s,h,p,hg,sg,t,p,h,p,n"
 }
