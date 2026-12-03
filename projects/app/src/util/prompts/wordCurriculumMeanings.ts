@@ -16,35 +16,40 @@ import type {
   PinyinText,
   WordCurriculumMeaning,
 } from "@/data/model";
-import { buildHanziWord } from "@/dictionary";
+import { buildHanziWord, meaningKeyFromHanziWord } from "@/dictionary";
 import type { ChatPrompt, ChatPromptMessage } from "@/server/lib/ai";
 import { renderPromptTemplate } from "@/util/prompts/shared";
-import { arrayFilterUnique } from "@pinyinly/lib/collections";
-import { invariant } from "@pinyinly/lib/invariant";
+import {
+  arrayFilterUnique,
+  mergeSortComparators,
+  sortComparatorNumber,
+  sortComparatorString,
+} from "@pinyinly/lib/collections";
+import { invariant, nonNullable } from "@pinyinly/lib/invariant";
 import type { DeepReadonly } from "ts-essentials";
 import { z } from "zod";
+
+export type CedictPromptEntry = DeepReadonly<{
+  traditional: string;
+  simplified: string;
+  pinyin: PinyinText;
+  altPinyins: PinyinText[];
+  version: 1 | 2;
+  senses: { id: string; ref: CedictReference; sense: string }[];
+}>;
+
+export type ExistingCurriculumEntry = DeepReadonly<{
+  id: HanziWord;
+  gloss: string[];
+  pinyin?: PinyinText[];
+  pos?: PartOfSpeechAbbr;
+}>;
 
 export type WordCurriculumMeaningsInputType = {
   word: HanziText;
   hskLevel?: Hsk30Level;
-  cedictEntries: DeepReadonly<
-    {
-      traditional: string;
-      simplified: string;
-      pinyin: PinyinText;
-      altPinyins: PinyinText[];
-      version: 1 | 2;
-      senses: { id: string; ref: CedictReference; sense: string }[];
-    }[]
-  >;
-  existingEntries: DeepReadonly<
-    {
-      id: HanziWord;
-      gloss: string[];
-      pinyin?: PinyinText[];
-      pos?: PartOfSpeechAbbr;
-    }[]
-  >;
+  cedictEntries: DeepReadonly<CedictPromptEntry[]>;
+  existingEntries: DeepReadonly<ExistingCurriculumEntry[]>;
   characterMeanings: DeepReadonly<
     {
       character: HanziCharacter;
@@ -53,34 +58,282 @@ export type WordCurriculumMeaningsInputType = {
   >;
 };
 
+export const curriculumMeaningPromptItemFields = {
+  meaningKey: z.string(),
+  gloss: z.string(),
+  altGlosses: z.array(z.string()),
+  pinyin: z.string(),
+  altPinyin: z.array(z.string()),
+  partOfSpeech: partOfSpeechNameSchema.nullable(),
+  description: z.string(),
+  exampleSentence: z
+    .object({
+      hanzi: z.string(),
+      pinyin: z.string(),
+      translation: z.string(),
+    })
+    .strict()
+    .nullable(),
+  cedictSenseIds: z.array(z.string()),
+};
+
 export const wordCurriculumMeaningsPromptOutputSchema = z
   .object({
     meanings: z.array(
       z
         .object({
-          meaningKey: z.string(),
-          gloss: z.string(),
-          altGlosses: z.array(z.string()),
-          pinyin: z.string(),
-          altPinyin: z.array(z.string()),
-          partOfSpeech: partOfSpeechNameSchema.nullable(),
-          description: z.string(),
-          exampleSentence: z
-            .object({
-              hanzi: z.string(),
-              pinyin: z.string(),
-              translation: z.string(),
-            })
-            .strict()
-            .nullable(),
+          meaningKey: curriculumMeaningPromptItemFields.meaningKey,
+          gloss: curriculumMeaningPromptItemFields.gloss,
+          altGlosses: curriculumMeaningPromptItemFields.altGlosses,
+          pinyin: curriculumMeaningPromptItemFields.pinyin,
+          altPinyin: curriculumMeaningPromptItemFields.altPinyin,
+          partOfSpeech: curriculumMeaningPromptItemFields.partOfSpeech,
+          description: curriculumMeaningPromptItemFields.description,
+          exampleSentence: curriculumMeaningPromptItemFields.exampleSentence,
           charSenses: z.array(z.string().nullable()),
-          cedictSenseIds: z.array(z.string()),
+          cedictSenseIds: curriculumMeaningPromptItemFields.cedictSenseIds,
         })
         .strict(),
     ),
   })
   .strict()
   .meta({ title: `wordCurriculumMeaningsSchema` });
+
+export type CurriculumMeaningRawItem = {
+  meaningKey: string;
+  gloss: string;
+  altGlosses: string[];
+  pinyin: string;
+  altPinyin: string[];
+  partOfSpeech: z.infer<typeof partOfSpeechNameSchema> | null;
+  description: string;
+  exampleSentence: {
+    hanzi: string;
+    pinyin: string;
+    translation: string;
+  } | null;
+  cedictSenseIds: string[];
+};
+
+const MAX_PRIMARY_GLOSS_WORDS = 5;
+const BANNED_GLOSS_REGEX = /measure ?word|radical|particle/iu;
+const BANNED_MEANING_KEY_REGEX = /measure ?word| radical/iu;
+
+/**
+ * Validates gloss formatting constraints matching `dictionary.test.ts` lint checks.
+ */
+function assertValidCurriculumGlosses(
+  id: HanziWord,
+  gloss: string,
+  altGlosses: readonly string[],
+): void {
+  invariant(gloss.length > 0, `Empty primary gloss for ${id}`);
+  const wordCount = gloss.match(/[^\s]+/gu)?.length ?? 0;
+  invariant(
+    wordCount <= MAX_PRIMARY_GLOSS_WORDS,
+    `Primary gloss "${gloss}" for ${id} exceeds ${MAX_PRIMARY_GLOSS_WORDS} words`,
+  );
+
+  for (const item of [gloss, ...altGlosses]) {
+    invariant(
+      !/,|;/u.test(item),
+      `Gloss "${item}" for ${id} must not contain commas or semicolons`,
+    );
+    invariant(
+      !BANNED_GLOSS_REGEX.test(item),
+      `Gloss "${item}" for ${id} must not contain banned meta labels`,
+    );
+  }
+}
+
+/**
+ * Validates and transforms common curriculum-meaning fields shared between
+ * single-character and multi-character curriculum generators.
+ */
+export function normalizeAndValidateCurriculumMeanings<
+  TRaw extends CurriculumMeaningRawItem,
+  TPinyin extends PinyinText,
+  TOut,
+>({
+  hanzi,
+  hskLevel,
+  cedictEntries,
+  existingEntries,
+  rawMeanings,
+  parsePinyin,
+  mapExtra,
+}: {
+  hanzi: HanziText;
+  hskLevel?: Hsk30Level;
+  cedictEntries: DeepReadonly<CedictPromptEntry[]>;
+  existingEntries: DeepReadonly<ExistingCurriculumEntry[]>;
+  rawMeanings: readonly TRaw[];
+  parsePinyin: (raw: string) => TPinyin;
+  mapExtra: (raw: TRaw, id: HanziWord) => TOut;
+}): (Omit<WordCurriculumMeaning, `pinyin` | `altPinyin` | `charSenses`> & {
+  pinyin: TPinyin;
+  altPinyin?: TPinyin[];
+} & TOut)[] {
+  invariant(
+    rawMeanings.length > 0,
+    `Expected at least one meaning for ${hanzi}`,
+  );
+
+  const validPinyins = new Set<PinyinText>(
+    cedictEntries.flatMap((entry) => [entry.pinyin, ...entry.altPinyins]),
+  );
+  const cedictRefBySenseId = new Map<string, CedictReference>(
+    cedictEntries.flatMap((entry) =>
+      entry.senses.map((s) => [s.id, s.ref] as const),
+    ),
+  );
+  const seenIds = new Set<HanziWord>();
+  const meaningKeys: string[] = [];
+
+  const meanings = rawMeanings.map((raw) => {
+    invariant(
+      /^[a-zA-Z0-9]+$/u.test(raw.meaningKey) &&
+        !BANNED_MEANING_KEY_REGEX.test(raw.meaningKey),
+      `Invalid meaningKey "${raw.meaningKey}" for ${hanzi}`,
+    );
+    const id = buildHanziWord(hanzi, raw.meaningKey);
+    invariant(!seenIds.has(id), `Duplicate meaning id "${id}"`);
+    seenIds.add(id);
+    meaningKeys.push(raw.meaningKey);
+
+    const gloss = raw.gloss.trim();
+    const altGlosses = raw.altGlosses
+      .map((g) => g.trim())
+      .filter((g) => g.length > 0 && g !== gloss)
+      .filter(arrayFilterUnique());
+    assertValidCurriculumGlosses(id, gloss, altGlosses);
+
+    const pinyin = parsePinyin(raw.pinyin.trim());
+    if (validPinyins.size > 0) {
+      invariant(
+        validPinyins.has(pinyin),
+        `Pinyin "${pinyin}" for ${id} not found in supplied CEDICT entries (${[...validPinyins].join(`, `)})`,
+      );
+    }
+
+    const altPinyin = raw.altPinyin
+      .map((p) => parsePinyin(p.trim()))
+      .filter((p) => p !== pinyin)
+      .filter(arrayFilterUnique());
+    if (validPinyins.size > 0) {
+      for (const alt of altPinyin) {
+        invariant(
+          validPinyins.has(alt),
+          `Alt pinyin "${alt}" for ${id} not found in supplied CEDICT entries`,
+        );
+      }
+    }
+
+    const cedict = raw.cedictSenseIds
+      .map((senseId) => {
+        const ref = cedictRefBySenseId.get(senseId);
+        invariant(ref != null, `Unknown cedictSenseId "${senseId}" for ${id}`);
+        return ref;
+      })
+      .filter(arrayFilterUnique());
+
+    const description = raw.description.trim();
+    const exampleSentence =
+      raw.exampleSentence == null
+        ? undefined
+        : characterExampleSentenceSchema.parse(raw.exampleSentence, {
+            reportInput: true,
+          });
+
+    return {
+      id,
+      gloss,
+      ...(altGlosses.length > 0 ? { altGlosses } : {}),
+      pinyin,
+      ...(altPinyin.length > 0 ? { altPinyin } : {}),
+      ...(raw.partOfSpeech == null
+        ? {}
+        : {
+            partOfSpeech: partOfSpeechAbbreviationByName[raw.partOfSpeech],
+          }),
+      ...(hskLevel == null ? {} : { hsk30: hskLevel }),
+      ...(description.length > 0 ? { description } : {}),
+      ...(exampleSentence == null ? {} : { exampleSentence }),
+      ...(cedict.length > 0 ? { cedict } : {}),
+      ...mapExtra(raw, id),
+    };
+  });
+
+  const existingKeys = new Set(
+    existingEntries.map((entry) => meaningKeyFromHanziWord(entry.id)),
+  );
+  const sortedKeys = [...meaningKeys].sort(
+    mergeSortComparators(
+      sortComparatorNumber((x) => x.length),
+      sortComparatorString(),
+    ),
+  );
+  for (let i = 0; i < sortedKeys.length - 1; i++) {
+    for (let j = i + 1; j < sortedKeys.length; j++) {
+      const a = nonNullable(sortedKeys[i]);
+      const b = nonNullable(sortedKeys[j]);
+      if (b.startsWith(a) && !(existingKeys.has(a) && existingKeys.has(b))) {
+        throw new Error(
+          `Meaning keys for ${hanzi} are too similar: "${a}" is a prefix of "${b}"`,
+        );
+      }
+    }
+  }
+
+  const missingExistingIds = existingEntries
+    .map((entry) => entry.id)
+    .filter((existingId) => !seenIds.has(existingId));
+  invariant(
+    missingExistingIds.length === 0,
+    `Missing existing meaning id(s) for ${hanzi}: ${missingExistingIds.join(`, `)}`,
+  );
+
+  return meanings;
+}
+
+/**
+ * Validates and transforms raw prompt output into `WordCurriculumMeaning[]`.
+ */
+export function transformWordCurriculumMeaningsOutput(
+  input: WordCurriculumMeaningsInputType,
+  data: z.infer<typeof wordCurriculumMeaningsPromptOutputSchema>,
+): WordCurriculumMeaning[] {
+  const wordChars = splitHanziText(input.word);
+
+  return normalizeAndValidateCurriculumMeanings({
+    hanzi: input.word,
+    hskLevel: input.hskLevel,
+    cedictEntries: input.cedictEntries,
+    existingEntries: input.existingEntries,
+    rawMeanings: data.meanings,
+    parsePinyin: (raw) => pinyinTextSchema.parse(raw, { reportInput: true }),
+    mapExtra: (raw, id) => {
+      invariant(
+        raw.charSenses.length === wordChars.length,
+        `Expected ${wordChars.length} charSenses for ${id}, got ${raw.charSenses.length}`,
+      );
+      const charSenses = raw.charSenses.map((sense, i) => {
+        if (sense == null) {
+          return null;
+        }
+        const allowedMeanings =
+          input.characterMeanings[i]?.meanings.map((m) => m.id) ?? [];
+        invariant(
+          allowedMeanings.includes(sense as HanziWord),
+          `Invalid charSense "${sense}" at position ${i} for ${id}`,
+        );
+        return hanziWordSchema.parse(sense, { reportInput: true });
+      });
+      const hasAnyCharSense = charSenses.some((s) => s != null);
+      return hasAnyCharSense ? { charSenses } : {};
+    },
+  });
+}
 
 /**
  * Builds the LLM prompt and strict validator for generating learner-friendly
@@ -145,134 +398,11 @@ The goal is **not** to copy raw dictionary entries verbatim, but to give languag
     },
   ];
 
-  const validPinyins = new Set<PinyinText>(
-    input.cedictEntries.flatMap((entry) => [entry.pinyin, ...entry.altPinyins]),
-  );
-  const cedictRefBySenseId = new Map<string, CedictReference>(
-    input.cedictEntries.flatMap((entry) =>
-      entry.senses.map((s) => [s.id, s.ref] as const),
-    ),
-  );
-  const wordChars = splitHanziText(input.word);
-
   return {
     messages,
     schema: wordCurriculumMeaningsPromptOutputSchema,
     model: `gpt-5.6-terra`,
     reasoningEffort: `medium`,
-    transform: (data) => {
-      invariant(
-        data.meanings.length > 0,
-        `Expected at least one meaning for ${input.word}`,
-      );
-
-      const seenIds = new Set<HanziWord>();
-
-      const meanings = data.meanings.map((raw): WordCurriculumMeaning => {
-        invariant(
-          /^[a-zA-Z0-9]+$/u.test(raw.meaningKey),
-          `Invalid meaningKey "${raw.meaningKey}" for ${input.word}`,
-        );
-        const id = buildHanziWord(input.word, raw.meaningKey);
-        invariant(!seenIds.has(id), `Duplicate meaning id "${id}"`);
-        seenIds.add(id);
-
-        const gloss = raw.gloss.trim();
-        invariant(gloss.length > 0, `Empty primary gloss for ${id}`);
-
-        const altGlosses = raw.altGlosses
-          .map((g) => g.trim())
-          .filter((g) => g.length > 0 && g !== gloss)
-          .filter(arrayFilterUnique());
-
-        const pinyin = pinyinTextSchema.parse(raw.pinyin.trim(), {
-          reportInput: true,
-        });
-        if (validPinyins.size > 0) {
-          invariant(
-            validPinyins.has(pinyin),
-            `Pinyin "${pinyin}" for ${id} not found in supplied CEDICT entries (${[...validPinyins].join(`, `)})`,
-          );
-        }
-
-        const altPinyin = raw.altPinyin
-          .map((p) => pinyinTextSchema.parse(p.trim(), { reportInput: true }))
-          .filter((p) => p !== pinyin)
-          .filter(arrayFilterUnique());
-        if (validPinyins.size > 0) {
-          for (const alt of altPinyin) {
-            invariant(
-              validPinyins.has(alt),
-              `Alt pinyin "${alt}" for ${id} not found in supplied CEDICT entries`,
-            );
-          }
-        }
-
-        const cedict = raw.cedictSenseIds
-          .map((senseId) => {
-            const ref = cedictRefBySenseId.get(senseId);
-            invariant(
-              ref != null,
-              `Unknown cedictSenseId "${senseId}" for ${id}`,
-            );
-            return ref;
-          })
-          .filter(arrayFilterUnique());
-
-        invariant(
-          raw.charSenses.length === wordChars.length,
-          `Expected ${wordChars.length} charSenses for ${id}, got ${raw.charSenses.length}`,
-        );
-        const charSenses = raw.charSenses.map((sense, i) => {
-          if (sense == null) {
-            return null;
-          }
-          const allowedMeanings =
-            input.characterMeanings[i]?.meanings.map((m) => m.id) ?? [];
-          invariant(
-            allowedMeanings.includes(sense as HanziWord),
-            `Invalid charSense "${sense}" at position ${i} for ${id}`,
-          );
-          return hanziWordSchema.parse(sense, { reportInput: true });
-        });
-        const hasAnyCharSense = charSenses.some((s) => s != null);
-
-        const description = raw.description.trim();
-        const exampleSentence =
-          raw.exampleSentence == null
-            ? undefined
-            : characterExampleSentenceSchema.parse(raw.exampleSentence, {
-                reportInput: true,
-              });
-
-        return {
-          id,
-          gloss,
-          ...(altGlosses.length > 0 ? { altGlosses } : {}),
-          pinyin,
-          ...(altPinyin.length > 0 ? { altPinyin } : {}),
-          ...(raw.partOfSpeech == null
-            ? {}
-            : {
-                partOfSpeech: partOfSpeechAbbreviationByName[raw.partOfSpeech],
-              }),
-          ...(input.hskLevel == null ? {} : { hsk30: input.hskLevel }),
-          ...(description.length > 0 ? { description } : {}),
-          ...(exampleSentence == null ? {} : { exampleSentence }),
-          ...(hasAnyCharSense ? { charSenses } : {}),
-          ...(cedict.length > 0 ? { cedict } : {}),
-        };
-      });
-
-      const missingExistingIds = input.existingEntries
-        .map((entry) => entry.id)
-        .filter((existingId) => !seenIds.has(existingId));
-      invariant(
-        missingExistingIds.length === 0,
-        `Missing existing meaning id(s) for ${input.word}: ${missingExistingIds.join(`, `)}`,
-      );
-
-      return meanings;
-    },
+    transform: (data) => transformWordCurriculumMeaningsOutput(input, data),
   };
 }

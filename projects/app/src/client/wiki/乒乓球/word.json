@@ -1,0 +1,30 @@
+{
+  "hanzi": "乒乓球",
+  "curriculumMeanings": [
+    {
+      "id": "乒乓球:tableTennis",
+      "gloss": "table tennis",
+      "altGlosses": [
+        "ping-pong",
+        "ping pong",
+        "table tennis ball",
+        "ping-pong ball"
+      ],
+      "partOfSpeech": "n",
+      "hsk30": "4",
+      "exampleSentence": {
+        "hanzi": "他非常喜欢打乒乓球。",
+        "pinyin": "tā fēicháng xǐhuan dǎ pīngpāngqiú",
+        "translation": "He really likes playing table tennis."
+      },
+      "description": "Refers to the sport of table tennis (ping-pong) as well as the small ball used in the game.",
+      "cedict": [
+        "乒乓球 乒乓球 [[ping1pang1qiu2]] 56G4Q",
+        "乒乓球 乒乓球 [[ping1pang1qiu2]] iPYrN",
+        "乒乓球 乒乓球 [[ping1pang1qiu2]] qg0Dv"
+      ],
+      "pinyin": "pīngpāngqiú",
+      "charSenses": ["乒:ping", "乓:bang", "球:ball"]
+    }
+  ]
+}

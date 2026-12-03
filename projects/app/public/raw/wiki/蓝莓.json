@@ -1,0 +1,8 @@
+{
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"酸奶里放了一些蓝莓。","pinyin":"suānnǎi lǐ fàngle yīxiē lánméi","translation":"Some blueberries were put into the yogurt."},"id":"蓝莓:blueberry"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["blueberries"],"charSenses":["蓝:blue","莓:berry"],"description":"A small, round, dark-blue berry. The word literally combines 蓝 (blue) and 莓 (berry).","exampleSentence":{"hanzi":"酸奶里放了一些蓝莓。","pinyin":"suānnǎi lǐ fàngle yīxiē lánméi","translation":"Some blueberries were put into the yogurt."},"gloss":"blueberry","id":"蓝莓:blueberry","partOfSpeech":"n","pinyin":"lánméi"}
+  ]
+}

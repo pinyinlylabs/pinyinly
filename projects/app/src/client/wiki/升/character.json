@@ -14,11 +14,46 @@
       "M 589 815 L 616 809 L 654 773 L 644 597 L 639 -38"
     ]
   },
-  "decompositions": {
-    "⿱丿廾": ["0", "1-3"]
-  },
-  "mnemonic": {
-    "decomposition": "⿱丿廾"
-  },
-  "strokeTypes": "p,h,p,s"
+  "strokeTypes": "p,h,p,s",
+  "decompositions": { "⿱丿廾": ["0", "1-3"] },
+  "mnemonic": { "decomposition": "⿱丿廾" },
+  "curriculumMeanings": [
+    {
+      "id": "升:rise",
+      "gloss": "rise",
+      "altGlosses": ["to rise", "ascend", "promote", "go up"],
+      "partOfSpeech": "v",
+      "hsk30": "5",
+      "exampleSentence": {
+        "hanzi": "太阳慢慢升起来了。",
+        "pinyin": "Tàiyáng mànmàn shēng qǐlái le.",
+        "translation": "The sun slowly rose up."
+      },
+      "description": "Means to rise, ascend, or move up to a higher level or rank. Frequently seen in 升学 (advance to a higher school) and 上升 (to rise).",
+      "cedict": [
+        "升 升 [[sheng1]] Xb8UH",
+        "升 升 [[sheng1]] wy62K",
+        "昇 升 [[sheng1]] cl9Jk",
+        "昇 升 [[sheng1]] W7kE7",
+        "陞 升 [[sheng1]] Jymsy",
+        "陞 升 [[sheng1]] QQhd9"
+      ],
+      "pinyin": "shēng"
+    },
+    {
+      "id": "升:liter",
+      "gloss": "liter",
+      "altGlosses": ["litre"],
+      "partOfSpeech": "m",
+      "hsk30": "5",
+      "exampleSentence": {
+        "hanzi": "这瓶水有两升。",
+        "pinyin": "Zhè píng shuǐ yǒu liǎng shēng.",
+        "translation": "This bottle of water is two liters."
+      },
+      "description": "A metric unit of volume equal to one liter, also historically used as a dry measure for grain.",
+      "cedict": ["升 升 [[sheng1]] RIeqq", "升 升 [[sheng1]] bucef"],
+      "pinyin": "shēng"
+    }
+  ]
 }

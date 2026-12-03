@@ -1,0 +1,8 @@
+{
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"这个机器人可以帮我们打扫房间。","pinyin":"zhège jīqìrén kěyǐ bāng wǒmen dǎsǎo fángjiān","translation":"This robot can help us clean the room."},"id":"机器人:robot"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["android"],"charSenses":["机:desk",null,"人:person"],"description":"Refers to a robot or automated machine, literally a 'machine person'.","exampleSentence":{"hanzi":"这个机器人可以帮我们打扫房间。","pinyin":"zhège jīqìrén kěyǐ bāng wǒmen dǎsǎo fángjiān","translation":"This robot can help us clean the room."},"gloss":"robot","hsk30":"5","id":"机器人:robot","partOfSpeech":"n","pinyin":"jīqìrén"}
+  ]
+}

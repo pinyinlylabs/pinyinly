@@ -1,3 +1,9 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"这家店的蛋糕很好吃。","pinyin":"Zhè jiā diàn de dàngāo hěn hǎochī.","translation":"The cake from this shop is delicious."},"id":"糕:cake"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["pastry","pudding"],"description":"Refers to cake, steamed rice cake, or soft pastry. Common in words such as 蛋糕 (cake), 年糕 (New Year rice cake), and 糕点 (pastries).","exampleSentence":{"hanzi":"这家店的蛋糕很好吃。","pinyin":"Zhè jiā diàn de dàngāo hěn hǎochī.","translation":"The cake from this shop is delicious."},"gloss":"cake","id":"糕:cake","partOfSpeech":"n","pinyin":"gāo"}
+  ],
   "strokeTypes":"d,p,h,s,p,d,d,p,h,h,s,h,d,d,d,d"
 }

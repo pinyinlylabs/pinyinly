@@ -28,8 +28,16 @@
       "M 555 272 L 586 237 L 571 146 L 571 109"
     ]
   },
-  "decompositions": {
-    "⿱艹匋": ["0-2", "3-10"]
-  },
-  "strokeTypes": "h,s,s,p,hzg,p,h,h,s,sz,s"
+  "strokeTypes": "h,s,s,p,hzg,p,h,h,s,sz,s",
+  "decompositions": { "⿱艹匋": ["0-2", "3-10"] },
+  "mnemonic": { "decomposition": "⿱艹匋" },
+  "curriculumMeanings": [
+    {
+      "id": "萄:grape",
+      "gloss": "grape",
+      "description": "Bound character used only as the second syllable of 葡萄 (pútao, grape). It has no independent meaning on its own.",
+      "cedict": ["萄 萄 [[tao2]] iNFpc"],
+      "pinyin": "táo"
+    }
+  ]
 }

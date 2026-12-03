@@ -1,0 +1,26 @@
+{
+  "hanzi": "餐厅",
+  "curriculumMeanings": [
+    {
+      "id": "餐厅:restaurant",
+      "gloss": "restaurant",
+      "altGlosses": ["dining room", "dining hall"],
+      "partOfSpeech": "n",
+      "hsk30": "4",
+      "exampleSentence": {
+        "hanzi": "这家餐厅的菜很好吃。",
+        "pinyin": "zhè jiā cāntīng de cài hěn hǎochī",
+        "translation": "The food at this restaurant is delicious."
+      },
+      "description": "A restaurant, dining hall, or dining room where meals are served or eaten. Common classifiers are 家 (jiā) for businesses and 间 (jiān) for rooms.",
+      "cedict": [
+        "餐廳 餐厅 [[can1ting1]] ZW8sE",
+        "餐廳 餐厅 [[can1ting1]] d5C8n",
+        "餐廳 餐厅 [[can1ting1]] hmar8",
+        "餐廳 餐厅 [[can1ting1]] lNIol"
+      ],
+      "pinyin": "cāntīng",
+      "charSenses": ["餐:eat", "厅:hall"]
+    }
+  ]
+}

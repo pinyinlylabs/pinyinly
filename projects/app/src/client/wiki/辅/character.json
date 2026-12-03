@@ -28,5 +28,25 @@
       "M 772 798 L 853 754 L 878 720"
     ]
   },
-  "strokeTypes": "h,pz,s,t,h,s,hzg,h,h,s,d"
+  "strokeTypes": "h,pz,s,t,h,s,hzg,h,h,s,d",
+  "curriculumMeanings": [
+    {
+      "id": "辅:assist",
+      "gloss": "assist",
+      "altGlosses": ["help", "complement", "auxiliary"],
+      "partOfSpeech": "v",
+      "exampleSentence": {
+        "hanzi": "老师经常课后辅导学生。",
+        "pinyin": "Lǎoshī jīngcháng kèhòu fǔdǎo xuésheng.",
+        "translation": "The teacher often tutors students after class."
+      },
+      "description": "Means to assist, guide, or supplement, commonly used in compounds like 辅导 (to tutor or coach) and 辅助 (to assist or auxiliary).",
+      "cedict": [
+        "輔 辅 [[fu3]] u5Ex5",
+        "輔 辅 [[fu3]] AiYrp",
+        "輔 辅 [[fu3]] i3T4B"
+      ],
+      "pinyin": "fǔ"
+    }
+  ]
 }

@@ -30,8 +30,17 @@
       "M 533 518 L 571 499 L 589 482"
     ]
   },
-  "decompositions": {
-    "⿱艹匍": ["0-2", "3-11"]
-  },
-  "strokeTypes": "h,s,s,p,hzg,h,s,hzg,h,h,s,d"
+  "strokeTypes": "h,s,s,p,hzg,h,s,hzg,h,h,s,d",
+  "decompositions": { "⿱艹匍": ["0-2", "3-11"] },
+  "mnemonic": { "decomposition": "⿱艹匍" },
+  "curriculumMeanings": [
+    {
+      "id": "葡:grape",
+      "gloss": "grape",
+      "altGlosses": ["grapevine"],
+      "description": "Bound character used almost exclusively in the word 葡萄 (pútao, grape). It has no independent meaning on its own.",
+      "cedict": ["葡 葡 [[pu2]] TBcuM"],
+      "pinyin": "pú"
+    }
+  ]
 }

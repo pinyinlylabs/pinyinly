@@ -1,0 +1,8 @@
+{
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"学生们正在运动场上跑步。","pinyin":"xuéshengmen zhèngzài yùndòngchǎng shàng pǎobù","translation":"The students are running on the sports field."},"id":"运动场:sportsField"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["playground","athletic field","sports ground"],"charSenses":["运:move","动:move","场:site"],"description":"Refers to an outdoor sports field, athletic ground, or school playground used for exercise and sports.","exampleSentence":{"hanzi":"学生们正在运动场上跑步。","pinyin":"xuéshengmen zhèngzài yùndòngchǎng shàng pǎobù","translation":"The students are running on the sports field."},"gloss":"sports field","id":"运动场:sportsField","partOfSpeech":"n","pinyin":"yùndòngchǎng"}
+  ]
+}

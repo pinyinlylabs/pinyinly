@@ -1,0 +1,8 @@
+{
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"炒菜前先把洋葱切好。","pinyin":"chǎocài qián xiān bǎ yángcōng qiēhǎo","translation":"Chop the onion first before stir-frying."},"id":"洋葱:onion"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["bulb onion"],"charSenses":["洋:foreign","葱:scallion"],"description":"A round bulb onion used in cooking, distinct from green onions or scallions (葱, cōng). Literally \"foreign scallion,\" reflecting its historical introduction from abroad.","exampleSentence":{"hanzi":"炒菜前先把洋葱切好。","pinyin":"chǎocài qián xiān bǎ yángcōng qiēhǎo","translation":"Chop the onion first before stir-frying."},"gloss":"onion","id":"洋葱:onion","partOfSpeech":"n","pinyin":"yángcōng"}
+  ]
+}

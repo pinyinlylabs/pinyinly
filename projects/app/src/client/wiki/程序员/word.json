@@ -1,0 +1,20 @@
+{
+  "hanzi": "程序员",
+  "curriculumMeanings": [
+    {
+      "id": "程序员:programmer",
+      "gloss": "programmer",
+      "altGlosses": ["software developer", "coder"],
+      "partOfSpeech": "n",
+      "exampleSentence": {
+        "hanzi": "他在一家科技公司当程序员。",
+        "pinyin": "tā zài yī jiā kējì gōngsī dāng chéngxùyuán",
+        "translation": "He works as a programmer at a tech company."
+      },
+      "description": "Refers to a computer programmer or software developer.",
+      "cedict": ["程序員 程序员 [[cheng2xu4yuan2]] iUTVj"],
+      "pinyin": "chéngxùyuán",
+      "charSenses": ["程:sequence", "序:order", "员:staff"]
+    }
+  ]
+}

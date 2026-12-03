@@ -1,3 +1,9 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"炒菜前先切一点葱。","pinyin":"Chǎocài qián xiān qiē yīdiǎn cōng.","translation":"Chop some green onion before stir-frying."},"id":"葱:scallion"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["green onion","spring onion"],"description":"Refers to scallions or green onions, a staple aromatic vegetable in Chinese cooking. Also appears in compounds like 洋葱 (onion) and 大葱 (large scallion).","exampleSentence":{"hanzi":"炒菜前先切一点葱。","pinyin":"Chǎocài qián xiān qiē yīdiǎn cōng.","translation":"Chop some green onion before stir-frying."},"gloss":"scallion","hsk30":"7-9","id":"葱:scallion","partOfSpeech":"n","pinyin":"cōng"}
+  ],
   "strokeTypes":"h,s,s,p,hzg,p,p,d,d,bxg,d,d"
 }

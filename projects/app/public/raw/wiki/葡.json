@@ -1,3 +1,6 @@
 {
+  "curriculumMeanings":[
+    {"altGlosses":["grapevine"],"description":"Bound character used almost exclusively in the word 葡萄 (pútao, grape). It has no independent meaning on its own.","gloss":"grape","id":"葡:grape","pinyin":"pú"}
+  ],
   "strokeTypes":"h,s,s,p,hzg,h,s,hzg,h,h,s,d"
 }

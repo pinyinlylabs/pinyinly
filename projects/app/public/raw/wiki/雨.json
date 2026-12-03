@@ -1,3 +1,11 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"外面的雨越下越大。","pinyin":"Wàimiàn de yǔ yuè xià yuè dà.","translation":"The rain outside is getting heavier and heavier."},"id":"雨:rain"},
+    {"exampleSentence":{"hanzi":"天雨雪。","pinyin":"Tiān yù xuě.","translation":"Snow falls from the sky."},"id":"雨:precipitate"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["rainwater"],"description":"The everyday noun for rain. Used in common words like 下雨 (to rain), 雨水 (rainwater), and 雨伞 (umbrella).","exampleSentence":{"hanzi":"外面的雨越下越大。","pinyin":"Wàimiàn de yǔ yuè xià yuè dà.","translation":"The rain outside is getting heavier and heavier."},"gloss":"rain","hsk30":"1","id":"雨:rain","partOfSpeech":"n","pinyin":"yǔ"},
+    {"altGlosses":["precipitate","to fall as rain","rain down"],"description":"A literary pronunciation meaning to rain down, snow, or fall from the sky as precipitation.","exampleSentence":{"hanzi":"天雨雪。","pinyin":"Tiān yù xuě.","translation":"Snow falls from the sky."},"gloss":"to rain down","hsk30":"1","id":"雨:precipitate","partOfSpeech":"v","pinyin":"yù"}
+  ],
   "strokeTypes":"h,s,hzg,s,d,d,d,d"
 }

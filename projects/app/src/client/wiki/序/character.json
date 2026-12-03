@@ -20,8 +20,28 @@
       "M 547 342 L 574 325 L 586 303 L 588 81 L 575 27 L 561 9 L 546 12 L 440 62"
     ]
   },
-  "decompositions": {
-    "⿸广予": ["0-2", "3-6"]
-  },
-  "strokeTypes": "d,h,p,hg,d,hg,sg"
+  "strokeTypes": "d,h,p,hg,d,hg,sg",
+  "decompositions": { "⿸广予": ["0-2", "3-6"] },
+  "mnemonic": { "decomposition": "⿸广予" },
+  "curriculumMeanings": [
+    {
+      "id": "序:order",
+      "gloss": "order",
+      "altGlosses": ["sequence", "preface", "foreword", "introductory"],
+      "partOfSpeech": "n",
+      "hsk30": "7-9",
+      "exampleSentence": {
+        "hanzi": "请按顺序排队。",
+        "pinyin": "Qǐng àn shùnxù páiduì.",
+        "translation": "Please line up in order."
+      },
+      "description": "Means order or sequence, as in 顺序 (sequence) and 秩序 (public order), and also refers to a preface or introductory opening of a work, as in 序言 (preface) and 序幕 (prelude).",
+      "cedict": [
+        "序 序 [[xu4]] FXapl",
+        "序 序 [[xu4]] fDvk8",
+        "序 序 [[xu4]] pAizI"
+      ],
+      "pinyin": "xù"
+    }
+  ]
 }
