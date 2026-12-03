@@ -1,0 +1,8 @@
+{
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"我每周六和朋友一起打羽毛球。","pinyin":"wǒ měi zhōuliù hé péngyou yīqǐ dǎ yǔmáoqiú","translation":"I play badminton with my friends every Saturday."},"id":"羽毛球:badminton"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["shuttlecock"],"charSenses":["羽:feather","毛:fur","球:ball"],"description":"Refers to the sport of badminton as well as the feathered shuttlecock used to play it.","exampleSentence":{"hanzi":"我每周六和朋友一起打羽毛球。","pinyin":"wǒ měi zhōuliù hé péngyou yīqǐ dǎ yǔmáoqiú","translation":"I play badminton with my friends every Saturday."},"gloss":"badminton","hsk30":"3","id":"羽毛球:badminton","partOfSpeech":"n","pinyin":"yǔmáoqiú"}
+  ]
+}

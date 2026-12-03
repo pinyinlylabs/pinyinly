@@ -1,3 +1,6 @@
 {
+  "curriculumMeanings":[
+    {"altGlosses":["turnip"],"description":"Bound morpheme referring to radish-like root vegetables, as in 萝卜 (radish or turnip) and 胡萝卜 (carrot), and also used in 菠萝 (pineapple).","gloss":"radish","id":"萝:radish","partOfSpeech":"n","pinyin":"luó"}
+  ],
   "strokeTypes":"h,s,s,s,hz,s,s,h,p,hp,d"
 }

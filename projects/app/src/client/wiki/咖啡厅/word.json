@@ -1,0 +1,20 @@
+{
+  "hanzi": "咖啡厅",
+  "curriculumMeanings": [
+    {
+      "id": "咖啡厅:coffeeShop",
+      "gloss": "coffee shop",
+      "altGlosses": ["cafe", "coffeehouse"],
+      "partOfSpeech": "n",
+      "exampleSentence": {
+        "hanzi": "我们在路边的咖啡厅见面吧。",
+        "pinyin": "wǒmen zài lùbiān de kāfēitīng jiànmiàn ba",
+        "translation": "Let's meet at the coffee shop by the street."
+      },
+      "description": "A cafe or coffee shop where people buy coffee, tea, and light snacks or sit to chat and work.",
+      "cedict": ["咖啡廳 咖啡厅 [[ka1fei1ting1]] vHCwY"],
+      "pinyin": "kāfēitīng",
+      "charSenses": [null, null, "厅:hall"]
+    }
+  ]
+}

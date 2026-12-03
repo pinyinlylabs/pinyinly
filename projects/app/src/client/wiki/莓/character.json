@@ -26,5 +26,15 @@
       "M 476 282 L 524 244 L 535 218"
     ]
   },
-  "strokeTypes": "h,s,s,p,h,sz,hzg,d,h,d"
+  "strokeTypes": "h,s,s,p,h,sz,hzg,d,h,d",
+  "curriculumMeanings": [
+    {
+      "id": "莓:berry",
+      "gloss": "berry",
+      "partOfSpeech": "n",
+      "description": "Bound morpheme meaning berry. It appears in fruit names such as 草莓 (strawberry), 蓝莓 (blueberry), and 黑莓 (blackberry).",
+      "cedict": ["莓 莓 [[mei2]] IMmFN"],
+      "pinyin": "méi"
+    }
+  ]
 }

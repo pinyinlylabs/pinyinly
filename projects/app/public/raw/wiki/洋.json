@@ -1,3 +1,11 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"地球上有五大洋。","pinyin":"Dìqiú shàng yǒu wǔ dà yáng.","translation":"There are five major oceans on Earth."},"id":"洋:ocean"},
+    {"exampleSentence":{"hanzi":"这件衣服穿起来很洋气。","pinyin":"Zhè jiàn yīfu chuān qǐlái hěn yángqì.","translation":"This outfit looks very stylish."},"id":"洋:foreign"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["sea"],"description":"Means an ocean or vast sea, appearing in words like 海洋 (ocean) and 太平洋 (Pacific Ocean).","exampleSentence":{"hanzi":"地球上有五大洋。","pinyin":"Dìqiú shàng yǒu wǔ dà yáng.","translation":"There are five major oceans on Earth."},"gloss":"ocean","id":"洋:ocean","partOfSpeech":"n","pinyin":"yáng"},
+    {"altGlosses":["Western","overseas"],"description":"Describes things that are foreign or Western-style, as in 洋气 (stylish or Westernized) and 洋葱 (onion).","exampleSentence":{"hanzi":"这件衣服穿起来很洋气。","pinyin":"Zhè jiàn yīfu chuān qǐlái hěn yángqì.","translation":"This outfit looks very stylish."},"gloss":"foreign","id":"洋:foreign","partOfSpeech":"adj","pinyin":"yáng"}
+  ],
   "strokeTypes":"d,d,t,d,p,h,h,h,s"
 }

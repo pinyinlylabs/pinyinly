@@ -30,5 +30,22 @@
       "M 687 309 L 695 294 L 777 238 L 799 200"
     ]
   },
-  "strokeTypes": "p,h,h,h,st,s,hz,h,s,hzg,p,d"
+  "strokeTypes": "p,h,h,h,st,s,hz,h,s,hzg,p,d",
+  "curriculumMeanings": [
+    {
+      "id": "锅:pot",
+      "gloss": "pot",
+      "altGlosses": ["pan", "wok"],
+      "partOfSpeech": "n",
+      "hsk30": "5",
+      "exampleSentence": {
+        "hanzi": "锅里的汤已经热了。",
+        "pinyin": "Guō lǐ de tāng yǐjīng rè le.",
+        "translation": "The soup in the pot is already hot."
+      },
+      "description": "Refers to a cooking pot, pan, or wok. Used alone for cookware and in compounds such as 火锅 (hot pot) and 电饭锅 (rice cooker).",
+      "cedict": ["鍋 锅 [[guo1]] L3x0T"],
+      "pinyin": "guō"
+    }
+  ]
 }

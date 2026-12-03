@@ -1,3 +1,11 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"他在这个城市居住了很多年。","pinyin":"Tā zài zhège chéngshì jūzhù le hěn duō nián.","translation":"He has lived in this city for many years."},"id":"居:reside"},
+    {"exampleSentence":{"hanzi":"我们去参观了那位作家的故居。","pinyin":"Wǒmen qù cānguān le nà wèi zuòjiā de gùjū.","translation":"We visited that writer's former residence."},"id":"居:dwelling"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["live","dwell","stay"],"description":"Means to live, reside, or dwell in a place, commonly seen in 居住 (to reside), 居民 (resident), and 邻居 (neighbor).","exampleSentence":{"hanzi":"他在这个城市居住了很多年。","pinyin":"Tā zài zhège chéngshì jūzhù le hěn duō nián.","translation":"He has lived in this city for many years."},"gloss":"reside","id":"居:reside","partOfSpeech":"v","pinyin":"jū"},
+    {"altGlosses":["dwelling","home"],"description":"Refers to a house, home, or place of residence, appearing in words like 新居 (new home) and 故居 (former residence).","exampleSentence":{"hanzi":"我们去参观了那位作家的故居。","pinyin":"Wǒmen qù cānguān le nà wèi zuòjiā de gùjū.","translation":"We visited that writer's former residence."},"gloss":"residence","id":"居:dwelling","partOfSpeech":"n","pinyin":"jū"}
+  ],
   "strokeTypes":"hz,h,p,h,s,s,hz,h"
 }

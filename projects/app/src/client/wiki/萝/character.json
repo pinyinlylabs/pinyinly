@@ -28,5 +28,16 @@
       "M 369 249 L 393 248 L 449 207 L 482 157"
     ]
   },
-  "strokeTypes": "h,s,s,s,hz,s,s,h,p,hp,d"
+  "strokeTypes": "h,s,s,s,hz,s,s,h,p,hp,d",
+  "curriculumMeanings": [
+    {
+      "id": "萝:radish",
+      "gloss": "radish",
+      "altGlosses": ["turnip"],
+      "partOfSpeech": "n",
+      "description": "Bound morpheme referring to radish-like root vegetables, as in 萝卜 (radish or turnip) and 胡萝卜 (carrot), and also used in 菠萝 (pineapple).",
+      "cedict": ["蘿 萝 [[luo2]] Scdzl"],
+      "pinyin": "luó"
+    }
+  ]
 }

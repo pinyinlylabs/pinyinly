@@ -1,0 +1,8 @@
+{
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"他在一家科技公司当程序员。","pinyin":"tā zài yī jiā kējì gōngsī dāng chéngxùyuán","translation":"He works as a programmer at a tech company."},"id":"程序员:programmer"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["software developer","coder"],"charSenses":["程:sequence","序:order","员:staff"],"description":"Refers to a computer programmer or software developer.","exampleSentence":{"hanzi":"他在一家科技公司当程序员。","pinyin":"tā zài yī jiā kējì gōngsī dāng chéngxùyuán","translation":"He works as a programmer at a tech company."},"gloss":"programmer","id":"程序员:programmer","partOfSpeech":"n","pinyin":"chéngxùyuán"}
+  ]
+}

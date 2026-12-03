@@ -1,0 +1,8 @@
+{
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"今天的午饭有米饭和鸡肉。","pinyin":"jīntiān de wǔfàn yǒu mǐfàn hé jīròu","translation":"Today's lunch has rice and chicken."},"id":"鸡肉:chicken"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["chicken meat"],"charSenses":["鸡:chicken","肉:meat"],"description":"Chicken meat used as food, as opposed to a live chicken (鸡, jī).","exampleSentence":{"hanzi":"今天的午饭有米饭和鸡肉。","pinyin":"jīntiān de wǔfàn yǒu mǐfàn hé jīròu","translation":"Today's lunch has rice and chicken."},"gloss":"chicken","id":"鸡肉:chicken","partOfSpeech":"n","pinyin":"jīròu"}
+  ]
+}

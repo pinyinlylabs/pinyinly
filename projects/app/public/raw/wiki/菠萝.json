@@ -1,0 +1,8 @@
+{
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"妈妈买了一个很大的菠萝。","pinyin":"māma mǎile yī gè hěn dà de bōluó","translation":"Mom bought a very big pineapple."},"id":"菠萝:pineapple"}
+  ],
+  "curriculumMeanings":[
+    {"description":"A large tropical fruit with spiky skin and sweet yellow flesh. In Taiwan, it is more commonly called 凤梨 (fènglí).","exampleSentence":{"hanzi":"妈妈买了一个很大的菠萝。","pinyin":"māma mǎile yī gè hěn dà de bōluó","translation":"Mom bought a very big pineapple."},"gloss":"pineapple","id":"菠萝:pineapple","partOfSpeech":"n","pinyin":"bōluó"}
+  ]
+}

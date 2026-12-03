@@ -1,0 +1,21 @@
+{
+  "hanzi": "火锅",
+  "curriculumMeanings": [
+    {
+      "id": "火锅:hotpot",
+      "gloss": "hotpot",
+      "altGlosses": ["hot pot"],
+      "partOfSpeech": "n",
+      "hsk30": "5",
+      "exampleSentence": {
+        "hanzi": "冬天大家最喜欢一起吃火锅。",
+        "pinyin": "dōngtiān dàjiā zuì xǐhuan yīqǐ chī huǒguō",
+        "translation": "In winter everyone loves eating hotpot together."
+      },
+      "description": "A popular Chinese meal where diners cook thin slices of meat, vegetables, and noodles in a simmering pot of broth at the table.",
+      "cedict": ["火鍋 火锅 [[huo3guo1]] L2mGx"],
+      "pinyin": "huǒguō",
+      "charSenses": ["火:fire", "锅:pot"]
+    }
+  ]
+}

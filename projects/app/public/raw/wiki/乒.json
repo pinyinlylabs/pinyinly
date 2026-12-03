@@ -1,3 +1,9 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"他每天下班后都去打乒乓球。","pinyin":"Tā měitiān xiàbān hòu dōu qù dǎ pīngpāngqiú.","translation":"He goes to play table tennis every day after work."},"id":"乒:ping"}
+  ],
+  "curriculumMeanings":[
+    {"description":"An onomatopoeic character meaning 'ping,' almost always used together with 乓 in the word 乒乓球 (ping-pong or table tennis).","exampleSentence":{"hanzi":"他每天下班后都去打乒乓球。","pinyin":"Tā měitiān xiàbān hòu dōu qù dǎ pīngpāngqiú.","translation":"He goes to play table tennis every day after work."},"gloss":"ping","id":"乒:ping","pinyin":"pīng"}
+  ],
   "strokeTypes":"p,s,h,s,h,p"
 }

@@ -1,3 +1,9 @@
 {
+  "curriculumMeaningExamples":[
+    {"exampleSentence":{"hanzi":"锅里的汤已经热了。","pinyin":"Guō lǐ de tāng yǐjīng rè le.","translation":"The soup in the pot is already hot."},"id":"锅:pot"}
+  ],
+  "curriculumMeanings":[
+    {"altGlosses":["pan","wok"],"description":"Refers to a cooking pot, pan, or wok. Used alone for cookware and in compounds such as 火锅 (hot pot) and 电饭锅 (rice cooker).","exampleSentence":{"hanzi":"锅里的汤已经热了。","pinyin":"Guō lǐ de tāng yǐjīng rè le.","translation":"The soup in the pot is already hot."},"gloss":"pot","hsk30":"5","id":"锅:pot","partOfSpeech":"n","pinyin":"guō"}
+  ],
   "strokeTypes":"p,h,h,h,st,s,hz,h,s,hzg,p,d"
 }

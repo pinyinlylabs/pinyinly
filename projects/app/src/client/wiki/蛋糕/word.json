@@ -1,0 +1,23 @@
+{
+  "hanzi": "蛋糕",
+  "curriculumMeanings": [
+    {
+      "id": "蛋糕:cake",
+      "gloss": "cake",
+      "partOfSpeech": "n",
+      "hsk30": "3",
+      "exampleSentence": {
+        "hanzi": "我们买了一个生日蛋糕。",
+        "pinyin": "wǒmen mǎile yī gè shēngrì dàngāo",
+        "translation": "We bought a birthday cake."
+      },
+      "description": "A sweet baked dessert made with flour, sugar, and eggs. Use 块 (kuài) for a slice or piece of cake, and 个 (gè) for a whole cake.",
+      "cedict": [
+        "蛋糕 蛋糕 [[dan4gao1]] waIZV",
+        "蛋糕 蛋糕 [[dan4gao1]] EhwxG"
+      ],
+      "pinyin": "dàngāo",
+      "charSenses": ["蛋:egg", "糕:cake"]
+    }
+  ]
+}
