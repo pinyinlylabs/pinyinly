@@ -191,7 +191,7 @@
     "inline-style-prefixer": "^7.0.1",
     "lightningcss": "1.33.0",
     "openai": "^7.0.0",
-    "oxfmt": "^0.80.0",
+    "oxfmt": "^0.81.0",
     "oxlint": "^1.78.0",
     "oxlint-tsgolint": "^7.0.2001",
     "pdfjs-dist": "^6.2.108",
