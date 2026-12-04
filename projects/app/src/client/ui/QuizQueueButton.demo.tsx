@@ -39,7 +39,7 @@ export default () => {
       </ExampleStack>
 
       <ExampleStack
-        title="List practice (hsk-1, no Study sources)"
+        title="List practice (hsk-1, no Lists)"
         childrenClassName="items-end"
       >
         <SkillQueueContext.Provider

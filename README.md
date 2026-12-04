@@ -12,7 +12,4 @@ Try it out at https://pinyin.ly — no signup needed.
 
 # Get involved
 
-Come hang out on [Discord](https://discord.gg/ER6mMnJxXM) to chat, ask questions, or give feedback
-on _Pinyinly_!
-
-Read the contribution and developer documentation [here](./docs/guides/getting-started.md).
+Join the [Discord](https://discord.gg/ER6mMnJxXM) to chat, ask questions, or give feedback.

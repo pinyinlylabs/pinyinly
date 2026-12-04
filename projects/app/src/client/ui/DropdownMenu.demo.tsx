@@ -62,7 +62,7 @@ function DrilldownSubmenuDemo() {
         <DropdownMenu.Sub>
           <DropdownMenu.SubTrigger>
             <View className="min-w-0 flex-1 flex-row items-center justify-between gap-2 pr-1">
-              <Text>Study sources</Text>
+              <Text>Lists</Text>
               <Text
                 className="shrink truncate font-sans text-xs font-normal text-muted-fg"
                 numberOfLines={1}
@@ -106,7 +106,7 @@ function DrilldownSubmenuDemo() {
                     setHsk2Enabled(true);
                   }}
                 >
-                  <Text>Enable all</Text>
+                  <Text>Reset</Text>
                 </DropdownMenu.Item>
               </DropdownMenu.SubContent>
             </DropdownMenu.Sub>

@@ -161,6 +161,11 @@ export const mutators: RizzleReplicacheMutators<typeof currentSchema> = {
       }
     }
   },
+  async setSettings(tx, { entries }) {
+    for (const { key, value } of entries) {
+      await tx.setting.set({ key }, { key, value });
+    }
+  },
   async deleteSettingHistory(tx, { id }) {
     await tx.tx.del(currentSchema.settingHistory.marshalKey({ id }));
   },

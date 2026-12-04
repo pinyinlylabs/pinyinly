@@ -500,8 +500,6 @@ function DropdownMenuSubContentDrilldown({
   );
   const isInStack = stackIndex !== -1;
   const isActive = isInStack && stackIndex === drilldown.stack.length - 1;
-  const stackEntry = isInStack ? drilldown.stack[stackIndex] : undefined;
-  const entryTitle = subDrilldown.explicitTitle ?? stackEntry?.title ?? `Back`;
 
   const backButtonRef = useRef<DropdownMenuItemRef | null>(null);
 
@@ -573,7 +571,7 @@ function DropdownMenuSubContentDrilldown({
         <Text.ClassContext.Provider value="font-sans text-sm font-semibold text-fg select-none group-active:text-fg">
           <DropdownMenuPrimitive.Item
             ref={backButtonRef}
-            textValue={entryTitle}
+            textValue="Back"
             closeOnPress={false}
             onPress={() => {
               drilldown.popSubmenu(subDrilldown.subId);
@@ -602,7 +600,7 @@ function DropdownMenuSubContentDrilldown({
               className="flex-1 truncate font-sans text-sm font-semibold text-fg"
               numberOfLines={1}
             >
-              {entryTitle}
+              Back
             </Text>
           </DropdownMenuPrimitive.Item>
         </Text.ClassContext.Provider>
@@ -1490,6 +1488,13 @@ export function useDropdownMenu() {
   };
 }
 
+function useDropdownMenuClose() {
+  const { onOpenChange } = DropdownMenuPrimitive.useRootContext();
+  return () => {
+    onOpenChange(false);
+  };
+}
+
 DropdownMenu.Trigger = DropdownMenuTrigger;
 DropdownMenu.CheckboxItem = DropdownMenuCheckboxItem;
 DropdownMenu.Content = DropdownMenuContent;
@@ -1504,3 +1509,4 @@ DropdownMenu.Shortcut = DropdownMenuShortcut;
 DropdownMenu.Sub = DropdownMenuSub;
 DropdownMenu.SubContent = DropdownMenuSubContent;
 DropdownMenu.SubTrigger = DropdownMenuSubTrigger;
+DropdownMenu.useClose = useDropdownMenuClose;

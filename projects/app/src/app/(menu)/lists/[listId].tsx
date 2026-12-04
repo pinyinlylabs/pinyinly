@@ -67,9 +67,7 @@ export default function CustomStudyListPage() {
           </HeaderProvider.Breadcrumbs.Item>
         </HeaderProvider.Breadcrumbs>
         <View className="items-center gap-4 rounded-lg bg-fg/5 p-6">
-          <Text className="pyly-body-title text-fg-loud">
-            Study list not found
-          </Text>
+          <Text className="pyly-body-title text-fg-loud">List not found</Text>
           <RectButton href="/lists" iconStart="chevron-left">
             Back to Lists
           </RectButton>
@@ -128,7 +126,7 @@ export default function CustomStudyListPage() {
             <RectButton
               variant="bare"
               iconStart="more-horizontal"
-              accessibilityLabel="Study list options"
+              accessibilityLabel="List options"
             />
           </DropdownMenu.Trigger>
           <DropdownMenu.Content align="end" sideOffset={4}>
@@ -232,18 +230,6 @@ export default function CustomStudyListPage() {
                 node.recursiveWordCount,
               )}
             </Text>
-            {node.children.length === 0 ? (
-              <RectButton
-                variant="bare"
-                iconStart="plus"
-                iconSize={16}
-                onPress={() => {
-                  setIsCreateSublistModalOpen(true);
-                }}
-              >
-                New sublist
-              </RectButton>
-            ) : null}
           </View>
 
           {directWords.length > 0 ? (

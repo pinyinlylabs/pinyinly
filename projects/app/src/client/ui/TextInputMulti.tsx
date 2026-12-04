@@ -133,7 +133,7 @@ const inputClass = tv({
       variant: `flat`,
       editable: true,
       class: `
-        focus:inset-ring-3 focus:inset-ring-blue
+        focus:inset-ring-2 focus:inset-ring-blue
 
         dark:focus:bg-bg
       `,

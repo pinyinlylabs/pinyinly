@@ -9,7 +9,7 @@ import type {
   SkillPracticeCategory,
 } from "@/data/skills";
 import type { StudyListId } from "@/data/studyLists";
-import { hskStudyListIds, studyListHanziWords } from "@/data/studyLists";
+import { studyListHanziWords } from "@/data/studyLists";
 import {
   hanziWordFromSkill,
   hanziWordToTargetSkills,
@@ -26,10 +26,6 @@ import {
   practicePronunciationUserToggleSetting,
   practiceWritingUserToggleSetting,
   studyBookmarksUserToggleSetting,
-  studyHsk1UserToggleSetting,
-  studyHsk2UserToggleSetting,
-  studyHsk3UserToggleSetting,
-  studyHsk4UserToggleSetting,
   studyIncludeOtherDueReviewsUserToggleSetting,
   defaultMeaningWeakWordRepeatCount,
   meaningWeakWordRepeatCountSetting,
@@ -123,18 +119,6 @@ function SkillQueueProvider({
   const bookmarksStudySetting = useUserSetting({
     setting: studyBookmarksUserToggleSetting,
   });
-  const hsk1StudySetting = useUserSetting({
-    setting: studyHsk1UserToggleSetting,
-  });
-  const hsk2StudySetting = useUserSetting({
-    setting: studyHsk2UserToggleSetting,
-  });
-  const hsk3StudySetting = useUserSetting({
-    setting: studyHsk3UserToggleSetting,
-  });
-  const hsk4StudySetting = useUserSetting({
-    setting: studyHsk4UserToggleSetting,
-  });
   const includeOtherDueReviewsSetting = useUserSetting({
     setting: studyIncludeOtherDueReviewsUserToggleSetting,
   });
@@ -159,21 +143,13 @@ function SkillQueueProvider({
     writingWeakWordRepeatSetting.isLoading ||
     meaningWeakWordRepeatSetting.isLoading ||
     pronunciationWeakWordRepeatSetting.isLoading;
-  const studySourceSettingsLoading =
+  const studyListSettingsLoading =
     bookmarksStudySetting.isLoading ||
-    hsk1StudySetting.isLoading ||
-    hsk2StudySetting.isLoading ||
-    hsk3StudySetting.isLoading ||
-    hsk4StudySetting.isLoading ||
     includeOtherDueReviewsSetting.isLoading ||
     isCustomListsLoading ||
     isCustomListWordsLoading ||
     isCustomListTogglesLoading;
   const bookmarksEnabled = bookmarksStudySetting.value?.enabled ?? true;
-  const hsk1Enabled = hsk1StudySetting.value?.enabled ?? true;
-  const hsk2Enabled = hsk2StudySetting.value?.enabled ?? true;
-  const hsk3Enabled = hsk3StudySetting.value?.enabled ?? true;
-  const hsk4Enabled = hsk4StudySetting.value?.enabled ?? true;
   const includeOtherDueReviews =
     includeOtherDueReviewsSetting.value?.enabled ?? false;
   const enabledCustomListIds = useMemo(() => {
@@ -187,37 +163,15 @@ function SkillQueueProvider({
         .map((list) => list.listId),
     );
   }, [customLists, customListToggleSettings]);
-  const allCustomListsEnabled = customLists.every((list) =>
-    enabledCustomListIds.has(list.listId),
-  );
   const anyCustomListEnabled = enabledCustomListIds.size > 0;
-  const allStudySourcesEnabled =
-    bookmarksEnabled &&
-    hsk1Enabled &&
-    hsk2Enabled &&
-    hsk3Enabled &&
-    hsk4Enabled &&
-    allCustomListsEnabled;
   const meaningEnabled = meaningPracticeSetting.value?.enabled ?? true;
   const pronunciationEnabled =
     pronunciationPracticeSetting.value?.enabled ?? true;
   const writingEnabled = writingPracticeSetting.value?.enabled ?? true;
   const allPracticeCategoriesDisabled =
     !meaningEnabled && !pronunciationEnabled && !writingEnabled;
-  const allStudySourcesDisabled =
-    listId == null &&
-    !bookmarksEnabled &&
-    !hsk1Enabled &&
-    !hsk2Enabled &&
-    !hsk3Enabled &&
-    !hsk4Enabled &&
-    !anyCustomListEnabled;
-  const emptyQueueReason: EmptySkillQueueReason | undefined =
-    allPracticeCategoriesDisabled
-      ? `noPracticeCategories`
-      : allStudySourcesDisabled && !includeOtherDueReviews
-        ? `noStudySources`
-        : undefined;
+  const allStudyListsDisabled =
+    listId == null && !bookmarksEnabled && !anyCustomListEnabled;
   const writingSuccessfulAttempts =
     writingWeakWordRepeatSetting.value?.count ??
     defaultWritingWeakWordRepeatCount;
@@ -313,44 +267,16 @@ function SkillQueueProvider({
     isCustomListWordsLoading,
   ]);
 
-  // Combine selected dictionary lists with Bookmarks and custom study lists
+  // Combine Bookmarks and user study lists
   const allTargetSkills = useMemo(() => {
     if (dictionary == null || studySkills == null || customListSkills == null) {
       return null;
     }
-    const hskSkills = hskStudyListIds
-      .filter((listId) => {
-        switch (listId) {
-          case `hsk-1`:
-            return hsk1Enabled;
-          case `hsk-2`:
-            return hsk2Enabled;
-          case `hsk-3`:
-            return hsk3Enabled;
-          case `hsk-4`:
-            return hsk4Enabled;
-        }
-      })
-      .flatMap((listId) =>
-        studyListHanziWords(dictionary, listId).flatMap((word) =>
-          hanziWordToTargetSkills(word, dictionary, Platform.OS === `web`),
-        ),
-      );
     return [
-      ...hskSkills,
       ...(bookmarksEnabled ? studySkills : []),
       ...customListSkills,
     ].filter(arrayFilterUnique());
-  }, [
-    dictionary,
-    studySkills,
-    customListSkills,
-    bookmarksEnabled,
-    hsk1Enabled,
-    hsk2Enabled,
-    hsk3Enabled,
-    hsk4Enabled,
-  ]);
+  }, [dictionary, studySkills, customListSkills, bookmarksEnabled]);
 
   const graph = useMemo(
     () =>
@@ -358,7 +284,7 @@ function SkillQueueProvider({
       charactersJson == null ||
       allTargetSkills == null ||
       practiceSettingsLoading ||
-      studySourceSettingsLoading ||
+      studyListSettingsLoading ||
       isCharacterDecompositionLoading
         ? null
         : skillLearningGraph({
@@ -388,7 +314,7 @@ function SkillQueueProvider({
       characterDecompositionData,
       allTargetSkills,
       practiceSettingsLoading,
-      studySourceSettingsLoading,
+      studyListSettingsLoading,
       excludedPracticeCategories,
       isCharacterDecompositionLoading,
       listId,
@@ -399,9 +325,6 @@ function SkillQueueProvider({
   const effectiveSkillSrsStates = useMemo(() => {
     if (graph == null || skillSrsStates == null) {
       return null;
-    }
-    if (listId == null && allStudySourcesEnabled) {
-      return skillSrsStates;
     }
     if (listId == null && includeOtherDueReviews) {
       // oxlint-disable-next-line react/purity
@@ -415,13 +338,7 @@ function SkillQueueProvider({
       );
     }
     return new Map([...skillSrsStates].filter(([skill]) => graph.has(skill)));
-  }, [
-    graph,
-    skillSrsStates,
-    listId,
-    allStudySourcesEnabled,
-    includeOtherDueReviews,
-  ]);
+  }, [graph, skillSrsStates, listId, includeOtherDueReviews]);
 
   // Recompute the review queue when inputs are ready
   const reviewQueue = useMemo(
@@ -472,6 +389,19 @@ function SkillQueueProvider({
     ],
   );
 
+  const emptyQueueReason: EmptySkillQueueReason | undefined =
+    allPracticeCategoriesDisabled
+      ? `noPracticeCategories`
+      : allStudyListsDisabled && !includeOtherDueReviews
+        ? `noListsSelected`
+        : listId == null &&
+            allTargetSkills != null &&
+            allTargetSkills.length === 0 &&
+            reviewQueue != null &&
+            reviewQueue.items.length === 0
+          ? `noWordsToStudy`
+          : undefined;
+
   const skillQueue: SkillQueueContextValue = useMemo(
     () =>
       reviewQueue == null
@@ -491,9 +421,6 @@ function SkillQueueProvider({
               ) {
                 return false;
               }
-              if (listId == null && allStudySourcesEnabled) {
-                return true;
-              }
               if (graph?.has(skill)) {
                 return true;
               }
@@ -512,7 +439,6 @@ function SkillQueueProvider({
       listId,
       emptyQueueReason,
       excludedPracticeCategories,
-      allStudySourcesEnabled,
       includeOtherDueReviews,
       effectiveSkillSrsStates,
     ],
