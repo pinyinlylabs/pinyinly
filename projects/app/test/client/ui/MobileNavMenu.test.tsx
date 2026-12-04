@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   viewportWidth: 390,
+  routerPush: vi.fn(),
 }));
 
 vi.mock(`#client/ui/Icon.tsx`, () => ({
@@ -28,6 +29,9 @@ vi.mock(`#client/ui/navItems.tsx`, () => ({
       primary: true,
       items: [{ name: `Practice`, href: `/learn` }],
     },
+    {
+      items: [{ name: `Switch profile`, href: `/profile/switch` }],
+    },
   ],
 }));
 
@@ -37,6 +41,7 @@ vi.mock(`#client/ui/hooks/useVisualViewportSize.ts`, () => ({
 
 vi.mock(`expo-router`, () => ({
   usePathname: () => `/learn`,
+  useRouter: () => ({ push: mocks.routerPush }),
   useIsFocused: () => true,
   Link: ({ children }: PropsWithChildren) => <>{children}</>,
 }));
@@ -67,6 +72,7 @@ async function openNavMenu() {
 
 beforeEach(() => {
   mocks.viewportWidth = 390;
+  mocks.routerPush.mockReset();
 });
 
 afterEach(() => {
@@ -97,7 +103,7 @@ describe(`NavMenuTrigger`, () => {
     ).toBeTruthy();
   });
 
-  test(`closes the dropdown menu when a nav item is pressed`, async () => {
+  test(`renders primary and subtle nav links as menu items and navigates on press`, async () => {
     render(
       <PortalProvider>
         <NavMenuTrigger />
@@ -107,8 +113,22 @@ describe(`NavMenuTrigger`, () => {
 
     await openNavMenu();
 
-    fireEvent.click(screen.getByText(`Practice`));
+    const practiceItem = screen.getByRole(`menuitem`, { name: `Practice` });
+    const switchProfileItem = screen.getByRole(`menuitem`, {
+      name: `Switch profile`,
+    });
+    expect(practiceItem).toBeInTheDocument();
+    expect(switchProfileItem).toBeInTheDocument();
 
+    fireEvent.click(practiceItem);
+
+    expect(mocks.routerPush).toHaveBeenCalledWith(`/learn`);
+    expect(screen.queryByRole(`menu`)).not.toBeInTheDocument();
+
+    await openNavMenu();
+    fireEvent.click(screen.getByRole(`menuitem`, { name: `Switch profile` }));
+
+    expect(mocks.routerPush).toHaveBeenCalledWith(`/profile/switch`);
     expect(screen.queryByRole(`menu`)).not.toBeInTheDocument();
   });
 

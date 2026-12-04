@@ -14,10 +14,10 @@ import { Text } from "@/client/ui/Text";
 import { UserSettingToggleGuard } from "@/client/ui/UserSettingToggleGuard";
 import { View } from "@/client/ui/View";
 import type { Href } from "expo-router";
-import { Link, usePathname } from "expo-router";
+import { usePathname, useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { useLayoutEffect, useRef, useState } from "react";
-import { Platform, Pressable } from "react-native";
+import { Platform, ScrollView, useWindowDimensions } from "react-native";
 import { cn } from "tailwind-variants";
 
 /**
@@ -125,9 +125,13 @@ function NavMenuContent({
   onOpenSearch: () => void;
 }) {
   const { close } = useDropdownMenu();
+  const windowDimensions = useWindowDimensions();
+  const visualViewport = useVisualViewportSize();
+  const viewportHeight = visualViewport?.height ?? windowDimensions.height;
+  const nativeMaxHeight = Math.max(240, Math.round(viewportHeight * 0.75));
 
-  return (
-    <View className="w-full gap-3">
+  const content = (
+    <>
       <View className="flex-row items-center justify-between pr-0.5 pl-1.5">
         <Text className="pyly-body-heading">Pinyinly</Text>
         <MobileSearchTrigger
@@ -157,7 +161,6 @@ function NavMenuContent({
                     name={item.name}
                     href={item.href}
                     lozenge={item.lozenge}
-                    onNavigate={close}
                   />
                 </UserSettingToggleGuard>
               ))}
@@ -166,18 +169,14 @@ function NavMenuContent({
       </View>
 
       <View className="w-full">
-        <View className="items-start px-4">
+        <View className="w-full px-2">
           {navItems
             .filter((section) => section.primary !== true)
             .map((section, sectionIndex) => (
-              <View key={sectionIndex}>
+              <View key={sectionIndex} className="w-full">
                 {section.items.map((item, itemIndex) => (
                   <UserSettingToggleGuard key={itemIndex} setting={item.guard}>
-                    <MobileNavSubtleItem
-                      name={item.name}
-                      href={item.href}
-                      onNavigate={close}
-                    />
+                    <MobileNavSubtleItem name={item.name} href={item.href} />
                   </UserSettingToggleGuard>
                 ))}
               </View>
@@ -185,7 +184,22 @@ function NavMenuContent({
         </View>
         {Platform.OS === `web` ? <BuildTimestampStamp /> : null}
       </View>
-    </View>
+    </>
+  );
+
+  if (Platform.OS === `web`) {
+    return <View className="w-full gap-3">{content}</View>;
+  }
+
+  return (
+    <ScrollView
+      style={{ maxHeight: nativeMaxHeight }}
+      contentContainerClassName="w-full gap-3"
+      bounces={false}
+      keyboardShouldPersistTaps="handled"
+    >
+      {content}
+    </ScrollView>
   );
 }
 
@@ -193,58 +207,58 @@ function MobileNavItem({
   name,
   href,
   lozenge,
-  onNavigate,
 }: {
   name: string;
   href: Href;
   lozenge: ReactNode;
-  onNavigate: () => void;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const isActive = isNavItemActive(pathname, href as string);
 
   return (
-    <Link href={href} asChild>
-      <Pressable
-        onPress={onNavigate}
-        className={`
-          w-full flex-row items-center py-2.5 pr-3 pl-4
+    <DropdownMenu.Item
+      textValue={name}
+      onPress={() => {
+        router.push(href);
+      }}
+      className="
+        w-full flex-row items-center rounded-none py-2.5 pr-3 pl-4
 
-          hover:bg-fg/10
+        hover:bg-fg/10
 
-          active:bg-fg/10
-        `}
-      >
-        <View className="relative flex-row items-center gap-2">
-          <Text className="pyly-button-outline">{name}</Text>
-          {lozenge}
-        </View>
-        <View className="flex-1 items-end">
-          {isActive ? <Icon icon="check" size={24} /> : null}
-        </View>
-      </Pressable>
-    </Link>
+        sm:py-2.5
+      "
+    >
+      <View className="relative flex-row items-center gap-2">
+        <Text className="pyly-button-outline">{name}</Text>
+        {lozenge}
+      </View>
+      <View className="flex-1 items-end">
+        {isActive ? <Icon icon="check" size={24} /> : null}
+      </View>
+    </DropdownMenu.Item>
   );
 }
 
-function MobileNavSubtleItem({
-  name,
-  href,
-  onNavigate,
-}: {
-  name: string;
-  href: Href;
-  onNavigate: () => void;
-}) {
+function MobileNavSubtleItem({ name, href }: { name: string; href: Href }) {
+  const router = useRouter();
+
   return (
-    <Link href={href} asChild>
-      <Pressable onPress={onNavigate}>
-        <Text
-          className={`font-sans text-sm/[32px] font-bold text-muted-fg uppercase`}
-        >
-          {name}
-        </Text>
-      </Pressable>
-    </Link>
+    <DropdownMenu.Item
+      textValue={name}
+      onPress={() => {
+        router.push(href);
+      }}
+      className="
+        w-full rounded px-2 py-0.5
+
+        sm:py-0.5
+      "
+    >
+      <Text className="font-sans text-sm/[32px] font-bold text-muted-fg uppercase">
+        {name}
+      </Text>
+    </DropdownMenu.Item>
   );
 }

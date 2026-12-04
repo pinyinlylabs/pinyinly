@@ -83,6 +83,7 @@ vi.mock(`#client/ui/hooks/useVisualViewportSize.ts`, () => ({
 
 vi.mock(`expo-router`, () => ({
   usePathname: () => `/learn`,
+  useRouter: () => ({ push: vi.fn() }),
   useIsFocused: () => true,
   Link: ({ children }: PropsWithChildren) => <>{children}</>,
 }));
