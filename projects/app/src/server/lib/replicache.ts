@@ -1,4 +1,4 @@
-import { v13, v14 } from "@/data/rizzleSchema";
+import { v13, v14, v15 } from "@/data/rizzleSchema";
 import * as s from "@/server/pgSchema";
 import type {
   ClientStateNotFoundResponse,
@@ -18,6 +18,7 @@ import type { Drizzle } from "./db";
 import { withRepeatableReadTransaction } from "./db";
 import { pull as pullV13, push as pushV13 } from "./replicache/v12";
 import { pull as pullV14, push as pushV14 } from "./replicache/v14";
+import { pull as pullV15, push as pushV15 } from "./replicache/v15";
 
 interface Impl {
   pull: typeof pull;
@@ -52,6 +53,9 @@ export async function pull(
 
 function getImpl(schemaVersion: string): Impl {
   switch (schemaVersion) {
+    case v15.version: {
+      return { pull: pullV15, push: pushV15 };
+    }
     case v14.version: {
       return { pull: pullV14, push: pushV14 };
     }

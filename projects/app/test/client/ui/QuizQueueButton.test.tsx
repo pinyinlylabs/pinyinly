@@ -11,13 +11,15 @@ import {
   practiceWritingUserToggleSetting,
   soundEffectsUserToggleSetting,
   studyBookmarksUserToggleSetting,
-  studyHsk1UserToggleSetting,
-  studyHsk2UserToggleSetting,
-  studyHsk3UserToggleSetting,
-  studyHsk4UserToggleSetting,
   studyIncludeOtherDueReviewsUserToggleSetting,
 } from "#data/userSettings.ts";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import type { PropsWithChildren, ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
@@ -31,8 +33,9 @@ const mocks = vi.hoisted(() => ({
     tree: [] as ReturnType<typeof buildStudyListTree>,
     flatTree: [] as ReturnType<typeof flattenStudyListTree>,
     enabledByListId: new Map<CustomStudyListId, boolean>(),
+    isLoading: false,
     setSubtreeStudyEnabled: vi.fn(),
-    enableAllStudySources: vi.fn(),
+    commitStudyListSettings: vi.fn(async () => {}),
   },
 }));
 
@@ -68,7 +71,17 @@ vi.mock(`#client/ui/hooks/useUserSettingToggle.ts`, () => ({
 }));
 
 vi.mock(`#client/ui/Icon.tsx`, () => ({
-  Icon: ({ icon }: { icon: string }) => <span data-icon={icon} />,
+  Icon: ({
+    icon,
+    size,
+    tintColorClassName,
+  }: {
+    icon: string;
+    size?: number;
+    tintColorClassName?: string;
+  }) => (
+    <span data-icon={icon} data-size={size} data-tint={tintColorClassName} />
+  ),
 }));
 
 vi.mock(`#client/ui/QuizQueueLozenge.tsx`, () => ({
@@ -78,6 +91,10 @@ vi.mock(`#client/ui/QuizQueueLozenge.tsx`, () => ({
 vi.mock(`#client/ui/DropdownMenu.tsx`, async () => {
   const React = await import(`react`);
   const MenuContext = React.createContext<{
+    open: boolean;
+    setOpen: (open: boolean) => void;
+  }>({ open: false, setOpen: () => {} });
+  const SubMenuContext = React.createContext<{
     open: boolean;
     setOpen: (open: boolean) => void;
   }>({ open: false, setOpen: () => {} });
@@ -175,15 +192,55 @@ vi.mock(`#client/ui/DropdownMenu.tsx`, async () => {
   }
 
   function Sub({ children }: PropsWithChildren) {
-    return <div data-testid="submenu">{children}</div>;
+    const [open, setOpen] = React.useState(false);
+    return (
+      <SubMenuContext.Provider value={{ open, setOpen }}>
+        <div data-testid="submenu">{children}</div>
+      </SubMenuContext.Provider>
+    );
   }
 
   function SubTrigger({ children }: PropsWithChildren) {
-    return <div role="menuitem">{children}</div>;
+    const sub = React.useContext(SubMenuContext);
+    return (
+      <div
+        role="menuitem"
+        tabIndex={0}
+        onClick={() => {
+          sub.setOpen(!sub.open);
+        }}
+        onKeyDown={() => {}}
+      >
+        {children}
+      </div>
+    );
   }
 
   function SubContent({ children }: PropsWithChildren) {
-    return <div role="menu">{children}</div>;
+    const sub = React.useContext(SubMenuContext);
+    if (!sub.open) {
+      return null;
+    }
+    return (
+      <div role="menu">
+        <button
+          type="button"
+          onClick={() => {
+            sub.setOpen(false);
+          }}
+        >
+          Back
+        </button>
+        {children}
+      </div>
+    );
+  }
+
+  function useClose() {
+    const menu = React.useContext(MenuContext);
+    return () => {
+      menu.setOpen(false);
+    };
   }
 
   return {
@@ -197,6 +254,7 @@ vi.mock(`#client/ui/DropdownMenu.tsx`, async () => {
       Sub,
       SubTrigger,
       SubContent,
+      useClose,
     }),
   };
 });
@@ -227,8 +285,9 @@ beforeEach(() => {
     tree: [],
     flatTree: [],
     enabledByListId: new Map(),
+    isLoading: false,
     setSubtreeStudyEnabled: vi.fn(),
-    enableAllStudySources: vi.fn(),
+    commitStudyListSettings: vi.fn(async () => {}),
   };
   mocks.settingState.set(studyIncludeOtherDueReviewsUserToggleSetting, {
     enabled: false,
@@ -244,18 +303,35 @@ afterEach(() => {
 });
 
 describe(`QuizQueueButton`, () => {
-  test(`opens the queue dropdown and shows overdue, due, and new counts`, () => {
-    render(<QuizQueueButton />);
+  test(`opens the queue dropdown and shows overdue, due, and new icons and subtle zero stats`, () => {
+    mocks.skillQueue = {
+      loading: false,
+      reviewQueue: createReviewQueue({
+        overDueCount: 0,
+        dueCount: 4,
+        newContentCount: 0,
+      }),
+    };
+    const { container } = render(<QuizQueueButton />);
 
     expect(screen.queryByRole(`menu`)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole(`button`, { name: `Quiz queue` }));
 
     expect(screen.getByText(`Overdue`)).toBeInTheDocument();
-    expect(screen.getByText(`12`)).toBeInTheDocument();
     expect(screen.getByText(`Due`)).toBeInTheDocument();
-    expect(screen.getByText(`4`)).toBeInTheDocument();
     expect(screen.getByText(`New`)).toBeInTheDocument();
-    expect(screen.getByText(`7`)).toBeInTheDocument();
+    expect(screen.getByText(`4`)).toBeInTheDocument();
+    expect(screen.getAllByText(`0`)).toHaveLength(2);
+
+    const alarmIcon = container.querySelector(`[data-icon="alarm-filled"]`);
+    const inboxIcon = container.querySelector(
+      `[data-icon="inbox-filled"][data-size="16"]`,
+    );
+    const plantIcon = container.querySelector(`[data-icon="plant-filled"]`);
+
+    expect(alarmIcon).toHaveAttribute(`data-tint`, `accent-muted-fg`);
+    expect(inboxIcon).toHaveAttribute(`data-tint`, `accent-cyanold`);
+    expect(plantIcon).toHaveAttribute(`data-tint`, `accent-muted-fg`);
   });
 
   test(`shows placeholder dashes while the queue is loading`, () => {
@@ -293,10 +369,6 @@ describe(`QuizQueueButton`, () => {
     expect(writingItem).toHaveAttribute(`aria-checked`, `false`);
     expect(soundEffectsItem).toHaveAttribute(`aria-checked`, `true`);
 
-    expect(meaningItem).toHaveAttribute(`data-close-on-press`, `false`);
-    expect(writingItem).toHaveAttribute(`data-close-on-press`, `false`);
-    expect(soundEffectsItem).toHaveAttribute(`data-close-on-press`, `false`);
-
     fireEvent.click(meaningItem);
     expect(
       mocks.setEnabledBySetting.get(practiceMeaningUserToggleSetting),
@@ -318,33 +390,26 @@ describe(`QuizQueueButton`, () => {
     ).not.toHaveBeenCalled();
   });
 
-  test(`shows Study sources submenu on global practice and hides it on list practice`, () => {
+  test(`shows Lists submenu on global practice without HSK built-ins or Enable all, and hides it on list practice`, () => {
     const { rerender } = render(<QuizQueueButton />);
     fireEvent.click(screen.getByRole(`button`, { name: `Quiz queue` }));
 
-    expect(screen.getByText(`Study sources`)).toBeInTheDocument();
-    const bookmarksItem = screen.getByRole(`menuitemcheckbox`, {
-      name: `Bookmarks`,
-    });
-    expect(bookmarksItem).toHaveAttribute(`data-close-on-press`, `false`);
-    fireEvent.click(bookmarksItem);
-    expect(
-      mocks.setEnabledBySetting.get(studyBookmarksUserToggleSetting),
-    ).toHaveBeenCalledWith(false);
+    const listsTrigger = screen.getByRole(`menuitem`, { name: /Lists/u });
+    expect(listsTrigger).toBeInTheDocument();
+    expect(screen.queryByText(`Study sources`)).not.toBeInTheDocument();
 
+    fireEvent.click(listsTrigger);
+
+    expect(
+      screen.getByRole(`checkbox`, { name: `Bookmarks` }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(`Custom lists`)).not.toBeInTheDocument();
+    expect(screen.queryByText(`Enable all`)).not.toBeInTheDocument();
     for (const label of [`HSK 1`, `HSK 2`, `HSK 3`, `HSK 4`]) {
       expect(
-        screen.getByRole(`menuitemcheckbox`, { name: label }),
-      ).toBeInTheDocument();
+        screen.queryByRole(`checkbox`, { name: label }),
+      ).not.toBeInTheDocument();
     }
-    expect(
-      [
-        studyHsk1UserToggleSetting,
-        studyHsk2UserToggleSetting,
-        studyHsk3UserToggleSetting,
-        studyHsk4UserToggleSetting,
-      ].length,
-    ).toBe(4);
 
     mocks.skillQueue = {
       loading: false,
@@ -352,7 +417,7 @@ describe(`QuizQueueButton`, () => {
       reviewQueue: createReviewQueue(),
     };
     rerender(<QuizQueueButton />);
-    expect(screen.queryByText(`Study sources`)).not.toBeInTheDocument();
+    expect(screen.queryByText(`Lists`)).not.toBeInTheDocument();
   });
 
   test(`navigates to /history and /settings from menu items`, () => {
@@ -367,7 +432,7 @@ describe(`QuizQueueButton`, () => {
     expect(mocks.push).toHaveBeenCalledWith(`/settings`);
   });
 
-  test(`shows custom study list tree with tri-state toggles, Enable all, and Include other due reviews`, () => {
+  test(`collapses nested lists by default, buffers checkbox drafts, discards on Back, and commits on Save`, async () => {
     const bookId = `book` as CustomStudyListId;
     const ch1Id = `ch1` as CustomStudyListId;
     const ch2Id = `ch2` as CustomStudyListId;
@@ -394,16 +459,7 @@ describe(`QuizQueueButton`, () => {
     const tree = buildStudyListTree(lists, []);
     const flatTree = flattenStudyListTree(tree);
 
-    for (const setting of [
-      studyBookmarksUserToggleSetting,
-      studyHsk1UserToggleSetting,
-      studyHsk2UserToggleSetting,
-      studyHsk3UserToggleSetting,
-      studyHsk4UserToggleSetting,
-    ]) {
-      mocks.settingState.set(setting, { enabled: false });
-    }
-
+    mocks.settingState.set(studyBookmarksUserToggleSetting, { enabled: false });
     mocks.studyLists = {
       lists,
       tree,
@@ -413,45 +469,72 @@ describe(`QuizQueueButton`, () => {
         [ch1Id, true],
         [ch2Id, false],
       ]),
+      isLoading: false,
       setSubtreeStudyEnabled: vi.fn(),
-      enableAllStudySources: vi.fn(),
+      commitStudyListSettings: vi.fn(async () => {}),
     };
 
     render(<QuizQueueButton />);
     fireEvent.click(screen.getByRole(`button`, { name: `Quiz queue` }));
 
-    expect(screen.getByText(`Study sources`)).toBeInTheDocument();
-    expect(
-      screen.getByRole(`menuitem`, { name: /Study sources.*Chapter 1/u }),
-    ).toBeInTheDocument();
+    const listsTrigger = screen.getByRole(`menuitem`, {
+      name: /Lists.*Chapter 1/u,
+    });
+    fireEvent.click(listsTrigger);
 
-    const textbookCheckbox = screen.getByRole(`menuitemcheckbox`, {
-      name: `Textbook`,
-    });
-    const ch1Checkbox = screen.getByRole(`menuitemcheckbox`, {
-      name: `Chapter 1`,
-    });
+    // Parents start collapsed by default
+    const textbookCheckbox = screen.getByRole(`checkbox`, { name: `Textbook` });
     expect(textbookCheckbox).toHaveAttribute(`aria-checked`, `mixed`);
+    expect(
+      screen.queryByRole(`checkbox`, { name: `Chapter 1` }),
+    ).not.toBeInTheDocument();
+
+    // Expanding shows children without toggling checkbox state
+    fireEvent.click(screen.getByRole(`button`, { name: `Expand Textbook` }));
+    const ch1Checkbox = screen.getByRole(`checkbox`, { name: `Chapter 1` });
     expect(ch1Checkbox).toHaveAttribute(`aria-checked`, `true`);
+    expect(mocks.studyLists.commitStudyListSettings).not.toHaveBeenCalled();
+
+    // Toggling checkboxes buffers draft state without committing
+    const saveButton = screen.getByRole(`button`, { name: `Save` });
+    expect(saveButton).toHaveAttribute(`aria-disabled`, `true`);
 
     fireEvent.click(textbookCheckbox);
-    expect(mocks.studyLists.setSubtreeStudyEnabled).toHaveBeenCalledWith(
-      bookId,
-      true,
+    expect(textbookCheckbox).toHaveAttribute(`aria-checked`, `true`);
+    expect(ch1Checkbox).toHaveAttribute(`aria-checked`, `true`);
+    expect(screen.getByRole(`checkbox`, { name: `Chapter 2` })).toHaveAttribute(
+      `aria-checked`,
+      `true`,
     );
+    expect(mocks.studyLists.commitStudyListSettings).not.toHaveBeenCalled();
+    expect(saveButton).not.toHaveAttribute(`aria-disabled`, `true`);
 
-    const includeDueItem = screen.getByRole(`menuitemcheckbox`, {
-      name: `Include other due reviews`,
+    // Going Back discards unsaved draft changes
+    fireEvent.click(screen.getByRole(`button`, { name: `Back` }));
+    fireEvent.click(listsTrigger);
+    expect(screen.getByRole(`checkbox`, { name: `Textbook` })).toHaveAttribute(
+      `aria-checked`,
+      `mixed`,
+    );
+    expect(mocks.studyLists.commitStudyListSettings).not.toHaveBeenCalled();
+
+    // Edit again and click Save to commit batched changes and close menu
+    fireEvent.click(screen.getByRole(`checkbox`, { name: `Textbook` }));
+    fireEvent.click(
+      screen.getByRole(`checkbox`, { name: `Include other due reviews` }),
+    );
+    fireEvent.click(screen.getByRole(`button`, { name: `Save` }));
+
+    expect(mocks.studyLists.commitStudyListSettings).toHaveBeenCalledWith({
+      listEnabledChanges: new Map([
+        [bookId, true],
+        [ch2Id, true],
+      ]),
+      includeOtherDueReviews: true,
     });
-    expect(includeDueItem).toHaveAttribute(`aria-checked`, `false`);
-    fireEvent.click(includeDueItem);
-    expect(
-      mocks.setEnabledBySetting.get(
-        studyIncludeOtherDueReviewsUserToggleSetting,
-      ),
-    ).toHaveBeenCalledWith(true);
 
-    fireEvent.click(screen.getByRole(`menuitem`, { name: `Enable all` }));
-    expect(mocks.studyLists.enableAllStudySources).toHaveBeenCalledOnce();
+    await waitFor(() => {
+      expect(screen.queryByRole(`menu`)).not.toBeInTheDocument();
+    });
   });
 });
