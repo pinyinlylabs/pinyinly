@@ -4,6 +4,7 @@ import {
   pinyinUnitNumericToDiacritic,
   splitPinyinUnitTone,
 } from "@/data/pinyin";
+import { tv } from "tailwind-variants";
 import { RectButton } from "./RectButton";
 
 interface PinyinOptionButtonProps extends Omit<
@@ -30,7 +31,7 @@ export function PinyinOptionButton({
   return (
     <RectButton
       {...props}
-      color={showActive ? `cyanold` : undefined}
+      color={showActive ? `cyan` : undefined}
       onPress={() => {
         onPress?.(pinyin);
       }}
@@ -38,9 +39,39 @@ export function PinyinOptionButton({
       variant="option"
       preventPressFocus
     >
-      <Text className="font-sans text-base/snug font-medium">{pinyin}</Text>
+      <Text className={pinyinTextClass({ active: showActive })}>{pinyin}</Text>
       {` `}
-      <Text className="font-sans text-sm/snug text-fg/50">{shortcutKey}</Text>
+      <Text className={shortcutKeyTextClass({ active: showActive })}>
+        {shortcutKey}
+      </Text>
     </RectButton>
   );
 }
+
+const pinyinTextClass = tv({
+  base: `font-sans text-base/snug font-medium`,
+  variants: {
+    active: {
+      true: `
+        text-cyan-800
+
+        dark:text-fg
+      `,
+      false: ``,
+    },
+  },
+});
+
+const shortcutKeyTextClass = tv({
+  base: `font-sans text-sm/snug`,
+  variants: {
+    active: {
+      true: `
+        text-cyan-800/65
+
+        dark:text-fg/50
+      `,
+      false: `text-fg/50`,
+    },
+  },
+});

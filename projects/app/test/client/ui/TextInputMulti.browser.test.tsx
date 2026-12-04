@@ -51,7 +51,7 @@ test.for(snapshotCases)(
         const style = getComputedStyle(inputElement);
         expect(style.outlineStyle).toBe(`none`);
         expect(style.boxShadow).toContain(`inset`);
-        expect(style.boxShadow).toContain(`3px`);
+        expect(style.boxShadow).toContain(`2px`);
         if (theme === `dark`) {
           const containerBg = getComputedStyle(
             page.getByTestId(`pyly-snapshot`).element(),

@@ -15,7 +15,13 @@ import { Icon } from "./Icon";
 import type { IconName } from "./iconRegistry";
 import { mergeRefs } from "@/client/react";
 
-export type ButtonColor = `blue` | `cyanold` | `success` | `warning` | `danger`;
+export type ButtonColor =
+  | `blue`
+  | `cyan`
+  | `cyanold`
+  | `success`
+  | `warning`
+  | `danger`;
 
 export type ButtonVariant =
   | `filled`
