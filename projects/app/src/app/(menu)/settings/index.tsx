@@ -237,12 +237,12 @@ export default function SettingsPage() {
             );
           })}
           <SettingsRow
-            title="Include due reviews from other lists"
-            description="Still review due and overdue words outside your selected lists."
+            title="Due reviews from other lists"
+            description="Still review learned words from unchecked lists."
             control={
               <UserSettingToggleButton
                 entity={studyIncludeOtherDueReviewsUserToggleSetting}
-                accessibilityLabel="Include due reviews from other lists"
+                accessibilityLabel="Due reviews from other lists"
               />
             }
           />
