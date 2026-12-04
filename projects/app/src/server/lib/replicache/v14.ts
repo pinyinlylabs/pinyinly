@@ -221,70 +221,145 @@ export const mutators: RizzleDrizzleMutators<typeof schema, Drizzle> = {
   },
 };
 
-const mutate = makeDrizzleMutationHandler(schema, mutators);
-
-export async function push(
+type MutateHandler = (
   db: Drizzle,
   userId: string,
-  pushRequest: PushRequest,
-): Promise<PushResponse> {
-  if (pushRequest.pushVersion !== 1) {
-    return {
-      error: `VersionNotSupported`,
-      versionType: `push`,
-    } satisfies VersionNotSupportedResponse;
+  mutation: ReplicacheMutation,
+) => Promise<void>;
+
+const mutate = makeDrizzleMutationHandler(schema, mutators);
+
+export function createPushAndRetry(mutateFn: MutateHandler) {
+  async function pushWithMutate(
+    db: Drizzle,
+    userId: string,
+    pushRequest: PushRequest,
+  ): Promise<PushResponse> {
+    if (pushRequest.pushVersion !== 1) {
+      return {
+        error: `VersionNotSupported`,
+        versionType: `push`,
+      } satisfies VersionNotSupportedResponse;
+    }
+
+    // Required as per https://doc.replicache.dev/concepts/db-isolation-level
+    await assertMinimumIsolationLevel(db, `repeatable read`);
+
+    const mutationRecords: (typeof s.replicacheMutation.$inferInsert)[] = [];
+
+    for (const mutation of pushRequest.mutations) {
+      let success;
+      let notSkipped;
+      try {
+        notSkipped = await processMutationWithMutate(
+          db,
+          userId,
+          pushRequest.clientGroupId,
+          pushRequest.schemaVersion,
+          mutation,
+          false,
+          mutateFn,
+        );
+        success = true;
+      } catch {
+        notSkipped = await processMutationWithMutate(
+          db,
+          userId,
+          pushRequest.clientGroupId,
+          pushRequest.schemaVersion,
+          mutation,
+          true,
+          mutateFn,
+        );
+        success = false;
+      }
+
+      // Save the mutations as a backup in case they need to be replayed later or
+      // transferred to another database (e.g. local <-> production).
+      //
+      // This also needs to be done _last_ so that foreign keys to other tables
+      // exist (e.g. client).
+      if (notSkipped) {
+        mutationRecords.push({
+          clientId: mutation.clientId,
+          mutationId: mutation.id,
+          mutation,
+          success,
+          processedAt: new Date(),
+        });
+      }
+    }
+
+    if (mutationRecords.length > 0) {
+      await db.insert(s.replicacheMutation).values(mutationRecords);
+    }
   }
 
-  // Required as per https://doc.replicache.dev/concepts/db-isolation-level
-  await assertMinimumIsolationLevel(db, `repeatable read`);
+  async function retryMutationWithMutate(
+    db: Drizzle,
+    mutationRecordId: string,
+  ): Promise<RetryMutationResult> {
+    // Fetch mutation with its context
+    const record = await db
+      .select({
+        id: s.replicacheMutation.id,
+        clientId: s.replicacheMutation.clientId,
+        mutationId: s.replicacheMutation.mutationId,
+        mutation: s.replicacheMutation.mutation,
+        success: s.replicacheMutation.success,
+        clientGroupId: s.replicacheClient.clientGroupId,
+        userId: s.replicacheClientGroup.userId,
+        schemaVersion: s.replicacheClientGroup.schemaVersion,
+      })
+      .from(s.replicacheMutation)
+      .innerJoin(
+        s.replicacheClient,
+        eq(s.replicacheMutation.clientId, s.replicacheClient.id),
+      )
+      .innerJoin(
+        s.replicacheClientGroup,
+        eq(s.replicacheClient.clientGroupId, s.replicacheClientGroup.id),
+      )
+      .where(eq(s.replicacheMutation.id, mutationRecordId))
+      .limit(1)
+      .then((rows) => rows[0]);
 
-  const mutationRecords: (typeof s.replicacheMutation.$inferInsert)[] = [];
+    if (record == null) {
+      return {
+        success: false,
+        error: `Mutation record not found: ${mutationRecordId}`,
+      };
+    }
 
-  for (const mutation of pushRequest.mutations) {
-    let success;
-    let notSkipped;
+    const parsedMutation = replicacheMutationSchema.parse(record.mutation);
+
     try {
-      notSkipped = await processMutation(
-        db,
-        userId,
-        pushRequest.clientGroupId,
-        pushRequest.schemaVersion,
-        mutation,
-        false,
-      );
-      success = true;
-    } catch {
-      notSkipped = await processMutation(
-        db,
-        userId,
-        pushRequest.clientGroupId,
-        pushRequest.schemaVersion,
-        mutation,
-        true,
-      );
-      success = false;
-    }
+      // Run the mutation business logic directly, bypassing processMutation's
+      // lastMutationId checks since we're retrying a previously-recorded mutation
+      await mutateFn(db, record.userId, parsedMutation);
 
-    // Save the mutations as a backup in case they need to be replayed later or
-    // transferred to another database (e.g. local <-> production).
-    //
-    // This also needs to be done _last_ so that foreign keys to other tables
-    // exist (e.g. client).
-    if (notSkipped) {
-      mutationRecords.push({
-        clientId: mutation.clientId,
-        mutationId: mutation.id,
-        mutation,
-        success,
-        processedAt: new Date(),
-      });
+      // Update the mutation record to success
+      await db
+        .update(s.replicacheMutation)
+        .set({ success: true, processedAt: new Date() })
+        .where(eq(s.replicacheMutation.id, mutationRecordId));
+
+      return { success: true };
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined,
+      };
     }
   }
 
-  if (mutationRecords.length > 0) {
-    await db.insert(s.replicacheMutation).values(mutationRecords);
-  }
+  return { push: pushWithMutate, retryMutation: retryMutationWithMutate };
 }
+
+const defaultHandlers = createPushAndRetry(mutate);
+
+export const push = defaultHandlers.push;
 
 export async function pull(
   db: Drizzle,
@@ -751,9 +826,29 @@ export async function processMutation(
   clientGroupId: string,
   clientGroupSchemaVersion: string,
   mutation: ReplicacheMutation,
+  errorMode: boolean,
+): Promise<boolean> {
+  return processMutationWithMutate(
+    db,
+    userId,
+    clientGroupId,
+    clientGroupSchemaVersion,
+    mutation,
+    errorMode,
+    mutate,
+  );
+}
+
+async function processMutationWithMutate(
+  db: Drizzle,
+  userId: string,
+  clientGroupId: string,
+  clientGroupSchemaVersion: string,
+  mutation: ReplicacheMutation,
   // 1: `let errorMode = false`. In JS, we implement this step naturally
   // as a param. In case of failure, caller will call us again with `true`.
   errorMode: boolean,
+  mutateFn: MutateHandler,
 ): Promise<boolean> {
   return startSpan({ name: processMutation.name }, async () => {
     // 2: beginTransaction
@@ -793,7 +888,7 @@ export async function processMutation(
         try {
           // 10(i): Run business logic
           // 10(i)(a): xmin column is automatically updated by Postgres for any affected rows.
-          await mutate(db, userId, mutation);
+          await mutateFn(db, userId, mutation);
         } catch (error) {
           // 10(ii)(a-c): log error, abort, and retry
           debug(`Error executing mutation: %o %o`, mutation, error);
@@ -974,61 +1069,4 @@ export type RetryMutationResult =
  * @param mutationRecordId - The ID from the replicacheMutation table
  * @returns Result indicating success or failure with error message
  */
-export async function retryMutation(
-  db: Drizzle,
-  mutationRecordId: string,
-): Promise<RetryMutationResult> {
-  // Fetch mutation with its context
-  const record = await db
-    .select({
-      id: s.replicacheMutation.id,
-      clientId: s.replicacheMutation.clientId,
-      mutationId: s.replicacheMutation.mutationId,
-      mutation: s.replicacheMutation.mutation,
-      success: s.replicacheMutation.success,
-      clientGroupId: s.replicacheClient.clientGroupId,
-      userId: s.replicacheClientGroup.userId,
-      schemaVersion: s.replicacheClientGroup.schemaVersion,
-    })
-    .from(s.replicacheMutation)
-    .innerJoin(
-      s.replicacheClient,
-      eq(s.replicacheMutation.clientId, s.replicacheClient.id),
-    )
-    .innerJoin(
-      s.replicacheClientGroup,
-      eq(s.replicacheClient.clientGroupId, s.replicacheClientGroup.id),
-    )
-    .where(eq(s.replicacheMutation.id, mutationRecordId))
-    .limit(1)
-    .then((rows) => rows[0]);
-
-  if (record == null) {
-    return {
-      success: false,
-      error: `Mutation record not found: ${mutationRecordId}`,
-    };
-  }
-
-  const parsedMutation = replicacheMutationSchema.parse(record.mutation);
-
-  try {
-    // Run the mutation business logic directly, bypassing processMutation's
-    // lastMutationId checks since we're retrying a previously-recorded mutation
-    await mutate(db, record.userId, parsedMutation);
-
-    // Update the mutation record to success
-    await db
-      .update(s.replicacheMutation)
-      .set({ success: true, processedAt: new Date() })
-      .where(eq(s.replicacheMutation.id, mutationRecordId));
-
-    return { success: true };
-  } catch (error) {
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : String(error),
-      stack: error instanceof Error ? error.stack : undefined,
-    };
-  }
-}
+export const retryMutation = defaultHandlers.retryMutation;

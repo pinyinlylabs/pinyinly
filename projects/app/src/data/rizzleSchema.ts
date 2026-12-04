@@ -143,6 +143,10 @@ export const rSrsState = memoize0(function rSrsParams() {
 });
 
 /**
+ * # v15 change log
+ *
+ * - Added `setSettings` batch mutator for atomic multi-key setting writes.
+ *
  * # v14 change log
  *
  * - **Breaking**: removed asset entity/mutators (`asset`, `initAsset`,
@@ -569,9 +573,44 @@ export const v14 = {
   version: `14`,
 };
 
-export const currentSchema = v14;
+export const rSettingBatchEntries = memoize0(function rSettingBatchEntries() {
+  const unmarshaledEntrySchema = z.object({
+    key: z.string(),
+    value: z.looseObject({}).nullable(),
+  });
+  const marshaledEntrySchema = z.object({
+    k: z.string(),
+    v: z.looseObject({}).nullable(),
+  });
 
-export const supportedSchemas = [v14] as const;
+  return RizzleCustom.create(
+    z
+      .array(unmarshaledEntrySchema)
+      .transform((entries) =>
+        entries.map(({ key, value }) => ({ k: key, v: value })),
+      ),
+    z
+      .array(marshaledEntrySchema)
+      .transform((entries) =>
+        entries.map(({ k, v }) => ({ key: k, value: v })),
+      ),
+  );
+});
+
+export const v15 = {
+  ...v14,
+  version: `15`,
+  setSettings: r
+    .mutator({
+      entries: rSettingBatchEntries().alias(`e`),
+      now: r.timestamp().alias(`n`),
+    })
+    .alias(`sss`),
+};
+
+export const currentSchema = v15;
+
+export const supportedSchemas = [v14, v15] as const;
 
 export type Rizzle = RizzleReplicache<typeof currentSchema>;
 

@@ -191,7 +191,7 @@ export function LibraryHanziMeaningBookmarkButtonDisplay({
       variant="bareDim"
       iconStart="bookmark"
       iconSize={24}
-      accessibilityLabel="Add to study list"
+      accessibilityLabel="Add to list"
       className="size-9 p-0"
       disabled={isLoading}
       onPress={(event) => {
@@ -216,7 +216,7 @@ export function LibraryHanziMeaningBookmarkButtonDisplay({
         {hasCustomLists ? (
           <>
             <DropdownMenu.Label className="px-2 py-1 text-xs font-semibold tracking-wide text-muted-fg uppercase">
-              Study lists
+              Lists
             </DropdownMenu.Label>
             <ScrollView className="max-h-64">
               <StudyListBookmarkMenuItem

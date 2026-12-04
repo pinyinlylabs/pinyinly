@@ -23,6 +23,7 @@ import {
   skillPracticeCategoryFromSkillKind,
 } from "#data/skills.ts";
 import type { StudyListId } from "#data/studyLists.ts";
+import { loadDictionary } from "#dictionary.ts";
 import {
   customStudyListSetting,
   customStudyListWordSetting,
@@ -34,10 +35,6 @@ import {
   practiceWritingUserToggleSetting,
   studyBookmarksUserToggleSetting,
   studyCustomListUserToggleSetting,
-  studyHsk1UserToggleSetting,
-  studyHsk2UserToggleSetting,
-  studyHsk3UserToggleSetting,
-  studyHsk4UserToggleSetting,
   studyIncludeOtherDueReviewsUserToggleSetting,
   studyWordItemSetting,
 } from "#data/userSettings.ts";
@@ -274,28 +271,52 @@ test(`practice settings filter disabled categories from the queue`, async ({
   unmount();
 });
 
-test(`global queue uses selected HSK and Bookmark sources`, async ({
-  rizzle,
-}) => {
+async function seedListWords(
+  rizzle: Rizzle,
+  listId: CustomStudyListId,
+  name: string,
+  hanziWords: readonly HanziWord[],
+  now = new Date(),
+) {
+  const listKeyParams = getCustomStudyListKeyParams(listId);
+  const entries: { key: string; value: Record<string, unknown> | null }[] = [
+    {
+      key: customStudyListSetting.entity.marshalKey(listKeyParams),
+      value: customStudyListSetting.encodeStoredValue(listKeyParams, {
+        ...listKeyParams,
+        name,
+        parentId: null,
+        createdAt: now,
+      }),
+    },
+  ];
+  for (const [index, hanziWord] of hanziWords.entries()) {
+    const wordKeyParams = getCustomStudyListWordKeyParams(listId, hanziWord);
+    entries.push({
+      key: customStudyListWordSetting.entity.marshalKey(wordKeyParams),
+      value: customStudyListWordSetting.encodeStoredValue(wordKeyParams, {
+        ...wordKeyParams,
+        createdAt: new Date(now.getTime() + index),
+      }),
+    });
+  }
+  await rizzle.mutate.setSettings({ entries, now });
+}
+
+test(`global queue uses selected Lists and Bookmarks`, async ({ rizzle }) => {
   vi.spyOn(SkillQueueProvider.mockable, `getMaxQueueItems`).mockReturnValue(
     Infinity,
   );
   const now = new Date();
-  for (const setting of [
-    studyHsk1UserToggleSetting,
-    studyHsk2UserToggleSetting,
-    studyHsk3UserToggleSetting,
-    studyHsk4UserToggleSetting,
-    studyBookmarksUserToggleSetting,
-  ]) {
-    await rizzle.mutate.setSetting({
-      key: setting.entity.marshalKey({}),
-      value: setting.entity.marshalValue({ enabled: false }),
-      now,
-      skipHistory: false,
-      historyId: undefined,
-    });
-  }
+  await rizzle.mutate.setSetting({
+    key: studyBookmarksUserToggleSetting.entity.marshalKey({}),
+    value: studyBookmarksUserToggleSetting.entity.marshalValue({
+      enabled: false,
+    }),
+    now,
+    skipHistory: false,
+    historyId: undefined,
+  });
 
   const { result, unmount } = renderHook(useSkillQueue, {
     wrapper: testContextProviders({ rizzle }),
@@ -303,27 +324,27 @@ test(`global queue uses selected HSK and Bookmark sources`, async ({
   await waitFor(() => {
     invariant(!result.current.loading);
     expect(result.current.reviewQueue.items).toEqual([]);
+    expect(result.current.emptyQueueReason).toBe(`noListsSelected`);
   });
 
-  await rizzle.mutate.setSetting({
-    key: studyHsk1UserToggleSetting.entity.marshalKey({}),
-    value: studyHsk1UserToggleSetting.entity.marshalValue({ enabled: true }),
-    now,
-    skipHistory: false,
-    historyId: undefined,
-  });
+  const hsk1Id = `hsk1_imported` as CustomStudyListId;
+  await seedListWords(rizzle, hsk1Id, `HSK 1`, [`人:person`], now);
   await waitFor(() => {
     invariant(!result.current.loading);
     expect(
       result.current.reviewQueue.items.map(({ skill }) => skill),
     ).toContain(hanziWordToGloss(`人:person`));
   });
+
+  const toggleParams = getStudyCustomListToggleKeyParams(hsk1Id);
   await rizzle.mutate.setSetting({
-    key: studyHsk1UserToggleSetting.entity.marshalKey({}),
-    value: studyHsk1UserToggleSetting.entity.marshalValue({ enabled: false }),
+    key: studyCustomListUserToggleSetting.entity.marshalKey(toggleParams),
+    value: studyCustomListUserToggleSetting.entity.marshalValue({
+      ...toggleParams,
+      enabled: false,
+    }),
     now,
-    skipHistory: false,
-    historyId: undefined,
+    skipHistory: true,
   });
 
   const hanziWord = `好:good`;
@@ -402,6 +423,32 @@ test(`new users are taught the simplest words first`, async ({ rizzle }) => {
     Infinity,
   );
 
+  const dictionary = await loadDictionary();
+  await seedListWords(
+    rizzle,
+    `hsk-1-seed` as CustomStudyListId,
+    `HSK 1`,
+    dictionary.hsk1HanziWords,
+  );
+  await seedListWords(
+    rizzle,
+    `hsk-2-seed` as CustomStudyListId,
+    `HSK 2`,
+    dictionary.hsk2HanziWords,
+  );
+  await seedListWords(
+    rizzle,
+    `hsk-3-seed` as CustomStudyListId,
+    `HSK 3`,
+    dictionary.hsk3HanziWords,
+  );
+  await seedListWords(
+    rizzle,
+    `hsk-4-seed` as CustomStudyListId,
+    `HSK 4`,
+    dictionary.hsk4HanziWords,
+  );
+
   const { result, unmount } = renderHook(useSkillQueue, {
     wrapper: testContextProviders({ rizzle }),
   });
@@ -460,6 +507,14 @@ test(`new users are taught the simplest words first`, async ({ rizzle }) => {
 test(`keeps two review items ready for the quiz`, async ({ rizzle }) => {
   vi.spyOn(SkillQueueProvider.mockable, `getMaxQueueItems`).mockReturnValue(2);
 
+  const dictionary = await loadDictionary();
+  await seedListWords(
+    rizzle,
+    `hsk-1-seed` as CustomStudyListId,
+    `HSK 1`,
+    dictionary.hsk1HanziWords,
+  );
+
   const { result, unmount } = renderHook(useSkillQueue, {
     wrapper: testContextProviders({ rizzle }),
   });
@@ -477,25 +532,19 @@ test(`keeps two review items ready for the quiz`, async ({ rizzle }) => {
   unmount();
 });
 
-test(`queuedHanziWords reflects enabled HSK and Bookmark sources across the learning graph`, async ({
+test(`queuedHanziWords reflects enabled Lists and Bookmark sources across the learning graph`, async ({
   rizzle,
 }) => {
   const now = new Date();
-  for (const setting of [
-    studyHsk1UserToggleSetting,
-    studyHsk2UserToggleSetting,
-    studyHsk3UserToggleSetting,
-    studyHsk4UserToggleSetting,
-    studyBookmarksUserToggleSetting,
-  ]) {
-    await rizzle.mutate.setSetting({
-      key: setting.entity.marshalKey({}),
-      value: setting.entity.marshalValue({ enabled: false }),
-      now,
-      skipHistory: false,
-      historyId: undefined,
-    });
-  }
+  await rizzle.mutate.setSetting({
+    key: studyBookmarksUserToggleSetting.entity.marshalKey({}),
+    value: studyBookmarksUserToggleSetting.entity.marshalValue({
+      enabled: false,
+    }),
+    now,
+    skipHistory: false,
+    historyId: undefined,
+  });
 
   const { result, unmount } = renderHook(useSkillQueue, {
     wrapper: testContextProviders({ rizzle }),
@@ -505,13 +554,14 @@ test(`queuedHanziWords reflects enabled HSK and Bookmark sources across the lear
     expect(result.current.queuedHanziWords?.size).toBe(0);
   });
 
-  await rizzle.mutate.setSetting({
-    key: studyHsk1UserToggleSetting.entity.marshalKey({}),
-    value: studyHsk1UserToggleSetting.entity.marshalValue({ enabled: true }),
+  const listId = `hsk1_imported` as CustomStudyListId;
+  await seedListWords(
+    rizzle,
+    listId,
+    `HSK 1`,
+    [`人:person`, `一起:together`],
     now,
-    skipHistory: false,
-    historyId: undefined,
-  });
+  );
   await waitFor(() => {
     invariant(!result.current.loading);
     expect(result.current.reviewQueue.items).toHaveLength(2);
@@ -519,12 +569,15 @@ test(`queuedHanziWords reflects enabled HSK and Bookmark sources across the lear
     expect(result.current.queuedHanziWords?.has(`一起:together`)).toBe(true);
   });
 
+  const toggleParams = getStudyCustomListToggleKeyParams(listId);
   await rizzle.mutate.setSetting({
-    key: studyHsk1UserToggleSetting.entity.marshalKey({}),
-    value: studyHsk1UserToggleSetting.entity.marshalValue({ enabled: false }),
+    key: studyCustomListUserToggleSetting.entity.marshalKey(toggleParams),
+    value: studyCustomListUserToggleSetting.entity.marshalValue({
+      ...toggleParams,
+      enabled: false,
+    }),
     now,
-    skipHistory: false,
-    historyId: undefined,
+    skipHistory: true,
   });
 
   const bookmarkedWord = `好:good` as HanziWord;
@@ -623,22 +676,6 @@ test(`exposes listId, isSkillEligible, and emptyQueueReason`, async ({
 
   unmountScoped();
 
-  for (const setting of [
-    studyBookmarksUserToggleSetting,
-    studyHsk1UserToggleSetting,
-    studyHsk2UserToggleSetting,
-    studyHsk3UserToggleSetting,
-    studyHsk4UserToggleSetting,
-  ]) {
-    await rizzle.mutate.setSetting({
-      key: setting.entity.marshalKey({}),
-      value: setting.entity.marshalValue({ enabled: false }),
-      now,
-      skipHistory: false,
-      historyId: undefined,
-    });
-  }
-
   const { result: globalResult, unmount: unmountGlobal } = renderHook(
     useSkillQueue,
     {
@@ -649,7 +686,24 @@ test(`exposes listId, isSkillEligible, and emptyQueueReason`, async ({
   await waitFor(() => {
     invariant(!globalResult.current.loading);
     expect(globalResult.current.listId).toBeUndefined();
-    expect(globalResult.current.emptyQueueReason).toBe(`noStudySources`);
+    expect(globalResult.current.emptyQueueReason).toBe(`noWordsToStudy`);
+    expect(globalResult.current.reviewQueue.items).toEqual([]);
+  });
+
+  await rizzle.mutate.setSetting({
+    key: studyBookmarksUserToggleSetting.entity.marshalKey({}),
+    value: studyBookmarksUserToggleSetting.entity.marshalValue({
+      enabled: false,
+    }),
+    now,
+    skipHistory: false,
+    historyId: undefined,
+  });
+
+  await waitFor(() => {
+    invariant(!globalResult.current.loading);
+    expect(globalResult.current.listId).toBeUndefined();
+    expect(globalResult.current.emptyQueueReason).toBe(`noListsSelected`);
     expect(globalResult.current.reviewQueue.items).toEqual([]);
     expect(
       globalResult.current.isSkillEligible?.(hanziWordToGloss(`人:person`)),
@@ -663,20 +717,14 @@ test(`custom study lists and includeOtherDueReviews toggle control global queue`
   rizzle,
 }) => {
   const now = new Date();
-  for (const setting of [
-    studyBookmarksUserToggleSetting,
-    studyHsk1UserToggleSetting,
-    studyHsk2UserToggleSetting,
-    studyHsk3UserToggleSetting,
-    studyHsk4UserToggleSetting,
-  ]) {
-    await rizzle.mutate.setSetting({
-      key: setting.entity.marshalKey({}),
-      value: setting.entity.marshalValue({ enabled: false }),
-      now,
-      skipHistory: true,
-    });
-  }
+  await rizzle.mutate.setSetting({
+    key: studyBookmarksUserToggleSetting.entity.marshalKey({}),
+    value: studyBookmarksUserToggleSetting.entity.marshalValue({
+      enabled: false,
+    }),
+    now,
+    skipHistory: true,
+  });
 
   const listId = `chapter1` as CustomStudyListId;
   const listKeyParams = getCustomStudyListKeyParams(listId);
@@ -785,29 +833,25 @@ test(`custom study lists and includeOtherDueReviews toggle control global queue`
   unmount();
 });
 
-test(`tone remediation stays eligible and advances when not all study sources are enabled`, async ({
+test(`tone remediation stays eligible and advances when not all lists are enabled`, async ({
   rizzle,
 }) => {
   const now = new Date();
-  for (const setting of [
-    studyBookmarksUserToggleSetting,
-    studyHsk2UserToggleSetting,
-    studyHsk3UserToggleSetting,
-    studyHsk4UserToggleSetting,
-  ]) {
-    await rizzle.mutate.setSetting({
-      key: setting.entity.marshalKey({}),
-      value: setting.entity.marshalValue({ enabled: false }),
-      now,
-      skipHistory: true,
-    });
-  }
   await rizzle.mutate.setSetting({
-    key: studyHsk1UserToggleSetting.entity.marshalKey({}),
-    value: studyHsk1UserToggleSetting.entity.marshalValue({ enabled: true }),
+    key: studyBookmarksUserToggleSetting.entity.marshalKey({}),
+    value: studyBookmarksUserToggleSetting.entity.marshalValue({
+      enabled: false,
+    }),
     now,
     skipHistory: true,
   });
+  await seedListWords(
+    rizzle,
+    `list-person` as CustomStudyListId,
+    `HSK 1`,
+    [`人:person`],
+    now,
+  );
 
   const hanziWord = `人:person` as HanziWord;
   const typedSkill = hanziWordToPinyinTyped(hanziWord);

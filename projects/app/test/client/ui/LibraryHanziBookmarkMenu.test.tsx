@@ -317,7 +317,7 @@ test(`tapping an unbookmarked meaning when custom lists exist opens the list pic
     />,
   );
 
-  const button = screen.getByRole(`button`, { name: `Add to study list` });
+  const button = screen.getByRole(`button`, { name: `Add to list` });
   fireEvent.click(button);
 
   expect(onToggleGlobalBookmark).not.toHaveBeenCalled();
@@ -457,7 +457,7 @@ test(`forwards menuAlign to DropdownMenu.Content`, () => {
     />,
   );
 
-  fireEvent.click(screen.getByRole(`button`, { name: `Add to study list` }));
+  fireEvent.click(screen.getByRole(`button`, { name: `Add to list` }));
   expect(screen.getByRole(`menu`)).toHaveAttribute(`data-align`, `start`);
 });
 
@@ -555,10 +555,10 @@ test(`connects LibraryHanziMeaningBookmarkButton to useWordStudyLists and opens 
   );
 
   expect(mocks.useWordStudyLists).toHaveBeenCalledWith(hanziWord);
-  fireEvent.click(screen.getByRole(`button`, { name: `Add to study list` }));
+  fireEvent.click(screen.getByRole(`button`, { name: `Add to list` }));
   expect(toggleGlobalBookmark).not.toHaveBeenCalled();
   expect(screen.getByRole(`menu`)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole(`button`, { name: `Add to study list` }));
+  fireEvent.click(screen.getByRole(`button`, { name: `Add to list` }));
   expect(screen.queryByRole(`menu`)).not.toBeInTheDocument();
 
   mocks.useWordStudyLists.mockReturnValue({

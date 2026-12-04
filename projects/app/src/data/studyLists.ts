@@ -1,9 +1,19 @@
 import { startOfDay } from "date-fns/startOfDay";
 import type { CustomStudyListId, Dictionary, HanziWord } from "./model";
 
+export const hskLevels = [`1`, `2`, `3`, `4`] as const;
+export type HskLevel = (typeof hskLevels)[number];
+
 export const hskStudyListIds = [`hsk-1`, `hsk-2`, `hsk-3`, `hsk-4`] as const;
 export const studyListIds = [`study`, ...hskStudyListIds] as const;
 export type StudyListId = (typeof studyListIds)[number];
+
+export function hskListHanziWords(
+  dictionary: Dictionary,
+  level: HskLevel,
+): HanziWord[] {
+  return studyListHanziWords(dictionary, `hsk-${level}`);
+}
 
 export function parseStudyListId(
   value: string | undefined,
@@ -367,38 +377,66 @@ export function getNextSubtreeToggleEnabled(
   return state !== `all`;
 }
 
-export function summarizeActiveStudySources({
-  builtInSources,
+export function hasNestedStudyLists(
+  lists: readonly Pick<CustomStudyList, `listId` | `parentId`>[],
+): boolean {
+  const byId = new Set(lists.map((list) => list.listId));
+  return lists.some(
+    (list) =>
+      list.parentId != null &&
+      list.parentId !== list.listId &&
+      byId.has(list.parentId),
+  );
+}
+
+export function getUniqueImportedListName(
+  baseName: string,
+  existingLists: readonly Pick<CustomStudyList, `name`>[],
+): string {
+  const trimmedBase = baseName.trim();
+  const usedNames = new Set(
+    existingLists.map((list) => list.name.trim().toLowerCase()),
+  );
+  if (!usedNames.has(trimmedBase.toLowerCase())) {
+    return trimmedBase;
+  }
+  let suffix = 2;
+  while (usedNames.has(`${trimmedBase} (${suffix})`.toLowerCase())) {
+    suffix += 1;
+  }
+  return `${trimmedBase} (${suffix})`;
+}
+
+export function summarizeActiveStudyLists({
+  bookmarksEnabled,
   tree,
   lists,
   enabledByListId,
 }: {
-  builtInSources: readonly { title: string; enabled: boolean }[];
+  bookmarksEnabled: boolean;
   tree: readonly StudyListTreeNode[];
   lists: readonly CustomStudyList[];
   enabledByListId: ReadonlyMap<CustomStudyListId, boolean>;
 }): string {
-  const enabledBuiltIn = builtInSources.filter((source) => source.enabled);
   const enabledCustomCount = lists.filter(
     (list) => enabledByListId.get(list.listId) ?? true,
   ).length;
 
-  const allBuiltInEnabled = enabledBuiltIn.length === builtInSources.length;
   const allCustomEnabled = enabledCustomCount === lists.length;
 
-  if (allBuiltInEnabled && allCustomEnabled) {
+  if (bookmarksEnabled && allCustomEnabled) {
     return `All`;
   }
 
-  if (enabledBuiltIn.length === 0 && enabledCustomCount === 0) {
+  if (!bookmarksEnabled && enabledCustomCount === 0) {
     return `None`;
   }
 
-  if (enabledBuiltIn.length === 1 && enabledCustomCount === 0) {
-    return enabledBuiltIn[0]?.title ?? `1 source`;
+  if (bookmarksEnabled && enabledCustomCount === 0) {
+    return `Bookmarks`;
   }
 
-  if (enabledBuiltIn.length === 0) {
+  if (!bookmarksEnabled) {
     const units: { label: string; exact: boolean }[] = [];
     const visit = (node: StudyListTreeNode) => {
       const { state } = getSubtreeToggleState(
@@ -429,8 +467,8 @@ export function summarizeActiveStudySources({
     }
   }
 
-  const totalEnabled = enabledBuiltIn.length + enabledCustomCount;
-  return totalEnabled === 1 ? `1 source` : `${totalEnabled} sources`;
+  const totalEnabled = (bookmarksEnabled ? 1 : 0) + enabledCustomCount;
+  return totalEnabled === 1 ? `1 list` : `${totalEnabled} lists`;
 }
 
 export function formatStudyListSummary(
