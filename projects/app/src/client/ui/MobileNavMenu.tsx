@@ -1,29 +1,24 @@
 import { breakpoints } from "@/client/ui/breakpoints";
+import { BuildTimestampStamp } from "@/client/ui/BuildTimestampStamp";
+import { DropdownMenu, useDropdownMenu } from "@/client/ui/DropdownMenu";
 import { useVisualViewportSize } from "@/client/ui/hooks/useVisualViewportSize";
 import { Icon } from "@/client/ui/Icon";
-import { BuildTimestampStamp } from "@/client/ui/BuildTimestampStamp";
-import { UserSettingToggleGuard } from "@/client/ui/UserSettingToggleGuard";
+import {
+  MobileSearchModal,
+  MobileSearchTrigger,
+} from "@/client/ui/MobileSearchControl";
 import { navItems } from "@/client/ui/navItems";
+import { RectButton } from "@/client/ui/RectButton";
+import { surfaceClass } from "@/client/ui/surfaceStyles";
+import { Text } from "@/client/ui/Text";
+import { UserSettingToggleGuard } from "@/client/ui/UserSettingToggleGuard";
+import { View } from "@/client/ui/View";
 import type { Href } from "expo-router";
 import { Link, usePathname } from "expo-router";
 import type { ReactNode } from "react";
 import { useLayoutEffect, useRef, useState } from "react";
-import { Platform, Pressable, ScrollView } from "react-native";
-import { Text } from "@/client/ui/Text";
-import { View } from "@/client/ui/View";
+import { Platform, Pressable } from "react-native";
 import { cn } from "tailwind-variants";
-import { CloseButton } from "./CloseButton";
-import { HeaderProvider } from "./HeaderProvider";
-import { MobileSearchControl } from "./MobileSearchControl";
-import { PageSheetModal } from "./PageSheetModal";
-import { RectButton } from "./RectButton";
-import { surfaceClass } from "./surfaceStyles";
-
-interface MobileNavMenuProps {
-  isOpen: boolean;
-  onClose: () => void;
-  closeOnDesktop?: boolean;
-}
 
 /**
  * Check if a pathname should highlight a navigation item.
@@ -44,36 +39,60 @@ export function NavMenuTrigger({
 }: {
   closeOnDesktop?: boolean;
 }) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState(``);
+  const closingForSearchRef = useRef(false);
 
   return (
     <>
-      <RectButton
-        variant="bare"
-        iconStart="menu"
-        iconSize={32}
-        accessibilityLabel="Open menu"
-        onPress={() => {
-          setIsOpen((prev) => !prev);
-        }}
-        className="size-8 p-0"
-      />
-      <MobileNavMenu
-        isOpen={isOpen}
-        closeOnDesktop={closeOnDesktop}
+      <DropdownMenu hideIfEmpty={false}>
+        <NavMenuAutoClose closeOnDesktop={closeOnDesktop} />
+        <DropdownMenu.Trigger asChild>
+          <RectButton
+            variant="bare"
+            iconStart="menu"
+            iconSize={32}
+            accessibilityLabel="Open menu"
+            className="size-8 p-0"
+          />
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Content
+          align="start"
+          sideOffset={10}
+          className="w-68 max-w-[calc(100vw-32px)]"
+          onCloseAutoFocus={(event) => {
+            if (closingForSearchRef.current) {
+              closingForSearchRef.current = false;
+              event.preventDefault();
+            }
+          }}
+        >
+          <NavMenuContent
+            searchQuery={searchQuery}
+            onChangeSearchQuery={setSearchQuery}
+            onOpenSearch={() => {
+              closingForSearchRef.current = true;
+              setIsSearchOpen(true);
+            }}
+          />
+        </DropdownMenu.Content>
+      </DropdownMenu>
+
+      <MobileSearchModal
+        isOpen={isSearchOpen}
+        query={searchQuery}
+        onChangeQuery={setSearchQuery}
         onClose={() => {
-          setIsOpen(false);
+          setSearchQuery(``);
+          setIsSearchOpen(false);
         }}
       />
     </>
   );
 }
 
-export function MobileNavMenu({
-  isOpen,
-  onClose,
-  closeOnDesktop = false,
-}: MobileNavMenuProps) {
+function NavMenuAutoClose({ closeOnDesktop }: { closeOnDesktop: boolean }) {
+  const { open, close } = useDropdownMenu();
   const pathName = usePathname();
   const previousPathNameRef = useRef(pathName);
 
@@ -81,90 +100,83 @@ export function MobileNavMenu({
   const isSm = visualViewport != null && visualViewport.width >= breakpoints.sm;
 
   useLayoutEffect(() => {
-    if (closeOnDesktop && isOpen && isSm) {
-      onClose();
+    if (closeOnDesktop && open && isSm) {
+      close();
     }
-  }, [closeOnDesktop, isOpen, isSm, onClose]);
+  }, [close, closeOnDesktop, isSm, open]);
 
   useLayoutEffect(() => {
-    if (isOpen && previousPathNameRef.current !== pathName) {
-      onClose();
+    if (open && previousPathNameRef.current !== pathName) {
+      close();
     }
     previousPathNameRef.current = pathName;
-  }, [isOpen, onClose, pathName]);
+  }, [close, open, pathName]);
 
-  if (!isOpen) {
-    return null;
-  }
-
-  return (
-    <HeaderProvider>
-      <HeaderProvider.DefaultTitle title="Menu" />
-      <PageSheetModal onDismiss={onClose} suspenseFallback={null}>
-        {({ dismiss }) => <NavMenuContent dismiss={dismiss} />}
-      </PageSheetModal>
-    </HeaderProvider>
-  );
+  return null;
 }
 
-function NavMenuContent({ dismiss }: { dismiss: () => void }) {
-  return (
-    <View className="flex-1 bg-bg">
-      <View className="flex-row items-center px-4 py-3">
-        <View className="w-10 shrink flex-row items-center justify-start">
-          <CloseButton accessibilityLabel="Close menu" onPress={dismiss} />
-        </View>
-        <View className="flex-1 items-center">
-          <HeaderProvider.TitleText className={`pyly-body-title`} />
-        </View>
-        <View className="w-10 shrink flex-row items-center justify-end">
-          <MobileSearchControl onSelect={dismiss} />
-        </View>
-      </View>
-      <ScrollView
-        className="min-h-0 flex-1"
-        contentContainerClassName="items-stretch gap-8 px-4 pt-4 pb-6"
-        keyboardShouldPersistTaps="handled"
-      >
-        <View className="w-full gap-3">
-          {navItems
-            .filter((section) => section.primary === true)
-            .map((section, sectionIndex) => (
-              <View
-                key={sectionIndex}
-                className={cn(
-                  surfaceClass({ edge: `outline` }),
-                  `w-full overflow-hidden`,
-                )}
-              >
-                {section.items.map((item, itemIndex) => (
-                  <UserSettingToggleGuard key={itemIndex} setting={item.guard}>
-                    <MobileNavItem
-                      name={item.name}
-                      href={item.href}
-                      lozenge={item.lozenge}
-                      onNavigate={dismiss}
-                    />
-                  </UserSettingToggleGuard>
-                ))}
-              </View>
-            ))}
-        </View>
+function NavMenuContent({
+  searchQuery,
+  onChangeSearchQuery,
+  onOpenSearch,
+}: {
+  searchQuery: string;
+  onChangeSearchQuery: (query: string) => void;
+  onOpenSearch: () => void;
+}) {
+  const { close } = useDropdownMenu();
 
+  return (
+    <View className="w-full gap-3">
+      <View className="flex-row items-center justify-between pr-0.5 pl-1.5">
+        <Text className="pyly-body-heading">Pinyinly</Text>
+        <MobileSearchTrigger
+          query={searchQuery}
+          onChangeQuery={onChangeSearchQuery}
+          onOpen={() => {
+            onOpenSearch();
+            close();
+          }}
+        />
+      </View>
+
+      <View className="w-full gap-2.5">
+        {navItems
+          .filter((section) => section.primary === true)
+          .map((section, sectionIndex) => (
+            <View
+              key={sectionIndex}
+              className={cn(
+                surfaceClass({ edge: `outline` }),
+                `w-full overflow-hidden`,
+              )}
+            >
+              {section.items.map((item, itemIndex) => (
+                <UserSettingToggleGuard key={itemIndex} setting={item.guard}>
+                  <MobileNavItem
+                    name={item.name}
+                    href={item.href}
+                    lozenge={item.lozenge}
+                    onNavigate={close}
+                  />
+                </UserSettingToggleGuard>
+              ))}
+            </View>
+          ))}
+      </View>
+
+      <View className="w-full">
         <View className="items-start px-4">
           {navItems
             .filter((section) => section.primary !== true)
             .map((section, sectionIndex) => (
-              <View
-                key={sectionIndex}
-                className={sectionIndex === 0 ? `mt-3` : undefined}
-              >
+              <View key={sectionIndex}>
                 {section.items.map((item, itemIndex) => (
                   <UserSettingToggleGuard key={itemIndex} setting={item.guard}>
                     <MobileNavSubtleItem
                       name={item.name}
                       href={item.href}
-                      onNavigate={dismiss}
+                      onNavigate={close}
                     />
                   </UserSettingToggleGuard>
                 ))}
@@ -172,7 +184,7 @@ function NavMenuContent({ dismiss }: { dismiss: () => void }) {
             ))}
         </View>
         {Platform.OS === `web` ? <BuildTimestampStamp /> : null}
-      </ScrollView>
+      </View>
     </View>
   );
 }
@@ -196,9 +208,11 @@ function MobileNavItem({
       <Pressable
         onPress={onNavigate}
         className={`
-          w-full flex-row py-2.5 pr-3 pl-4
+          w-full flex-row items-center py-2.5 pr-3 pl-4
 
           hover:bg-fg/10
+
+          active:bg-fg/10
         `}
       >
         <View className="relative flex-row items-center gap-2">

@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 
-import { MobileNavMenu, NavMenuTrigger } from "#client/ui/MobileNavMenu.tsx";
+import { NavMenuTrigger } from "#client/ui/MobileNavMenu.tsx";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { PropsWithChildren, ReactNode } from "react";
+import { PortalHost, PortalProvider } from "react-native-teleport";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -58,6 +59,12 @@ vi.mock(`#client/ui/QuickSearchResults.tsx`, () => ({
   ),
 }));
 
+async function openNavMenu() {
+  const trigger = screen.getByLabelText(`Open menu`);
+  fireEvent.keyDown(trigger, { key: `ArrowDown` });
+  return screen.findByRole(`menu`);
+}
+
 beforeEach(() => {
   mocks.viewportWidth = 390;
 });
@@ -66,83 +73,116 @@ afterEach(() => {
   cleanup();
 });
 
-describe(`MobileNavMenu`, () => {
-  test(`renders close menu on the top-left, title centered, and search on the top-right`, () => {
-    render(<MobileNavMenu isOpen onClose={vi.fn()} />);
+describe(`NavMenuTrigger`, () => {
+  test(`opens dropdown with Pinyinly title on the left and search on the right, without close or Menu title`, async () => {
+    render(
+      <PortalProvider>
+        <NavMenuTrigger />
+        <PortalHost name="root" />
+      </PortalProvider>,
+    );
 
-    const closeButton = screen.getByLabelText(`Close menu`);
-    const title = screen.getByText(`Menu`);
+    expect(screen.queryByRole(`menu`)).not.toBeInTheDocument();
+
+    await openNavMenu();
+
+    const title = screen.getByText(`Pinyinly`);
     const openSearch = screen.getByLabelText(`Open search`);
 
-    expect(
-      closeButton.compareDocumentPosition(title) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(screen.queryByLabelText(`Close menu`)).not.toBeInTheDocument();
+    expect(screen.queryByText(`Menu`)).not.toBeInTheDocument();
     expect(
       title.compareDocumentPosition(openSearch) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 
-  test(`stays open on desktop unless closeOnDesktop is enabled`, () => {
-    mocks.viewportWidth = 1024;
-    const onCloseDefault = vi.fn();
-    render(<MobileNavMenu isOpen onClose={onCloseDefault} />);
-    expect(onCloseDefault).not.toHaveBeenCalled();
+  test(`closes the dropdown menu when a nav item is pressed`, async () => {
+    render(
+      <PortalProvider>
+        <NavMenuTrigger />
+        <PortalHost name="root" />
+      </PortalProvider>,
+    );
 
-    cleanup();
+    await openNavMenu();
 
-    const onCloseDesktop = vi.fn();
-    render(<MobileNavMenu isOpen closeOnDesktop onClose={onCloseDesktop} />);
-    expect(onCloseDesktop).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText(`Practice`));
+
+    expect(screen.queryByRole(`menu`)).not.toBeInTheDocument();
   });
 
-  test(`opens search in a PageSheetModal and keeps menu open on close search`, () => {
-    const onClose = vi.fn();
-    render(<MobileNavMenu isOpen onClose={onClose} />);
+  test(`stays open on desktop unless closeOnDesktop is enabled`, async () => {
+    const viewDefault = render(
+      <PortalProvider>
+        <NavMenuTrigger />
+        <PortalHost name="root" />
+      </PortalProvider>,
+    );
 
-    expect(screen.getAllByRole(`dialog`)).toHaveLength(1);
+    await openNavMenu();
+    mocks.viewportWidth = 1024;
+    viewDefault.rerender(
+      <PortalProvider>
+        <NavMenuTrigger />
+        <PortalHost name="root" />
+      </PortalProvider>,
+    );
+    expect(screen.getByRole(`menu`)).toBeInTheDocument();
+
+    cleanup();
+    mocks.viewportWidth = 390;
+
+    const viewCloseOnDesktop = render(
+      <PortalProvider>
+        <NavMenuTrigger closeOnDesktop />
+        <PortalHost name="root" />
+      </PortalProvider>,
+    );
+
+    await openNavMenu();
+    mocks.viewportWidth = 1024;
+    viewCloseOnDesktop.rerender(
+      <PortalProvider>
+        <NavMenuTrigger closeOnDesktop />
+        <PortalHost name="root" />
+      </PortalProvider>,
+    );
+    expect(screen.queryByRole(`menu`)).not.toBeInTheDocument();
+  });
+
+  test(`closes the nav dropdown when search opens and stays closed when search closes or selects`, async () => {
+    render(
+      <PortalProvider>
+        <NavMenuTrigger />
+        <PortalHost name="root" />
+      </PortalProvider>,
+    );
+
+    await openNavMenu();
 
     fireEvent.focus(screen.getByLabelText(`Open search`));
 
-    expect(screen.getAllByRole(`dialog`)).toHaveLength(2);
+    expect(screen.queryByRole(`menu`)).not.toBeInTheDocument();
+    expect(screen.getByRole(`dialog`)).toBeInTheDocument();
     expect(screen.getByText(`Select search result`)).toBeInTheDocument();
     expect(screen.getByLabelText(`Search`)).toHaveFocus();
 
     fireEvent.click(screen.getByLabelText(`Close search`));
 
-    expect(screen.getAllByRole(`dialog`)).toHaveLength(1);
+    expect(screen.queryByRole(`dialog`)).not.toBeInTheDocument();
+    expect(screen.queryByRole(`menu`)).not.toBeInTheDocument();
     expect(screen.queryByText(`Select search result`)).not.toBeInTheDocument();
-    expect(onClose).not.toHaveBeenCalled();
-  });
 
-  test(`dismisses the menu when a search result is selected`, () => {
-    const onClose = vi.fn();
-    render(<MobileNavMenu isOpen onClose={onClose} />);
-
+    await openNavMenu();
     fireEvent.focus(screen.getByLabelText(`Open search`));
+    expect(screen.queryByRole(`menu`)).not.toBeInTheDocument();
+    expect(screen.getByRole(`dialog`)).toBeInTheDocument();
+
     fireEvent.click(screen.getByText(`Select search result`));
 
-    expect(screen.queryByText(`Select search result`)).not.toBeInTheDocument();
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  test(`dismisses the menu when close menu is pressed`, () => {
-    const onClose = vi.fn();
-    render(<MobileNavMenu isOpen onClose={onClose} />);
-
-    fireEvent.click(screen.getByLabelText(`Close menu`));
-
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe(`NavMenuTrigger`, () => {
-  test(`opens the navigation menu modal when pressed`, () => {
-    render(<NavMenuTrigger />);
-
     expect(screen.queryByRole(`dialog`)).not.toBeInTheDocument();
-    fireEvent.click(screen.getByLabelText(`Open menu`));
-    expect(screen.getByRole(`dialog`)).toBeInTheDocument();
+    expect(screen.queryByRole(`menu`)).not.toBeInTheDocument();
+    expect(screen.queryByText(`Select search result`)).not.toBeInTheDocument();
   });
 });

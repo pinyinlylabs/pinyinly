@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { KeyboardShortcutProvider } from "#client/ui/KeyboardShortcutProvider.tsx";
-import { MobileNavMenu } from "#client/ui/MobileNavMenu.tsx";
+import { NavMenuTrigger } from "#client/ui/MobileNavMenu.tsx";
 import { MobileSearchControl } from "#client/ui/MobileSearchControl.tsx";
 import {
   act,
@@ -11,6 +11,7 @@ import {
   screen,
 } from "@testing-library/react";
 import type { Component, PropsWithChildren } from "react";
+import { PortalHost, PortalProvider } from "react-native-teleport";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -169,12 +170,22 @@ describe(`MobileSearchControl`, () => {
     }
   });
 
-  test(`synchronously focuses the search input when opened from inside MobileNavMenu`, () => {
+  test(`synchronously focuses the search input when opened from inside NavMenuTrigger`, async () => {
     render(
-      <KeyboardShortcutProvider>
-        <MobileNavMenu isOpen onClose={vi.fn()} />
-      </KeyboardShortcutProvider>,
+      <PortalProvider>
+        <KeyboardShortcutProvider>
+          <NavMenuTrigger />
+        </KeyboardShortcutProvider>
+        <PortalHost name="root" />
+      </PortalProvider>,
     );
+
+    const menuTrigger = screen.getByLabelText(`Open menu`);
+    fireEvent.keyDown(menuTrigger, { key: `ArrowDown` });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(screen.getByRole(`menu`)).toBeInTheDocument();
 
     const focusedTargets: Array<EventTarget | null> = [];
     const onFocusIn = (event: FocusEvent) => {
@@ -188,6 +199,7 @@ describe(`MobileSearchControl`, () => {
         openSearchInput.focus();
       });
 
+      expect(screen.queryByRole(`menu`)).not.toBeInTheDocument();
       const searchInput = screen.getByLabelText(`Search`);
       expect(searchInput.isConnected).toBe(true);
       expect(searchInput).toHaveFocus();
