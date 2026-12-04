@@ -781,6 +781,7 @@ test(`custom study lists and includeOtherDueReviews toggle control global queue`
   await waitFor(() => {
     invariant(!result.current.loading);
     expect(result.current.emptyQueueReason).toBeUndefined();
+    expect(result.current.otherDueReviewCount).toBe(1);
     expect(
       result.current.isSkillEligible?.(hanziWordToGlossTyped(listWord)),
     ).toBe(true);
@@ -803,6 +804,7 @@ test(`custom study lists and includeOtherDueReviews toggle control global queue`
 
   await waitFor(() => {
     invariant(!result.current.loading);
+    expect(result.current.otherDueReviewCount).toBe(1);
     expect(result.current.isSkillEligible?.(offListDueSkill)).toBe(true);
     expect(result.current.isSkillEligible?.(offListNotDueSkill)).toBe(false);
   });

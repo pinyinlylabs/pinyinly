@@ -190,7 +190,11 @@ export function RectButton({
 
   return (
     <ScopedVariables
-      variables={color == null ? {} : { "--color-fg": `var(--color-${color})` }}
+      variables={
+        color == null || disabled
+          ? {}
+          : { "--color-fg": `var(--color-${color})` }
+      }
     >
       {button}
     </ScopedVariables>
@@ -272,7 +276,7 @@ const buttonUiClass = tv({
         rounded-xl border border-fg/20 px-3 py-2
         shadow-[0_2px_0_color-mix(in_oklab,var(--color-fg)_20%,transparent)]
       `,
-      barePrimary: `rounded bg-blue px-2 py-1`,
+      barePrimary: `rounded px-2 py-1`,
       bare: `rounded px-2 py-1`,
       bareDim: `rounded px-2 py-1`,
       rounded: `rounded-full border border-fg/20 px-4 py-2`,
@@ -289,6 +293,7 @@ const buttonUiClass = tv({
     },
     disabled: {
       true: `cursor-default opacity-30 select-none`,
+      false: ``,
     },
     iconOnly: {
       true: ``,
@@ -358,8 +363,20 @@ const buttonUiClass = tv({
     // BarePrimary
     {
       variant: `barePrimary`,
+      disabled: false,
+      hoveredOrPressed: false,
+      class: `bg-blue`,
+    },
+    {
+      variant: `barePrimary`,
+      disabled: false,
       hoveredOrPressed: true,
       class: `bg-blue/90`,
+    },
+    {
+      variant: `barePrimary`,
+      disabled: true,
+      class: `bg-fg`,
     },
     // BareDim
     {

@@ -104,6 +104,11 @@ interface DropdownSubDrilldownContextValue {
 const DropdownSubDrilldownContext =
   createContext<DropdownSubDrilldownContextValue | null>(null);
 
+const DropdownSubCloseContext = createContext<(() => void) | null>(null);
+
+const DropdownSubBackRefContext =
+  createContext<RefObject<DropdownMenuItemRef | null> | null>(null);
+
 function extractFirstText(node: ReactNode): string | null {
   if (typeof node === `string`) {
     const trimmed = node.trim();
@@ -379,20 +384,32 @@ function SubContentWeb({
   ref,
   ...props
 }: SubContentComponentProps) {
+  const rootContext = DropdownMenuPrimitive.useRootContext();
+  const { onOpenChange: setSubOpen } = DropdownMenuPrimitive.useSubContext();
   const drilldown = use(DropdownDrilldownContext);
   const Component = asChild ? Slot : Pressable;
   // Keep Radix's DOM wrapper: React Native Web drops its focus-capture handlers.
   return (
     <Portal>
-      <RadixDropdownMenu.SubContent
-        forceMount={forceMount}
-        className="z-50"
-        onPointerDownOutside={(event) => {
-          drilldown?.handleBackdropPointerDownOutside(event);
-        }}
-      >
-        <Component ref={ref} {...props} />
-      </RadixDropdownMenu.SubContent>
+      <DropdownMenuPrimitive.RootContext.Provider value={rootContext}>
+        <DropdownDrilldownContext.Provider value={drilldown}>
+          <DropdownSubCloseContext.Provider
+            value={() => {
+              setSubOpen(false);
+            }}
+          >
+            <RadixDropdownMenu.SubContent
+              forceMount={forceMount}
+              className="z-50"
+              onPointerDownOutside={(event) => {
+                drilldown?.handleBackdropPointerDownOutside(event);
+              }}
+            >
+              <Component ref={ref} {...props} />
+            </RadixDropdownMenu.SubContent>
+          </DropdownSubCloseContext.Provider>
+        </DropdownDrilldownContext.Provider>
+      </DropdownMenuPrimitive.RootContext.Provider>
     </Portal>
   );
 }
@@ -411,15 +428,21 @@ function SubContentNative({
   }
   const Component = asChild ? Slot : Pressable;
   return (
-    <Component
-      ref={composedRef}
-      accessible={false}
-      role="menu"
-      onAccessibilityEscape={() => {
+    <DropdownSubCloseContext.Provider
+      value={() => {
         onOpenChange(false);
       }}
-      {...props}
-    />
+    >
+      <Component
+        ref={composedRef}
+        accessible={false}
+        role="menu"
+        onAccessibilityEscape={() => {
+          onOpenChange(false);
+        }}
+        {...props}
+      />
+    </DropdownSubCloseContext.Provider>
   );
 }
 
@@ -434,6 +457,7 @@ type SubContentProps = Omit<
   `children`
 > & {
   children?: ReactNode;
+  hideDefaultHeader?: boolean;
 };
 
 function DropdownMenuSubContent(props: SubContentProps) {
@@ -446,6 +470,7 @@ function DropdownMenuSubContent(props: SubContentProps) {
 
 function DropdownMenuSubContentFlyout({
   className,
+  hideDefaultHeader: _hideDefaultHeader,
   ...props
 }: SubContentProps) {
   return (
@@ -478,11 +503,67 @@ function DropdownMenuSubContentFlyout({
   );
 }
 
+function DropdownMenuSubBackItem({
+  className,
+  label = `Back`,
+}: {
+  className?: string;
+  label?: string;
+}) {
+  const backButtonRef = use(DropdownSubBackRefContext);
+  const goBack = use(DropdownSubCloseContext);
+
+  return (
+    <Text.ClassContext.Provider value="font-sans text-sm font-semibold text-fg select-none group-active:text-fg">
+      <DropdownMenuPrimitive.Item
+        ref={backButtonRef ?? undefined}
+        textValue={label}
+        closeOnPress={false}
+        onPress={() => {
+          goBack?.();
+        }}
+        className={cn(
+          `
+            group flex flex-row items-center gap-2 rounded p-2
+
+            active:bg-fg/10
+
+            sm:py-1.5
+
+            web:cursor-default web:outline-none
+
+            web:hover:bg-fg/10
+
+            web:focus-visible:bg-fg/10 web:focus-visible:text-fg
+
+            web:[&_svg]:pointer-events-none
+          `,
+          className,
+        )}
+      >
+        <Icon
+          icon="chevron-left"
+          tintColorClassName="accent-fg"
+          size={16}
+          className="shrink-0"
+        />
+        <Text
+          className="flex-1 truncate font-sans text-sm font-semibold text-fg"
+          numberOfLines={1}
+        >
+          {label}
+        </Text>
+      </DropdownMenuPrimitive.Item>
+    </Text.ClassContext.Provider>
+  );
+}
+
 function DropdownMenuSubContentDrilldown({
   className: _className,
   forceMount: _forceMount,
   asChild: _asChild,
   ref: _ref,
+  hideDefaultHeader = false,
   children,
   ...props
 }: SubContentProps) {
@@ -537,76 +618,56 @@ function DropdownMenuSubContentDrilldown({
 
   return (
     <TeleportPortal hostName={drilldown.submenuHostName}>
-      <View
-        testID={testID}
-        nativeID={nativeID}
-        id={id}
-        data-testid={dataTestId}
-        accessibilityLabel={accessibilityLabel}
-        pointerEvents="auto"
-        accessible={false}
-        aria-hidden={!isActive || undefined}
-        onAccessibilityEscape={() => {
+      <DropdownSubCloseContext.Provider
+        value={() => {
           drilldown.popSubmenu(subDrilldown.subId);
         }}
-        className={cn(
-          `w-full gap-1`,
-          !isActive && `hidden`,
-          isActive &&
-            drilldown.direction === `forward` &&
-            `
-              web:duration-150 web:animate-in web:fade-in-0 web:slide-in-from-right-2
-
-              web:motion-reduce:animate-none
-            `,
-          isActive &&
-            drilldown.direction === `backward` &&
-            `
-              web:duration-150 web:animate-in web:fade-in-0 web:slide-in-from-left-2
-
-              web:motion-reduce:animate-none
-            `,
-        )}
       >
-        <Text.ClassContext.Provider value="font-sans text-sm font-semibold text-fg select-none group-active:text-fg">
-          <DropdownMenuPrimitive.Item
-            ref={backButtonRef}
-            textValue="Back"
-            closeOnPress={false}
-            onPress={() => {
+        <DropdownSubBackRefContext.Provider value={backButtonRef}>
+          <View
+            testID={testID}
+            nativeID={nativeID}
+            id={id}
+            data-testid={dataTestId}
+            accessibilityLabel={accessibilityLabel}
+            pointerEvents="auto"
+            accessible={false}
+            aria-hidden={!isActive || undefined}
+            onAccessibilityEscape={() => {
               drilldown.popSubmenu(subDrilldown.subId);
             }}
-            className={`
-              group flex flex-row items-center gap-2 rounded p-2
+            className={cn(
+              `w-full gap-1`,
+              !isActive && `hidden`,
+              isActive &&
+                drilldown.direction === `forward` &&
+                `
+                  web:duration-150 web:animate-in web:fade-in-0 web:slide-in-from-right-2
 
-              active:bg-fg/10
+                  web:motion-reduce:animate-none
+                `,
+              isActive &&
+                drilldown.direction === `backward` &&
+                `
+                  web:duration-150 web:animate-in web:fade-in-0 web:slide-in-from-left-2
 
-              sm:py-1.5
-
-              web:cursor-default web:outline-none
-
-              web:focus:bg-fg/10 web:focus:text-fg
-
-              web:[&_svg]:pointer-events-none
-            `}
+                  web:motion-reduce:animate-none
+                `,
+            )}
           >
-            <Icon
-              icon="chevron-left"
-              tintColorClassName="accent-fg"
-              size={16}
-              className="shrink-0"
-            />
-            <Text
-              className="flex-1 truncate font-sans text-sm font-semibold text-fg"
-              numberOfLines={1}
-            >
-              Back
-            </Text>
-          </DropdownMenuPrimitive.Item>
-        </Text.ClassContext.Provider>
-        <DropdownMenuSeparator />
-        {children}
-      </View>
+            {hideDefaultHeader ? null : (
+              <View
+                className="
+                  -mx-3 -mt-3 mb-1 rounded-t-overlay border-b border-border bg-fg/5 px-3 py-1.5
+                "
+              >
+                <DropdownMenuSubBackItem />
+              </View>
+            )}
+            {children}
+          </View>
+        </DropdownSubBackRefContext.Provider>
+      </DropdownSubCloseContext.Provider>
     </TeleportPortal>
   );
 }
@@ -1060,10 +1121,12 @@ function DropdownMenuCheckboxItem({
   children,
   asChild = false,
   indeterminate = false,
+  leadingIcon,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem> & {
   children?: React.ReactNode;
   indeterminate?: boolean;
+  leadingIcon?: IconName;
 }) {
   // The primitive's web adapter does not forward disabled to its Pressable.
   const Component = asChild ? Slot : Pressable;
@@ -1080,7 +1143,7 @@ function DropdownMenuCheckboxItem({
           aria-checked={indeterminate ? `mixed` : props.checked}
           className={cn(
             `
-              group relative flex flex-row items-center gap-2 rounded py-2 pr-2 pl-8
+              group relative flex flex-row items-center gap-2 rounded
 
               active:bg-fg/10
 
@@ -1092,29 +1155,43 @@ function DropdownMenuCheckboxItem({
 
               web:data-[disabled]:pointer-events-none
             `,
+            leadingIcon == null ? `py-2 pr-2 pl-8` : `p-2`,
             props.disabled && `opacity-50`,
             className,
           )}
         >
-          <View className="absolute left-2 flex size-3.5 items-center justify-center">
-            {indeterminate ? (
-              <Icon
-                icon="minus"
-                tintColorClassName="accent-fg"
-                size={16}
-                className={`web:pointer-events-none`}
-              />
-            ) : (
-              <DropdownMenuPrimitive.ItemIndicator>
+          {leadingIcon == null ? (
+            <View className="absolute left-2 flex size-3.5 items-center justify-center">
+              {indeterminate ? (
                 <Icon
-                  icon="check"
+                  icon="minus"
                   tintColorClassName="accent-fg"
                   size={16}
                   className={`web:pointer-events-none`}
                 />
-              </DropdownMenuPrimitive.ItemIndicator>
-            )}
-          </View>
+              ) : (
+                <DropdownMenuPrimitive.ItemIndicator>
+                  <Icon
+                    icon="check"
+                    tintColorClassName="accent-fg"
+                    size={16}
+                    className={`web:pointer-events-none`}
+                  />
+                </DropdownMenuPrimitive.ItemIndicator>
+              )}
+            </View>
+          ) : (
+            <Icon
+              icon={leadingIcon}
+              tintColorClassName="accent-fg"
+              size={16}
+              className={`
+                shrink-0
+
+                web:pointer-events-none
+              `}
+            />
+          )}
           {children}
         </Component>
       </DropdownMenuPrimitive.CheckboxItem>
@@ -1192,7 +1269,7 @@ function DropdownMenuSeparator({
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
   return (
     <DropdownMenuPrimitive.Separator
-      className={cn(`-mx-1 my-1 h-px bg-border`, className)}
+      className={cn(`-mx-3 my-1 h-px bg-border`, className)}
       {...props}
     />
   );
@@ -1495,6 +1572,21 @@ function useDropdownMenuClose() {
   };
 }
 
+function useDropdownMenuSubmenu() {
+  const drilldown = use(DropdownDrilldownContext);
+  const goBack = use(DropdownSubCloseContext);
+  const { onOpenChange } = DropdownMenuPrimitive.useRootContext();
+  return {
+    isDrilldown: drilldown?.isDrilldown ?? false,
+    goBack: () => {
+      goBack?.();
+    },
+    close: () => {
+      onOpenChange(false);
+    },
+  };
+}
+
 DropdownMenu.Trigger = DropdownMenuTrigger;
 DropdownMenu.CheckboxItem = DropdownMenuCheckboxItem;
 DropdownMenu.Content = DropdownMenuContent;
@@ -1507,6 +1599,8 @@ DropdownMenu.RadioItem = DropdownMenuRadioItem;
 DropdownMenu.Separator = DropdownMenuSeparator;
 DropdownMenu.Shortcut = DropdownMenuShortcut;
 DropdownMenu.Sub = DropdownMenuSub;
+DropdownMenu.SubBackItem = DropdownMenuSubBackItem;
 DropdownMenu.SubContent = DropdownMenuSubContent;
 DropdownMenu.SubTrigger = DropdownMenuSubTrigger;
 DropdownMenu.useClose = useDropdownMenuClose;
+DropdownMenu.useSubmenu = useDropdownMenuSubmenu;
