@@ -21,7 +21,7 @@ export function LibraryHanziCharacterHowToRemember({
   const [isMeaningEditMode, setIsMeaningEditMode] = useState(false);
   const [isPronunciationEditMode, setIsPronunciationEditMode] = useState(false);
 
-  const meaningData = useLibraryHanziCharacterMeaning(hanzi);
+  const meaningData = useLibraryHanziCharacterMeaning(hanzi, hanziWord);
   const pronunciationData = useLibraryHanziCharacterPronunciation(
     hanzi,
     hanziWord,

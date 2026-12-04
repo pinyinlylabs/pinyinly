@@ -1722,7 +1722,7 @@ function AiImagePromptComposer({
         onKeyPress={handlePromptInputKeyPress}
         placeholder="Describe how to create or modify the image in this chat"
         variant="bare"
-        className="max-h-80 rounded-none bg-transparent p-0 text-sm leading-5 font-medium"
+        className="max-h-80 rounded-none bg-transparent p-0 text-sm leading-5"
         editable={editable}
         onFocus={() => {
           setIsPromptInputFocused(true);

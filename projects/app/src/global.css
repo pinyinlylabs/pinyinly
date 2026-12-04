@@ -427,12 +427,12 @@
 }
 
 @utility pyly-body-input {
-  @apply font-sans text-lg/snug font-medium text-fg;
+  @apply font-sans text-lg/snug font-normal text-fg;
 
   --pyly-ref-thickness: 3px;
   --pyly-ref-offset: 3px;
   --pyly-ref-color: var(--color-fg-loud);
-  --pyly-ref-weight: 600;
+  --pyly-ref-weight: 500;
 
   --pyly-bold-color: var(--color-fg-loud);
   --pyly-bold-weight: 600;

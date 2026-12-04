@@ -1,3 +1,4 @@
+import { dictionaryQuery } from "@/client/query";
 import { useEventCallback } from "@/client/ui/hooks/useEventCallback";
 import { usePostHog } from "@/client/ui/hooks/usePostHog";
 import { usePrefetchImages } from "@/client/ui/hooks/usePrefetchImages";
@@ -5,6 +6,7 @@ import { useQuizProgress } from "@/client/ui/hooks/useQuizProgress";
 import { useRizzle } from "@/client/ui/hooks/useRizzle";
 import { useSkillQueue } from "@/client/ui/hooks/useSkillQueue";
 import { useSoundEffect } from "@/client/ui/hooks/useSoundEffect";
+import { useStudyLists } from "@/client/ui/hooks/useStudyLists";
 import type {
   MistakeType,
   Question,
@@ -13,6 +15,11 @@ import type {
 } from "@/data/model";
 import { MistakeKind, QuestionKind } from "@/data/model";
 import { generateQuestionForSkillOrThrow } from "@/data/questions";
+import {
+  getUniqueImportedListName,
+  hskListHanziWords,
+} from "@/data/studyLists";
+import { useQuery } from "@tanstack/react-query";
 import { Rating } from "@/util/fsrs";
 import { nanoid } from "@/util/nanoid";
 import { invariant } from "@pinyinly/lib/invariant";
@@ -445,16 +452,17 @@ export const QuizDeck = ({
                 keep practicing.
               </Text>
             </>
-          ) : emptyQueueReason === `noStudySources` ? (
+          ) : emptyQueueReason === `noListsSelected` ? (
             <>
               <Text className="text-center pyly-body-title">
-                No study sources selected
+                No lists selected
               </Text>
               <Text className="pyly-body text-center text-muted-fg">
-                Turn on Bookmarks or an HSK level in the queue menu to keep
-                practicing.
+                Turn on a list in the queue menu to keep practicing.
               </Text>
             </>
+          ) : emptyQueueReason === `noWordsToStudy` ? (
+            <EmptyStudyWordsPrompt />
           ) : (
             <>
               <Text className="pyly-body-title">
@@ -514,3 +522,49 @@ export const QuizDeck = ({
     </View>
   );
 };
+
+function EmptyStudyWordsPrompt() {
+  const { data: dictionary } = useQuery(dictionaryQuery);
+  const { lists, importList } = useStudyLists();
+  const [isImporting, setIsImporting] = useState(false);
+
+  const handleImportHsk1 = async () => {
+    if (dictionary == null || isImporting) {
+      return;
+    }
+    setIsImporting(true);
+    try {
+      await importList({
+        name: getUniqueImportedListName(`HSK 1`, lists),
+        hanziWords: hskListHanziWords(dictionary, `1`),
+      });
+    } finally {
+      setIsImporting(false);
+    }
+  };
+
+  return (
+    <>
+      <Text className="text-center pyly-body-title">Choose what to study</Text>
+      <Text className="pyly-body text-center text-muted-fg">
+        Import an HSK list to start practicing right away, or bookmark words
+        from the Library.
+      </Text>
+      <View className="flex-row flex-wrap items-center justify-center gap-3">
+        <RectButton
+          variant="filled"
+          color="blue"
+          disabled={dictionary == null || isImporting}
+          onPress={() => {
+            void handleImportHsk1();
+          }}
+        >
+          {isImporting ? `Importing...` : `Import HSK 1`}
+        </RectButton>
+        <Link href="/lists" asChild>
+          <RectButton variant="bare">Browse lists</RectButton>
+        </Link>
+      </View>
+    </>
+  );
+}

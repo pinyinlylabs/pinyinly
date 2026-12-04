@@ -117,7 +117,7 @@ function StudyListFormModalContent({
           Cancel
         </RectButton>
         <Text className="font-sans text-[17px] font-semibold text-fg-loud">
-          {mode.kind === `create` ? `New study list` : `Edit study list`}
+          {mode.kind === `create` ? `New list` : `Edit list`}
         </Text>
         <RectButton variant="bare" onPress={handleSubmit} disabled={!canSave}>
           {mode.kind === `create` ? `Create` : `Save`}
@@ -138,7 +138,8 @@ function StudyListFormModalContent({
             />
           </View>
 
-          {parentCandidates.length > 0 ? (
+          {(mode.kind === `edit` || mode.initialParentId != null) &&
+          parentCandidates.length > 0 ? (
             <View className="gap-2">
               <Text className="font-sans text-[14px] font-medium">
                 Parent list

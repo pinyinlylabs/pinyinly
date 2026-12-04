@@ -1,18 +1,17 @@
-import type { DictionaryCollectionEntry } from "@/client/db";
 import { useUserSetting } from "@/client/ui/hooks/useUserSetting";
 import { useHanziWordMeaningHint } from "@/client/ui/hooks/useHanziWordMeaningHint";
 import { useLibraryHanziCharacterMeaning } from "@/client/ui/hooks/useLibraryHanziCharacterMeaning";
-import type { LibraryHanziCharacterMeaningData } from "@/client/ui/hooks/useLibraryHanziCharacterMeaning";
+import type {
+  ActiveLibraryCharacterMeaning,
+  LibraryHanziCharacterMeaningData,
+} from "@/client/ui/hooks/useLibraryHanziCharacterMeaning";
 import type { HanziCharacter, HanziText, HanziWord } from "@/data/model";
 import {
   hanziWordMeaningHintCaptionSetting,
-  hanziWordMeaningHintExplanationTextSetting,
   hanziWordMeaningHintImagePromptSetting,
   hanziWordMeaningHintImageSetting,
   hanziWordMeaningHintTextSetting,
 } from "@/data/userSettings";
-import { meaningKeyFromHanziWord } from "@/dictionary";
-import { eq, inArray, useLiveQuery } from "@tanstack/react-db";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { Pressable } from "react-native";
@@ -27,7 +26,6 @@ import { Pylymark } from "./Pylymark";
 import { RectButton } from "./RectButton";
 import { LibraryHanziCharacterMeaningBreakdown } from "./LibraryHanziCharacterMeaningBreakdown";
 import { LibraryTitledBox } from "./LibraryTitledBox";
-import { useDb } from "./hooks/useDb";
 import {
   composeHintText,
   hintFirstLineLength,
@@ -42,7 +40,7 @@ export function LibraryHanziCharacterMeaning({
   hanziWord: HanziWord | null;
 }) {
   const [isEditMode, setIsEditMode] = useState(false);
-  const data = useLibraryHanziCharacterMeaning(hanzi);
+  const data = useLibraryHanziCharacterMeaning(hanzi, hanziWord);
 
   return (
     <LibraryTitledBox
@@ -65,14 +63,28 @@ export function LibraryHanziCharacterMeaningContent({
   isEditMode,
   mnemonicDecompositionComponents,
   glossByHanzi,
+  activeMeaning,
   primaryMeaningGloss,
 }: {
   hanzi: HanziCharacter;
   isEditMode: boolean;
 } & Pick<
   LibraryHanziCharacterMeaningData,
-  `mnemonicDecompositionComponents` | `glossByHanzi` | `primaryMeaningGloss`
+  | `mnemonicDecompositionComponents`
+  | `glossByHanzi`
+  | `activeMeaning`
+  | `primaryMeaningGloss`
 >) {
+  const aiComponents: MeaningHintComponent[] = (
+    mnemonicDecompositionComponents ?? []
+  ).map((component) => ({
+    hanzi: component.hanzi ?? undefined,
+    label: component.label ?? undefined,
+    meaning:
+      component.label ??
+      (component.hanzi == null ? undefined : glossByHanzi.get(component.hanzi)),
+  }));
+
   return (
     <>
       <View className="gap-4 p-4">
@@ -88,312 +100,226 @@ export function LibraryHanziCharacterMeaningContent({
 
       <ExperimentalContent hanzi={hanzi} />
 
-      <CoverImageSection hanzi={hanzi} isEditMode={isEditMode} />
-
-      <MeaningsSection
-        hanzi={hanzi}
-        mnemonicHints={[]}
-        aiComponents={[]}
-        isEditMode={isEditMode}
-      />
+      {activeMeaning == null ? null : (
+        <ActiveMeaningHintSection
+          key={activeMeaning.hanziWord}
+          hanzi={hanzi}
+          activeMeaning={activeMeaning}
+          aiComponents={aiComponents}
+          isEditMode={isEditMode}
+        />
+      )}
     </>
   );
 }
 
-function CoverImageSection({
+function ActiveMeaningHintSection({
   hanzi,
-  isEditMode,
-}: {
-  hanzi: HanziText;
-  isEditMode: boolean;
-}) {
-  const db = useDb();
-  const { data: hanziWordMeanings } = useLiveQuery({
-    query: (q) =>
-      q
-        .from({ entry: db.dictionaryCollection })
-        .where(({ entry }) => eq(entry.hanzi, hanzi))
-        .orderBy(({ entry }) => entry.hskSortKey, `asc`)
-        .orderBy(({ entry }) => entry.hanziWord, `asc`)
-        .select(({ entry }) => ({
-          hanziWord: entry.hanziWord,
-          gloss: entry.gloss,
-        })),
-  });
-  const hanziWord = hanziWordMeanings[0]?.hanziWord;
-  const meaning = hanziWordMeanings.find(
-    (item) => item.hanziWord === hanziWord,
-  );
-
-  const settingKey = hanziWord == null ? null : { hanziWord };
-
-  const imagePromptSetting = useUserSetting(
-    settingKey == null
-      ? null
-      : { setting: hanziWordMeaningHintImagePromptSetting, key: settingKey },
-  );
-  const captionSetting = useUserSetting(
-    settingKey == null
-      ? null
-      : { setting: hanziWordMeaningHintCaptionSetting, key: settingKey },
-  );
-
-  const hintState = useHanziWordMeaningHint(hanziWord);
-  const captionText = captionSetting?.value?.text.trim() ?? ``;
-  const hasCaption = captionText.length > 0;
-
-  const handleUploadError = (error: string) => {
-    console.error(`Upload error:`, error);
-  };
-
-  if (hanziWord == null) {
-    return null;
-  }
-
-  return (
-    <View className="my-4 w-full gap-2">
-      <InlineEditableSettingImage
-        readonly={!isEditMode}
-        setting={hanziWordMeaningHintImageSetting}
-        settingKey={{ hanziWord }}
-        presetImageIds={/* TODO */ []}
-        previewHeight={200}
-        tileSize={64}
-        enableAiGeneration
-        initialAiPrompt={
-          imagePromptSetting?.value?.text ??
-          hintState.text ??
-          (meaning == null
-            ? `Create an image for ${hanzi}`
-            : `Create an image representing ${meaning.gloss[0] ?? hanzi}`)
-        }
-        aspectRatio={`5:4`}
-        onUploadError={handleUploadError}
-        onSaveAiPrompt={(prompt) => {
-          imagePromptSetting?.setValue({
-            hanziWord,
-            text: prompt,
-          });
-        }}
-      />
-
-      {isEditMode ? (
-        <InlineEditableSettingText
-          setting={hanziWordMeaningHintCaptionSetting}
-          settingKey={{ hanziWord }}
-          readonly={false}
-          placeholder="Add a caption for this image."
-          maxLength={120}
-        />
-      ) : hasCaption ? (
-        <Text className="px-10 text-left pyly-body-caption text-muted-fg">
-          {captionText}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
-
-function MeaningsSection({
-  hanzi,
-  mnemonicHints,
+  activeMeaning,
   aiComponents,
   isEditMode,
 }: {
   hanzi: HanziText;
-  mnemonicHints:
-    | readonly { readonly meaningKey: string; readonly hint: string }[]
-    | undefined;
+  activeMeaning: ActiveLibraryCharacterMeaning;
   aiComponents: readonly MeaningHintComponent[];
   isEditMode: boolean;
 }) {
-  const db = useDb();
-  const { data: hanziWordMeanings } = useLiveQuery({
-    query: (q) =>
-      q
-        .from({ entry: db.dictionaryCollection })
-        .where(({ entry }) => eq(entry.hanzi, hanzi))
-        .orderBy(({ entry }) => entry.hskSortKey, `asc`)
-        .orderBy(({ entry }) => entry.hanziWord, `asc`)
-        .select(({ entry }) => ({
-          hanziWord: entry.hanziWord,
-          gloss: entry.gloss,
-          pinyin: entry.pinyin,
-          hsk: entry.hsk,
-        })),
-  });
-
-  const userHintSettingKeys = hanziWordMeanings.flatMap((entry) => {
-    const key = { hanziWord: entry.hanziWord };
-    return [
-      hanziWordMeaningHintTextSetting.entity.marshalKey(key),
-      hanziWordMeaningHintExplanationTextSetting.entity.marshalKey(key),
-    ];
-  });
-
-  const { data: userHintSettings } = useLiveQuery({
-    query: (q) =>
-      userHintSettingKeys.length === 0
-        ? null
-        : q
-            .from({ setting: db.settingCollection })
-            .where(({ setting }) => inArray(setting.key, userHintSettingKeys)),
-  });
-
-  const userHintKeysWithContent = new Set(
-    (userHintSettings ?? [])
-      .filter((s) => hasSettingText(s.value))
-      .map((s) => s.key),
-  );
-
-  if (hanziWordMeanings.length === 0) {
-    return null;
-  }
-
-  function meaningHasHint(entry: (typeof hanziWordMeanings)[number]): boolean {
-    const meaningKey = meaningKeyFromHanziWord(entry.hanziWord);
-    if (mnemonicHints?.some((h) => h.meaningKey === meaningKey) === true) {
-      return true;
-    }
-    const textKey = hanziWordMeaningHintTextSetting.entity.marshalKey({
-      hanziWord: entry.hanziWord,
-    });
-    const explanationKey =
-      hanziWordMeaningHintExplanationTextSetting.entity.marshalKey({
-        hanziWord: entry.hanziWord,
-      });
-    return (
-      userHintKeysWithContent.has(textKey) ||
-      userHintKeysWithContent.has(explanationKey)
-    );
-  }
-
-  const visibleMeanings = isEditMode
-    ? hanziWordMeanings
-    : hanziWordMeanings.filter(meaningHasHint);
-
-  return visibleMeanings.length === 0 ? null : (
-    <View className="gap-10 p-4 px-10">
-      {visibleMeanings.map((entry) => {
-        const meaningKey = meaningKeyFromHanziWord(entry.hanziWord);
-        const mnemonicHint = mnemonicHints?.find(
-          (h) => h.meaningKey === meaningKey,
-        )?.hint;
-        return (
-          <MeaningItem
-            key={entry.hanziWord}
-            hanzi={hanzi}
-            hanziWord={entry.hanziWord}
-            meaning={entry}
-            mnemonicHint={mnemonicHint}
-            aiComponents={aiComponents}
-            isEditMode={isEditMode}
-          />
-        );
-      })}
-    </View>
-  );
-}
-
-function MeaningItem({
-  hanzi,
-  hanziWord,
-  meaning,
-  mnemonicHint,
-  aiComponents,
-  isEditMode,
-}: {
-  hanzi: HanziText;
-  hanziWord: HanziWord;
-  meaning: Pick<DictionaryCollectionEntry, `gloss` | `pinyin` | `hsk`>;
-  mnemonicHint: string | undefined;
-  aiComponents: readonly MeaningHintComponent[];
-  isEditMode: boolean;
-}) {
-  const [showAiModal, setShowAiModal] = useState(false);
+  const { hanziWord } = activeMeaning;
   const hintState = useHanziWordMeaningHint(hanziWord);
   const hintSetting = useUserSetting({
     setting: hanziWordMeaningHintTextSetting,
     key: { hanziWord },
   });
-  const displayHint = hintState.text ?? mnemonicHint ?? null;
-  const hasHint = (displayHint ?? ``).trim().length > 0;
+  const imageSetting = useUserSetting({
+    setting: hanziWordMeaningHintImageSetting,
+    key: { hanziWord },
+  });
+  const imagePromptSetting = useUserSetting({
+    setting: hanziWordMeaningHintImagePromptSetting,
+    key: { hanziWord },
+  });
+  const captionSetting = useUserSetting({
+    setting: hanziWordMeaningHintCaptionSetting,
+    key: { hanziWord },
+  });
 
-  // Display glosses: first one bold, rest dim and semicolon-separated
-  const primaryGloss = meaning.gloss[0];
+  const [showHintEditor, setShowHintEditor] = useState<boolean | null>(null);
+  const [showImageEditor, setShowImageEditor] = useState<boolean | null>(null);
+  const [hintEditRequest, setHintEditRequest] = useState(0);
+  const [showAiModal, setShowAiModal] = useState(false);
+
+  const hasHint = hintState.hasText;
+  const hasImage = imageSetting.value?.imageId != null;
+  const captionText = captionSetting.value?.text.trim() ?? ``;
+  const hasCaption = captionText.length > 0;
+
+  const isHintSectionVisible = isEditMode
+    ? (showHintEditor ?? hasHint)
+    : hasHint;
+  const isImageSectionVisible = isEditMode
+    ? (showImageEditor ?? hasImage)
+    : hasImage;
+
+  if (!isHintSectionVisible && !isImageSectionVisible && !isEditMode) {
+    return null;
+  }
+
+  const handleUploadError = (error: string) => {
+    console.error(`Upload error:`, error);
+  };
 
   return (
-    <View className="gap-1">
-      <View className="flex-row items-center gap-2">
-        <Text className="font-sans text-xl/normal font-medium text-fg-loud">
-          <Text className="pyly-bold">{primaryGloss}</Text>
-            <Text className="text-muted-fg">⤵</Text>
-        </Text>
-      </View>
-      {isEditMode || hasHint ? (
-        <View className={isEditMode ? `gap-2 pl-7` : `gap-1 px-7`}>
-          {isEditMode ? (
-            <View className="flex-row items-center justify-between">
-              <Text className="font-sans text-[13px] text-muted-fg">
-                Want help brainstorming a hint?
-              </Text>
-              <RectButton
-                variant="bare"
-                onPress={() => {
-                  setShowAiModal(true);
-                }}
-              >
-                Use AI
-              </RectButton>
-            </View>
-          ) : null}
+    <View
+      className={`
+        border-t border-surface-border bg-fg/[0.03]
 
+        dark:border-fg/10 dark:bg-black/15
+      `}
+    >
+      {isHintSectionVisible ? (
+        <View className="px-6 py-4">
           <InlineEditableSettingText
             setting={hanziWordMeaningHintTextSetting}
             settingKey={{ hanziWord }}
             readonly={!isEditMode}
+            editRequest={hintEditRequest}
+            fallbackText={hintState.text ?? undefined}
             placeholder="Add a hint on the first line. Add details after a blank line."
-            /* oxlint-disable-next-line typescript/no-deprecated */
-            defaultValue={displayHint ?? ``}
+            textClassName="font-sans text-[15px]/relaxed text-fg"
             maxLength={80}
             multiline
             showCounterAtRatio={0.8}
             counterLength={hintFirstLineLength}
             overLimitMessage="Keep the first line under 80 characters. Add details after a blank line."
-            renderDisplay={(value) => <MergedHintDisplay value={value} />}
+            renderDisplay={(value) => (
+              <MergedHintDisplay value={value} hanzi={hanzi} />
+            )}
+            onSaveValue={(nextHintText) => {
+              setShowHintEditor((nextHintText?.length ?? 0) > 0);
+            }}
+          />
+        </View>
+      ) : null}
+
+      {isImageSectionVisible ? (
+        <View
+          className={
+            isHintSectionVisible ? `w-full gap-2 pb-4` : `w-full gap-2 py-4`
+          }
+        >
+          <InlineEditableSettingImage
+            readonly={!isEditMode}
+            setting={hanziWordMeaningHintImageSetting}
+            settingKey={{ hanziWord }}
+            presetImageIds={/* TODO */ []}
+            previewHeight={200}
+            tileSize={64}
+            enableAiGeneration
+            initialAiPrompt={
+              imagePromptSetting.value?.text ??
+              hintState.text ??
+              `Create an image representing ${activeMeaning.gloss[0] ?? hanzi}`
+            }
+            aspectRatio={`5:4`}
+            onUploadError={handleUploadError}
+            onSaveAiPrompt={(prompt) => {
+              imagePromptSetting.setValue({
+                hanziWord,
+                text: prompt,
+              });
+            }}
+            onChangeImageId={(nextImageId) => {
+              setShowImageEditor(nextImageId != null);
+            }}
           />
 
-          {showAiModal ? (
-            <AiMeaningHintModal
-              hanzi={hanzi}
-              meaning={{
-                hanziWord,
-                glosses: meaning.gloss,
-              }}
-              components={aiComponents}
-              onApplyHint={({ text, explanation }) => {
-                const mergedHintText = composeHintText(text, explanation);
-                hintSetting.setValue(
-                  mergedHintText == null
-                    ? null
-                    : {
-                        hanziWord,
-                        text: mergedHintText,
-                      },
-                );
-              }}
-              onDismiss={() => {
-                setShowAiModal(false);
-              }}
-            />
+          {isEditMode ? (
+            <View className="px-6">
+              <InlineEditableSettingText
+                setting={hanziWordMeaningHintCaptionSetting}
+                settingKey={{ hanziWord }}
+                readonly={false}
+                placeholder="Add a caption for this image."
+                textClassName="pyly-body-caption"
+                maxLength={120}
+              />
+            </View>
+          ) : hasCaption ? (
+            <Text className="px-6 text-left pyly-body-caption text-muted-fg">
+              {captionText}
+            </Text>
           ) : null}
         </View>
       ) : null}
-      {hasHint ? null : (
-        <Text className="pl-7 pyly-body-caption text-muted-fg">
-          Add a hint to make this meaning easier to recognize.
-        </Text>
-      )}
+
+      {isEditMode ? (
+        <View className="flex-row flex-wrap items-center gap-4 px-6 py-3">
+          {isHintSectionVisible ? null : (
+            <RectButton
+              variant="bare"
+              iconStart="keyboard"
+              iconSize={20}
+              className="opacity-80"
+              onPress={() => {
+                setShowHintEditor(true);
+                setHintEditRequest((count) => count + 1);
+              }}
+            >
+              Add hint
+            </RectButton>
+          )}
+          {isImageSectionVisible ? null : (
+            <RectButton
+              variant="bare"
+              iconStart="photos-filled"
+              iconSize={20}
+              className="opacity-80"
+              onPress={() => {
+                setShowImageEditor(true);
+              }}
+            >
+              Add image
+            </RectButton>
+          )}
+          <RectButton
+            variant="bare"
+            iconStart="ai"
+            iconSize={20}
+            className="opacity-80"
+            onPress={() => {
+              setShowAiModal(true);
+            }}
+          >
+            Use AI
+          </RectButton>
+        </View>
+      ) : null}
+
+      {showAiModal ? (
+        <AiMeaningHintModal
+          hanzi={hanzi}
+          meaning={{
+            hanziWord,
+            glosses: activeMeaning.gloss,
+          }}
+          components={aiComponents}
+          onApplyHint={({ text, explanation }) => {
+            const mergedHintText = composeHintText(text, explanation);
+            hintSetting.setValue(
+              mergedHintText == null
+                ? null
+                : {
+                    hanziWord,
+                    text: mergedHintText,
+                  },
+            );
+            setShowHintEditor(mergedHintText != null);
+          }}
+          onDismiss={() => {
+            setShowAiModal(false);
+          }}
+        />
+      ) : null}
     </View>
   );
 }
@@ -538,21 +464,13 @@ function renderMentalPathThought(thought: string): ReactNode {
   return thought;
 }
 
-function hasSettingText(value: unknown): boolean {
-  if (typeof value !== `object` || value == null) {
-    return false;
-  }
-  const record = value as { text?: unknown; t?: unknown };
-  const text =
-    typeof record.text === `string`
-      ? record.text
-      : typeof record.t === `string`
-        ? record.t
-        : null;
-  return text != null && text.trim().length > 0;
-}
-
-function MergedHintDisplay({ value }: { value: string }) {
+function MergedHintDisplay({
+  value,
+  hanzi,
+}: {
+  value: string;
+  hanzi: HanziText;
+}) {
   const parsed = parseHintText(value);
 
   if (parsed.hint.length === 0 && parsed.description == null) {
@@ -561,13 +479,12 @@ function MergedHintDisplay({ value }: { value: string }) {
 
   return (
     <>
-      <Text className="font-medium">
-        <Pylymark source={parsed.hint} />
+      <Text className={parsed.description == null ? undefined : `font-medium`}>
+        <Pylymark source={parsed.hint} highlightToken={hanzi} />
       </Text>
       {parsed.description == null ? null : (
-        <Text className="font-normal text-muted-fg">
-          {` `}
-          <Pylymark source={parsed.description} />
+        <Text className="mt-2 block text-sm/relaxed font-normal text-muted-fg">
+          <Pylymark source={parsed.description} highlightToken={hanzi} />
         </Text>
       )}
     </>

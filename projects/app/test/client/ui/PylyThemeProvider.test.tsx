@@ -105,8 +105,9 @@ vi.mock(`#client/ui/hooks/useStudyLists.ts`, () => ({
     deleteList: vi.fn(),
     addWordToList: vi.fn(),
     removeWordFromList: vi.fn(),
+    importList: vi.fn(),
     setSubtreeStudyEnabled: vi.fn(),
-    enableAllStudySources: vi.fn(),
+    commitStudyListSettings: vi.fn(),
   }),
 }));
 

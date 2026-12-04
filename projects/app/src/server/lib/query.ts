@@ -36,7 +36,8 @@ import {
 import * as schema from "@/server/pgSchema";
 import type { FsrsState } from "@/util/fsrs";
 import { nextReview } from "@/util/fsrs";
-import { and, asc, eq, isNull, inArray } from "drizzle-orm";
+import { and, asc, eq, isNull, inArray, sql } from "drizzle-orm";
+import chunk from "lodash/chunk";
 import type { Drizzle } from "./db";
 import { pinyinUnitId, splitPinyinUnitOrThrow } from "@/data/pinyin";
 import type { UserSetting, UserSettingKeyInput } from "@/data/userSettings";
@@ -155,6 +156,54 @@ export async function setUserSetting(
           inArray(schema.userSettingHistory.id, staleEntryIds),
         ),
       );
+  }
+}
+
+export async function setUserSettingsBatch(
+  db: Drizzle,
+  userId: string,
+  {
+    entries,
+    now,
+  }: {
+    entries: readonly { key: string; value: UserSettingValue }[];
+    now?: Date;
+  },
+): Promise<void> {
+  if (entries.length === 0) {
+    return;
+  }
+
+  now ??= new Date();
+  const updatedAt = now;
+  const createdAt = now;
+
+  // Deduplicate by key (last write wins) so ON CONFLICT DO UPDATE never sees
+  // duplicate (userId, key) pairs in a single INSERT statement.
+  const deduplicated = new Map<string, UserSettingValue>();
+  for (const { key, value } of entries) {
+    deduplicated.set(key, value);
+  }
+
+  for (const batch of chunk([...deduplicated.entries()], 500)) {
+    await db
+      .insert(schema.userSetting)
+      .values(
+        batch.map(([key, value]) => ({
+          userId,
+          key,
+          value,
+          updatedAt,
+          createdAt,
+        })),
+      )
+      .onConflictDoUpdate({
+        target: [schema.userSetting.userId, schema.userSetting.key],
+        set: {
+          value: sql`excluded.value`,
+          updatedAt,
+        },
+      });
   }
 }
 

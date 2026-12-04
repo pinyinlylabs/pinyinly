@@ -21,6 +21,7 @@ import {
 } from "@/server/lib/replicache";
 import { retryMutation as retryMutationV12 } from "@/server/lib/replicache/v12";
 import { retryMutation as retryMutationV14 } from "@/server/lib/replicache/v14";
+import { retryMutation as retryMutationV15 } from "@/server/lib/replicache/v15";
 import {
   assetUploadSucessEvent,
   serverSyncAssetPushEvent,
@@ -410,6 +411,9 @@ const retryFailedMutations = inngest.createFunction(
                 // Route to the correct schema version's retryMutation
                 const result = await (async () => {
                   switch (schemaVersion) {
+                    case `15`: {
+                      return retryMutationV15(db, mutationRecord.id);
+                    }
                     case `14`: {
                       return retryMutationV14(db, mutationRecord.id);
                     }

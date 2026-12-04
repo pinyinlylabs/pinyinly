@@ -36,6 +36,7 @@ test.for(snapshotCases)(
     await expect.element(input).toBeInTheDocument();
     const inputElement = input.element() as HTMLTextAreaElement;
     inputElement.blur();
+    expect(getComputedStyle(inputElement).fontWeight).toBe(`400`);
 
     if (focusState === `not-focused`) {
       if (variant === `flat` && theme === `default`) {

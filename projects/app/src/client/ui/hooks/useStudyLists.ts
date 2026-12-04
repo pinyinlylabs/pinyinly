@@ -20,10 +20,7 @@ import {
   getStudyCustomListToggleKeyParams,
   studyBookmarksUserToggleSetting,
   studyCustomListUserToggleSetting,
-  studyHsk1UserToggleSetting,
-  studyHsk2UserToggleSetting,
-  studyHsk3UserToggleSetting,
-  studyHsk4UserToggleSetting,
+  studyIncludeOtherDueReviewsUserToggleSetting,
 } from "@/data/userSettings";
 import { nanoid } from "@/util/nanoid";
 import { invariant } from "@pinyinly/lib/invariant";
@@ -48,8 +45,17 @@ export interface UseStudyListsResult {
   deleteList: (listId: CustomStudyListId) => Promise<void>;
   addWordToList: (listId: CustomStudyListId, hanziWord: HanziWord) => void;
   removeWordFromList: (listId: CustomStudyListId, hanziWord: HanziWord) => void;
+  importList: (input: {
+    name: string;
+    hanziWords: readonly HanziWord[];
+    parentId?: CustomStudyListId | null;
+  }) => Promise<CustomStudyListId>;
   setSubtreeStudyEnabled: (listId: CustomStudyListId, enabled: boolean) => void;
-  enableAllStudySources: () => void;
+  commitStudyListSettings: (input: {
+    bookmarksEnabled?: boolean;
+    listEnabledChanges?: ReadonlyMap<CustomStudyListId, boolean>;
+    includeOtherDueReviews?: boolean;
+  }) => Promise<void>;
 }
 
 export function buildEnabledByListIdMap(
@@ -171,42 +177,43 @@ export function useStudyLists(): UseStudyListsResult {
   const deleteList = async (listId: CustomStudyListId) => {
     const subtreeIds = new Set(getSubtreeListIds(listId, lists));
     const now = new Date();
-    const keysToDelete: string[] = [];
+    const entries: { key: string; value: null }[] = [];
 
     for (const id of subtreeIds) {
-      keysToDelete.push(
-        customStudyListSetting.entity.marshalKey(
-          getCustomStudyListKeyParams(id),
-        ),
-        studyCustomListUserToggleSetting.entity.marshalKey(
-          getStudyCustomListToggleKeyParams(id),
-        ),
+      entries.push(
+        {
+          key: customStudyListSetting.entity.marshalKey(
+            getCustomStudyListKeyParams(id),
+          ),
+          value: null,
+        },
+        {
+          key: studyCustomListUserToggleSetting.entity.marshalKey(
+            getStudyCustomListToggleKeyParams(id),
+          ),
+          value: null,
+        },
       );
     }
 
     for (const membership of rawWords as readonly CustomStudyListWordItem[]) {
       if (subtreeIds.has(membership.listId)) {
-        keysToDelete.push(
-          customStudyListWordSetting.entity.marshalKey(
+        entries.push({
+          key: customStudyListWordSetting.entity.marshalKey(
             getCustomStudyListWordKeyParams(
               membership.listId,
               membership.hanziWord,
             ),
           ),
-        );
+          value: null,
+        });
       }
     }
 
-    const promises: Promise<unknown>[] = keysToDelete.map(async (key) =>
-      r.mutate.setSetting({
-        key,
-        value: null,
-        now,
-        skipHistory: true,
-      }),
-    );
-
-    await Promise.all(promises);
+    await r.mutate.setSettings({
+      entries,
+      now,
+    });
   };
 
   const addWordToList = (listId: CustomStudyListId, hanziWord: HanziWord) => {
@@ -237,53 +244,138 @@ export function useStudyLists(): UseStudyListsResult {
     });
   };
 
+  const importList = async ({
+    name,
+    hanziWords,
+    parentId = null,
+  }: {
+    name: string;
+    hanziWords: readonly HanziWord[];
+    parentId?: CustomStudyListId | null;
+  }): Promise<CustomStudyListId> => {
+    const trimmedName = name.trim();
+    invariant(trimmedName.length > 0, `Study list name must not be empty`);
+
+    const listId = nanoid() as CustomStudyListId;
+    const baseTime = Date.now();
+    const listKeyParams = getCustomStudyListKeyParams(listId);
+    const resolvedParentId =
+      parentId != null && lists.some((list) => list.listId === parentId)
+        ? parentId
+        : null;
+
+    const entries: { key: string; value: Record<string, unknown> | null }[] = [
+      {
+        key: customStudyListSetting.entity.marshalKey(listKeyParams),
+        value: customStudyListSetting.encodeStoredValue(listKeyParams, {
+          listId,
+          name: trimmedName,
+          parentId: resolvedParentId,
+          createdAt: new Date(baseTime),
+        }),
+      },
+    ];
+
+    const seenWords = new Set<HanziWord>();
+    let wordIndex = 0;
+    for (const hanziWord of hanziWords) {
+      if (seenWords.has(hanziWord)) {
+        continue;
+      }
+      seenWords.add(hanziWord);
+      const wordKeyParams = getCustomStudyListWordKeyParams(listId, hanziWord);
+      entries.push({
+        key: customStudyListWordSetting.entity.marshalKey(wordKeyParams),
+        value: customStudyListWordSetting.encodeStoredValue(wordKeyParams, {
+          listId,
+          hanziWord,
+          createdAt: new Date(baseTime + wordIndex),
+        }),
+      });
+      wordIndex += 1;
+    }
+
+    await r.mutate.setSettings({
+      entries,
+      now: new Date(baseTime),
+    });
+
+    return listId;
+  };
+
   const setSubtreeStudyEnabled = (
     listId: CustomStudyListId,
     enabled: boolean,
   ) => {
     const now = new Date();
-    for (const id of getSubtreeListIds(listId, lists)) {
+    const entries = getSubtreeListIds(listId, lists).map((id) => {
       const keyParams = getStudyCustomListToggleKeyParams(id);
-      void r.mutate.setSetting({
+      return {
         key: studyCustomListUserToggleSetting.entity.marshalKey(keyParams),
         value: studyCustomListUserToggleSetting.encodeStoredValue(keyParams, {
           listId: id,
           enabled,
         }),
+      };
+    });
+    if (entries.length > 0) {
+      void r.mutate.setSettings({
+        entries,
         now,
-        skipHistory: true,
       });
     }
   };
 
-  const enableAllStudySources = () => {
+  const commitStudyListSettings = async ({
+    bookmarksEnabled,
+    listEnabledChanges,
+    includeOtherDueReviews,
+  }: {
+    bookmarksEnabled?: boolean;
+    listEnabledChanges?: ReadonlyMap<CustomStudyListId, boolean>;
+    includeOtherDueReviews?: boolean;
+  }) => {
     const now = new Date();
-    for (const setting of [
-      studyBookmarksUserToggleSetting,
-      studyHsk1UserToggleSetting,
-      studyHsk2UserToggleSetting,
-      studyHsk3UserToggleSetting,
-      studyHsk4UserToggleSetting,
-    ]) {
-      void r.mutate.setSetting({
-        key: setting.entity.marshalKey({}),
-        value: setting.encodeStoredValue({}, { enabled: true }),
-        now,
-        skipHistory: false,
-        historyId: nanoid(),
+    const entries: { key: string; value: Record<string, unknown> | null }[] =
+      [];
+
+    if (bookmarksEnabled !== undefined) {
+      entries.push({
+        key: studyBookmarksUserToggleSetting.entity.marshalKey({}),
+        value: studyBookmarksUserToggleSetting.encodeStoredValue(
+          {},
+          { enabled: bookmarksEnabled },
+        ),
       });
     }
 
-    for (const list of lists) {
-      const keyParams = getStudyCustomListToggleKeyParams(list.listId);
-      void r.mutate.setSetting({
-        key: studyCustomListUserToggleSetting.entity.marshalKey(keyParams),
-        value: studyCustomListUserToggleSetting.encodeStoredValue(keyParams, {
-          listId: list.listId,
-          enabled: true,
-        }),
+    if (listEnabledChanges != null) {
+      for (const [listId, enabled] of listEnabledChanges) {
+        const keyParams = getStudyCustomListToggleKeyParams(listId);
+        entries.push({
+          key: studyCustomListUserToggleSetting.entity.marshalKey(keyParams),
+          value: studyCustomListUserToggleSetting.encodeStoredValue(keyParams, {
+            listId,
+            enabled,
+          }),
+        });
+      }
+    }
+
+    if (includeOtherDueReviews !== undefined) {
+      entries.push({
+        key: studyIncludeOtherDueReviewsUserToggleSetting.entity.marshalKey({}),
+        value: studyIncludeOtherDueReviewsUserToggleSetting.encodeStoredValue(
+          {},
+          { enabled: includeOtherDueReviews },
+        ),
+      });
+    }
+
+    if (entries.length > 0) {
+      await r.mutate.setSettings({
+        entries,
         now,
-        skipHistory: true,
       });
     }
   };
@@ -300,7 +392,8 @@ export function useStudyLists(): UseStudyListsResult {
     deleteList,
     addWordToList,
     removeWordFromList,
+    importList,
     setSubtreeStudyEnabled,
-    enableAllStudySources,
+    commitStudyListSettings,
   };
 }

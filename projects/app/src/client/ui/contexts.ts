@@ -74,7 +74,10 @@ export const KeyboardShortcutModalIdContext = createContext<string | null>(
   null,
 );
 
-export type EmptySkillQueueReason = `noPracticeCategories` | `noStudySources`;
+export type EmptySkillQueueReason =
+  | `noPracticeCategories`
+  | `noListsSelected`
+  | `noWordsToStudy`;
 
 export type SkillQueueContextValue = DeepReadonly<
   | {

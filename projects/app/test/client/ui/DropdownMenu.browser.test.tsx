@@ -365,9 +365,9 @@ test(`narrow viewport renders submenus via in-place drill-down within bounds wit
     expect(rect.left).toBeGreaterThanOrEqual(0);
     expect(rect.right).toBeLessThanOrEqual(390);
 
-    const backItem = page.getByRole(`menuitem`, { name: `Study sources` });
+    const backItem = page.getByRole(`menuitem`, { name: `Back` });
     await expect.element(backItem).toBeVisible();
-    expect(backItem.element().textContent).toBe(`Study sources`);
+    expect(backItem.element().textContent).toBe(`Back`);
 
     const bookmarksItem = page.getByRole(`menuitemcheckbox`, {
       name: `Bookmarks`,
