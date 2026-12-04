@@ -60,6 +60,10 @@ const pinyinUnit = `jiàn` as PinyinUnit;
 const mockMeaningData = {
   mnemonicDecompositionComponents: undefined,
   glossByHanzi: new Map<string, string>(),
+  activeMeaning: {
+    hanziWord,
+    gloss: [`piece`],
+  },
   primaryMeaningGloss: `piece`,
   bottomCaption: `Meaning bottom caption.`,
 };
@@ -127,6 +131,10 @@ describe(`LibraryHanziCharacterHowToRemember`, () => {
       />,
     );
 
+    expect(useLibraryHanziCharacterMeaningMock).toHaveBeenCalledWith(
+      hanzi,
+      hanziWord,
+    );
     expect(screen.getByText(`How to remember`)).toBeInTheDocument();
     expect(screen.getByRole(`tablist`)).toBeInTheDocument();
 
