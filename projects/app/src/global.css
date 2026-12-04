@@ -895,8 +895,8 @@
       --color-accent: #e3ecf6;
       --color-amber: #e17100;
       --color-backdrop: rgba(0, 0, 0, 0.6);
-      --color-bg-high: #ffffff;
-      --color-bg: #f8f9fa;
+      --color-bg-high: #f4f5f6;
+      --color-bg: #ffffff;
       --color-blue: #1447e6;
       --color-border: #e1eaef;
       --color-brick: #dc3e43;
@@ -939,7 +939,7 @@
       --color-amber: #e17100;
       --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #ffffff;
-      --color-bg: #f8f9fa;
+      --color-bg: #ffffff;
       --color-blue: #1447e6;
       --color-border: #d7e0e5;
       --color-brick: #dc3e43;

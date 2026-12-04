@@ -97,7 +97,9 @@ const tileClass = tv({
     group relative w-full items-center justify-center gap-3 overflow-hidden rounded-xl bg-bg-high
     p-2 transition-colors duration-150
 
-    hover:bg-fg/5
+    hover:bg-fg/10
+
+    dark:hover:bg-fg/5
   `,
   variants: {
     hasAssociation: {

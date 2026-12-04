@@ -237,7 +237,11 @@ const tabInnerClass = tv({
   `,
   variants: {
     isActive: {
-      true: `bg-bg-high`,
+      true: `
+        bg-bg
+
+        dark:bg-bg-high
+      `,
       false: `bg-transparent`,
     },
     hoveredOrPressed: {
