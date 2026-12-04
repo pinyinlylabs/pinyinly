@@ -1,17 +1,29 @@
 diff --git a/dist/select.web.js b/dist/select.web.js
-index 26ad4b8b31b566d4bac75822a524c8adc0557d80..9a4f5bc86762f54f9664d93054b848da9332b5c1 100644
+index 26ad4b8b31b566d4bac75822a524c8adc0557d80..98b65204e057353ff926c26c26a73fb325a44c48 100644
 --- a/dist/select.web.js
 +++ b/dist/select.web.js
-@@ -106,12 +106,20 @@ function useRootContext() {
+@@ -106,12 +106,32 @@ function useRootContext() {
    }
    return context;
  }
-+var TriggerPressable = ({ onClick, onPress, ref, ...props }) => {
++var TriggerTarget = ({ asChild, onClick, onPress, ref, ...props }) => {
++  const handledClickEventRef = React.useRef(null);
++  function handleClick(ev) {
++    const eventKey = ev.nativeEvent ?? ev;
++    if (handledClickEventRef.current === eventKey) {
++      return;
++    }
++    handledClickEventRef.current = eventKey;
++    onClick?.(ev);
++  }
 +  function handlePress(ev) {
 +    onPress?.(ev);
 +    if (ev.type === "click" && !ev.defaultPrevented) {
-+      onClick?.(ev);
++      handleClick(ev);
 +    }
++  }
++  if (asChild) {
++    return <import_slot.Slot ref={ref} {...props} onClick={handleClick} onPress={handlePress} />;
 +  }
 +  return <import_react_native.Pressable ref={ref} {...props} onPress={handlePress} />;
 +};
@@ -24,7 +36,7 @@ index 26ad4b8b31b566d4bac75822a524c8adc0557d80..9a4f5bc86762f54f9664d93054b848da
    ...props
  }) => {
    const { open, onOpenChange } = useRootContext();
-@@ -138,19 +146,12 @@ var Trigger2 = ({
+@@ -138,19 +158,12 @@ var Trigger2 = ({
        augRef.type = "button";
      }
    }, [open]);
@@ -35,9 +47,10 @@ index 26ad4b8b31b566d4bac75822a524c8adc0557d80..9a4f5bc86762f54f9664d93054b848da
 -    }
 -  }
 -  const Component = asChild ? import_slot.Slot : import_react_native.Pressable;
-+  const Component = asChild ? import_slot.Slot : TriggerPressable;
    return <Select.Trigger disabled={disabled ?? void 0} asChild>
-       <Component
+-      <Component
++      <TriggerTarget
++    asChild={asChild}
      ref={composedRef}
      role='button'
      disabled={disabled}
@@ -46,19 +59,31 @@ index 26ad4b8b31b566d4bac75822a524c8adc0557d80..9a4f5bc86762f54f9664d93054b848da
    />
      </Select.Trigger>;
 diff --git a/dist/select.web.mjs b/dist/select.web.mjs
-index f69737f42dcf8a6c4da0122a30c45be24427f3e3..997fea014e898ec75db88a8ad911b61750892ee9 100644
+index f69737f42dcf8a6c4da0122a30c45be24427f3e3..9ca70b97b3a17fd2fe0dc2e61df28dee2501e8ea 100644
 --- a/dist/select.web.mjs
 +++ b/dist/select.web.mjs
-@@ -62,12 +62,20 @@ function useRootContext() {
+@@ -62,12 +62,32 @@ function useRootContext() {
    }
    return context;
  }
-+var TriggerPressable = ({ onClick, onPress, ref, ...props }) => {
++var TriggerTarget = ({ asChild, onClick, onPress, ref, ...props }) => {
++  const handledClickEventRef = React.useRef(null);
++  function handleClick(ev) {
++    const eventKey = ev.nativeEvent ?? ev;
++    if (handledClickEventRef.current === eventKey) {
++      return;
++    }
++    handledClickEventRef.current = eventKey;
++    onClick?.(ev);
++  }
 +  function handlePress(ev) {
 +    onPress?.(ev);
 +    if (ev.type === "click" && !ev.defaultPrevented) {
-+      onClick?.(ev);
++      handleClick(ev);
 +    }
++  }
++  if (asChild) {
++    return <Slot ref={ref} {...props} onClick={handleClick} onPress={handlePress} />;
 +  }
 +  return <Pressable ref={ref} {...props} onPress={handlePress} />;
 +};
@@ -71,7 +96,7 @@ index f69737f42dcf8a6c4da0122a30c45be24427f3e3..997fea014e898ec75db88a8ad911b617
    ...props
  }) => {
    const { open, onOpenChange } = useRootContext();
-@@ -94,19 +102,12 @@ var Trigger2 = ({
+@@ -94,19 +114,12 @@ var Trigger2 = ({
        augRef.type = "button";
      }
    }, [open]);
@@ -82,9 +107,10 @@ index f69737f42dcf8a6c4da0122a30c45be24427f3e3..997fea014e898ec75db88a8ad911b617
 -    }
 -  }
 -  const Component = asChild ? Slot : Pressable;
-+  const Component = asChild ? Slot : TriggerPressable;
    return <Select.Trigger disabled={disabled ?? void 0} asChild>
-       <Component
+-      <Component
++      <TriggerTarget
++    asChild={asChild}
      ref={composedRef}
      role='button'
      disabled={disabled}

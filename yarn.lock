@@ -7697,7 +7697,7 @@ __metadata:
 
 "@rn-primitives/select@patch:@rn-primitives/select@npm%3A1.5.2#~/.yarn/patches/@rn-primitives-select-npm-1.5.2-7cf809da68.patch":
   version: 1.5.2
-  resolution: "@rn-primitives/select@patch:@rn-primitives/select@npm%3A1.5.2#~/.yarn/patches/@rn-primitives-select-npm-1.5.2-7cf809da68.patch::version=1.5.2&hash=4ab1db"
+  resolution: "@rn-primitives/select@patch:@rn-primitives/select@npm%3A1.5.2#~/.yarn/patches/@rn-primitives-select-npm-1.5.2-7cf809da68.patch::version=1.5.2&hash=85be16"
   dependencies:
     "@radix-ui/react-select": "npm:^2.2.6"
     "@rn-primitives/hooks": "npm:1.5.2"
@@ -7713,7 +7713,7 @@ __metadata:
       optional: true
     react-native-web:
       optional: true
-  checksum: 10c0/4b9ab9488da886200e646f3b1d972397c3717266a2bd910a9a7343bfedaa4d806937dfa48af4c4d1a8789da7a5dafc872b8f14617778155b8fae44de873a2512
+  checksum: 10c0/6019fb9ddcd5a2a3b0d6c3ef5f87903c6da33821826e0e16ecb2ee931185d7de07cb1bd8e8fdda9bfff99a15858c23071fbbeedb4c3774bb5964e161d3388c2a
   languageName: node
   linkType: hard
 
