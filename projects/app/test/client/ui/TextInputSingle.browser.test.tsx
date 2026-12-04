@@ -4,9 +4,29 @@ import { Theme } from "#client/ui/Theme.tsx";
 import { View } from "#client/ui/View.tsx";
 import { forcePseudoStateByTestId } from "#test/util/browser.ts";
 import "#global.css";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+
+// ShootingStars loads a Rive asset via Metro require(), which is unavailable in browser tests.
+vi.mock(`#client/ui/ShootingStars.tsx`, async () => {
+  const { View } = await import(`#client/ui/View.tsx`);
+  return {
+    ShootingStars: ({
+      className,
+      play,
+    }: {
+      className?: string;
+      play: boolean;
+    }) => (
+      <View
+        testID="shooting-stars"
+        aria-label={play ? `playing` : `idle`}
+        className={className}
+      />
+    ),
+  };
+});
 
 const variants = [`bare`, `flat`] as const;
 const themes = [`default`, `dark`] as const;
@@ -193,4 +213,57 @@ test(`flat TextInputSingle and TextAnswerInputSingle focus behavior`, async () =
   expect(focusedSuccessStyle.boxShadow).toContain(`inset`);
   expect(focusedSuccessStyle.boxShadow).toContain(`3px`);
   expect(focusedSuccessStyle.boxShadow).toContain(`rgb(0, 168, 20)`);
+});
+
+test(`TextAnswerInputSingle plays ShootingStars on success without remounting`, async () => {
+  const renderInput = (state: `default` | `success` | `error` | `warning`) => (
+    <Theme theme="default">
+      <View className="w-64 p-8">
+        <TextAnswerInputSingle
+          hintText="Helpful hint"
+          initialValue="hello"
+          onChangeValue={() => {}}
+          onSubmit={() => {}}
+          placeholder="Answer"
+          state={state}
+        />
+      </View>
+    </Theme>
+  );
+
+  const result = await render(renderInput(`default`));
+
+  const inputLocator = page.getByRole(`textbox`);
+  const starsLocator = page.getByTestId(`shooting-stars`);
+  await expect.element(inputLocator).toBeInTheDocument();
+  await expect.element(starsLocator).toBeInTheDocument();
+
+  const inputElement = inputLocator.element();
+  const starsElement = starsLocator.element();
+
+  expect(starsElement.getAttribute(`aria-label`)).toBe(`idle`);
+  expect(getComputedStyle(starsElement).pointerEvents).toBe(`none`);
+
+  // Clicking the input works through the pointer-events-none overlay.
+  await inputLocator.click();
+  expect(document.activeElement).toBe(inputElement);
+
+  // Overlay hugs the input box expanded by 12px (-inset-3) and does not cover hintText.
+  const inputRect = inputElement.getBoundingClientRect();
+  const starsRect = starsElement.getBoundingClientRect();
+  expect(starsRect.left).toBeCloseTo(inputRect.left - 12, 1);
+  expect(starsRect.right).toBeCloseTo(inputRect.right + 12, 1);
+  expect(starsRect.top).toBeCloseTo(inputRect.top - 12, 1);
+  expect(starsRect.bottom).toBeCloseTo(inputRect.bottom + 12, 1);
+
+  await result.rerender(renderInput(`success`));
+  await expect.element(starsLocator).toHaveAttribute(`aria-label`, `playing`);
+  expect(page.getByRole(`textbox`).element()).toBe(inputElement);
+  expect(page.getByTestId(`shooting-stars`).element()).toBe(starsElement);
+
+  await result.rerender(renderInput(`warning`));
+  await expect.element(starsLocator).toHaveAttribute(`aria-label`, `idle`);
+
+  await result.rerender(renderInput(`error`));
+  await expect.element(starsLocator).toHaveAttribute(`aria-label`, `idle`);
 });

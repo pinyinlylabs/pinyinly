@@ -8,6 +8,7 @@ import Reanimated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { withIncorrectWobbleAnimation } from "./animations";
+import { ShootingStars } from "./ShootingStars";
 import type { TextAnswerInputSingleState } from "./TextAnswerInputSingle.utils";
 import { TextInputSingle } from "./TextInputSingle";
 import { Theme } from "./Theme";
@@ -71,6 +72,8 @@ export const TextAnswerInputSingle = ({
   useEffect(() => {
     if (state === `error`) {
       rotationSv.set(withIncorrectWobbleAnimation());
+    } else {
+      rotationSv.set(`0deg`);
     }
   }, [state, rotationSv]);
 
@@ -89,25 +92,31 @@ export const TextAnswerInputSingle = ({
     <Theme theme={themeForState[state]}>
       <Reanimated.View style={animatedStyle}>
         <View className="items-center gap-2">
-          <TextInputSingle
-            autoFocus={autoFocus}
-            autoCapitalize="none"
-            autoCorrect={autoCorrect}
-            className={inputClass({ styled: state !== `default` })}
-            disabled={disabled}
-            editable={editable}
-            onChangeText={handleChangeText}
-            onKeyPress={(e) => {
-              if (e.nativeEvent.key === `Enter`) {
-                e.preventDefault();
-                onSubmit();
-              }
-            }}
-            placeholder={state === `default` ? placeholder : undefined}
-            textAlign="center"
-            ref={inputRef}
-            value={text}
-          />
+          <View className="self-stretch">
+            <TextInputSingle
+              autoFocus={autoFocus}
+              autoCapitalize="none"
+              autoCorrect={autoCorrect}
+              className={inputClass({ styled: state !== `default` })}
+              disabled={disabled}
+              editable={editable}
+              onChangeText={handleChangeText}
+              onKeyPress={(e) => {
+                if (e.nativeEvent.key === `Enter`) {
+                  e.preventDefault();
+                  onSubmit();
+                }
+              }}
+              placeholder={state === `default` ? placeholder : undefined}
+              textAlign="center"
+              ref={inputRef}
+              value={text}
+            />
+            <ShootingStars
+              className="pointer-events-none absolute -inset-3"
+              play={state === `success`}
+            />
+          </View>
           {hintText == null ? null : (
             <Text className="pyly-body-caption">{hintText}</Text>
           )}
@@ -135,7 +144,7 @@ const inputClass = tv({
 });
 
 const themeForState = {
-  default: undefined,
+  default: `default`,
   success: `success-panel`,
   error: `danger-panel`,
   warning: `warning-panel`,
