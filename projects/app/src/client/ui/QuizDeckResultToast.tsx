@@ -163,22 +163,24 @@ function QuizResultDropdown({
         <DropdownMenu.Trigger asChild>
           <RectButton
             variant="bare"
-            iconStart={onReportWrongRating == null ? `more-horizontal` : `flag`}
-            accessibilityLabel={
-              onReportWrongRating == null ? `More options` : `Report a problem`
-            }
+            iconStart="more-horizontal"
+            accessibilityLabel="More options"
           />
         </DropdownMenu.Trigger>
         <DropdownMenu.Content align="end">
           {onChangeAnswer == null ? null : (
             <DropdownMenu.Item onPress={onChangeAnswer}>
+              <Icon icon="undo" size={16} />
               <Text>Change answer</Text>
             </DropdownMenu.Item>
           )}
           {onReportWrongRating == null ? null : (
             <DropdownMenu.Sub>
               <DropdownMenu.SubTrigger>
-                <Text>Report a problem</Text>
+                <View className="flex-row items-center gap-2 pr-2">
+                  <Icon icon="flag" size={16} />
+                  <Text>Report a problem</Text>
+                </View>
               </DropdownMenu.SubTrigger>
               <DropdownMenu.SubContent>
                 <DropdownMenu.Item onPress={onReportWrongRating}>
