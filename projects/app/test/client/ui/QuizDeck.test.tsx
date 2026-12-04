@@ -300,7 +300,10 @@ test(`loads the next question in a hidden Activity without blocking the current 
 function skillQueue(
   skills: Skill[],
   extra?: {
-    emptyQueueReason?: `noPracticeCategories` | `noStudySources`;
+    emptyQueueReason?:
+      | `noPracticeCategories`
+      | `noListsSelected`
+      | `noWordsToStudy`;
     isSkillEligible?: (skill: Skill) => boolean;
   },
 ) {
@@ -573,16 +576,14 @@ test(`renders tailored empty states and resumes when skills or study sources are
   ).toBeInTheDocument();
 
   mocks.skillQueue = skillQueue([], {
-    emptyQueueReason: `noStudySources`,
+    emptyQueueReason: `noListsSelected`,
     isSkillEligible: () => false,
   });
   view.rerender(<QuizDeck />);
 
-  expect(screen.getByText(`No study sources selected`)).toBeInTheDocument();
+  expect(screen.getByText(`No lists selected`)).toBeInTheDocument();
   expect(
-    screen.getByText(
-      `Turn on Bookmarks or an HSK level in the queue menu to keep practicing.`,
-    ),
+    screen.getByText(`Turn on a list in the queue menu to keep practicing.`),
   ).toBeInTheDocument();
 
   mocks.skillQueue = skillQueue([firstSkill], {

@@ -10,13 +10,16 @@ import {
   getRecursiveListWords,
   getSubtreeListIds,
   getSubtreeToggleState,
+  getUniqueImportedListName,
   groupBookmarkedWordsByAddedDate,
+  hasNestedStudyLists,
+  hskListHanziWords,
   hskStudyListIds,
   parseStudyListId,
   parseStudyListWordSortOrder,
   studyListHanziWords,
   studyListTitle,
-  summarizeActiveStudySources,
+  summarizeActiveStudyLists,
 } from "#data/studyLists.ts";
 import { loadDictionary } from "#dictionary.ts";
 import { describe, expect, test } from "vitest";
@@ -316,18 +319,9 @@ describe(`custom study list tree helpers`, () => {
     });
     expect(getNextSubtreeToggleEnabled(`some`)).toBe(true);
 
-    const allBuiltIn = [
-      { title: `Bookmarks`, enabled: true },
-      { title: `HSK 1`, enabled: true },
-    ];
-    const noBuiltIn = [
-      { title: `Bookmarks`, enabled: false },
-      { title: `HSK 1`, enabled: false },
-    ];
-
     expect(
-      summarizeActiveStudySources({
-        builtInSources: allBuiltIn,
+      summarizeActiveStudyLists({
+        bookmarksEnabled: true,
         tree,
         lists,
         enabledByListId: allEnabled,
@@ -335,8 +329,8 @@ describe(`custom study list tree helpers`, () => {
     ).toBe(`All`);
 
     expect(
-      summarizeActiveStudySources({
-        builtInSources: noBuiltIn,
+      summarizeActiveStudyLists({
+        bookmarksEnabled: false,
         tree,
         lists,
         enabledByListId: new Map([
@@ -348,8 +342,21 @@ describe(`custom study list tree helpers`, () => {
     ).toBe(`None`);
 
     expect(
-      summarizeActiveStudySources({
-        builtInSources: noBuiltIn,
+      summarizeActiveStudyLists({
+        bookmarksEnabled: true,
+        tree,
+        lists,
+        enabledByListId: new Map([
+          [id(`book`), false],
+          [id(`ch1`), false],
+          [id(`ch2`), false],
+        ]),
+      }),
+    ).toBe(`Bookmarks`);
+
+    expect(
+      summarizeActiveStudyLists({
+        bookmarksEnabled: false,
         tree,
         lists,
         enabledByListId: partial,
@@ -357,13 +364,53 @@ describe(`custom study list tree helpers`, () => {
     ).toBe(`Chapter 1`);
 
     expect(
-      summarizeActiveStudySources({
-        builtInSources: noBuiltIn,
+      summarizeActiveStudyLists({
+        bookmarksEnabled: false,
         tree,
         lists,
         enabledByListId: allEnabled,
       }),
     ).toBe(`Textbook`);
+
+    expect(
+      summarizeActiveStudyLists({
+        bookmarksEnabled: true,
+        tree,
+        lists,
+        enabledByListId: partial,
+      }),
+    ).toBe(`2 lists`);
+  });
+
+  test(`detects nested study lists and computes unique imported names`, async () => {
+    expect(
+      hasNestedStudyLists([
+        { listId: id(`a`), parentId: null },
+        { listId: id(`b`), parentId: id(`missing`) },
+      ]),
+    ).toBe(false);
+    expect(
+      hasNestedStudyLists([
+        { listId: id(`a`), parentId: null },
+        { listId: id(`b`), parentId: id(`a`) },
+      ]),
+    ).toBe(true);
+
+    expect(getUniqueImportedListName(`HSK 1`, [])).toBe(`HSK 1`);
+    expect(getUniqueImportedListName(`HSK 1`, [{ name: `hsk 1` }])).toBe(
+      `HSK 1 (2)`,
+    );
+    expect(
+      getUniqueImportedListName(`HSK 1`, [
+        { name: `HSK 1` },
+        { name: `HSK 1 (2)` },
+      ]),
+    ).toBe(`HSK 1 (3)`);
+
+    const dictionary = await loadDictionary();
+    expect(hskListHanziWords(dictionary, `1`)).toEqual(
+      dictionary.hsk1HanziWords,
+    );
   });
 });
 

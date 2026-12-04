@@ -1,3 +1,4 @@
+import { CheckboxIndicator } from "@/client/ui/Checkbox";
 import { useSkillQueue } from "@/client/ui/hooks/useSkillQueue";
 import { useStudyLists } from "@/client/ui/hooks/useStudyLists";
 import type { UserSettingEntityLike } from "@/client/ui/hooks/useUserSetting";
@@ -5,30 +6,29 @@ import { useUserSettingToggle } from "@/client/ui/hooks/useUserSettingToggle";
 import { QuizQueueLozenge } from "@/client/ui/QuizQueueLozenge";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
+import type { CustomStudyListId } from "@/data/model";
+import type { CustomStudyList, StudyListTreeNode } from "@/data/studyLists";
 import {
   getNextSubtreeToggleEnabled,
+  getSubtreeListIds,
   getSubtreeToggleState,
-  summarizeActiveStudySources,
+  hasNestedStudyLists,
+  summarizeActiveStudyLists,
 } from "@/data/studyLists";
 import type { UserSettingToggleableEntity } from "@/data/userSettings";
 import {
   soundEffectsUserToggleSetting,
   studyBookmarksUserToggleSetting,
-  studyHsk1UserToggleSetting,
-  studyHsk2UserToggleSetting,
-  studyHsk3UserToggleSetting,
-  studyHsk4UserToggleSetting,
   studyIncludeOtherDueReviewsUserToggleSetting,
 } from "@/data/userSettings";
 import { useRouter } from "expo-router";
-import { ScrollView } from "react-native";
+import { useState } from "react";
+import { Pressable, ScrollView } from "react-native";
 import { cn } from "tailwind-variants";
 import { DropdownMenu } from "./DropdownMenu";
 import { Icon } from "./Icon";
-import {
-  practiceCategorySettings,
-  studySourceSettings,
-} from "./quizSettingsConfig";
+import type { IconName } from "./iconRegistry";
+import { practiceCategorySettings } from "./quizSettingsConfig";
 import { RectButton } from "./RectButton";
 
 export function QuizQueueButton() {
@@ -60,17 +60,20 @@ export function QuizQueueButton() {
             <QueueCountStat
               label="Overdue"
               count={overDueCount}
-              dotClassName="bg-brick"
+              icon="alarm-filled"
+              activeTintClassName="accent-brick"
             />
             <QueueCountStat
               label="Due"
               count={dueCount}
-              dotClassName="bg-cyanold"
+              icon="inbox-filled"
+              activeTintClassName="accent-cyanold"
             />
             <QueueCountStat
               label="New"
               count={newCount}
-              dotClassName="bg-[var(--color-success)]"
+              icon="plant-filled"
+              activeTintClassName="accent-success"
             />
           </View>
 
@@ -88,7 +91,12 @@ export function QuizQueueButton() {
             />
           ))}
 
-          {skillQueue.listId == null ? <StudySourcesSubmenu /> : null}
+          {skillQueue.listId == null ? (
+            <>
+              <DropdownMenu.Separator />
+              <StudyListsSubmenu />
+            </>
+          ) : null}
 
           <DropdownMenu.Separator />
 
@@ -126,29 +134,20 @@ export function QuizQueueButton() {
   );
 }
 
-function StudySourcesSubmenu() {
+function StudyListsSubmenu() {
   const {
     lists,
     tree,
-    flatTree,
     enabledByListId,
-    setSubtreeStudyEnabled,
-    enableAllStudySources,
+    isLoading: isStudyListsLoading,
+    commitStudyListSettings,
   } = useStudyLists();
   const bookmarksToggle = useUserSettingToggle(studyBookmarksUserToggleSetting);
-  const hsk1Toggle = useUserSettingToggle(studyHsk1UserToggleSetting);
-  const hsk2Toggle = useUserSettingToggle(studyHsk2UserToggleSetting);
-  const hsk3Toggle = useUserSettingToggle(studyHsk3UserToggleSetting);
-  const hsk4Toggle = useUserSettingToggle(studyHsk4UserToggleSetting);
-  const builtInSourceStates = [
-    { title: `Bookmarks`, enabled: bookmarksToggle.isEnabled },
-    { title: `HSK 1`, enabled: hsk1Toggle.isEnabled },
-    { title: `HSK 2`, enabled: hsk2Toggle.isEnabled },
-    { title: `HSK 3`, enabled: hsk3Toggle.isEnabled },
-    { title: `HSK 4`, enabled: hsk4Toggle.isEnabled },
-  ];
-  const activeSourceSummary = summarizeActiveStudySources({
-    builtInSources: builtInSourceStates,
+  const includeOtherDueToggle = useUserSettingToggle(
+    studyIncludeOtherDueReviewsUserToggleSetting,
+  );
+  const activeListSummary = summarizeActiveStudyLists({
+    bookmarksEnabled: bookmarksToggle.isEnabled,
     tree,
     lists,
     enabledByListId,
@@ -156,99 +155,384 @@ function StudySourcesSubmenu() {
 
   return (
     <DropdownMenu.Sub>
-      <DropdownMenu.SubTrigger inset>
+      <DropdownMenu.SubTrigger>
         <View className="min-w-0 flex-1 flex-row items-center justify-between gap-2 pr-1">
-          <Text>Study sources</Text>
+          <Text>Lists</Text>
           <Text
             className="shrink truncate font-sans text-xs font-normal text-muted-fg"
             numberOfLines={1}
           >
-            {activeSourceSummary}
+            {activeListSummary}
           </Text>
         </View>
       </DropdownMenu.SubTrigger>
-      <DropdownMenu.SubContent className="min-w-56">
-        {studySourceSettings.map(({ title, entity }) => (
-          <UserSettingCheckboxItem key={title} setting={entity} label={title} />
-        ))}
-
-        {flatTree.length > 0 ? (
-          <>
-            <DropdownMenu.Separator />
-            <DropdownMenu.Label className="px-2 py-1 text-xs font-semibold tracking-wide text-muted-fg uppercase">
-              Custom lists
-            </DropdownMenu.Label>
-            <ScrollView className="max-h-60">
-              {flatTree.map((node) => {
-                const { state } = getSubtreeToggleState(
-                  node.list.listId,
-                  lists,
-                  enabledByListId,
-                );
-                return (
-                  <DropdownMenu.CheckboxItem
-                    key={node.list.listId}
-                    checked={state === `all`}
-                    indeterminate={state === `some`}
-                    closeOnPress={false}
-                    onCheckedChange={() => {
-                      setSubtreeStudyEnabled(
-                        node.list.listId,
-                        getNextSubtreeToggleEnabled(state),
-                      );
-                    }}
-                  >
-                    <Text
-                      style={
-                        node.depth > 0
-                          ? { paddingLeft: node.depth * 14 }
-                          : undefined
-                      }
-                      numberOfLines={1}
-                    >
-                      {node.list.name}
-                    </Text>
-                  </DropdownMenu.CheckboxItem>
-                );
-              })}
-            </ScrollView>
-          </>
-        ) : null}
-
-        <DropdownMenu.Separator />
-        <UserSettingCheckboxItem
-          setting={studyIncludeOtherDueReviewsUserToggleSetting}
-          label="Include other due reviews"
+      <DropdownMenu.SubContent className="w-64">
+        <StudyListsPickerContent
+          bookmarksEnabled={bookmarksToggle.isEnabled}
+          includeOtherDue={includeOtherDueToggle.isEnabled}
+          lists={lists}
+          tree={tree}
+          enabledByListId={enabledByListId}
+          disabled={
+            isStudyListsLoading ||
+            bookmarksToggle.isLoading ||
+            includeOtherDueToggle.isLoading
+          }
+          onCommit={commitStudyListSettings}
         />
-
-        {activeSourceSummary === `All` ? null : (
-          <DropdownMenu.Item onPress={enableAllStudySources}>
-            <Text>Enable all</Text>
-          </DropdownMenu.Item>
-        )}
       </DropdownMenu.SubContent>
     </DropdownMenu.Sub>
+  );
+}
+
+function StudyListsPickerContent({
+  bookmarksEnabled,
+  includeOtherDue,
+  lists,
+  tree,
+  enabledByListId,
+  disabled,
+  onCommit,
+}: {
+  bookmarksEnabled: boolean;
+  includeOtherDue: boolean;
+  lists: readonly CustomStudyList[];
+  tree: readonly StudyListTreeNode[];
+  enabledByListId: ReadonlyMap<CustomStudyListId, boolean>;
+  disabled: boolean;
+  onCommit: (input: {
+    bookmarksEnabled?: boolean;
+    listEnabledChanges?: ReadonlyMap<CustomStudyListId, boolean>;
+    includeOtherDueReviews?: boolean;
+  }) => Promise<void>;
+}) {
+  const closeMenu = DropdownMenu.useClose();
+  const [draftBookmarksEnabled, setDraftBookmarksEnabled] =
+    useState(bookmarksEnabled);
+  const [draftEnabledByListId, setDraftEnabledByListId] = useState(
+    () => new Map(enabledByListId),
+  );
+  const [draftIncludeOtherDue, setDraftIncludeOtherDue] =
+    useState(includeOtherDue);
+  const [expandedIds, setExpandedIds] = useState(
+    () => new Set<CustomStudyListId>(),
+  );
+  const [isSaving, setIsSaving] = useState(false);
+
+  const isDisabled = disabled || isSaving;
+  const hasNested = hasNestedStudyLists(lists);
+
+  const hasChanges =
+    draftBookmarksEnabled !== bookmarksEnabled ||
+    draftIncludeOtherDue !== includeOtherDue ||
+    lists.some(
+      (list) =>
+        (draftEnabledByListId.get(list.listId) ?? true) !==
+        (enabledByListId.get(list.listId) ?? true),
+    );
+
+  const toggleExpanded = (listId: CustomStudyListId) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(listId)) {
+        next.delete(listId);
+      } else {
+        next.add(listId);
+      }
+      return next;
+    });
+  };
+
+  const toggleSubtree = (listId: CustomStudyListId, nextEnabled: boolean) => {
+    setDraftEnabledByListId((prev) => {
+      const next = new Map(prev);
+      for (const id of getSubtreeListIds(listId, lists)) {
+        next.set(id, nextEnabled);
+      }
+      return next;
+    });
+  };
+
+  const handleSave = async () => {
+    if (!hasChanges || isDisabled) {
+      return;
+    }
+    setIsSaving(true);
+    try {
+      const listEnabledChanges = new Map<CustomStudyListId, boolean>();
+      for (const list of lists) {
+        const initial = enabledByListId.get(list.listId) ?? true;
+        const draft = draftEnabledByListId.get(list.listId) ?? true;
+        if (draft !== initial) {
+          listEnabledChanges.set(list.listId, draft);
+        }
+      }
+
+      await onCommit({
+        ...(draftBookmarksEnabled === bookmarksEnabled
+          ? {}
+          : { bookmarksEnabled: draftBookmarksEnabled }),
+        ...(listEnabledChanges.size === 0 ? {} : { listEnabledChanges }),
+        ...(draftIncludeOtherDue === includeOtherDue
+          ? {}
+          : { includeOtherDueReviews: draftIncludeOtherDue }),
+      });
+      closeMenu();
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const renderTreeNodes = (nodes: readonly StudyListTreeNode[]) =>
+    nodes.map((node) => {
+      const { state } = getSubtreeToggleState(
+        node.list.listId,
+        lists,
+        draftEnabledByListId,
+      );
+      const hasChildren = node.children.length > 0;
+      const isExpanded = expandedIds.has(node.list.listId);
+
+      return (
+        <View key={node.list.listId}>
+          <View className="flex-row items-center">
+            {hasNested && node.depth > 0
+              ? Array.from({ length: node.depth }, (_, depthIndex) => (
+                  <View
+                    key={depthIndex}
+                    className="w-5 shrink-0 items-center self-stretch"
+                  >
+                    <View className="w-px flex-1 bg-border" />
+                  </View>
+                ))
+              : null}
+
+            {hasNested ? (
+              hasChildren ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    isExpanded
+                      ? `Collapse ${node.list.name}`
+                      : `Expand ${node.list.name}`
+                  }
+                  disabled={isDisabled}
+                  onPress={(event) => {
+                    event.stopPropagation();
+                    toggleExpanded(node.list.listId);
+                  }}
+                  className={`
+                    size-5 shrink-0 items-center justify-center rounded
+
+                    active:bg-fg/10
+
+                    web:hover:bg-fg/10
+                  `}
+                >
+                  <Icon
+                    icon={isExpanded ? `chevron-down` : `chevron-right`}
+                    size={12}
+                    tintColorClassName="accent-muted-fg"
+                  />
+                </Pressable>
+              ) : (
+                <View className="w-5 shrink-0" />
+              )
+            ) : null}
+
+            <Pressable
+              role="checkbox"
+              accessibilityRole="checkbox"
+              aria-checked={state === `some` ? `mixed` : state === `all`}
+              accessibilityState={{
+                checked: state === `some` ? `mixed` : state === `all`,
+                disabled: isDisabled,
+              }}
+              disabled={isDisabled}
+              onPress={() => {
+                toggleSubtree(
+                  node.list.listId,
+                  getNextSubtreeToggleEnabled(state),
+                );
+              }}
+              className={cn(
+                `
+                  min-w-0 flex-1 flex-row items-center gap-2 rounded p-2
+
+                  active:bg-fg/10
+
+                  sm:py-1.5
+
+                  web:cursor-default web:outline-none
+
+                  web:hover:bg-fg/10
+
+                  web:focus-visible:bg-fg/10
+                `,
+                isDisabled && `opacity-50`,
+              )}
+            >
+              <CheckboxIndicator
+                checked={state === `all`}
+                indeterminate={state === `some`}
+                disabled={isDisabled}
+              />
+              <Text
+                className="min-w-0 flex-1 font-sans text-sm font-semibold text-fg select-none"
+                numberOfLines={1}
+              >
+                {node.list.name}
+              </Text>
+            </Pressable>
+          </View>
+
+          {hasChildren && isExpanded ? renderTreeNodes(node.children) : null}
+        </View>
+      );
+    });
+
+  return (
+    <View className="gap-1">
+      <ScrollView className="max-h-60">
+        <View className="flex-row items-center">
+          {hasNested ? <View className="w-5 shrink-0" /> : null}
+          <Pressable
+            role="checkbox"
+            accessibilityRole="checkbox"
+            aria-checked={draftBookmarksEnabled}
+            accessibilityState={{
+              checked: draftBookmarksEnabled,
+              disabled: isDisabled,
+            }}
+            disabled={isDisabled}
+            onPress={() => {
+              setDraftBookmarksEnabled((prev) => !prev);
+            }}
+            className={cn(
+              `
+                min-w-0 flex-1 flex-row items-center gap-2 rounded p-2
+
+                active:bg-fg/10
+
+                sm:py-1.5
+
+                web:cursor-default web:outline-none
+
+                web:hover:bg-fg/10
+
+                web:focus-visible:bg-fg/10
+              `,
+              isDisabled && `opacity-50`,
+            )}
+          >
+            <CheckboxIndicator
+              checked={draftBookmarksEnabled}
+              disabled={isDisabled}
+            />
+            <Text
+              className="min-w-0 flex-1 font-sans text-sm font-semibold text-fg select-none"
+              numberOfLines={1}
+            >
+              Bookmarks
+            </Text>
+          </Pressable>
+        </View>
+
+        {renderTreeNodes(tree)}
+      </ScrollView>
+
+      <DropdownMenu.Separator />
+
+      <Pressable
+        role="checkbox"
+        accessibilityRole="checkbox"
+        aria-checked={draftIncludeOtherDue}
+        accessibilityState={{
+          checked: draftIncludeOtherDue,
+          disabled: isDisabled,
+        }}
+        disabled={isDisabled}
+        onPress={() => {
+          setDraftIncludeOtherDue((prev) => !prev);
+        }}
+        className={cn(
+          `
+            flex-row items-center gap-2 rounded p-2
+
+            active:bg-fg/10
+
+            sm:py-1.5
+
+            web:cursor-default web:outline-none
+
+            web:hover:bg-fg/10
+
+            web:focus-visible:bg-fg/10
+          `,
+          isDisabled && `opacity-50`,
+        )}
+      >
+        <CheckboxIndicator
+          checked={draftIncludeOtherDue}
+          disabled={isDisabled}
+        />
+        <Text className="min-w-0 flex-1 font-sans text-sm font-semibold text-fg select-none">
+          Include other due reviews
+        </Text>
+      </Pressable>
+
+      <DropdownMenu.Separator />
+
+      <View className="pt-1">
+        <RectButton
+          variant="filled"
+          color="blue"
+          className="w-full py-1.5"
+          disabled={!hasChanges || isDisabled}
+          onPress={() => {
+            void handleSave();
+          }}
+        >
+          Save
+        </RectButton>
+      </View>
+    </View>
   );
 }
 
 function QueueCountStat({
   label,
   count,
-  dotClassName,
+  icon,
+  activeTintClassName,
 }: {
   label: string;
   count: number | null;
-  dotClassName: string;
+  icon: IconName;
+  activeTintClassName: string;
 }) {
   const displayCount = count == null ? `–` : count >= 999 ? `999+` : `${count}`;
+  const isZeroOrLoading = count == null || count === 0;
+
   return (
-    <View className="flex-1 items-center gap-0.5">
-      <View className="flex-row items-center gap-1.5">
-        <View className={cn(`size-2 rounded-full`, dotClassName)} />
+    <View
+      className={cn(
+        `flex-1 items-center gap-0.5`,
+        isZeroOrLoading && `opacity-50`,
+      )}
+    >
+      <View className="flex-row items-center gap-1">
+        <Icon
+          icon={icon}
+          size={16}
+          tintColorClassName={
+            isZeroOrLoading ? `accent-muted-fg` : activeTintClassName
+          }
+        />
         <Text
           className={cn(
             `font-sans text-sm font-bold tabular-nums`,
-            count != null && count > 0 ? `text-fg-loud` : `text-muted-fg`,
+            isZeroOrLoading ? `text-muted-fg` : `text-fg-loud`,
           )}
         >
           {displayCount}

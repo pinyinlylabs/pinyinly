@@ -12,10 +12,7 @@ import { Select } from "@/client/ui/Select";
 import { ToggleButton } from "@/client/ui/ToggleButton";
 import { useStudyLists } from "@/client/ui/hooks/useStudyLists";
 import { useUserSetting } from "@/client/ui/hooks/useUserSetting";
-import {
-  practiceCategorySettings,
-  studySourceSettings,
-} from "@/client/ui/quizSettingsConfig";
+import { practiceCategorySettings } from "@/client/ui/quizSettingsConfig";
 import {
   getNextSubtreeToggleEnabled,
   getSubtreeToggleState,
@@ -29,6 +26,7 @@ import {
   pronunciationWeakWordRepeatCountSetting,
   defaultWritingWeakWordRepeatCount,
   soundMnemonicsUserToggleSetting,
+  studyBookmarksUserToggleSetting,
   studyIncludeOtherDueReviewsUserToggleSetting,
   writingWeakWordRepeatCountSetting,
 } from "@/data/userSettings";
@@ -194,19 +192,16 @@ export default function SettingsPage() {
           ))}
         </SettingsSection>
 
-        <SettingsSection title="Dictionary entries to study">
-          {studySourceSettings.map(({ title, entity }) => (
-            <SettingsRow
-              key={title}
-              title={title}
-              control={
-                <UserSettingToggleButton
-                  entity={entity}
-                  accessibilityLabel={title}
-                />
-              }
-            />
-          ))}
+        <SettingsSection title="Lists to study">
+          <SettingsRow
+            title="Bookmarks"
+            control={
+              <UserSettingToggleButton
+                entity={studyBookmarksUserToggleSetting}
+                accessibilityLabel="Bookmarks"
+              />
+            }
+          />
           {flatTree.map((node) => {
             const { state, enabledCount, totalCount } = getSubtreeToggleState(
               node.list.listId,
@@ -243,7 +238,7 @@ export default function SettingsPage() {
           })}
           <SettingsRow
             title="Include due reviews from other lists"
-            description="Still review due and overdue words outside your selected study lists."
+            description="Still review due and overdue words outside your selected lists."
             control={
               <UserSettingToggleButton
                 entity={studyIncludeOtherDueReviewsUserToggleSetting}

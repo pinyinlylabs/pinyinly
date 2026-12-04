@@ -1,11 +1,15 @@
 import { dictionaryQuery } from "@/client/query";
 import { DropdownMenu } from "@/client/ui/DropdownMenu";
+import { useStudyLists } from "@/client/ui/hooks/useStudyLists";
 import { Icon } from "@/client/ui/Icon";
+import { RectButton } from "@/client/ui/RectButton";
 import { SkillWordRows } from "@/client/ui/SkillWordRows";
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
 import type { Dictionary } from "@/data/model";
+import { getUniqueImportedListName } from "@/data/studyLists";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useState } from "react";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 
@@ -15,12 +19,33 @@ const hskLevels: readonly HskLevel[] = [`1`, `2`, `3`, `4`];
 
 export default function ListsHskLevelRoutePage() {
   const { level } = useLocalSearchParams<{ level?: string }>();
+  const router = useRouter();
   const parsedLevel = parseHskLevel(level);
   const { data: dictionary } = useQuery(dictionaryQuery);
+  const { lists, importList } = useStudyLists();
+  const [isImporting, setIsImporting] = useState(false);
 
   if (parsedLevel == null) {
     return null;
   }
+
+  const words = hskWordsFromDictionary(dictionary, parsedLevel);
+
+  const handleImport = async () => {
+    if (dictionary == null || isImporting) {
+      return;
+    }
+    setIsImporting(true);
+    try {
+      const listId = await importList({
+        name: getUniqueImportedListName(`HSK ${parsedLevel}`, lists),
+        hanziWords: words,
+      });
+      router.push(`/lists/${encodeURIComponent(listId)}`);
+    } finally {
+      setIsImporting(false);
+    }
+  };
 
   return (
     <>
@@ -36,15 +61,30 @@ export default function ListsHskLevelRoutePage() {
       </HeaderProvider.Breadcrumbs>
 
       <View className="gap-5">
-        <View>
-          <Text className="pyly-body-title">{`HSK ${parsedLevel}`}</Text>
-          <HeaderProvider.ScrollTrigger title={`HSK ${parsedLevel}`} />
+        <View className="flex-row items-center justify-between gap-3">
+          <View className="min-w-0 flex-1 gap-0.5">
+            <Text className="pyly-body-title">{`HSK ${parsedLevel}`}</Text>
+            {dictionary == null ? null : (
+              <Text className="pyly-body-caption text-muted-fg">
+                {`${words.length} words`}
+              </Text>
+            )}
+            <HeaderProvider.ScrollTrigger title={`HSK ${parsedLevel}`} />
+          </View>
+          <RectButton
+            variant="filled"
+            color="blue"
+            iconStart="plus"
+            disabled={dictionary == null || isImporting}
+            onPress={() => {
+              void handleImport();
+            }}
+          >
+            {isImporting ? `Importing...` : `Import list`}
+          </RectButton>
         </View>
 
-        <SkillWordRows
-          hanziWords={hskWordsFromDictionary(dictionary, parsedLevel)}
-          showHskLozenges={false}
-        />
+        <SkillWordRows hanziWords={words} showHskLozenges={false} />
       </View>
     </>
   );
