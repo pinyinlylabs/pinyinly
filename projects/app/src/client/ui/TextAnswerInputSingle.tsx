@@ -124,11 +124,9 @@ const inputClass = tv({
       true: `
         bg-bg text-fg-loud inset-ring-3 inset-ring-fg
 
-        focus:inset-ring-3 focus:inset-ring-fg
+        focus:bg-bg focus:inset-ring-3 focus:inset-ring-fg
 
         dark:inset-ring-fg
-
-        dark:focus:bg-bg
       `,
     },
   },

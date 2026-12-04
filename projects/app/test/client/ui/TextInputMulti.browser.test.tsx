@@ -21,13 +21,7 @@ test.for(snapshotCases)(
   async ({ variant, theme, focusState }) => {
     await render(
       <Theme theme={theme}>
-        <View
-          testID="pyly-snapshot"
-          className={[
-            `inline-flex w-64 p-8`,
-            theme === `dark` ? `bg-bg` : ``,
-          ].join(` `)}
-        >
+        <View testID="pyly-snapshot" className="inline-flex w-64 bg-bg p-8">
           <TextInputMulti
             className="w-full"
             placeholder={undefined}
@@ -43,7 +37,13 @@ test.for(snapshotCases)(
     const inputElement = input.element() as HTMLTextAreaElement;
     inputElement.blur();
 
-    if (focusState === `focused`) {
+    if (focusState === `not-focused`) {
+      if (variant === `flat` && theme === `default`) {
+        expect(getComputedStyle(inputElement).backgroundColor).toBe(
+          `rgb(244, 245, 246)`,
+        );
+      }
+    } else {
       await forcePseudoStateByTestId(`text-input`, [`focus`, `focus-visible`]);
       expect(inputElement.matches(`:focus`)).toBe(true);
       expect(inputElement.matches(`:focus-visible`)).toBe(true);
@@ -52,14 +52,13 @@ test.for(snapshotCases)(
         expect(style.outlineStyle).toBe(`none`);
         expect(style.boxShadow).toContain(`inset`);
         expect(style.boxShadow).toContain(`2px`);
-        if (theme === `dark`) {
-          const containerBg = getComputedStyle(
-            page.getByTestId(`pyly-snapshot`).element(),
-          ).backgroundColor;
-          expect(style.backgroundColor).toBe(containerBg);
-        } else {
-          expect(style.backgroundColor).toBe(`rgb(255, 255, 255)`);
-        }
+        const containerBg = getComputedStyle(
+          page.getByTestId(`pyly-snapshot`).element(),
+        ).backgroundColor;
+        expect(containerBg).toBe(
+          theme === `dark` ? `rgb(26, 29, 30)` : `rgb(255, 255, 255)`,
+        );
+        expect(style.backgroundColor).toBe(containerBg);
       }
     }
 

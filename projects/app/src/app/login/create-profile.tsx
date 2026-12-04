@@ -45,6 +45,11 @@ export default function CreateProfilePage() {
           <Text className="pyly-body-heading">Display name</Text>
           <TextInputSingle
             autoFocus
+            className="
+              bg-bg
+
+              dark:bg-bg-high
+            "
             placeholder="Enter a name"
             value={displayName}
             onChangeText={setDisplayName}
