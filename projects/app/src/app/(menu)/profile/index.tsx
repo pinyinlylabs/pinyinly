@@ -295,11 +295,13 @@ export default function ProfileSettingsPage() {
           suspenseFallback={null}
         >
           {({ dismiss }) => (
-            <View className="
+            <View
+              className="
               flex-1 justify-center gap-5 bg-bg p-6
 
               dark:bg-bg-high
-            ">
+            "
+            >
               <View className="gap-3">
                 <Text className="pyly-body-title">
                   {removeProfileError ??
