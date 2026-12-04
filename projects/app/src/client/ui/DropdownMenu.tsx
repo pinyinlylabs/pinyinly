@@ -1475,6 +1475,19 @@ function dropdownMenuContentHasItems(children: ReactNode): boolean {
   return dropdownMenuContentHasItems(element.props.children ?? null);
 }
 
+// oxlint-disable-next-line react/only-export-components -- Paired with DropdownMenu to keep @rn-primitives/dropdown-menu encapsulated.
+export function useDropdownMenu() {
+  const { open, onOpenChange } = DropdownMenuPrimitive.useRootContext();
+  const close = useEventCallback(() => {
+    onOpenChange(false);
+  });
+  return {
+    open,
+    setOpen: onOpenChange,
+    close,
+  };
+}
+
 function useDropdownMenuClose() {
   const { onOpenChange } = DropdownMenuPrimitive.useRootContext();
   return () => {

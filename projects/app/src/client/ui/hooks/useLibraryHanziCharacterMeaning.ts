@@ -3,6 +3,7 @@ import type {
   HanziCharacter,
   HanziCharacter as HanziCharacterType,
   HanziText,
+  HanziWord,
   IdsNode,
   MnemonicHanziComponent,
 } from "@/data/model";
@@ -10,15 +11,22 @@ import { zipStrict } from "@pinyinly/lib/collections";
 import { eq, inArray, useLiveQuery } from "@tanstack/react-db";
 import { useDb } from "./useDb";
 
+export interface ActiveLibraryCharacterMeaning {
+  hanziWord: HanziWord;
+  gloss: readonly string[];
+}
+
 export interface LibraryHanziCharacterMeaningData {
   mnemonicDecompositionComponents: MnemonicHanziComponent[] | undefined;
   glossByHanzi: ReadonlyMap<string, string>;
+  activeMeaning: ActiveLibraryCharacterMeaning | null;
   primaryMeaningGloss: string | null;
   bottomCaption: string | undefined;
 }
 
 export function useLibraryHanziCharacterMeaning(
   hanzi: HanziCharacter,
+  hanziWord: HanziWord | null,
 ): LibraryHanziCharacterMeaningData {
   const db = useDb();
 
@@ -87,7 +95,7 @@ export function useLibraryHanziCharacterMeaning(
     },
   });
 
-  const { data: primaryMeaningEntries } = useLiveQuery({
+  const { data: meaningEntries } = useLiveQuery({
     query: (q) =>
       q
         .from({ entry: db.dictionaryCollection })
@@ -95,14 +103,28 @@ export function useLibraryHanziCharacterMeaning(
         .orderBy(({ entry }) => entry.hskSortKey, `asc`)
         .orderBy(({ entry }) => entry.hanziWord, `asc`)
         .select(({ entry }) => ({
+          hanziWord: entry.hanziWord,
           gloss: entry.gloss,
         })),
   });
 
-  const primaryMeaningGloss =
-    primaryMeaningEntries[0]?.gloss[0]?.trim().length === 0
+  const activeEntry =
+    (hanziWord == null
+      ? undefined
+      : meaningEntries.find((entry) => entry.hanziWord === hanziWord)) ??
+    meaningEntries[0] ??
+    null;
+
+  const activeMeaning: ActiveLibraryCharacterMeaning | null =
+    activeEntry == null
       ? null
-      : (primaryMeaningEntries[0]?.gloss[0] ?? null);
+      : {
+          hanziWord: activeEntry.hanziWord,
+          gloss: activeEntry.gloss,
+        };
+
+  const firstGloss = activeMeaning?.gloss[0]?.trim() ?? ``;
+  const primaryMeaningGloss = firstGloss.length === 0 ? null : firstGloss;
 
   const glossByHanzi = new Map<string, string>(
     (dictionaryEntries ?? []).map((entry) => [
@@ -120,6 +142,7 @@ export function useLibraryHanziCharacterMeaning(
   return {
     mnemonicDecompositionComponents,
     glossByHanzi,
+    activeMeaning,
     primaryMeaningGloss,
     bottomCaption,
   };
