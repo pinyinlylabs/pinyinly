@@ -43,6 +43,7 @@ test.for(snapshotCases)(
     await expect.element(input).toBeInTheDocument();
     const inputElement = input.element() as HTMLInputElement;
     inputElement.blur();
+    expect(getComputedStyle(inputElement).fontWeight).toBe(`400`);
 
     if (focusState === `focused`) {
       await forcePseudoStateByTestId(`text-input`, [`focus`, `focus-visible`]);
