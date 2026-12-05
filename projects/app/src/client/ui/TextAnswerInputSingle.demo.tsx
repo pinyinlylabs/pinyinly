@@ -1,6 +1,9 @@
 import { ExampleStack, LittlePrimaryHeader } from "@/client/ui/demo/components";
+import { RectButton } from "@/client/ui/RectButton";
 import { View } from "@/client/ui/View";
+import { useState } from "react";
 import { TextAnswerInputSingle } from "./TextAnswerInputSingle";
+import type { TextAnswerInputSingleState } from "./TextAnswerInputSingle.utils";
 
 export default () => {
   return (
@@ -205,7 +208,50 @@ export default () => {
             }}
           />
         </ExampleStack>
+
+        <ExampleStack title="Interactive state transitions">
+          <InteractiveTextAnswerInputExample />
+        </ExampleStack>
       </View>
     </View>
   );
 };
+
+function InteractiveTextAnswerInputExample() {
+  const [state, setState] = useState<TextAnswerInputSingleState>(`default`);
+  const states: readonly TextAnswerInputSingleState[] = [
+    `default`,
+    `success`,
+    `error`,
+    `warning`,
+  ];
+
+  return (
+    <View className="gap-3">
+      <TextAnswerInputSingle
+        initialValue="hello"
+        placeholder="Type your answer"
+        state={state}
+        onChangeValue={(value) => {
+          console.log(`onChangeValue`, value);
+        }}
+        onSubmit={() => {
+          console.log(`onSubmit`);
+        }}
+      />
+      <View className="flex-row flex-wrap gap-2">
+        {states.map((nextState) => (
+          <RectButton
+            key={nextState}
+            variant={state === nextState ? `filled` : `outline`}
+            onPress={() => {
+              setState(nextState);
+            }}
+          >
+            {nextState}
+          </RectButton>
+        ))}
+      </View>
+    </View>
+  );
+}

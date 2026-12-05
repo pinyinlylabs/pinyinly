@@ -81,6 +81,11 @@ export default function CreateAccountPage() {
               <TextInputSingle
                 autoFocus
                 autoCorrect={false}
+                className="
+                  bg-bg
+
+                  dark:bg-bg-high
+                "
                 placeholder="Display name"
                 value={displayName}
                 onChangeText={setDisplayName}

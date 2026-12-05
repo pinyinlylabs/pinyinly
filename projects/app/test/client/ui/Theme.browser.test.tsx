@@ -14,7 +14,7 @@ type ThemeStyle = CSSProperties & {
 };
 
 const themes = [
-  { name: `light`, fg: `#12191d`, bg: `#f8f9fa` },
+  { name: `light`, fg: `#12191d`, bg: `#ffffff` },
   { name: `dark`, fg: `#d7d8d9`, bg: `#1a1d1e` },
   { name: `panel`, fg: `#d8373d`, bg: `#e7e8e8` },
 ] as const;
@@ -163,7 +163,7 @@ test(`surfaceClass resolves light and dark surface tokens including nested theme
   const lightBorder = getComputedStyle(
     page.getByTestId(`nested-light-surface-border`).element(),
   );
-  expect(lightBorder.backgroundColor).toBe(`rgb(255, 255, 255)`);
+  expect(lightBorder.backgroundColor).toBe(`rgb(244, 245, 246)`);
   expect(lightBorder.borderTopColor).toBe(`rgba(18, 25, 29, 0.07)`);
 
   const lightOutline = getComputedStyle(

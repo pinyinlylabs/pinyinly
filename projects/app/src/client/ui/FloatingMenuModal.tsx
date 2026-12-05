@@ -66,27 +66,29 @@ export function FloatingMenuModal(props: {
         onRequestClose={handleDismiss}
       >
         <Theme theme="default">
-          <View className="flex-1">
-            <OverlayBackdrop
-              testID="tooltip-modal-backdrop"
-              onPress={handleDismiss}
-            />
-            <View
-              ref={setFloating}
-              collapsable={false}
-              style={floatingStyles}
-              className={isInitializing ? `invisible` : undefined}
-            >
-              <KeyboardShortcutModalScope active={isOpen}>
-                {cloneElement(
-                  props.menu,
-                  mergeProps(props.menu.props, {
-                    onRequestClose: handleDismiss,
-                  }),
-                )}
-              </KeyboardShortcutModalScope>
+          <Theme theme="popover">
+            <View className="flex-1">
+              <OverlayBackdrop
+                testID="tooltip-modal-backdrop"
+                onPress={handleDismiss}
+              />
+              <View
+                ref={setFloating}
+                collapsable={false}
+                style={floatingStyles}
+                className={isInitializing ? `invisible` : undefined}
+              >
+                <KeyboardShortcutModalScope active={isOpen}>
+                  {cloneElement(
+                    props.menu,
+                    mergeProps(props.menu.props, {
+                      onRequestClose: handleDismiss,
+                    }),
+                  )}
+                </KeyboardShortcutModalScope>
+              </View>
             </View>
-          </View>
+          </Theme>
         </Theme>
       </Modal>
     </>

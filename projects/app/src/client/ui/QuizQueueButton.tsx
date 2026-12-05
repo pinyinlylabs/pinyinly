@@ -1,4 +1,5 @@
 import { CheckboxIndicator } from "@/client/ui/Checkbox";
+import { useBookmarksList } from "@/client/ui/hooks/useBookmarksList";
 import { useSkillQueue } from "@/client/ui/hooks/useSkillQueue";
 import { useStudyLists } from "@/client/ui/hooks/useStudyLists";
 import type { UserSettingEntityLike } from "@/client/ui/hooks/useUserSetting";
@@ -56,7 +57,12 @@ export function QuizQueueButton() {
           />
         </DropdownMenu.Trigger>
         <DropdownMenu.Content align="end" sideOffset={10} className="w-60">
-          <View className="flex-row items-center rounded-lg bg-fg/5 p-2">
+          <View
+            className="
+              -mx-3 -mt-3 mb-1 flex-row items-center rounded-t-overlay border-b border-border
+              bg-fg/5 p-3
+            "
+          >
             <QueueCountStat
               label="Overdue"
               count={overDueCount}
@@ -77,8 +83,6 @@ export function QuizQueueButton() {
             />
           </View>
 
-          <DropdownMenu.Separator />
-
           <DropdownMenu.Label className="px-2 py-1 text-xs font-semibold tracking-wide text-muted-fg uppercase">
             Skills
           </DropdownMenu.Label>
@@ -94,16 +98,19 @@ export function QuizQueueButton() {
           {skillQueue.listId == null ? (
             <>
               <DropdownMenu.Separator />
-              <StudyListsSubmenu />
+              <StudyListsSubmenu
+                otherDueReviewCount={
+                  skillQueue.loading
+                    ? undefined
+                    : skillQueue.otherDueReviewCount
+                }
+              />
             </>
           ) : null}
 
           <DropdownMenu.Separator />
 
-          <UserSettingCheckboxItem
-            setting={soundEffectsUserToggleSetting}
-            label="Sound effects"
-          />
+          <SoundEffectsMenuItem />
 
           <DropdownMenu.Separator />
 
@@ -113,7 +120,7 @@ export function QuizQueueButton() {
             }}
           >
             <Icon icon="time-circled" size={16} />
-            <Text>Review history</Text>
+            <Text>History</Text>
           </DropdownMenu.Item>
 
           <DropdownMenu.Item
@@ -134,7 +141,11 @@ export function QuizQueueButton() {
   );
 }
 
-function StudyListsSubmenu() {
+function StudyListsSubmenu({
+  otherDueReviewCount,
+}: {
+  otherDueReviewCount?: number;
+}) {
   const {
     lists,
     tree,
@@ -142,6 +153,7 @@ function StudyListsSubmenu() {
     isLoading: isStudyListsLoading,
     commitStudyListSettings,
   } = useStudyLists();
+  const bookmarksList = useBookmarksList();
   const bookmarksToggle = useUserSettingToggle(studyBookmarksUserToggleSetting);
   const includeOtherDueToggle = useUserSettingToggle(
     studyIncludeOtherDueReviewsUserToggleSetting,
@@ -166,9 +178,13 @@ function StudyListsSubmenu() {
           </Text>
         </View>
       </DropdownMenu.SubTrigger>
-      <DropdownMenu.SubContent className="w-64">
+      <DropdownMenu.SubContent hideDefaultHeader className="w-64">
         <StudyListsPickerContent
           bookmarksEnabled={bookmarksToggle.isEnabled}
+          bookmarksWordCount={
+            bookmarksList.isLoading ? undefined : bookmarksList.words.length
+          }
+          otherDueReviewCount={otherDueReviewCount}
           includeOtherDue={includeOtherDueToggle.isEnabled}
           lists={lists}
           tree={tree}
@@ -187,6 +203,8 @@ function StudyListsSubmenu() {
 
 function StudyListsPickerContent({
   bookmarksEnabled,
+  bookmarksWordCount,
+  otherDueReviewCount,
   includeOtherDue,
   lists,
   tree,
@@ -195,6 +213,8 @@ function StudyListsPickerContent({
   onCommit,
 }: {
   bookmarksEnabled: boolean;
+  bookmarksWordCount?: number;
+  otherDueReviewCount?: number;
   includeOtherDue: boolean;
   lists: readonly CustomStudyList[];
   tree: readonly StudyListTreeNode[];
@@ -206,7 +226,7 @@ function StudyListsPickerContent({
     includeOtherDueReviews?: boolean;
   }) => Promise<void>;
 }) {
-  const closeMenu = DropdownMenu.useClose();
+  const submenu = DropdownMenu.useSubmenu();
   const [draftBookmarksEnabled, setDraftBookmarksEnabled] =
     useState(bookmarksEnabled);
   const [draftEnabledByListId, setDraftEnabledByListId] = useState(
@@ -253,6 +273,13 @@ function StudyListsPickerContent({
     });
   };
 
+  const handleCancel = () => {
+    setDraftBookmarksEnabled(bookmarksEnabled);
+    setDraftEnabledByListId(new Map(enabledByListId));
+    setDraftIncludeOtherDue(includeOtherDue);
+    submenu.goBack();
+  };
+
   const handleSave = async () => {
     if (!hasChanges || isDisabled) {
       return;
@@ -277,14 +304,21 @@ function StudyListsPickerContent({
           ? {}
           : { includeOtherDueReviews: draftIncludeOtherDue }),
       });
-      closeMenu();
+      submenu.close();
     } finally {
       setIsSaving(false);
     }
   };
 
-  const renderTreeNodes = (nodes: readonly StudyListTreeNode[]) =>
-    nodes.map((node) => {
+  const renderTreeNodes = (
+    nodes: readonly StudyListTreeNode[],
+    ancestorHasMoreSiblings: readonly boolean[] = [],
+  ) => {
+    const anySiblingHasChildren = nodes.some(
+      (node) => node.children.length > 0,
+    );
+
+    return nodes.map((node, index) => {
       const { state } = getSubtreeToggleState(
         node.list.listId,
         lists,
@@ -292,49 +326,68 @@ function StudyListsPickerContent({
       );
       const hasChildren = node.children.length > 0;
       const isExpanded = expandedIds.has(node.list.listId);
+      const isLast = index === nodes.length - 1;
 
       return (
         <View key={node.list.listId}>
           <View className="flex-row items-center">
-            {hasNested && node.depth > 0
-              ? Array.from({ length: node.depth }, (_, depthIndex) => (
+            {node.depth > 0 ? (
+              <>
+                {ancestorHasMoreSiblings.map((hasMore, depthIndex) => (
                   <View
                     key={depthIndex}
                     className="w-5 shrink-0 items-center self-stretch"
                   >
-                    <View className="w-px flex-1 bg-border" />
+                    {hasMore ? (
+                      <View className="w-px flex-1 bg-border" />
+                    ) : null}
                   </View>
-                ))
-              : null}
-
-            {hasNested ? (
-              hasChildren ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    isExpanded
-                      ? `Collapse ${node.list.name}`
-                      : `Expand ${node.list.name}`
-                  }
-                  disabled={isDisabled}
-                  onPress={(event) => {
-                    event.stopPropagation();
-                    toggleExpanded(node.list.listId);
-                  }}
-                  className={`
-                    size-5 shrink-0 items-center justify-center rounded
-
-                    active:bg-fg/10
-
-                    web:hover:bg-fg/10
-                  `}
-                >
-                  <Icon
-                    icon={isExpanded ? `chevron-down` : `chevron-right`}
-                    size={12}
-                    tintColorClassName="accent-muted-fg"
+                ))}
+                <View className="relative w-5 shrink-0 self-stretch">
+                  <View
+                    className="
+                      absolute top-0 right-0 bottom-1/2 left-1/2 border-b border-l border-border
+                    "
                   />
-                </Pressable>
+                  {isLast ? null : (
+                    <View className="absolute top-1/2 bottom-0 left-1/2 w-px bg-border" />
+                  )}
+                </View>
+              </>
+            ) : null}
+
+            {hasChildren ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  isExpanded
+                    ? `Collapse ${node.list.name}`
+                    : `Expand ${node.list.name}`
+                }
+                disabled={isDisabled}
+                onPress={(event) => {
+                  event.stopPropagation();
+                  toggleExpanded(node.list.listId);
+                }}
+                className={`
+                  size-5 shrink-0 items-center justify-center rounded
+
+                  active:bg-fg/10
+
+                  web:hover:bg-fg/10
+                `}
+              >
+                <Icon
+                  icon={isExpanded ? `chevron-down` : `chevron-right`}
+                  size={12}
+                  tintColorClassName="accent-muted-fg"
+                />
+              </Pressable>
+            ) : anySiblingHasChildren ? (
+              node.depth > 0 ? (
+                <View className="w-5 shrink-0 items-center justify-center self-stretch">
+                  <View className="h-px w-full bg-border" />
+                </View>
               ) : (
                 <View className="w-5 shrink-0" />
               )
@@ -377,22 +430,65 @@ function StudyListsPickerContent({
                 indeterminate={state === `some`}
                 disabled={isDisabled}
               />
-              <Text
-                className="min-w-0 flex-1 font-sans text-sm font-semibold text-fg select-none"
-                numberOfLines={1}
-              >
-                {node.list.name}
-              </Text>
+              <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+                <Text
+                  className="shrink font-sans text-sm font-semibold text-fg select-none"
+                  numberOfLines={1}
+                >
+                  {node.list.name}
+                </Text>
+                <CountPill count={node.recursiveWordCount} />
+              </View>
             </Pressable>
           </View>
 
-          {hasChildren && isExpanded ? renderTreeNodes(node.children) : null}
+          {hasChildren && isExpanded
+            ? renderTreeNodes(
+                node.children,
+                node.depth > 0 ? [...ancestorHasMoreSiblings, !isLast] : [],
+              )
+            : null}
         </View>
       );
     });
+  };
 
   return (
     <View className="gap-1">
+      {submenu.isDrilldown || hasChanges ? (
+        <View
+          className="
+            -mx-3 -mt-3 mb-1 flex-row items-center justify-between gap-2 rounded-t-overlay border-b
+            border-border bg-fg/5 px-3 py-1.5
+          "
+        >
+          {hasChanges ? (
+            <>
+              <RectButton
+                variant="bareDim"
+                className="normal-case"
+                disabled={isDisabled}
+                onPress={handleCancel}
+              >
+                Cancel
+              </RectButton>
+              <RectButton
+                variant="barePrimary"
+                className="px-2.5 py-1 normal-case"
+                disabled={isDisabled}
+                onPress={() => {
+                  void handleSave();
+                }}
+              >
+                Save
+              </RectButton>
+            </>
+          ) : (
+            <DropdownMenu.SubBackItem className="flex-1" />
+          )}
+        </View>
+      ) : null}
+
       <ScrollView className="max-h-60">
         <View className="flex-row items-center">
           {hasNested ? <View className="w-5 shrink-0" /> : null}
@@ -429,12 +525,17 @@ function StudyListsPickerContent({
               checked={draftBookmarksEnabled}
               disabled={isDisabled}
             />
-            <Text
-              className="min-w-0 flex-1 font-sans text-sm font-semibold text-fg select-none"
-              numberOfLines={1}
-            >
-              Bookmarks
-            </Text>
+            <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+              <Text
+                className="shrink font-sans text-sm font-semibold text-fg select-none"
+                numberOfLines={1}
+              >
+                Bookmarks
+              </Text>
+              {bookmarksWordCount == null ? null : (
+                <CountPill count={bookmarksWordCount} />
+              )}
+            </View>
           </Pressable>
         </View>
 
@@ -457,7 +558,7 @@ function StudyListsPickerContent({
         }}
         className={cn(
           `
-            flex-row items-center gap-2 rounded p-2
+            flex-row items-start gap-2 rounded p-2
 
             active:bg-fg/10
 
@@ -472,30 +573,38 @@ function StudyListsPickerContent({
           isDisabled && `opacity-50`,
         )}
       >
-        <CheckboxIndicator
-          checked={draftIncludeOtherDue}
-          disabled={isDisabled}
-        />
-        <Text className="min-w-0 flex-1 font-sans text-sm font-semibold text-fg select-none">
-          Include other due reviews
-        </Text>
+        <View className="pt-0.5">
+          <CheckboxIndicator
+            checked={draftIncludeOtherDue}
+            disabled={isDisabled}
+          />
+        </View>
+        <View className="min-w-0 flex-1 gap-0.5">
+          <View className="flex-row items-start gap-1.5">
+            <Text className="shrink font-sans text-sm font-semibold text-fg select-none">
+              Due reviews from other lists
+            </Text>
+            {otherDueReviewCount == null ? null : (
+              <View className="mt-0.5">
+                <CountPill count={otherDueReviewCount} />
+              </View>
+            )}
+          </View>
+          <Text className="font-sans text-xs font-normal text-muted-fg select-none">
+            Still review learned words from unchecked lists
+          </Text>
+        </View>
       </Pressable>
+    </View>
+  );
+}
 
-      <DropdownMenu.Separator />
-
-      <View className="pt-1">
-        <RectButton
-          variant="filled"
-          color="blue"
-          className="w-full py-1.5"
-          disabled={!hasChanges || isDisabled}
-          onPress={() => {
-            void handleSave();
-          }}
-        >
-          Save
-        </RectButton>
-      </View>
+function CountPill({ count }: { count: number }) {
+  return (
+    <View className="min-w-5 shrink-0 items-center justify-center rounded-full bg-fg/10 px-1.5 py-0.5">
+      <Text className="font-sans text-[11px]/tight font-medium text-muted-fg tabular-nums select-none">
+        {count >= 999 ? `999+` : `${count}`}
+      </Text>
     </View>
   );
 }
@@ -540,6 +649,29 @@ function QueueCountStat({
       </View>
       <Text className="font-sans text-xs text-muted-fg">{label}</Text>
     </View>
+  );
+}
+
+function SoundEffectsMenuItem() {
+  const { isLoading, isEnabled, setEnabled } = useUserSettingToggle(
+    soundEffectsUserToggleSetting,
+  );
+
+  return (
+    <DropdownMenu.CheckboxItem
+      checked={isEnabled}
+      disabled={isLoading}
+      closeOnPress={false}
+      onCheckedChange={setEnabled}
+      leadingIcon="speaker-2"
+    >
+      <View className="min-w-0 flex-1 flex-row items-center justify-between gap-2">
+        <Text>Sound effects</Text>
+        <Text className="font-sans text-xs font-normal text-muted-fg">
+          {isEnabled ? `On` : `Off`}
+        </Text>
+      </View>
+    </DropdownMenu.CheckboxItem>
   );
 }
 
