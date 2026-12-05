@@ -29,6 +29,8 @@ test.for(snapshotCases)(
             variant={variant}
           />
         </View>
+        <View testID="bg-focus-probe" className="bg-bg-focus" />
+        <View testID="bg-high-probe" className="bg-bg-high" />
       </Theme>,
     );
 
@@ -56,10 +58,18 @@ test.for(snapshotCases)(
         const containerBg = getComputedStyle(
           page.getByTestId(`pyly-snapshot`).element(),
         ).backgroundColor;
+        const focusProbeBg = getComputedStyle(
+          page.getByTestId(`bg-focus-probe`).element(),
+        ).backgroundColor;
+        const highProbeBg = getComputedStyle(
+          page.getByTestId(`bg-high-probe`).element(),
+        ).backgroundColor;
         expect(containerBg).toBe(
           theme === `dark` ? `rgb(26, 29, 30)` : `rgb(255, 255, 255)`,
         );
-        expect(style.backgroundColor).toBe(containerBg);
+        expect(style.backgroundColor).toBe(focusProbeBg);
+        expect(style.backgroundColor).not.toBe(containerBg);
+        expect(style.backgroundColor).not.toBe(highProbeBg);
       }
     }
 
@@ -69,3 +79,43 @@ test.for(snapshotCases)(
     );
   },
 );
+
+test(`non-editable and disabled TextInputMulti are natively disabled`, async () => {
+  await render(
+    <Theme theme="default">
+      <View className="w-64 gap-4 p-4">
+        <TextInputMulti
+          className="w-full"
+          editable={false}
+          placeholder="Readonly multiline"
+          testID="readonly-multi"
+          variant="flat"
+        />
+        <TextInputMulti
+          className="w-full"
+          disabled
+          placeholder="Disabled multiline"
+          testID="disabled-multi"
+          variant="flat"
+        />
+      </View>
+    </Theme>,
+  );
+
+  const readonlyLocator = page.getByTestId(`readonly-multi`);
+  await expect.element(readonlyLocator).toBeInTheDocument();
+  const readonlyElement = readonlyLocator.element() as HTMLTextAreaElement;
+  await expect.element(readonlyLocator).toBeDisabled();
+  expect(readonlyElement.disabled).toBe(true);
+  readonlyElement.focus();
+  expect(document.activeElement).not.toBe(readonlyElement);
+  expect(getComputedStyle(readonlyElement).opacity).toBe(`1`);
+
+  const disabledLocator = page.getByTestId(`disabled-multi`);
+  const disabledElement = disabledLocator.element() as HTMLTextAreaElement;
+  await expect.element(disabledLocator).toBeDisabled();
+  expect(disabledElement.disabled).toBe(true);
+  disabledElement.focus();
+  expect(document.activeElement).not.toBe(disabledElement);
+  expect(getComputedStyle(disabledElement).opacity).toBe(`0.4`);
+});

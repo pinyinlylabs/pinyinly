@@ -66,16 +66,22 @@ export function Select<Value extends string>({
         accessibilityLabel={accessibilityLabel}
         className={cn(
           `
-            h-10 min-w-40 flex-row items-center justify-between gap-2 rounded-xl border border-fg/20
-            bg-bg px-3 py-2 outline-transparent
+            h-10 min-w-40 flex-row items-center justify-between gap-2 rounded-xl bg-fg/6 px-3 py-2
+            outline-transparent
 
             hover:bg-fg/10
 
             focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue/50
 
+            dark:bg-fg/8
+
+            dark:hover:bg-fg/14
+
             web:cursor-pointer web:transition-colors
 
             web:data-[state=open]:bg-fg/10
+
+            dark:web:data-[state=open]:bg-fg/14
           `,
           disabled && `opacity-50`,
           className,
@@ -209,7 +215,11 @@ function SelectTriggerChevron() {
         open && `rotate-180`,
       )}
     >
-      <Icon icon="chevron-down" size={16} />
+      <Icon
+        icon="chevron-down"
+        size={16}
+        tintColorClassName="accent-muted-fg"
+      />
     </View>
   );
 }

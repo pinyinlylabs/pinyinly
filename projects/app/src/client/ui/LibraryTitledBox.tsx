@@ -1,10 +1,12 @@
 import { use, useState } from "react";
 import type { ReactNode } from "react";
 import type { ViewProps } from "react-native";
-import type { TitledBoxTab } from "@/client/ui/TitledBox";
+import type {
+  TitledBoxHeaderAction,
+  TitledBoxTab,
+} from "@/client/ui/TitledBox";
 import { TitledBox } from "@/client/ui/TitledBox";
 import { View } from "@/client/ui/View";
-import { LibraryEditButton } from "./LibraryEditButton";
 import { RectButton } from "./RectButton";
 import { LibraryPageEditModeContext } from "./LibraryPageEditModeContext";
 
@@ -20,7 +22,7 @@ interface LibraryTitledBoxBaseProps {
   bottomCaption?: string;
   contentTestID?: ViewProps[`testID`];
   className?: ViewProps[`className`];
-  headerCustomAction?: ReactNode;
+  headerAction?: TitledBoxHeaderAction | null;
   onEditingChange?: (isEditing: boolean) => void;
   collapsedMaxHeight?: number;
   onLayout?: ViewProps[`onLayout`];
@@ -53,7 +55,7 @@ export function LibraryTitledBox<T extends string = string>(
     bottomCaption,
     contentTestID,
     className,
-    headerCustomAction,
+    headerAction: headerActionProp,
     onEditingChange,
     collapsedMaxHeight,
     onLayout,
@@ -71,23 +73,38 @@ export function LibraryTitledBox<T extends string = string>(
     libraryPageEditMode == null ||
     (libraryPageEditMode.isEditPageEnabled && libraryPageEditMode.isEditMode);
 
-  function renderEditButton(editing: boolean, onToggle: () => void) {
-    return (
-      <View style={{ visibility: isEditButtonVisible ? `visible` : `hidden` }}>
-        <LibraryEditButton editing={editing} onPress={onToggle} />
-      </View>
-    );
+  function getEditHeaderAction(
+    editing: boolean,
+    onToggle: () => void,
+  ): TitledBoxHeaderAction | undefined {
+    if (!isEditButtonVisible) {
+      return undefined;
+    }
+
+    return editing
+      ? {
+          label: `Done`,
+          variant: `barePrimary`,
+          onPress: onToggle,
+        }
+      : {
+          label: `Edit`,
+          variant: `bareDim`,
+          iconStart: `pencil`,
+          onPress: onToggle,
+        };
   }
 
   const headerAction =
-    headerCustomAction ??
-    (onEditingChange == null
-      ? null
-      : renderEditButton(isEditing, () => {
-          const next = !isEditing;
-          setIsEditing(next);
-          onEditingChange(next);
-        }));
+    headerActionProp === undefined
+      ? onEditingChange == null
+        ? undefined
+        : getEditHeaderAction(isEditing, () => {
+            const next = !isEditing;
+            setIsEditing(next);
+            onEditingChange(next);
+          })
+      : headerActionProp;
 
   function renderBoxBody(content: ReactNode) {
     if (!isOverflowExpandable) {
@@ -165,14 +182,15 @@ export function LibraryTitledBox<T extends string = string>(
       const { onEditingChange: tabOnEditingChange, ...restTab } = tab;
       const isTabEditing = editingTabId === tab.id;
       const tabHeaderAction =
-        tab.headerAction ??
-        (tabOnEditingChange == null
-          ? undefined
-          : renderEditButton(isTabEditing, () => {
-              const next = !isTabEditing;
-              setEditingTabId(next ? tab.id : null);
-              tabOnEditingChange(next);
-            }));
+        tab.headerAction === undefined
+          ? tabOnEditingChange == null
+            ? undefined
+            : getEditHeaderAction(isTabEditing, () => {
+                const next = !isTabEditing;
+                setEditingTabId(next ? tab.id : null);
+                tabOnEditingChange(next);
+              })
+          : tab.headerAction;
 
       return {
         ...restTab,

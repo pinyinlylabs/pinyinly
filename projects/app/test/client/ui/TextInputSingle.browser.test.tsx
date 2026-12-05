@@ -50,6 +50,8 @@ test.for(snapshotCases)(
             variant={variant}
           />
         </View>
+        <View testID="bg-focus-probe" className="bg-bg-focus" />
+        <View testID="bg-high-probe" className="bg-bg-high" />
       </Theme>,
     );
 
@@ -77,10 +79,18 @@ test.for(snapshotCases)(
         const containerBg = getComputedStyle(
           page.getByTestId(`pyly-snapshot`).element(),
         ).backgroundColor;
+        const focusProbeBg = getComputedStyle(
+          page.getByTestId(`bg-focus-probe`).element(),
+        ).backgroundColor;
+        const highProbeBg = getComputedStyle(
+          page.getByTestId(`bg-high-probe`).element(),
+        ).backgroundColor;
         expect(containerBg).toBe(
           theme === `dark` ? `rgb(26, 29, 30)` : `rgb(255, 255, 255)`,
         );
-        expect(style.backgroundColor).toBe(containerBg);
+        expect(style.backgroundColor).toBe(focusProbeBg);
+        expect(style.backgroundColor).not.toBe(containerBg);
+        expect(style.backgroundColor).not.toBe(highProbeBg);
       }
     }
 
@@ -106,6 +116,13 @@ test(`flat TextInputSingle and TextAnswerInputSingle focus behavior`, async () =
           editable={false}
           placeholder="Readonly flat input"
           testID="readonly-input"
+          variant="flat"
+        />
+        <TextInputSingle
+          className="w-full"
+          disabled
+          placeholder="Disabled flat input"
+          testID="disabled-input"
           variant="flat"
         />
         <TextAnswerInputSingle
@@ -163,14 +180,27 @@ test(`flat TextInputSingle and TextAnswerInputSingle focus behavior`, async () =
   expect(focusRect.width).toBe(initialRect.width);
   expect(focusRect.height).toBe(initialRect.height);
 
-  // 2. editable={false} flat input does not get the 2px inner ring on :focus.
-  const readonlyElement = page
-    .getByTestId(`readonly-input`)
-    .element() as HTMLInputElement;
+  // 2. editable={false} and disabled={true} flat inputs are natively disabled, cannot receive focus,
+  //    do not get the 2px inner ring on :focus, and preserve opacity 1 vs 0.4.
+  const readonlyLocator = page.getByTestId(`readonly-input`);
+  const readonlyElement = readonlyLocator.element() as HTMLInputElement;
+  await expect.element(readonlyLocator).toBeDisabled();
+  expect(readonlyElement.disabled).toBe(true);
+  readonlyElement.focus();
+  expect(document.activeElement).not.toBe(readonlyElement);
   await forcePseudoStateByTestId(`readonly-input`, [`focus`, `focus-visible`]);
   const readonlyStyle = getComputedStyle(readonlyElement);
   expect(readonlyStyle.outlineStyle).toBe(`none`);
   expect(readonlyStyle.boxShadow).not.toContain(`2px`);
+  expect(readonlyStyle.opacity).toBe(`1`);
+
+  const disabledLocator = page.getByTestId(`disabled-input`);
+  const disabledElement = disabledLocator.element() as HTMLInputElement;
+  await expect.element(disabledLocator).toBeDisabled();
+  expect(disabledElement.disabled).toBe(true);
+  disabledElement.focus();
+  expect(document.activeElement).not.toBe(disabledElement);
+  expect(getComputedStyle(disabledElement).opacity).toBe(`0.4`);
 
   // 3. TextAnswerInputSingle gets 2px blue inner ring (and no outer outline) when focused in default state,
   //    and retains its thicker 3px themed ring (not blue) in graded states, even when focused.
@@ -186,7 +216,9 @@ test(`flat TextInputSingle and TextAnswerInputSingle focus behavior`, async () =
     .element()
     .querySelector(`input`);
   expect(successElement).not.toBeNull();
+  expect(successElement!.disabled).toBe(true);
   const successStyle = getComputedStyle(successElement!);
+  expect(successStyle.opacity).toBe(`1`);
   expect(successStyle.backgroundColor).toBe(`rgb(235, 253, 233)`);
   expect(successStyle.color).toBe(`rgb(0, 117, 10)`);
   expect(successStyle.boxShadow).toContain(`inset`);
@@ -199,7 +231,9 @@ test(`flat TextInputSingle and TextAnswerInputSingle focus behavior`, async () =
     .element()
     .querySelector(`input`);
   expect(errorElement).not.toBeNull();
+  expect(errorElement!.disabled).toBe(true);
   const errorStyle = getComputedStyle(errorElement!);
+  expect(errorStyle.opacity).toBe(`1`);
   expect(errorStyle.boxShadow).toContain(`inset`);
   expect(errorStyle.boxShadow).toContain(`3px`);
   expect(errorStyle.boxShadow).toContain(`rgb(216, 55, 61)`);

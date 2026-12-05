@@ -171,9 +171,9 @@ function ActiveMeaningHintSection({
   return (
     <View
       className={`
-        border-t border-surface-border bg-fg/[0.03]
+        border-t border-fg/10 bg-fg/[0.03]
 
-        dark:border-fg/10 dark:bg-black/15
+        dark:bg-black/15
       `}
     >
       {isHintSectionVisible ? (
