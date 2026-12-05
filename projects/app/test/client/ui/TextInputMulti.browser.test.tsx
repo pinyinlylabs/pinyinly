@@ -98,6 +98,14 @@ test(`non-editable and disabled TextInputMulti are natively disabled`, async () 
           testID="disabled-multi"
           variant="flat"
         />
+        <TextInputMulti
+          className="w-full"
+          disabled
+          editable
+          placeholder="Disabled wins multiline"
+          testID="disabled-wins-multi"
+          variant="flat"
+        />
       </View>
     </Theme>,
   );
@@ -118,4 +126,11 @@ test(`non-editable and disabled TextInputMulti are natively disabled`, async () 
   disabledElement.focus();
   expect(document.activeElement).not.toBe(disabledElement);
   expect(getComputedStyle(disabledElement).opacity).toBe(`0.4`);
+
+  const disabledWinsLocator = page.getByTestId(`disabled-wins-multi`);
+  const disabledWinsElement =
+    disabledWinsLocator.element() as HTMLTextAreaElement;
+  await expect.element(disabledWinsLocator).toBeDisabled();
+  expect(disabledWinsElement.disabled).toBe(true);
+  expect(getComputedStyle(disabledWinsElement).opacity).toBe(`0.4`);
 });

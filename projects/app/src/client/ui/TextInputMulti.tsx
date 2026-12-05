@@ -27,7 +27,7 @@ export function TextInputMulti({
 }: TextInputMultiProps) {
   const inputRef = useRef<TextInputInstance>(null);
   const autoResizeMinHeight = props.autoResizeMinHeight ?? 60;
-  const isEditable = editable ?? !disabled;
+  const isEditable = editable !== false && !disabled;
 
   const adjustHeight = useCallback(() => {
     if (typeof window === `undefined`) {
