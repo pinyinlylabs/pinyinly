@@ -68,6 +68,13 @@ export default () => {
                     onChangeAnswer={() => {
                       console.log(`onChangeAnswer`);
                     }}
+                    onReportWrongRating={
+                      skill === skills[0]
+                        ? () => {
+                            console.log(`onReportWrongRating`);
+                          }
+                        : undefined
+                    }
                   />
                   <View
                     className="absolute inset-x-4 flex-row items-stretch"

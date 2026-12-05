@@ -322,22 +322,43 @@ function SkillQueueProvider({
     ],
   );
 
-  const effectiveSkillSrsStates = useMemo(() => {
+  const { effectiveSkillSrsStates, otherDueReviewCount } = useMemo(() => {
     if (graph == null || skillSrsStates == null) {
-      return null;
+      return { effectiveSkillSrsStates: null, otherDueReviewCount: 0 };
     }
+    // oxlint-disable-next-line react/purity
+    const now = new Date();
+    let otherDueCount = 0;
+    const isOffListDue = (skill: Skill, srs: SrsStateType) =>
+      !graph.has(skill) &&
+      !needsToBeIntroduced(srs, now) &&
+      srs.nextReviewAt <= now;
+
+    if (listId == null) {
+      for (const [skill, srs] of skillSrsStates) {
+        if (isOffListDue(skill, srs)) {
+          otherDueCount += 1;
+        }
+      }
+    }
+
     if (listId == null && includeOtherDueReviews) {
-      // oxlint-disable-next-line react/purity
-      const now = new Date();
-      return new Map(
-        [...skillSrsStates].filter(
-          ([skill, srs]) =>
-            graph.has(skill) ||
-            (!needsToBeIntroduced(srs, now) && srs.nextReviewAt <= now),
+      return {
+        effectiveSkillSrsStates: new Map(
+          [...skillSrsStates].filter(
+            ([skill, srs]) => graph.has(skill) || isOffListDue(skill, srs),
+          ),
         ),
-      );
+        otherDueReviewCount: otherDueCount,
+      };
     }
-    return new Map([...skillSrsStates].filter(([skill]) => graph.has(skill)));
+
+    return {
+      effectiveSkillSrsStates: new Map(
+        [...skillSrsStates].filter(([skill]) => graph.has(skill)),
+      ),
+      otherDueReviewCount: otherDueCount,
+    };
   }, [graph, skillSrsStates, listId, includeOtherDueReviews]);
 
   // Recompute the review queue when inputs are ready
@@ -412,7 +433,7 @@ function SkillQueueProvider({
             queuedHanziWords:
               graph == null ? new Set() : getHanziWordsInLearningGraph(graph),
             ...(listId == null
-              ? {}
+              ? { otherDueReviewCount }
               : { listId, targetSkills: new Set(graph?.keys()) }),
             ...(emptyQueueReason == null ? {} : { emptyQueueReason }),
             isSkillEligible: (skill: Skill) => {
@@ -437,6 +458,7 @@ function SkillQueueProvider({
       reviewQueue,
       graph,
       listId,
+      otherDueReviewCount,
       emptyQueueReason,
       excludedPracticeCategories,
       includeOtherDueReviews,

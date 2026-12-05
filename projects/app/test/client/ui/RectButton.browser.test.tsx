@@ -310,6 +310,56 @@ test(`filled cyanold RectButton in light mode has >=3:1 contrast against bg and 
   );
 });
 
+test.for([`light`, `dark`] as const)(
+  `disabled colored RectButtons render in neutral grey in %s`,
+  async (theme) => {
+    await render(
+      <Theme theme={theme}>
+        <View className="inline-flex flex-row gap-4 bg-bg p-8">
+          <RectButton variant="filled" disabled testID="neutral-disabled">
+            Save
+          </RectButton>
+          <RectButton
+            color="blue"
+            variant="filled"
+            disabled
+            testID="blue-filled-disabled"
+          >
+            Save
+          </RectButton>
+          <RectButton
+            variant="barePrimary"
+            disabled
+            testID="bare-primary-disabled"
+          >
+            Save
+          </RectButton>
+        </View>
+      </Theme>,
+    );
+
+    const neutralLocator = page.getByTestId(`neutral-disabled`);
+    const blueFilledLocator = page.getByTestId(`blue-filled-disabled`);
+    const barePrimaryLocator = page.getByTestId(`bare-primary-disabled`);
+
+    await expect.element(neutralLocator).toBeInTheDocument();
+    await expect.element(blueFilledLocator).toBeInTheDocument();
+    await expect.element(barePrimaryLocator).toBeInTheDocument();
+
+    const getFaceBg = (locator: typeof neutralLocator) => {
+      const face = locator.element().firstElementChild;
+      if (face == null) {
+        throw new Error(`Expected RectButton to render its face`);
+      }
+      return getComputedStyle(face).backgroundColor;
+    };
+
+    const neutralBg = getFaceBg(neutralLocator);
+    expect(getFaceBg(blueFilledLocator)).toBe(neutralBg);
+    expect(getFaceBg(barePrimaryLocator)).toBe(neutralBg);
+  },
+);
+
 function relativeLuminance(cssColor: string): number {
   const canvas = document.createElement(`canvas`);
   canvas.width = 1;

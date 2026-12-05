@@ -427,12 +427,12 @@
 }
 
 @utility pyly-body-input {
-  @apply font-sans text-lg/snug font-medium text-fg;
+  @apply font-sans text-lg/snug font-normal text-fg;
 
   --pyly-ref-thickness: 3px;
   --pyly-ref-offset: 3px;
   --pyly-ref-color: var(--color-fg-loud);
-  --pyly-ref-weight: 600;
+  --pyly-ref-weight: 500;
 
   --pyly-bold-color: var(--color-fg-loud);
   --pyly-bold-weight: 600;
@@ -895,8 +895,8 @@
       --color-accent: #e3ecf6;
       --color-amber: #e17100;
       --color-backdrop: rgba(0, 0, 0, 0.6);
-      --color-bg-high: #ffffff;
-      --color-bg: #f8f9fa;
+      --color-bg-high: #f4f5f6;
+      --color-bg: #ffffff;
       --color-blue: #1447e6;
       --color-border: #e1eaef;
       --color-brick: #dc3e43;
@@ -939,7 +939,7 @@
       --color-amber: #e17100;
       --color-backdrop: rgba(0, 0, 0, 0.6);
       --color-bg-high: #ffffff;
-      --color-bg: #f8f9fa;
+      --color-bg: #ffffff;
       --color-blue: #1447e6;
       --color-border: #d7e0e5;
       --color-brick: #dc3e43;

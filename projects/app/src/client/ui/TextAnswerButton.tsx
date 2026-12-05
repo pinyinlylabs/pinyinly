@@ -25,11 +25,13 @@ import {
 import { ReanimatedPressable } from "./ReanimatedPressable";
 import { ScopedVariables } from "./ScopedVariables";
 import { ShootingStars } from "./ShootingStars";
+import { Theme } from "./Theme";
 import { textAnswerButtonFontSize } from "./TextAnswerButton.utils";
 import type {
   TextAnswerButtonFontSize,
   TextAnswerButtonState,
 } from "./TextAnswerButton.utils";
+import { useUniwind } from "uniwind";
 
 const targetBgScale: Record<TextAnswerButtonState, number> = {
   dimmed: 0.5,
@@ -180,88 +182,90 @@ export function TextAnswerButton({
   }));
 
   const flat = pressed || disabled;
+  const { theme: parentTheme } = useUniwind();
   const foregroundColor = foregroundColorByState[state];
 
   return (
-    <ScopedVariables
-      variables={
-        foregroundColor == null ? {} : { "--color-fg": foregroundColor }
-      }
-    >
-      <ReanimatedPressable
-        {...pressableProps}
-        disabled={disabled}
-        onHoverIn={(e) => {
-          setHovered(true);
-          pressableProps.onHoverIn?.(e);
-        }}
-        onHoverOut={(e) => {
-          setHovered(false);
-          pressableProps.onHoverOut?.(e);
-        }}
-        onPressIn={(e) => {
-          setPressed(true);
-          hapticImpactIfMobile();
-          pressableProps.onPressIn?.(e);
-        }}
-        onPressOut={(e) => {
-          setPressed(false);
-          pressableProps.onPressOut?.(e);
-        }}
-        onPress={(e) => {
-          if (libraryHref != null) {
-            router.push(libraryHref);
-          } else if (state === `error`) {
-            // Shake the button violently if the user presses it again after they
-            // already made an error.
-            rotationSv.set(withIncorrectShakeAnimation());
-          } else {
-            pressableProps.onPress?.(e);
-          }
-        }}
-        style={pressableAnimatedStyle}
-        className={pressableClass({ inFlexRowParent, className })}
+    <Theme theme={state === `success` ? `success-panel` : parentTheme}>
+      <ScopedVariables
+        variables={
+          foregroundColor == null ? {} : { "--color-fg": foregroundColor }
+        }
       >
-        <Reanimated.View
-          style={bgAnimatedStyle}
-          className={bgAnimatedClass({ state })}
-        />
-        <View
-          className={rectClass({
-            flat,
-            pressed,
-            disabled,
-            filled: state !== `default` && bgFilled,
-            state,
-            hovered,
-            className,
-          })}
+        <ReanimatedPressable
+          {...pressableProps}
+          disabled={disabled}
+          onHoverIn={(e) => {
+            setHovered(true);
+            pressableProps.onHoverIn?.(e);
+          }}
+          onHoverOut={(e) => {
+            setHovered(false);
+            pressableProps.onHoverOut?.(e);
+          }}
+          onPressIn={(e) => {
+            setPressed(true);
+            hapticImpactIfMobile();
+            pressableProps.onPressIn?.(e);
+          }}
+          onPressOut={(e) => {
+            setPressed(false);
+            pressableProps.onPressOut?.(e);
+          }}
+          onPress={(e) => {
+            if (libraryHref != null) {
+              router.push(libraryHref);
+            } else if (state === `error`) {
+              // Shake the button violently if the user presses it again after they
+              // already made an error.
+              rotationSv.set(withIncorrectShakeAnimation());
+            } else {
+              pressableProps.onPress?.(e);
+            }
+          }}
+          style={pressableAnimatedStyle}
+          className={pressableClass({ inFlexRowParent, className })}
         >
-          <Text
-            className={textClass({
+          <Reanimated.View
+            style={bgAnimatedStyle}
+            className={bgAnimatedClass({ state })}
+          />
+          <View
+            className={rectClass({
+              flat,
+              pressed,
+              disabled,
+              filled: state !== `default` && bgFilled,
               state,
-              fontSize,
-              hasLibraryLink: libraryHref != null,
-              className: textClassName,
               hovered,
+              className,
             })}
-            numberOfLines={2}
-            ellipsizeMode="tail"
           >
-            {text}
-          </Text>
-        </View>
-        <ShootingStars
-          className="pointer-events-none absolute -inset-3"
-          play={state === `success`}
-        />
-      </ReanimatedPressable>
-    </ScopedVariables>
+            <Text
+              className={textClass({
+                state,
+                fontSize,
+                hasLibraryLink: libraryHref != null,
+                className: textClassName,
+                hovered,
+              })}
+              numberOfLines={2}
+              ellipsizeMode="tail"
+            >
+              {text}
+            </Text>
+          </View>
+          <ShootingStars
+            className="pointer-events-none absolute -inset-3"
+            play={state === `success`}
+          />
+        </ReanimatedPressable>
+      </ScopedVariables>
+    </Theme>
   );
 }
 
 const foregroundColorByState: Partial<Record<TextAnswerButtonState, string>> = {
-  success: `var(--color-success)`,
   error: `var(--color-danger)`,
   warning: `var(--color-warning)`,
 };
@@ -286,7 +290,7 @@ const bgAnimatedClass = tv({
       default: ``,
       dimmed: ``,
       selected: `bg-cyanold/10`,
-      success: `bg-transparent`,
+      success: `bg-bg`,
       error: `bg-transparent`,
       warning: `bg-transparent`,
     },
@@ -398,7 +402,7 @@ const textClass = tv({
       default: `text-fg-loud`,
       dimmed: `text-fg`,
       selected: `text-cyanold`,
-      success: `text-fg`,
+      success: `text-fg-loud`,
       error: `text-brick`,
       warning: `text-fg`,
     },
