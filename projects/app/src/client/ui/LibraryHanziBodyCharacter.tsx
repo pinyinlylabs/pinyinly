@@ -14,8 +14,10 @@ import { useSkillSrsStates } from "./hooks/useSkillSrsStates";
 
 export function LibraryHanziBodyCharacter({
   hanzi,
+  meaningKey,
 }: {
   hanzi: HanziCharacter;
+  meaningKey?: string | null;
 }) {
   const db = useDb();
   const skillSrsStates = useSkillSrsStates();
@@ -35,6 +37,7 @@ export function LibraryHanziBodyCharacter({
       <View className="flex-1 gap-10 bg-bg pb-7">
         <LibraryHanziCharacterMultipleMeaningsHeaderOverview
           hanzi={hanzi}
+          meaningKey={meaningKey}
           skillSrsStates={skillSrsStates}
         />
 

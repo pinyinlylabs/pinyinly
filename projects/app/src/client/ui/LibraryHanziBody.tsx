@@ -1,3 +1,4 @@
+import { meaningKeyFromHanziWord } from "@/dictionary";
 import type { HanziText, HanziWord } from "@/data/model";
 import { isHanziCharacter } from "@/data/hanzi";
 import { LibraryHanziBodyCharacter } from "./LibraryHanziBodyCharacter";
@@ -64,7 +65,16 @@ function LibraryHanziBodyContent({
 
   if (isHanziCharacter(hanzi)) {
     if (dictionaryEntries.length < 2) {
-      return <LibraryHanziBodyCharacter hanzi={hanzi} />;
+      return (
+        <LibraryHanziBodyCharacter
+          hanzi={hanzi}
+          meaningKey={
+            selectedHanziWord == null
+              ? null
+              : meaningKeyFromHanziWord(selectedHanziWord)
+          }
+        />
+      );
     }
     return (
       <LibraryHanziBodyCharacterMultipleMeanings
