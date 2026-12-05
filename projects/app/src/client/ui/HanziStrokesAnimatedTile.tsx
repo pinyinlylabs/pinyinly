@@ -15,6 +15,7 @@ import {
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import { cn } from "tailwind-variants";
+import { CharacterBreakdownTileFrame } from "./CharacterBreakdownTileGrid";
 import { HanziLink } from "./HanziLink";
 import { HanziGraphic } from "./HanziGraphic";
 import { Icon } from "./Icon";
@@ -104,18 +105,25 @@ export function HanziStrokesAnimatedTile({
     validMedianPaths.length === fgSvgPaths.length &&
     validMedianPaths.length === selectedMedianPaths.length;
 
+  const isCompact = variant === `compact`;
   const normalizedLabel = label?.trim() ?? ``;
   const hasNameLabel = normalizedLabel.length > 0;
   const colorClass = colorTextClass[componentColor ?? `fg`];
   const isComponentTile = componentStrokeSpec !== undefined;
   const strokeOrderHanzi = hanzi ?? `character`;
 
+  const graphicSizeClass = isCompact
+    ? `size-full`
+    : isComponentTile
+      ? `size-12`
+      : `size-14`;
+
   const graphic = (
     <HanziGraphic
       className={`
         shrink-0
 
-        ${isComponentTile ? `size-12` : `size-14`}
+        ${graphicSizeClass}
         ${colorClass}
       `}
       fgSvgPaths={fgSvgPaths}
@@ -137,7 +145,15 @@ export function HanziStrokesAnimatedTile({
     return canAnimate ? graphic : null;
   }
 
-  const isCompact = variant === `compact`;
+  const tileVisual = isLoading ? null : fgSvgPaths.length > 0 ? (
+    graphic
+  ) : componentHanzi == null ? (
+    <View accessibilityLabel="Character graphic unavailable" role="img">
+      <Icon icon="circle-warning" tintColorClassName="accent-muted-fg" />
+    </View>
+  ) : (
+    <Text className="pyly-body text-center text-lg">{componentHanzi}</Text>
+  );
 
   return (
     <View
@@ -146,26 +162,18 @@ export function HanziStrokesAnimatedTile({
         isCompact ? `gap-1.5` : `gap-2`,
       )}
     >
-      <View
-        className={
-          isCompact
-            ? `size-14 items-center justify-center rounded-md bg-fg/5 p-1`
-            : `size-12 items-center justify-center`
-        }
-        onLayout={onVisualLayout}
-      >
-        {isLoading ? null : fgSvgPaths.length > 0 ? (
-          graphic
-        ) : componentHanzi == null ? (
-          <View accessibilityLabel="Character graphic unavailable" role="img">
-            <Icon icon="circle-warning" tintColorClassName="accent-muted-fg" />
-          </View>
-        ) : (
-          <Text className="pyly-body text-center text-lg">
-            {componentHanzi}
-          </Text>
-        )}
-      </View>
+      {isCompact ? (
+        <CharacterBreakdownTileFrame onLayout={onVisualLayout}>
+          {tileVisual}
+        </CharacterBreakdownTileFrame>
+      ) : (
+        <View
+          className="size-12 items-center justify-center"
+          onLayout={onVisualLayout}
+        >
+          {tileVisual}
+        </View>
+      )}
 
       <Text
         className={

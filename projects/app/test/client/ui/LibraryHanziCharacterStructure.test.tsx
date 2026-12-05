@@ -61,7 +61,7 @@ describe(`LibraryHanziCharacterStructure`, () => {
     vi.clearAllMocks();
   });
 
-  test(`renders tabbed Character box with Components active by default when both exist`, () => {
+  test(`renders tabbed Character breakdown box with Components active by default when both exist`, () => {
     useLibraryHanziCharacterDecompositionComponentsMock.mockReturnValue(
       mockComponentsData,
     );
@@ -69,7 +69,7 @@ describe(`LibraryHanziCharacterStructure`, () => {
 
     render(<LibraryHanziCharacterStructure hanzi={hanzi} />);
 
-    expect(screen.getByText(`Character`)).toBeInTheDocument();
+    expect(screen.getByText(`Character breakdown`)).toBeInTheDocument();
     expect(screen.getByRole(`tablist`)).toBeInTheDocument();
 
     const componentsTab = screen.getByRole(`tab`, { name: `Components` });

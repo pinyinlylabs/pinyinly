@@ -2,7 +2,11 @@ import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import type { HanziCharacter, HanziStrokeType } from "@/data/model";
 import { getHanziStrokeTypeDetail } from "@/util/strokeType";
-import { Platform } from "react-native";
+import {
+  CharacterBreakdownTileCell,
+  CharacterBreakdownTileFrame,
+  CharacterBreakdownTileGrid,
+} from "./CharacterBreakdownTileGrid";
 import { HanziGraphic } from "./HanziGraphic";
 import { LibraryTitledBox } from "./LibraryTitledBox";
 import type { LibraryHanziCharacterStrokesData } from "./hooks/useLibraryHanziCharacterStrokes";
@@ -34,17 +38,9 @@ export function LibraryHanziCharacterStrokesContent({
 }: {
   hanzi: HanziCharacter;
 } & LibraryHanziCharacterStrokesData) {
-  const isWeb = Platform.OS === `web`;
-
   return (
-    <View className="p-3 px-4">
-      <View
-        className={
-          isWeb
-            ? `grid grid-cols-[repeat(auto-fill,minmax(80px,1fr))] gap-x-2 gap-y-3.5`
-            : `-mx-1 flex-row flex-wrap gap-y-3.5`
-        }
-      >
+    <View className="p-3">
+      <CharacterBreakdownTileGrid>
         {strokeTypes.map((strokeType, index) => {
           const strokePath = strokePaths[index];
           if (strokePath == null) {
@@ -52,12 +48,7 @@ export function LibraryHanziCharacterStrokesContent({
           }
 
           return (
-            <View
-              key={`${hanzi}-${index}`}
-              className={
-                isWeb ? `min-w-0 items-center` : `w-1/4 items-center px-1`
-              }
-            >
+            <CharacterBreakdownTileCell key={`${hanzi}-${index}`}>
               <LibraryHanziCharacterStrokeTile
                 hanzi={hanzi}
                 index={index}
@@ -66,10 +57,10 @@ export function LibraryHanziCharacterStrokesContent({
                 medianPath={medianPaths?.[index]}
                 allStrokePaths={strokePaths}
               />
-            </View>
+            </CharacterBreakdownTileCell>
           );
         })}
-      </View>
+      </CharacterBreakdownTileGrid>
     </View>
   );
 }
@@ -94,14 +85,10 @@ function LibraryHanziCharacterStrokeTile({
   const canAnimate = medianPath != null && medianPath.trim().length > 0;
 
   return (
-    <View className="w-full items-center gap-1">
-      <Text className="font-sans text-xs font-medium text-muted-fg tabular-nums">
-        {strokeNumber}
-      </Text>
-
-      <View className="size-14 items-center justify-center rounded-md bg-fg/5 p-1">
+    <View className="w-full items-center gap-1.5">
+      <CharacterBreakdownTileFrame>
         <HanziGraphic
-          className="size-12 text-fg"
+          className="size-full text-fg"
           bgSvgPaths={allStrokePaths}
           fgSvgPaths={[strokePath]}
           fgSvgPathsMedians={canAnimate ? [medianPath] : undefined}
@@ -110,16 +97,14 @@ function LibraryHanziCharacterStrokeTile({
           animateAccessibilityLabel={`Animate stroke ${strokeNumber} of ${hanzi}`}
           replayAccessibilityLabel={`Replay stroke ${strokeNumber} of ${hanzi}`}
         />
-      </View>
+      </CharacterBreakdownTileFrame>
 
-      <View className="items-center">
-        <Text className="text-center font-sans text-sm/tight font-medium text-fg">
-          {detail.chineseName}
-        </Text>
-        <Text className="text-center font-sans text-xs/tight text-muted-fg">
-          {detail.pinyin}
-        </Text>
-      </View>
+      <Text
+        className="w-full text-center font-sans text-sm/tight text-muted-fg"
+        accessibilityLabel={`${detail.chineseName} (${detail.pinyin})`}
+      >
+        {detail.unicode}
+      </Text>
     </View>
   );
 }
