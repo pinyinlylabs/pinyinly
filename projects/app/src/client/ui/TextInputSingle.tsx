@@ -47,7 +47,8 @@ export function TextInputSingle({
       {...props}
       ref={ref}
       editable={isEditable}
-      // @ts-expect-error `dataSet` is a react-native-web-specific prop.
+      // @ts-expect-error `disabled` and `dataSet` are react-native-web-specific props.
+      disabled={!isEditable}
       dataSet={{
         // Disable the 1Password button in inputs.
         "1p-ignore": `true`,
@@ -82,8 +83,8 @@ const inputClass = tv({
   base: ``,
   variants: {
     disabled: {
-      true: `web:opacity-40`,
-      false: ``,
+      true: `web:opacity-40 web:select-none`,
+      false: `web:disabled:opacity-100 web:disabled:select-none`,
     },
     editable: {
       true: ``,
@@ -105,7 +106,7 @@ const inputClass = tv({
     {
       variant: `flat`,
       editable: true,
-      class: `focus:bg-bg focus:inset-ring-2 focus:inset-ring-blue`,
+      class: `focus:bg-bg-focus focus:inset-ring-2 focus:inset-ring-blue`,
     },
   ],
 });

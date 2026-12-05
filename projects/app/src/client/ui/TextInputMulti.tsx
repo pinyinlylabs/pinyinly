@@ -20,12 +20,14 @@ interface TextInputMultiProps extends Omit<
 
 export function TextInputMulti({
   variant = `flat`,
+  disabled = false,
+  editable,
   ref,
   ...props
 }: TextInputMultiProps) {
   const inputRef = useRef<TextInputInstance>(null);
   const autoResizeMinHeight = props.autoResizeMinHeight ?? 60;
-  const isEditable = props.editable !== false && props.disabled !== true;
+  const isEditable = editable ?? !disabled;
 
   const adjustHeight = useCallback(() => {
     if (typeof window === `undefined`) {
@@ -73,7 +75,9 @@ export function TextInputMulti({
       {...props}
       ref={mergeRefs(ref, inputRef)}
       multiline
-      // @ts-expect-error `dataSet` is a react-native-web-specific prop.
+      editable={isEditable}
+      // @ts-expect-error `disabled` and `dataSet` are react-native-web-specific props.
+      disabled={!isEditable}
       dataSet={{
         // Disable the 1Password button in inputs.
         "1p-ignore": `true`,
@@ -83,6 +87,7 @@ export function TextInputMulti({
         variant === `flat` && surfaceClass({ edge: `ring` }),
         inputClass({
           textAlign: props.textAlign,
+          disabled,
           editable: isEditable,
           className: props.className,
           variant,
@@ -112,6 +117,10 @@ const inputClass = tv({
     web:block
   `,
   variants: {
+    disabled: {
+      true: `web:opacity-40 web:select-none`,
+      false: `web:disabled:opacity-100 web:disabled:select-none`,
+    },
     editable: {
       true: ``,
       false: ``,
@@ -132,7 +141,7 @@ const inputClass = tv({
     {
       variant: `flat`,
       editable: true,
-      class: `focus:bg-bg focus:inset-ring-2 focus:inset-ring-blue`,
+      class: `focus:bg-bg-focus focus:inset-ring-2 focus:inset-ring-blue`,
     },
   ],
 });
