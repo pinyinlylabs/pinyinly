@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Pressable } from "react-native";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
+import { tv } from "tailwind-variants";
 import { z } from "zod";
 
 // oxlint-disable-next-line unicorn/prefer-top-level-await -- Zod's schema fallback, not a Promise.
@@ -11,7 +12,13 @@ const buildTimestampSchema = z.iso
   .transform((timestamp): Date | null => new Date(timestamp))
   .catch(() => null);
 
-export function BuildTimestampStamp() {
+export type BuildTimestampStampAlign = `start` | `end`;
+
+export function BuildTimestampStamp({
+  align = `end`,
+}: {
+  align?: BuildTimestampStampAlign;
+}) {
   const [isShowingRelative, setIsShowingRelative] = useState(false);
   const timestamp = buildTimestampSchema.parse(
     process.env.EXPO_PUBLIC_BUILD_TIMESTAMP,
@@ -43,20 +50,12 @@ export function BuildTimestampStamp() {
       accessibilityRole="button"
       accessibilityLabel={isShowingRelative ? relativeTime : version}
       accessibilityHint="Tap to show relative update time briefly."
-      className="
-        mt-2 items-end px-5 py-1
-
-        web:cursor-default! web:outline-none
-
-        web:focus:outline-none
-
-        web:focus-visible:outline-none
-      "
+      className={pressableClass({ align })}
       onPress={() => {
         setIsShowingRelative(true);
       }}
     >
-      <View className="relative min-w-24 items-end">
+      <View className={innerViewClass({ align })}>
         <Text
           accessible={false}
           className={`
@@ -70,12 +69,10 @@ export function BuildTimestampStamp() {
         </Text>
         <Text
           accessible={false}
-          className={`
-            absolute top-0 right-0 font-mono text-[10px] leading-4 text-fg/50 opacity-50
-            transition-opacity duration-300 ease-in-out
-
-            ${isShowingRelative ? `opacity-100` : `opacity-0`}
-          `}
+          className={relativeTimeTextClass({
+            align,
+            isShowingRelative,
+          })}
         >
           {relativeTime}
         </Text>
@@ -83,3 +80,48 @@ export function BuildTimestampStamp() {
     </Pressable>
   );
 }
+
+const pressableClass = tv({
+  base: `
+    mt-2 py-1
+
+    web:cursor-default! web:outline-none
+
+    web:focus:outline-none
+
+    web:focus-visible:outline-none
+  `,
+  variants: {
+    align: {
+      start: `items-start px-4`,
+      end: `items-end px-5`,
+    },
+  },
+});
+
+const innerViewClass = tv({
+  base: `relative min-w-24`,
+  variants: {
+    align: {
+      start: `items-start`,
+      end: `items-end`,
+    },
+  },
+});
+
+const relativeTimeTextClass = tv({
+  base: `
+    absolute top-0 font-mono text-[10px] leading-4 text-fg/50 opacity-50 transition-opacity
+    duration-300 ease-in-out
+  `,
+  variants: {
+    align: {
+      start: `left-0`,
+      end: `right-0`,
+    },
+    isShowingRelative: {
+      true: `opacity-100`,
+      false: `opacity-0`,
+    },
+  },
+});

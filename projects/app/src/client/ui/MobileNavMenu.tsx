@@ -182,7 +182,7 @@ function NavMenuContent({
               </View>
             ))}
         </View>
-        {Platform.OS === `web` ? <BuildTimestampStamp /> : null}
+        {Platform.OS === `web` ? <BuildTimestampStamp align="start" /> : null}
       </View>
     </>
   );
