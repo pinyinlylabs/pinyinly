@@ -55,14 +55,13 @@ describe(`LibraryTitledBox`, () => {
       </TestLibraryPageEditModeProvider>,
     );
 
-    const editButton = screen.getByText(`Edit`);
-    expect(editButton).not.toBeVisible();
+    expect(screen.queryByText(`Edit`)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByText(`Edit page`));
-    expect(editButton).toBeVisible();
+    expect(screen.getByText(`Edit`)).toBeVisible();
 
     fireEvent.click(screen.getByText(`Edit page`));
-    expect(editButton).not.toBeVisible();
+    expect(screen.queryByText(`Edit`)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByText(`Edit page`));
     fireEvent.click(screen.getByText(`Edit`));
@@ -107,11 +106,10 @@ describe(`LibraryTitledBox`, () => {
     expect(screen.getByText(`Components body`)).toBeInTheDocument();
     expect(screen.queryByText(`Strokes body`)).not.toBeInTheDocument();
 
-    const editButton = screen.getByText(`Edit`);
-    expect(editButton).not.toBeVisible();
+    expect(screen.queryByText(`Edit`)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByText(`Edit page`));
-    expect(editButton).toBeVisible();
+    expect(screen.getByText(`Edit`)).toBeVisible();
 
     fireEvent.click(screen.getByRole(`tab`, { name: `Strokes` }));
     expect(screen.queryByText(`Components body`)).not.toBeInTheDocument();
@@ -153,10 +151,10 @@ describe(`LibraryTitledBox`, () => {
       </TestLibraryPageEditModeProvider>,
     );
 
-    const editButton = screen.getByText(`Edit`);
-    expect(editButton).not.toBeVisible();
+    expect(screen.queryByText(`Edit`)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByText(`Edit page`));
+    const editButton = screen.getByText(`Edit`);
     expect(editButton).toBeVisible();
 
     fireEvent.click(editButton);

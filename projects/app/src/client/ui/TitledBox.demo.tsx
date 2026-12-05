@@ -189,18 +189,22 @@ export default () => (
         <TitledBox
           title="Character"
           bottomCaption="Fallback caption."
-          headerAction={<Text className="pyly-body-caption">Default</Text>}
+          headerAction={{
+            label: `Default`,
+            onPress: () => {},
+          }}
           className="w-100"
           tabs={[
             {
               id: `components`,
               label: `Components`,
               bottomCaption: `Tap a component to animate or inspect.`,
-              headerAction: (
-                <RectButton variant="bare" onPress={() => {}}>
-                  Edit
-                </RectButton>
-              ),
+              headerAction: {
+                label: `Edit`,
+                variant: `bare`,
+                iconStart: `pencil`,
+                onPress: () => {},
+              },
               content: (
                 <View className="p-4">
                   <Text className="pyly-body">
@@ -216,6 +220,19 @@ export default () => (
                 <View className="p-4">
                   <Text className="pyly-body">
                     Falls back to the outer headerAction and bottomCaption.
+                  </Text>
+                </View>
+              ),
+            },
+            {
+              id: `notes`,
+              label: `Notes`,
+              headerAction: null,
+              content: (
+                <View className="p-4">
+                  <Text className="pyly-body">
+                    Passes headerAction: null to suppress the outer action
+                    without changing header height.
                   </Text>
                 </View>
               ),
