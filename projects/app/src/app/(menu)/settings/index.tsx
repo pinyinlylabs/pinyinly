@@ -9,14 +9,16 @@ import {
 import { DeviceStoreSelect } from "@/client/ui/DeviceStoreSelect";
 import { UserSettingToggleButton } from "@/client/ui/UserSettingToggleButton";
 import { Select } from "@/client/ui/Select";
-import { ToggleButton } from "@/client/ui/ToggleButton";
+import {
+  StudyListCheckboxTree,
+  StudyListOtherDueReviewsCheckbox,
+} from "@/client/ui/StudyListCheckboxTree";
+import { useBookmarksList } from "@/client/ui/hooks/useBookmarksList";
+import { useSkillQueue } from "@/client/ui/hooks/useSkillQueue";
 import { useStudyLists } from "@/client/ui/hooks/useStudyLists";
 import { useUserSetting } from "@/client/ui/hooks/useUserSetting";
+import { useUserSettingToggle } from "@/client/ui/hooks/useUserSettingToggle";
 import { practiceCategorySettings } from "@/client/ui/quizSettingsConfig";
-import {
-  getNextSubtreeToggleEnabled,
-  getSubtreeToggleState,
-} from "@/data/studyLists";
 import {
   autoCheckUserToggleSetting,
   soundEffectsUserToggleSetting,
@@ -57,8 +59,6 @@ export default function SettingsPage() {
   const pronunciationWeakWordRepeatSetting = useUserSetting({
     setting: pronunciationWeakWordRepeatCountSetting,
   });
-  const { lists, flatTree, enabledByListId, setSubtreeStudyEnabled } =
-    useStudyLists();
 
   return (
     <>
@@ -192,61 +192,7 @@ export default function SettingsPage() {
           ))}
         </SettingsSection>
 
-        <SettingsSection title="Lists to study">
-          <SettingsRow
-            title="Bookmarks"
-            control={
-              <UserSettingToggleButton
-                entity={studyBookmarksUserToggleSetting}
-                accessibilityLabel="Bookmarks"
-              />
-            }
-          />
-          {flatTree.map((node) => {
-            const { state, enabledCount, totalCount } = getSubtreeToggleState(
-              node.list.listId,
-              lists,
-              enabledByListId,
-            );
-            return (
-              <SettingsRow
-                key={node.list.listId}
-                title={node.list.name}
-                titleNumberOfLines={1}
-                description={
-                  state === `some`
-                    ? `${enabledCount} of ${totalCount} lists enabled`
-                    : undefined
-                }
-                contentStyle={
-                  node.depth > 0 ? { paddingLeft: node.depth * 20 } : undefined
-                }
-                control={
-                  <ToggleButton
-                    isActive={state === `all`}
-                    onPress={() => {
-                      setSubtreeStudyEnabled(
-                        node.list.listId,
-                        getNextSubtreeToggleEnabled(state),
-                      );
-                    }}
-                    accessibilityLabel={node.path}
-                  />
-                }
-              />
-            );
-          })}
-          <SettingsRow
-            title="Due reviews from other lists"
-            description="Still review learned words from unchecked lists."
-            control={
-              <UserSettingToggleButton
-                entity={studyIncludeOtherDueReviewsUserToggleSetting}
-                accessibilityLabel="Due reviews from other lists"
-              />
-            }
-          />
-        </SettingsSection>
+        <StudyListsSettingsSection />
 
         <UserSettingToggleGuard setting={soundMnemonicsUserToggleSetting}>
           <SettingsSection title="Images">
@@ -261,5 +207,52 @@ export default function SettingsPage() {
         </View>
       </View>
     </>
+  );
+}
+
+function StudyListsSettingsSection() {
+  const {
+    lists,
+    tree,
+    enabledByListId,
+    isLoading: isStudyListsLoading,
+    setSubtreeStudyEnabled,
+  } = useStudyLists();
+  const bookmarksList = useBookmarksList();
+  const skillQueue = useSkillQueue();
+  const bookmarksToggle = useUserSettingToggle(studyBookmarksUserToggleSetting);
+  const includeOtherDueToggle = useUserSettingToggle(
+    studyIncludeOtherDueReviewsUserToggleSetting,
+  );
+
+  return (
+    <SettingsSection title="Lists to study">
+      <View className="p-2">
+        <StudyListCheckboxTree
+          variant="settings"
+          bookmarksEnabled={bookmarksToggle.isEnabled}
+          bookmarksWordCount={
+            bookmarksList.isLoading ? undefined : bookmarksList.words.length
+          }
+          lists={lists}
+          tree={tree}
+          enabledByListId={enabledByListId}
+          disabled={isStudyListsLoading || bookmarksToggle.isLoading}
+          onToggleBookmarks={bookmarksToggle.setEnabled}
+          onToggleSubtree={setSubtreeStudyEnabled}
+        />
+      </View>
+      <View className="p-2">
+        <StudyListOtherDueReviewsCheckbox
+          variant="settings"
+          checked={includeOtherDueToggle.isEnabled}
+          count={
+            skillQueue.loading ? undefined : skillQueue.otherDueReviewCount
+          }
+          disabled={includeOtherDueToggle.isLoading}
+          onToggle={includeOtherDueToggle.setEnabled}
+        />
+      </View>
+    </SettingsSection>
   );
 }
