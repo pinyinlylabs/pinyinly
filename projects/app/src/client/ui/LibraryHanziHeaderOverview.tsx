@@ -10,18 +10,18 @@ import { LibraryPageEditModeContext } from "./LibraryPageEditModeContext";
 
 export function LibraryHanziHeaderOverview({
   hanzi,
+  meaningKey,
   topLozenges,
   headingAccessory,
   leadingActions,
-  onModalDismiss,
   children,
   ...rest
 }: {
   hanzi: HanziText;
+  meaningKey?: string | null;
   topLozenges?: ReactNode;
   headingAccessory?: ReactNode;
   leadingActions?: ReactNode;
-  onModalDismiss?: () => void;
   children?: ReactNode;
 }) {
   true satisfies IsExhaustedRest<typeof rest>;
@@ -50,7 +50,7 @@ export function LibraryHanziHeaderOverview({
             {leadingActions == null ? (
               <LibraryHanziBookmarkMenu
                 hanzi={hanzi}
-                onModalDismiss={onModalDismiss}
+                meaningKey={meaningKey}
                 libraryPageEditMode={libraryPageEditMode}
               />
             ) : (
@@ -58,7 +58,7 @@ export function LibraryHanziHeaderOverview({
                 {leadingActions}
                 <LibraryHanziBookmarkMenu
                   hanzi={hanzi}
-                  onModalDismiss={onModalDismiss}
+                  meaningKey={meaningKey}
                   libraryPageEditMode={libraryPageEditMode}
                 />
               </View>

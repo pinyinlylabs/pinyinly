@@ -7,6 +7,7 @@ import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import { cn } from "tailwind-variants";
 import { useDb } from "./hooks/useDb";
+import { libraryHanziWordHref } from "./libraryRoutes";
 import { surfaceClass } from "./surfaceStyles";
 import type { Mutable } from "@pinyinly/lib/types";
 
@@ -37,7 +38,7 @@ export function GroupedHanziWords({
     <View className="gap-2">
       {filteredRows.map((entry) => (
         <Link
-          href={`/library/${encodeURIComponent(entry.hanzi)}`}
+          href={libraryHanziWordHref(entry.hanziWord, { modal: false })}
           asChild
           key={entry.hanziWord}
         >

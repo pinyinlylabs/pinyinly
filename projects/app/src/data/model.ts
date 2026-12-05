@@ -858,6 +858,7 @@ export interface UnsavedSkillRating {
 export type OneCorrectPairQuestionHanziChoice = {
   kind: `hanzi`;
   value: HanziText;
+  hanziWord?: HanziWord;
 };
 
 export type OneCorrectPairQuestionGlossChoice = {

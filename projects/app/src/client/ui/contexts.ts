@@ -97,3 +97,10 @@ export type SkillQueueContextValue = DeepReadonly<
 export const SkillQueueContext = createContext<SkillQueueContextValue | null>(
   null,
 );
+
+export interface PageSheetModalContextValue {
+  dismiss: () => void;
+}
+
+export const PageSheetModalContext =
+  createContext<PageSheetModalContextValue | null>(null);

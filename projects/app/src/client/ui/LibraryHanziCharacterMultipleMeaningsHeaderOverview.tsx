@@ -14,12 +14,10 @@ import { LibraryHanziHeaderOverview } from "./LibraryHanziHeaderOverview";
 export function LibraryHanziCharacterMultipleMeaningsHeaderOverview({
   hanzi,
   skillSrsStates,
-  onModalDismiss,
   ...rest
 }: {
   hanzi: HanziCharacter;
   skillSrsStates: ReadonlyMap<Skill, SrsStateType>;
-  onModalDismiss?: () => void;
 }) {
   true satisfies IsExhaustedRest<typeof rest>;
 
@@ -38,7 +36,6 @@ export function LibraryHanziCharacterMultipleMeaningsHeaderOverview({
   return (
     <LibraryHanziHeaderOverview
       hanzi={hanzi}
-      onModalDismiss={onModalDismiss}
       topLozenges={
         hasHskLozenge || characterData?.isComponent ? (
           <View className="flex-row items-center gap-1">

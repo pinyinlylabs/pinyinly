@@ -32,6 +32,7 @@ import { surfaceClass } from "./surfaceStyles";
 import { useUserSettingHistory } from "./hooks/useUserSettingHistory";
 import { RectButton } from "./RectButton";
 import { LibraryHanziMeaningBookmarkButton } from "./LibraryHanziBookmarkMenu";
+import { libraryHanziWordHref } from "./libraryRoutes";
 
 export type QuickSearchResultsVariant = `list` | `cards`;
 
@@ -168,7 +169,7 @@ function SearchResultItem({
       return (
         <SearchResultRow
           variant={variant}
-          href={`/library/${encodeURIComponent(result.hanzi)}`}
+          href={libraryHanziWordHref(result.hanziWord, { modal: false })}
           onPress={() => {
             onSelect(result);
           }}
@@ -288,7 +289,7 @@ function RecentQueries({
                 key={item.id}
                 variant={variant}
                 onPress={onSelect}
-                href={`/library/${encodeURIComponent(hanziFromHanziWord(hanziWord))}`}
+                href={libraryHanziWordHref(hanziWord, { modal: false })}
                 trailingAction={
                   <SearchResultBookmarkButton hanziWord={hanziWord} />
                 }

@@ -229,7 +229,7 @@ test(`overlay search results show bookmark toggles and toggle without dismissing
         .getAllByRole(`link`)
         .find(
           (el) =>
-            el.getAttribute(`href`) === `/library/%E5%A5%BD` &&
+            el.getAttribute(`href`) === `/library/%E5%A5%BD/good` &&
             el.textContent.includes(`hǎo`),
         ),
     ).toBeTruthy();
@@ -239,7 +239,7 @@ test(`overlay search results show bookmark toggles and toggle without dismissing
     .getAllByRole(`link`)
     .find(
       (el) =>
-        el.getAttribute(`href`) === `/library/%E5%A5%BD` &&
+        el.getAttribute(`href`) === `/library/%E5%A5%BD/good` &&
         el.textContent.includes(`hǎo`),
     );
   expect(link).toBeTruthy();
@@ -435,7 +435,7 @@ test(`LibraryDictionarySearch shows idle prompt, card results, suggestions, and 
 
   const link = rendered
     .getAllByRole(`link`)
-    .find((el) => el.getAttribute(`href`) === `/library/%E5%A5%BD`);
+    .find((el) => el.getAttribute(`href`) === `/library/%E5%A5%BD/good`);
   expect(link).toBeTruthy();
   const row = link?.parentElement;
   expect(row).toBeTruthy();

@@ -1,3 +1,4 @@
+import { QuestionKind } from "#data/model.ts";
 import {
   addToQuizContext,
   hanziWordToGlossQuestionOrThrow,
@@ -85,6 +86,17 @@ describe(`addToQuizContext suite`, async () => {
 });
 
 describe(`hanziWordToGlossQuestionOrThrow suite`, async () => {
+  test(`attaches hanziWord to the answer choice`, async () => {
+    const skill = hanziWordToGloss(`舍:giveUp`);
+    const question = await hanziWordToGlossQuestionOrThrow(skill, null);
+    if (question.kind !== QuestionKind.OneCorrectPair) {
+      throw new Error(`expected OneCorrectPair question`);
+    }
+    expect(question.answer.as).toEqual([
+      { kind: `hanzi`, value: `舍`, hanziWord: `舍:giveUp` },
+    ]);
+  });
+
   test(`works for the entire dictionary`, async () => {
     const dictionary = await loadDictionary();
 

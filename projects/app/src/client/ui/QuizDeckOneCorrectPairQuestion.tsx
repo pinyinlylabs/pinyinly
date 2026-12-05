@@ -34,7 +34,7 @@ import {
   ratingReasonToButtonState,
   textAnswerButtonFontSize,
 } from "./TextAnswerButton.utils";
-import { LibraryHanziModal } from "./LibraryHanziModal";
+import { libraryEntryHref, libraryHanziWordHref } from "./libraryRoutes";
 import { RatingReason } from "./QuizDeckRatingReason";
 
 const buttonThickness = 4;
@@ -262,7 +262,12 @@ const ChoiceButton = ({
   answered: boolean;
   onPress: (choice: OneCorrectPairQuestionChoice) => void;
 }) => {
-  const shouldShowLibraryModal = answered && choice.kind === `hanzi`;
+  const libraryHref =
+    answered && choice.kind === `hanzi`
+      ? choice.hanziWord == null
+        ? libraryEntryHref({ hanzi: choice.value, modal: true })
+        : libraryHanziWordHref(choice.hanziWord, { modal: true })
+      : undefined;
 
   return (
     <TextAnswerButton
@@ -273,13 +278,7 @@ const ChoiceButton = ({
       state={state}
       className="flex-1"
       text={oneCorrectPairChoiceText(choice)}
-      renderLibraryModal={
-        shouldShowLibraryModal
-          ? (onDismiss) => (
-              <LibraryHanziModal hanzi={choice.value} onDismiss={onDismiss} />
-            )
-          : undefined
-      }
+      libraryHref={libraryHref}
     />
   );
 };

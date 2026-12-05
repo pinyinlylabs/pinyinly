@@ -26,6 +26,7 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Stack, useNavigationContainerRef } from "expo-router";
 import Head from "expo-router/head";
 import { PortalProvider } from "react-native-teleport";
+import { Platform } from "react-native";
 import type { PropsWithChildren } from "react";
 import { useEffect } from "react";
 
@@ -56,6 +57,18 @@ function RootLayout() {
                     options={{
                       presentation: `modal`,
                       animation: `slide_from_bottom`,
+                    }}
+                  />
+                  <Stack.Screen
+                    name="modal"
+                    options={{
+                      presentation:
+                        Platform.OS === `web` ? `transparentModal` : `modal`,
+                      animation: Platform.OS === `web` ? `none` : `default`,
+                      contentStyle:
+                        Platform.OS === `web`
+                          ? { backgroundColor: `transparent` }
+                          : undefined,
                     }}
                   />
                 </Stack>

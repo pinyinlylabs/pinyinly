@@ -14,10 +14,8 @@ import { useSkillSrsStates } from "./hooks/useSkillSrsStates";
 
 export function LibraryHanziBodyCharacter({
   hanzi,
-  onModalDismiss,
 }: {
   hanzi: HanziCharacter;
-  onModalDismiss?: () => void;
 }) {
   const db = useDb();
   const skillSrsStates = useSkillSrsStates();
@@ -38,7 +36,6 @@ export function LibraryHanziBodyCharacter({
         <LibraryHanziCharacterMultipleMeaningsHeaderOverview
           hanzi={hanzi}
           skillSrsStates={skillSrsStates}
-          onModalDismiss={onModalDismiss}
         />
 
         <LibraryHanziCharacterHowToRemember

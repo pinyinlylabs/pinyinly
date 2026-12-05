@@ -1,5 +1,6 @@
 import { HeaderContext } from "@/client/ui/contexts";
 import { HeaderProvider } from "@/client/ui/HeaderProvider";
+import { LibraryNavigationContext } from "@/client/ui/LibraryNavigationContext";
 import { NavMenuTrigger } from "@/client/ui/MobileNavMenu";
 import { BuildTimestampStamp } from "@/client/ui/BuildTimestampStamp";
 import { UserSettingToggleGuard } from "@/client/ui/UserSettingToggleGuard";
@@ -35,9 +36,11 @@ function isNavItemActive(pathname: string, href: string): boolean {
 
 export default function MenuLayout() {
   return (
-    <HeaderProvider actionsSlotEnabled breadcrumbsSlotEnabled>
-      <MenuLayoutContent />
-    </HeaderProvider>
+    <LibraryNavigationContext.Provider value={{ presentation: `page` }}>
+      <HeaderProvider actionsSlotEnabled breadcrumbsSlotEnabled>
+        <MenuLayoutContent />
+      </HeaderProvider>
+    </LibraryNavigationContext.Provider>
   );
 }
 

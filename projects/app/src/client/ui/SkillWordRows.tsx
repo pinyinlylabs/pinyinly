@@ -18,6 +18,7 @@ import { Icon } from "./Icon";
 import { Text } from "./Text";
 import { View } from "./View";
 import { SkillProgressBar } from "./SkillProgressBar";
+import { libraryHanziWordHref } from "./libraryRoutes";
 
 export type SkillWordRowsSortOrder =
   | `none`
@@ -102,7 +103,7 @@ export function SkillWordRows({
             </View>
           )}
           <Link
-            href={`/library/${encodeURIComponent(row.hanzi)}`}
+            href={libraryHanziWordHref(row.hanziWord, { modal: false })}
             asChild
             className="min-w-0 flex-1"
           >

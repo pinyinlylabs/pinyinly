@@ -1,4 +1,5 @@
 import type { HanziText, HanziWord, Skill, SrsStateType } from "@/data/model";
+import { meaningKeyFromHanziWord } from "@/dictionary";
 import type { IsExhaustedRest } from "@pinyinly/lib/types";
 import { LibraryHanziMeaningsPanel } from "./LibraryHanziMeaningsPanel";
 import { LibraryHanziHskLozenges } from "./LibraryHanziHskLozenges";
@@ -9,21 +10,21 @@ export function LibraryHanziWordHeaderOverview({
   studyHanziWord,
   onHanziWordSelected,
   skillSrsStates,
-  onModalDismiss,
   ...rest
 }: {
   hanzi: HanziText;
   studyHanziWord: HanziWord | null;
-  onHanziWordSelected: (hanziWord: HanziWord | null) => void;
+  onHanziWordSelected?: (hanziWord: HanziWord) => void;
   skillSrsStates: ReadonlyMap<Skill, SrsStateType>;
-  onModalDismiss?: () => void;
 }) {
   true satisfies IsExhaustedRest<typeof rest>;
 
   return (
     <LibraryHanziHeaderOverview
       hanzi={hanzi}
-      onModalDismiss={onModalDismiss}
+      meaningKey={
+        studyHanziWord == null ? null : meaningKeyFromHanziWord(studyHanziWord)
+      }
       topLozenges={<LibraryHanziHskLozenges hanzi={hanzi} />}
     >
       <LibraryHanziMeaningsPanel
