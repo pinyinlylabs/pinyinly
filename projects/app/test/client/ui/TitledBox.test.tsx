@@ -7,10 +7,12 @@ import { TitledBox } from "#client/ui/TitledBox.tsx";
 
 describe(`TitledBox`, () => {
   test(`renders untabbed box with title, content, headerAction, and bottomCaption`, () => {
+    const onActionPress = vi.fn();
+
     render(
       <TitledBox
         title="Character components"
-        headerAction={<Text>Action</Text>}
+        headerAction={{ label: `Action`, onPress: onActionPress }}
         bottomCaption="Bottom caption"
       >
         <Text>Box content</Text>
@@ -18,7 +20,8 @@ describe(`TitledBox`, () => {
     );
 
     expect(screen.getByText(`Character components`)).toBeInTheDocument();
-    expect(screen.getByText(`Action`)).toBeInTheDocument();
+    fireEvent.click(screen.getByText(`Action`));
+    expect(onActionPress).toHaveBeenCalledTimes(1);
     expect(screen.getByText(`Box content`)).toBeInTheDocument();
     expect(screen.getByText(`Bottom caption`)).toBeInTheDocument();
     expect(screen.queryByRole(`tablist`)).not.toBeInTheDocument();
@@ -63,17 +66,23 @@ describe(`TitledBox`, () => {
   });
 
   test(`respects defaultTabId and per-tab bottomCaption and headerAction overrides`, () => {
+    const onOuterPress = vi.fn();
+    const onComponentsPress = vi.fn();
+
     render(
       <TitledBox
         title="Character"
         defaultTabId="strokes"
-        headerAction={<Text>Outer action</Text>}
+        headerAction={{ label: `Outer action`, onPress: onOuterPress }}
         bottomCaption="Outer caption"
         tabs={[
           {
             id: `components`,
             label: `Components`,
-            headerAction: <Text>Components action</Text>,
+            headerAction: {
+              label: `Components action`,
+              onPress: onComponentsPress,
+            },
             bottomCaption: `Components caption`,
             content: <Text>Components content</Text>,
           },
@@ -82,21 +91,35 @@ describe(`TitledBox`, () => {
             label: `Strokes`,
             content: <Text>Strokes content</Text>,
           },
+          {
+            id: `notes`,
+            label: `Notes`,
+            headerAction: null,
+            content: <Text>Notes content</Text>,
+          },
         ]}
       />,
     );
 
     expect(screen.getByText(`Strokes content`)).toBeInTheDocument();
-    expect(screen.getByText(`Outer action`)).toBeInTheDocument();
+    fireEvent.click(screen.getByText(`Outer action`));
+    expect(onOuterPress).toHaveBeenCalledTimes(1);
     expect(screen.getByText(`Outer caption`)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole(`tab`, { name: `Components` }));
 
     expect(screen.getByText(`Components content`)).toBeInTheDocument();
-    expect(screen.getByText(`Components action`)).toBeInTheDocument();
+    fireEvent.click(screen.getByText(`Components action`));
+    expect(onComponentsPress).toHaveBeenCalledTimes(1);
     expect(screen.getByText(`Components caption`)).toBeInTheDocument();
     expect(screen.queryByText(`Outer action`)).not.toBeInTheDocument();
     expect(screen.queryByText(`Outer caption`)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole(`tab`, { name: `Notes` }));
+
+    expect(screen.getByText(`Notes content`)).toBeInTheDocument();
+    expect(screen.queryByText(`Outer action`)).not.toBeInTheDocument();
+    expect(screen.queryByText(`Components action`)).not.toBeInTheDocument();
   });
 
   test(`supports controlled activeTabId and onTabChange`, () => {
