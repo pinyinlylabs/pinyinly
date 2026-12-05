@@ -120,7 +120,7 @@ describe(`LibraryHanziCharacterStrokes`, () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  test(`renders numbered strokes with Chinese names, pinyin, and single-stroke highlights`, () => {
+  test(`renders strokes with Unicode stroke labels and single-stroke highlights`, () => {
     mockQueries({
       libraryPayload: { strokeTypes },
       svgData: { strokes, medians },
@@ -129,16 +129,26 @@ describe(`LibraryHanziCharacterStrokes`, () => {
     render(<LibraryHanziCharacterStrokes hanzi={hanzi} />);
 
     expect(screen.getByText(`Strokes`)).toBeInTheDocument();
-    expect(screen.getByText(`1`)).toBeInTheDocument();
-    expect(screen.getByText(`2`)).toBeInTheDocument();
-    expect(screen.getByText(`3`)).toBeInTheDocument();
+    expect(screen.queryByText(`1`)).not.toBeInTheDocument();
+    expect(screen.queryByText(`2`)).not.toBeInTheDocument();
+    expect(screen.queryByText(`3`)).not.toBeInTheDocument();
 
-    expect(screen.getByText(`横折`)).toBeInTheDocument();
-    expect(screen.getByText(`héng zhé`)).toBeInTheDocument();
-    expect(screen.getByText(`竖折折钩`)).toBeInTheDocument();
-    expect(screen.getByText(`shù zhé zhé gōu`)).toBeInTheDocument();
-    expect(screen.getByText(`横`)).toBeInTheDocument();
-    expect(screen.getByText(`héng`)).toBeInTheDocument();
+    expect(screen.queryByText(`横折`)).not.toBeInTheDocument();
+    expect(screen.queryByText(`héng zhé`)).not.toBeInTheDocument();
+    expect(screen.queryByText(`竖折折钩`)).not.toBeInTheDocument();
+    expect(screen.queryByText(`shù zhé zhé gōu`)).not.toBeInTheDocument();
+    expect(screen.queryByText(`横`)).not.toBeInTheDocument();
+    expect(screen.queryByText(`héng`)).not.toBeInTheDocument();
+
+    expect(screen.getByText(`㇕`)).toHaveAttribute(
+      `aria-label`,
+      `横折 (héng zhé)`,
+    );
+    expect(screen.getByText(`㇉`)).toHaveAttribute(
+      `aria-label`,
+      `竖折折钩 (shù zhé zhé gōu)`,
+    );
+    expect(screen.getByText(`㇐`)).toHaveAttribute(`aria-label`, `横 (héng)`);
 
     const graphics = screen.getAllByRole(`img`);
     expect(graphics).toHaveLength(3);

@@ -71,14 +71,17 @@ const EXPECTED_TIER_GLYPHS = [
       `㇇`,
       `㇉`,
       `㇏`,
+      `㇐`,
       `㇒`,
+      `㇔`,
       `㇖`,
       `㇗`,
       `㇚`,
+      `㇜`,
     ],
   },
   { family: `PinyinlyComponents`, chars: [`\uE000`, `\uE001`] },
-  { family: `PlangothicP2`, chars: [`𰃮`] },
+  { family: `PlangothicP2`, chars: [`𰃮`, `㇤`, `㇥`] },
 ] as const;
 
 function rasterizeGlyph(char: string, fontFamily: string): Uint8ClampedArray {

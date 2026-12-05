@@ -1,4 +1,11 @@
+import {
+  CharacterBreakdownTileCell,
+  CharacterBreakdownTileGrid,
+} from "#client/ui/CharacterBreakdownTileGrid.tsx";
 import { HanziStrokesAnimatedTile } from "#client/ui/HanziStrokesAnimatedTile.tsx";
+import { Theme } from "#client/ui/Theme.tsx";
+import { TitledBox } from "#client/ui/TitledBox.tsx";
+import { View } from "#client/ui/View.tsx";
 import { hanziCharacterSchema, strokeSpecStringSchema } from "#data/model.ts";
 import "#global.css";
 import { render } from "vitest-browser-react";
@@ -369,7 +376,7 @@ test(`highlights variant component strokes in amber statically and when animated
   ]);
 });
 
-test(`renders compact tile with subtle muted label and translucent surface`, async () => {
+test(`renders compact tile with subtle muted label, transparent surface, border, and 米字格 guides`, async () => {
   useQueryMock.mockReturnValue({
     data: { strokes: subsetStrokes, medians: subsetMedians },
   });
@@ -382,12 +389,12 @@ test(`renders compact tile with subtle muted label and translucent surface`, asy
       <span className="text-fg-loud" data-testid="loud-ref">
         loud
       </span>
-      <div className="bg-fg/5" data-testid="tile-bg-ref" />
-      <div data-testid="tile">
+      <div className="w-20" data-testid="tile">
         <HanziStrokesAnimatedTile
           hanzi={hanzi}
           componentHanzi={hanzi}
           componentStrokeSpec={componentStrokeSpec}
+          fillWidth
           variant="compact"
           label="Wood"
         />
@@ -412,8 +419,146 @@ test(`renders compact tile with subtle muted label and translucent surface`, asy
   const tileBox = page.getByTestId(`tile`).element()
     .firstElementChild?.firstElementChild;
   expect(tileBox).not.toBeNull();
-  const expectedTileBg = getComputedStyle(
-    page.getByTestId(`tile-bg-ref`).element(),
-  ).backgroundColor;
-  expect(getComputedStyle(tileBox!).backgroundColor).toBe(expectedTileBg);
+  const tileBoxStyle = getComputedStyle(tileBox!);
+  expect(tileBoxStyle.backgroundColor).toBe(`rgba(0, 0, 0, 0)`);
+  expect(tileBoxStyle.borderTopWidth).toBe(`1px`);
+
+  const guideSvg = tileBox!.querySelector(`svg[aria-hidden="true"]`);
+  expect(guideSvg).not.toBeNull();
+  const guidePaths = [...guideSvg!.querySelectorAll(`path`)];
+  expect(guidePaths).toHaveLength(2);
+  expect(guidePaths.map((path) => path.getAttribute(`d`))).toEqual([
+    `M 50 0 V 100 M 0 50 H 100`,
+    `M 0 0 L 100 100 M 100 0 L 0 100`,
+  ]);
+
+  const artworkWrapper = guideSvg!.nextElementSibling;
+  expect(artworkWrapper).not.toBeNull();
+  const artworkWrapperStyle = getComputedStyle(artworkWrapper!);
+  expect(artworkWrapperStyle.position).toBe(`relative`);
+  expect(Number(artworkWrapperStyle.zIndex)).toBeGreaterThan(0);
 });
+
+test(`keeps 米字格 guides behind static compact tiles without medians`, async () => {
+  useQueryMock.mockReturnValue({
+    data: { strokes: subsetStrokes },
+  });
+  const componentStrokeSpec = strokeSpecStringSchema.parse(`0,2`);
+  await render(
+    <div className="w-20" data-testid="static-tile">
+      <HanziStrokesAnimatedTile
+        hanzi={hanzi}
+        componentHanzi={hanzi}
+        componentStrokeSpec={componentStrokeSpec}
+        fillWidth
+        variant="compact"
+        label="Wood"
+      />
+    </div>,
+  );
+
+  await expect.element(page.getByText(`Wood`)).toBeInTheDocument();
+  const tileBox = page.getByTestId(`static-tile`).element()
+    .firstElementChild?.firstElementChild;
+  expect(tileBox).not.toBeNull();
+  const guideSvg = tileBox!.querySelector(`svg[aria-hidden="true"]`);
+  expect(guideSvg).not.toBeNull();
+  const artworkWrapper = guideSvg!.nextElementSibling;
+  expect(artworkWrapper).not.toBeNull();
+  const artworkWrapperStyle = getComputedStyle(artworkWrapper!);
+  expect(artworkWrapperStyle.position).toBe(`relative`);
+  expect(Number(artworkWrapperStyle.zIndex)).toBeGreaterThan(0);
+  expect(artworkWrapper!.querySelector(`svg`)).not.toBeNull();
+});
+
+test.each([
+  { width: 360, expectedColumns: 4 },
+  { width: 468, expectedColumns: 5 },
+  { width: 600, expectedColumns: 6 },
+])(
+  `lays out $expectedColumns columns inside a flex column at width $width px and aligns with the pill tab track`,
+  async ({ width, expectedColumns }) => {
+    useQueryMock.mockReturnValue({
+      data: { strokes: subsetStrokes, medians: subsetMedians },
+    });
+    const componentStrokeSpec = strokeSpecStringSchema.parse(`0,2`);
+    const tileIndices = Array.from({ length: 8 }, (_, index) => index);
+
+    await render(
+      <Theme theme="light">
+        <View style={{ width }} className="flex-col" testID="card-host">
+          <TitledBox
+            title="Character breakdown"
+            tabs={[
+              {
+                id: `components`,
+                label: `Components`,
+                content: (
+                  <View className="p-3" testID="grid-wrapper">
+                    <CharacterBreakdownTileGrid>
+                      {tileIndices.map((index) => (
+                        <CharacterBreakdownTileCell key={index}>
+                          <HanziStrokesAnimatedTile
+                            hanzi={hanzi}
+                            componentHanzi={hanzi}
+                            componentStrokeSpec={componentStrokeSpec}
+                            fillWidth
+                            variant="compact"
+                            label={`Item ${index}`}
+                          />
+                        </CharacterBreakdownTileCell>
+                      ))}
+                    </CharacterBreakdownTileGrid>
+                  </View>
+                ),
+              },
+              {
+                id: `strokes`,
+                label: `Strokes`,
+                content: <View />,
+              },
+            ]}
+          />
+        </View>
+      </Theme>,
+    );
+
+    const tablist = page.getByRole(`tablist`);
+    await expect.element(tablist).toBeInTheDocument();
+    const tablistRect = tablist.element().getBoundingClientRect();
+
+    const gridWrapperEl = page.getByTestId(`grid-wrapper`).element();
+    const containerEl = gridWrapperEl.firstElementChild!;
+    const gridEl = containerEl.firstElementChild!;
+    expect(getComputedStyle(containerEl).containerType).toBe(`inline-size`);
+    const gridStyle = getComputedStyle(gridEl);
+    expect(gridStyle.display).toBe(`grid`);
+    expect(gridStyle.gridTemplateColumns).not.toContain(`auto-fill`);
+    expect(
+      Math.abs(gridEl.getBoundingClientRect().width - tablistRect.width),
+    ).toBeLessThanOrEqual(1);
+
+    const firstRowTiles = tileIndices.slice(0, expectedColumns).map((index) => {
+      const label = page.getByText(`Item ${index}`).element();
+      return label.parentElement!.parentElement!.firstElementChild!;
+    });
+    const nextRowFirstTile = page.getByText(`Item ${expectedColumns}`).element()
+      .parentElement!.parentElement!.firstElementChild!;
+
+    const firstRowRects = firstRowTiles.map((el) => el.getBoundingClientRect());
+    const nextRowFirstRect = nextRowFirstTile.getBoundingClientRect();
+
+    for (const rect of firstRowRects) {
+      expect(rect.width).toBeGreaterThan(40);
+      expect(Math.abs(rect.height - rect.width)).toBeLessThanOrEqual(1);
+      expect(Math.abs(rect.top - firstRowRects[0]!.top)).toBeLessThan(1);
+    }
+    expect(nextRowFirstRect.top).toBeGreaterThan(firstRowRects[0]!.bottom);
+    expect(
+      Math.abs(firstRowRects[0]!.left - tablistRect.left),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(firstRowRects.at(-1)!.right - tablistRect.right),
+    ).toBeLessThanOrEqual(1);
+  },
+);

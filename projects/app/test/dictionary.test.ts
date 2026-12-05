@@ -110,6 +110,7 @@ import {
 import { buildStrokeSpecSegmentPaths } from "#util/strokeSpecSvgProcessor.js";
 import {
   formatHanziStrokeTypes,
+  hanziStrokeTypeDetails,
   parseHanziStrokeTypes,
   parseMedianPolyline,
   resolveAndVerifyCharacterStrokeTypes,
@@ -2996,8 +2997,16 @@ describe(`character.json files`, async () => {
     const fonts = await getFonts();
     const sourceFontUsage = new Map<(typeof fonts)[number], string[]>();
     const fontsNeedingSubsetUpdate = new Set<(typeof fonts)[number]>();
+    const requiredCharacters = [
+      ...new Set([
+        ...characterFiles.map(({ character }) => character),
+        ...Object.values(hanziStrokeTypeDetails).map(
+          (detail) => detail.unicode,
+        ),
+      ]),
+    ];
 
-    for (const { character } of characterFiles) {
+    for (const character of requiredCharacters) {
       const codePoint = nonNullable(character.codePointAt(0));
       const codePointHuman = `${character} (U+${codePoint.toString(16)})`;
 
@@ -3093,21 +3102,49 @@ describe(`character.json files`, async () => {
           "⺺ (U+2EBA)",
           "⺼ (U+2EBC)",
           "㇀ (U+31C0)",
+          "㇁ (U+31C1)",
           "㇂ (U+31C2)",
+          "㇃ (U+31C3)",
+          "㇄ (U+31C4)",
+          "㇅ (U+31C5)",
           "㇆ (U+31C6)",
           "㇇ (U+31C7)",
+          "㇈ (U+31C8)",
           "㇉ (U+31C9)",
+          "㇊ (U+31CA)",
+          "㇋ (U+31CB)",
+          "㇌ (U+31CC)",
+          "㇍ (U+31CD)",
+          "㇎ (U+31CE)",
           "㇏ (U+31CF)",
+          "㇐ (U+31D0)",
+          "㇑ (U+31D1)",
           "㇒ (U+31D2)",
+          "㇓ (U+31D3)",
+          "㇔ (U+31D4)",
+          "㇕ (U+31D5)",
           "㇖ (U+31D6)",
           "㇗ (U+31D7)",
+          "㇘ (U+31D8)",
+          "㇙ (U+31D9)",
           "㇚ (U+31DA)",
+          "㇛ (U+31DB)",
+          "㇜ (U+31DC)",
+          "㇝ (U+31DD)",
+          "㇞ (U+31DE)",
+          "㇟ (U+31DF)",
+          "㇠ (U+31E0)",
+          "㇡ (U+31E1)",
+          "㇢ (U+31E2)",
+          "㇣ (U+31E3)",
         ],
         "PinyinlyComponents": [
           " (U+E000)",
           " (U+E001)",
         ],
         "PlangothicP2": [
+          "㇤ (U+31E4)",
+          "㇥ (U+31E5)",
           "𰃮 (U+300EE)",
         ],
       }

@@ -43,5 +43,5 @@ export function LibraryHanziCharacterStructure({
     });
   }
 
-  return <LibraryTitledBox title="Character" tabs={tabs} />;
+  return <LibraryTitledBox title="Character breakdown" tabs={tabs} />;
 }
