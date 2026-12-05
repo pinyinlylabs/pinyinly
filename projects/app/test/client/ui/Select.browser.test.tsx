@@ -15,9 +15,13 @@ import { cdp, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 
 vi.mock(import(`#client/ui/Icon.tsx`), () => ({
-  Icon: ({ icon, size = 24 }: IconProps) => (
+  Icon: ({ icon, size = 24, tintColorClassName }: IconProps) => (
     <svg
       aria-hidden
+      className={
+        tintColorClassName === `accent-muted-fg` ? `text-muted-fg` : `text-fg`
+      }
+      data-tint={tintColorClassName}
       height={size}
       viewBox="0 0 24 24"
       width={size}
@@ -69,6 +73,7 @@ test.for([`light`, `dark`] as const)(
 
     const trigger = page.getByRole(`button`, { name: `Color scheme` });
     await expect.element(trigger).toBeInTheDocument();
+    expect(getComputedStyle(trigger.element()).borderTopWidth).toBe(`0px`);
     await expect(page.getByTestId(`select-snapshot`)).toMatchScreenshot(
       `${theme}-trigger`,
     );
@@ -91,11 +96,42 @@ test.for([`light`, `dark`] as const)(
       throw new Error(`Expected the Select trigger chevron`);
     }
     expect(chevron.getAttribute(`width`)).toBe(`16`);
+    expect(chevron.getAttribute(`data-tint`)).toBe(`accent-muted-fg`);
     await expect(page.getByTestId(`select-snapshot`)).toMatchScreenshot(
       `${theme}-trigger-hover`,
     );
   },
 );
+
+test(`dark mode Select trigger inside bg-bg-high panel uses translucent light fill`, async () => {
+  await render(
+    <PortalProvider>
+      <Theme theme="dark">
+        <View className="bg-bg-high p-4">
+          <Select
+            accessibilityLabel="Theme swap interval"
+            options={options}
+            value="first"
+            onValueChange={() => {}}
+            placeholder=""
+          />
+        </View>
+        <View testID="select-fill-probe" className="bg-fg/8" />
+      </Theme>
+    </PortalProvider>,
+  );
+
+  const trigger = page.getByRole(`button`, { name: `Theme swap interval` });
+  await expect.element(trigger).toBeInTheDocument();
+  const style = getComputedStyle(trigger.element());
+  const probeBg = getComputedStyle(
+    page.getByTestId(`select-fill-probe`).element(),
+  ).backgroundColor;
+  expect(style.borderTopWidth).toBe(`0px`);
+  expect(style.backgroundColor).not.toBe(`rgb(26, 29, 30)`);
+  expect(style.backgroundColor).toBe(probeBg);
+  expect(style.backgroundColor).toContain(`/ 0.08`);
+});
 
 test(`select trigger has a visible focus outline`, async () => {
   await renderSelect(`light`);

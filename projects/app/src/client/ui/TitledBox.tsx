@@ -1,4 +1,6 @@
 import { hapticImpactIfMobile } from "@/client/ui/hooks/hapticImpactIfMobile";
+import type { IconName } from "@/client/ui/iconRegistry";
+import { RectButton } from "@/client/ui/RectButton";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import type { ViewProps } from "react-native";
@@ -9,6 +11,18 @@ import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import { cn, tv } from "tailwind-variants";
 
+export type TitledBoxHeaderActionVariant = `bareDim` | `bare` | `barePrimary`;
+
+export interface TitledBoxHeaderAction {
+  label: string;
+  onPress: () => void;
+  variant?: TitledBoxHeaderActionVariant;
+  iconStart?: IconName;
+  iconEnd?: IconName;
+  accessibilityLabel?: string;
+  testID?: string;
+}
+
 export interface TitledBoxTab<T extends string = string> {
   id: T;
   label: string;
@@ -17,13 +31,13 @@ export interface TitledBoxTab<T extends string = string> {
   standaloneTitle?: string;
   /** Overrides `TitledBox.bottomCaption` when this tab is active. */
   bottomCaption?: string;
-  /** Overrides `TitledBox.headerAction` when this tab is active. */
-  headerAction?: ReactNode;
+  /** Overrides `TitledBox.headerAction` when this tab is active; pass `null` to suppress it. */
+  headerAction?: TitledBoxHeaderAction | null;
 }
 
 interface TitledBoxBaseProps {
   title: string;
-  headerAction?: ReactNode;
+  headerAction?: TitledBoxHeaderAction | null;
   bottomCaption?: string;
   className?: ViewProps[`className`];
   boxClassName?: ViewProps[`className`];
@@ -76,7 +90,10 @@ export function TitledBox<T extends string = string>(props: TitledBoxProps<T>) {
     if (tabs.length === 1) {
       return renderTitledBoxFrame({
         title: firstTab.standaloneTitle ?? firstTab.label,
-        headerAction: firstTab.headerAction ?? headerAction,
+        headerAction:
+          firstTab.headerAction === undefined
+            ? headerAction
+            : firstTab.headerAction,
         bottomCaption: firstTab.bottomCaption ?? bottomCaption,
         className,
         boxClassName,
@@ -90,7 +107,10 @@ export function TitledBox<T extends string = string>(props: TitledBoxProps<T>) {
 
     return renderTitledBoxFrame({
       title,
-      headerAction: activeTab.headerAction ?? headerAction,
+      headerAction:
+        activeTab.headerAction === undefined
+          ? headerAction
+          : activeTab.headerAction,
       bottomCaption: activeTab.bottomCaption ?? bottomCaption,
       className,
       boxClassName,
@@ -148,10 +168,23 @@ function renderTitledBoxFrame({
   body,
 }: TitledBoxBaseProps & { body: ReactNode }) {
   return (
-    <View className={cn(`gap-2`, className)} onLayout={onLayout}>
-      <View className="flex-row items-center">
+    <View className={className} onLayout={onLayout}>
+      <View className="mb-1 min-h-8 flex-row items-center gap-2">
         <SectionTitle className="flex-1">{title}</SectionTitle>
-        {headerAction}
+        {headerAction == null ? null : (
+          <View className="shrink-0">
+            <RectButton
+              variant={headerAction.variant ?? `bareDim`}
+              iconStart={headerAction.iconStart}
+              iconEnd={headerAction.iconEnd}
+              accessibilityLabel={headerAction.accessibilityLabel}
+              testID={headerAction.testID}
+              onPress={headerAction.onPress}
+            >
+              {headerAction.label}
+            </RectButton>
+          </View>
+        )}
       </View>
 
       <View
@@ -166,7 +199,9 @@ function renderTitledBoxFrame({
       </View>
 
       {bottomCaption == null ? null : (
-        <Text className="pyly-body-caption text-muted-fg">{bottomCaption}</Text>
+        <Text className="mt-2 pyly-body-caption text-muted-fg">
+          {bottomCaption}
+        </Text>
       )}
     </View>
   );

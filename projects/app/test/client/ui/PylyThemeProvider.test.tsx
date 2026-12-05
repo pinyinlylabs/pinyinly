@@ -111,6 +111,21 @@ vi.mock(`#client/ui/hooks/useStudyLists.ts`, () => ({
   }),
 }));
 
+vi.mock(`#client/ui/hooks/useBookmarksList.ts`, () => ({
+  useBookmarksList: () => ({
+    words: [],
+    isLoading: false,
+    addWord: vi.fn(),
+    removeWord: vi.fn(),
+  }),
+}));
+
+vi.mock(`#client/ui/hooks/useSkillQueue.ts`, () => ({
+  useSkillQueue: () => ({
+    loading: true,
+  }),
+}));
+
 vi.mock(`#client/ui/AiImageStyleSettingControl.tsx`, () => ({
   AiImageStyleSettingControl: () => null,
 }));

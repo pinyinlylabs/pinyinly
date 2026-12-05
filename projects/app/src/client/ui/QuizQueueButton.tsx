@@ -1,19 +1,19 @@
-import { CheckboxIndicator } from "@/client/ui/Checkbox";
 import { useBookmarksList } from "@/client/ui/hooks/useBookmarksList";
 import { useSkillQueue } from "@/client/ui/hooks/useSkillQueue";
 import { useStudyLists } from "@/client/ui/hooks/useStudyLists";
 import type { UserSettingEntityLike } from "@/client/ui/hooks/useUserSetting";
 import { useUserSettingToggle } from "@/client/ui/hooks/useUserSettingToggle";
 import { QuizQueueLozenge } from "@/client/ui/QuizQueueLozenge";
+import {
+  StudyListCheckboxTree,
+  StudyListOtherDueReviewsCheckbox,
+} from "@/client/ui/StudyListCheckboxTree";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import type { CustomStudyListId } from "@/data/model";
 import type { CustomStudyList, StudyListTreeNode } from "@/data/studyLists";
 import {
-  getNextSubtreeToggleEnabled,
   getSubtreeListIds,
-  getSubtreeToggleState,
-  hasNestedStudyLists,
   summarizeActiveStudyLists,
 } from "@/data/studyLists";
 import type { UserSettingToggleableEntity } from "@/data/userSettings";
@@ -24,7 +24,7 @@ import {
 } from "@/data/userSettings";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView } from "react-native";
+import { ScrollView } from "react-native";
 import { cn } from "tailwind-variants";
 import { DropdownMenu } from "./DropdownMenu";
 import { Icon } from "./Icon";
@@ -234,13 +234,9 @@ function StudyListsPickerContent({
   );
   const [draftIncludeOtherDue, setDraftIncludeOtherDue] =
     useState(includeOtherDue);
-  const [expandedIds, setExpandedIds] = useState(
-    () => new Set<CustomStudyListId>(),
-  );
   const [isSaving, setIsSaving] = useState(false);
 
   const isDisabled = disabled || isSaving;
-  const hasNested = hasNestedStudyLists(lists);
 
   const hasChanges =
     draftBookmarksEnabled !== bookmarksEnabled ||
@@ -250,18 +246,6 @@ function StudyListsPickerContent({
         (draftEnabledByListId.get(list.listId) ?? true) !==
         (enabledByListId.get(list.listId) ?? true),
     );
-
-  const toggleExpanded = (listId: CustomStudyListId) => {
-    setExpandedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(listId)) {
-        next.delete(listId);
-      } else {
-        next.add(listId);
-      }
-      return next;
-    });
-  };
 
   const toggleSubtree = (listId: CustomStudyListId, nextEnabled: boolean) => {
     setDraftEnabledByListId((prev) => {
@@ -310,149 +294,6 @@ function StudyListsPickerContent({
     }
   };
 
-  const renderTreeNodes = (
-    nodes: readonly StudyListTreeNode[],
-    ancestorHasMoreSiblings: readonly boolean[] = [],
-  ) => {
-    const anySiblingHasChildren = nodes.some(
-      (node) => node.children.length > 0,
-    );
-
-    return nodes.map((node, index) => {
-      const { state } = getSubtreeToggleState(
-        node.list.listId,
-        lists,
-        draftEnabledByListId,
-      );
-      const hasChildren = node.children.length > 0;
-      const isExpanded = expandedIds.has(node.list.listId);
-      const isLast = index === nodes.length - 1;
-
-      return (
-        <View key={node.list.listId}>
-          <View className="flex-row items-center">
-            {node.depth > 0 ? (
-              <>
-                {ancestorHasMoreSiblings.map((hasMore, depthIndex) => (
-                  <View
-                    key={depthIndex}
-                    className="w-5 shrink-0 items-center self-stretch"
-                  >
-                    {hasMore ? (
-                      <View className="w-px flex-1 bg-border" />
-                    ) : null}
-                  </View>
-                ))}
-                <View className="relative w-5 shrink-0 self-stretch">
-                  <View
-                    className="
-                      absolute top-0 right-0 bottom-1/2 left-1/2 border-b border-l border-border
-                    "
-                  />
-                  {isLast ? null : (
-                    <View className="absolute top-1/2 bottom-0 left-1/2 w-px bg-border" />
-                  )}
-                </View>
-              </>
-            ) : null}
-
-            {hasChildren ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  isExpanded
-                    ? `Collapse ${node.list.name}`
-                    : `Expand ${node.list.name}`
-                }
-                disabled={isDisabled}
-                onPress={(event) => {
-                  event.stopPropagation();
-                  toggleExpanded(node.list.listId);
-                }}
-                className={`
-                  size-5 shrink-0 items-center justify-center rounded
-
-                  active:bg-fg/10
-
-                  web:hover:bg-fg/10
-                `}
-              >
-                <Icon
-                  icon={isExpanded ? `chevron-down` : `chevron-right`}
-                  size={12}
-                  tintColorClassName="accent-muted-fg"
-                />
-              </Pressable>
-            ) : anySiblingHasChildren ? (
-              node.depth > 0 ? (
-                <View className="w-5 shrink-0 items-center justify-center self-stretch">
-                  <View className="h-px w-full bg-border" />
-                </View>
-              ) : (
-                <View className="w-5 shrink-0" />
-              )
-            ) : null}
-
-            <Pressable
-              role="checkbox"
-              accessibilityRole="checkbox"
-              aria-checked={state === `some` ? `mixed` : state === `all`}
-              accessibilityState={{
-                checked: state === `some` ? `mixed` : state === `all`,
-                disabled: isDisabled,
-              }}
-              disabled={isDisabled}
-              onPress={() => {
-                toggleSubtree(
-                  node.list.listId,
-                  getNextSubtreeToggleEnabled(state),
-                );
-              }}
-              className={cn(
-                `
-                  min-w-0 flex-1 flex-row items-center gap-2 rounded p-2
-
-                  active:bg-fg/10
-
-                  sm:py-1.5
-
-                  web:cursor-default web:outline-none
-
-                  web:hover:bg-fg/10
-
-                  web:focus-visible:bg-fg/10
-                `,
-                isDisabled && `opacity-50`,
-              )}
-            >
-              <CheckboxIndicator
-                checked={state === `all`}
-                indeterminate={state === `some`}
-                disabled={isDisabled}
-              />
-              <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
-                <Text
-                  className="shrink font-sans text-sm font-semibold text-fg select-none"
-                  numberOfLines={1}
-                >
-                  {node.list.name}
-                </Text>
-                <CountPill count={node.recursiveWordCount} />
-              </View>
-            </Pressable>
-          </View>
-
-          {hasChildren && isExpanded
-            ? renderTreeNodes(
-                node.children,
-                node.depth > 0 ? [...ancestorHasMoreSiblings, !isLast] : [],
-              )
-            : null}
-        </View>
-      );
-    });
-  };
-
   return (
     <View className="gap-1">
       {submenu.isDrilldown || hasChanges ? (
@@ -490,121 +331,28 @@ function StudyListsPickerContent({
       ) : null}
 
       <ScrollView className="max-h-60">
-        <View className="flex-row items-center">
-          {hasNested ? <View className="w-5 shrink-0" /> : null}
-          <Pressable
-            role="checkbox"
-            accessibilityRole="checkbox"
-            aria-checked={draftBookmarksEnabled}
-            accessibilityState={{
-              checked: draftBookmarksEnabled,
-              disabled: isDisabled,
-            }}
-            disabled={isDisabled}
-            onPress={() => {
-              setDraftBookmarksEnabled((prev) => !prev);
-            }}
-            className={cn(
-              `
-                min-w-0 flex-1 flex-row items-center gap-2 rounded p-2
-
-                active:bg-fg/10
-
-                sm:py-1.5
-
-                web:cursor-default web:outline-none
-
-                web:hover:bg-fg/10
-
-                web:focus-visible:bg-fg/10
-              `,
-              isDisabled && `opacity-50`,
-            )}
-          >
-            <CheckboxIndicator
-              checked={draftBookmarksEnabled}
-              disabled={isDisabled}
-            />
-            <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
-              <Text
-                className="shrink font-sans text-sm font-semibold text-fg select-none"
-                numberOfLines={1}
-              >
-                Bookmarks
-              </Text>
-              {bookmarksWordCount == null ? null : (
-                <CountPill count={bookmarksWordCount} />
-              )}
-            </View>
-          </Pressable>
-        </View>
-
-        {renderTreeNodes(tree)}
+        <StudyListCheckboxTree
+          variant="menu"
+          bookmarksEnabled={draftBookmarksEnabled}
+          bookmarksWordCount={bookmarksWordCount}
+          lists={lists}
+          tree={tree}
+          enabledByListId={draftEnabledByListId}
+          disabled={isDisabled}
+          onToggleBookmarks={setDraftBookmarksEnabled}
+          onToggleSubtree={toggleSubtree}
+        />
       </ScrollView>
 
       <DropdownMenu.Separator />
 
-      <Pressable
-        role="checkbox"
-        accessibilityRole="checkbox"
-        aria-checked={draftIncludeOtherDue}
-        accessibilityState={{
-          checked: draftIncludeOtherDue,
-          disabled: isDisabled,
-        }}
+      <StudyListOtherDueReviewsCheckbox
+        variant="menu"
+        checked={draftIncludeOtherDue}
+        count={otherDueReviewCount}
         disabled={isDisabled}
-        onPress={() => {
-          setDraftIncludeOtherDue((prev) => !prev);
-        }}
-        className={cn(
-          `
-            flex-row items-start gap-2 rounded p-2
-
-            active:bg-fg/10
-
-            sm:py-1.5
-
-            web:cursor-default web:outline-none
-
-            web:hover:bg-fg/10
-
-            web:focus-visible:bg-fg/10
-          `,
-          isDisabled && `opacity-50`,
-        )}
-      >
-        <View className="pt-0.5">
-          <CheckboxIndicator
-            checked={draftIncludeOtherDue}
-            disabled={isDisabled}
-          />
-        </View>
-        <View className="min-w-0 flex-1 gap-0.5">
-          <View className="flex-row items-start gap-1.5">
-            <Text className="shrink font-sans text-sm font-semibold text-fg select-none">
-              Due reviews from other lists
-            </Text>
-            {otherDueReviewCount == null ? null : (
-              <View className="mt-0.5">
-                <CountPill count={otherDueReviewCount} />
-              </View>
-            )}
-          </View>
-          <Text className="font-sans text-xs font-normal text-muted-fg select-none">
-            Still review learned words from unchecked lists
-          </Text>
-        </View>
-      </Pressable>
-    </View>
-  );
-}
-
-function CountPill({ count }: { count: number }) {
-  return (
-    <View className="min-w-5 shrink-0 items-center justify-center rounded-full bg-fg/10 px-1.5 py-0.5">
-      <Text className="font-sans text-[11px]/tight font-medium text-muted-fg tabular-nums select-none">
-        {count >= 999 ? `999+` : `${count}`}
-      </Text>
+        onToggle={setDraftIncludeOtherDue}
+      />
     </View>
   );
 }

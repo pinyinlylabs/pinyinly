@@ -164,15 +164,15 @@ test(`surfaceClass resolves light and dark surface tokens including nested theme
     page.getByTestId(`nested-light-surface-border`).element(),
   );
   expect(lightBorder.backgroundColor).toBe(`rgb(244, 245, 246)`);
-  expect(lightBorder.borderTopColor).toBe(`rgba(18, 25, 29, 0.07)`);
+  expect(lightBorder.borderTopColor).toBe(`rgba(0, 0, 0, 0)`);
 
   const lightOutline = getComputedStyle(
     page.getByTestId(`nested-light-surface-outline`).element(),
   );
-  expect(lightOutline.outlineColor).toBe(`rgba(18, 25, 29, 0.07)`);
+  expect(lightOutline.outlineColor).toBe(`rgba(0, 0, 0, 0)`);
 
   const lightRing = getComputedStyle(
     page.getByTestId(`nested-light-surface-ring`).element(),
   );
-  expect(lightRing.boxShadow).toContain(`rgba(18, 25, 29, 0.07)`);
+  expect(lightRing.boxShadow).toContain(`rgba(0, 0, 0, 0)`);
 });
