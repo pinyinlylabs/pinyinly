@@ -89,6 +89,11 @@ export default function LoginPage() {
             <View className="gap-3">
               <View className="gap-2">
                 <TextInputSingle
+                  className="
+                    bg-bg
+
+                    dark:bg-bg-high
+                  "
                   placeholder={`Display name (optional)`}
                   onChangeText={(text) => {
                     setDisplayName(text);

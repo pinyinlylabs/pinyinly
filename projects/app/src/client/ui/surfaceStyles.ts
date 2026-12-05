@@ -10,7 +10,11 @@ export const surfaceClass = tv({
       none: ``,
     },
     interactive: {
-      true: `hover:bg-fg/5`,
+      true: `
+        hover:bg-fg/10
+
+        dark:hover:bg-fg/5
+      `,
       false: ``,
     },
   },

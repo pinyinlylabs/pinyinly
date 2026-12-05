@@ -873,3 +873,131 @@ test(`desktop viewport keeps sideOffset below trigger without overlapping`, asyn
     await page.viewport(innerWidth, innerHeight);
   }
 });
+
+test(`DropdownMenu.Separator spans full content width without horizontal inset`, async () => {
+  await render(
+    <PortalProvider>
+      <Theme theme="light">
+        <DropdownMenu>
+          <DropdownMenu.Trigger asChild>
+            <button data-testid="trigger" type="button">
+              Open
+            </button>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Content className="w-60" testID="dropdown-content">
+            <DropdownMenu.Item>
+              <Text>First</Text>
+            </DropdownMenu.Item>
+            <DropdownMenu.Separator data-testid="menu-separator" />
+            <DropdownMenu.Item>
+              <Text>Second</Text>
+            </DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu>
+        <PortalHost name="root" />
+      </Theme>
+    </PortalProvider>,
+  );
+
+  await page.getByTestId(`trigger`).click();
+  const menu = page.getByTestId(`dropdown-content`);
+  const separator = page.getByTestId(`menu-separator`);
+  await expect.element(menu).toBeVisible();
+  await expect.element(separator).toBeVisible();
+
+  const menuRect = menu.element().getBoundingClientRect();
+  const sepRect = separator.element().getBoundingClientRect();
+  expect(Math.abs(sepRect.left - menuRect.left)).toBeLessThanOrEqual(1);
+  expect(Math.abs(sepRect.right - menuRect.right)).toBeLessThanOrEqual(1);
+});
+
+test(`hideDefaultHeader allows custom drilldown header with SubBackItem and useSubmenu`, async () => {
+  const { innerWidth, innerHeight } = window;
+  await page.viewport(390, 844);
+  try {
+    function CustomSubmenuBody() {
+      const submenu = DropdownMenu.useSubmenu();
+      const [dirty, setDirty] = useState(false);
+
+      return (
+        <View className="gap-1">
+          {submenu.isDrilldown || dirty ? (
+            <View testID="custom-header">
+              {dirty ? (
+                <button
+                  type="button"
+                  data-testid="cancel-button"
+                  onClick={() => {
+                    setDirty(false);
+                    submenu.goBack();
+                  }}
+                >
+                  Cancel
+                </button>
+              ) : (
+                <DropdownMenu.SubBackItem />
+              )}
+            </View>
+          ) : null}
+          <DropdownMenu.Item
+            closeOnPress={false}
+            onPress={() => {
+              setDirty(true);
+            }}
+          >
+            <Text>Make change</Text>
+          </DropdownMenu.Item>
+        </View>
+      );
+    }
+
+    await render(
+      <PortalProvider>
+        <Theme theme="light">
+          <DropdownMenu>
+            <DropdownMenu.Trigger asChild>
+              <button data-testid="trigger" type="button">
+                Open
+              </button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Content testID="dropdown-content">
+              <DropdownMenu.Item testID="root-item">
+                <Text>Root</Text>
+              </DropdownMenu.Item>
+              <DropdownMenu.Sub>
+                <DropdownMenu.SubTrigger>
+                  <Text>Submenu</Text>
+                </DropdownMenu.SubTrigger>
+                <DropdownMenu.SubContent hideDefaultHeader testID="submenu">
+                  <CustomSubmenuBody />
+                </DropdownMenu.SubContent>
+              </DropdownMenu.Sub>
+            </DropdownMenu.Content>
+          </DropdownMenu>
+          <PortalHost name="root" />
+        </Theme>
+      </PortalProvider>,
+    );
+
+    await page.getByTestId(`trigger`).click();
+    await page.getByRole(`menuitem`, { name: `Submenu` }).click();
+    await expect.element(page.getByTestId(`submenu`)).toBeVisible();
+
+    // Only our custom header's Back button should be present
+    const backItem = page.getByRole(`menuitem`, { name: `Back` });
+    await expect.element(backItem).toBeVisible();
+    await backItem.click();
+    await expect.element(page.getByTestId(`submenu`)).not.toBeInTheDocument();
+    await expect.element(page.getByTestId(`root-item`)).toBeVisible();
+
+    // Open again, dirty state, then Cancel to navigate back
+    await page.getByRole(`menuitem`, { name: `Submenu` }).click();
+    await page.getByRole(`menuitem`, { name: `Make change` }).click();
+    await expect.element(page.getByTestId(`cancel-button`)).toBeVisible();
+    await page.getByTestId(`cancel-button`).click();
+    await expect.element(page.getByTestId(`submenu`)).not.toBeInTheDocument();
+    await expect.element(page.getByTestId(`root-item`)).toBeVisible();
+  } finally {
+    await page.viewport(innerWidth, innerHeight);
+  }
+});

@@ -86,6 +86,7 @@ export type SkillQueueContextValue = DeepReadonly<
       reviewQueue: SkillReviewQueue;
       targetSkills?: ReadonlySet<Skill>;
       queuedHanziWords?: ReadonlySet<HanziWord>;
+      otherDueReviewCount?: number;
       emptyQueueReason?: EmptySkillQueueReason;
       isSkillEligible?: (skill: Skill) => boolean;
     }

@@ -92,7 +92,7 @@ export function StartupLoader({
           display: `grid`,
           placeItems: `center`,
           padding: 24,
-          backgroundColor: `var(--startup-loader-background, #f8f9fa)`,
+          backgroundColor: `var(--startup-loader-background, #ffffff)`,
           color: `var(--startup-loader-color, #12191d)`,
         }}
       >
