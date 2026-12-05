@@ -2,7 +2,13 @@ import type { HanziText } from "@/data/model";
 import { View } from "@/client/ui/View";
 import { LibraryHanziBody } from "./LibraryHanziBody";
 
-export function LibraryHanziPageImpl({ hanzi }: { hanzi: HanziText }) {
+export function LibraryHanziPageImpl({
+  hanzi,
+  meaningKey = null,
+}: {
+  hanzi: HanziText;
+  meaningKey?: string | null;
+}) {
   return (
     <View
       className={`
@@ -11,7 +17,7 @@ export function LibraryHanziPageImpl({ hanzi }: { hanzi: HanziText }) {
         sm:pt-0
       `}
     >
-      <LibraryHanziBody hanzi={hanzi} />
+      <LibraryHanziBody hanzi={hanzi} meaningKey={meaningKey} />
     </View>
   );
 }

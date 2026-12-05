@@ -6,6 +6,8 @@ import { View } from "@/client/ui/View";
 import { HanziPinyinText } from "./HanziPinyinText";
 import { HskLozengeWithTooltip } from "./HskLozengeWithTooltip";
 import { Icon } from "./Icon";
+import { useLibraryNavigation } from "./LibraryNavigationContext";
+import { libraryEntryHref, libraryHanziWordHref } from "./libraryRoutes";
 
 export interface CompactWordRowsEntry {
   hanzi: DictionaryCollectionEntry[`hanzi`];
@@ -24,15 +26,22 @@ export function CompactWordRows({
 }: {
   dictionaryEntries: readonly CompactWordRowsEntry[];
 }) {
+  const { presentation } = useLibraryNavigation();
+  const isModal = presentation === `modal`;
+
   return (
     <View className="-my-1.5 gap-1">
       {dictionaryEntries.map((entry, i) => {
         const hanzi = entry.hanzi;
         const pinyin = entry.pinyin?.[0];
         const gloss = entry.gloss?.[0];
+        const href =
+          entry.hanziWord == null
+            ? libraryEntryHref({ hanzi, modal: isModal })
+            : libraryHanziWordHref(entry.hanziWord, { modal: isModal });
 
         return (
-          <Link href={`/library/${encodeURIComponent(hanzi)}`} asChild key={i}>
+          <Link href={href} push={isModal} asChild key={i}>
             <Pressable className="flex flex-row items-center gap-2 py-1.5">
               <HanziPinyinText
                 hanzi={hanzi}

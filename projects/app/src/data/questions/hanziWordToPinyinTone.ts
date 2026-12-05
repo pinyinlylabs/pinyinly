@@ -42,7 +42,11 @@ export async function hanziWordToPinyinToneQuestionOrThrow(
   await addDistractors(ctx, rowCount);
 
   const answer: OneCorrectPairQuestionAnswer = {
-    as: ctx.hanziAnswers.map((hanzi) => ({ kind: `hanzi`, value: hanzi })),
+    as: ctx.hanziAnswers.map((hanzi) => ({
+      kind: `hanzi`,
+      value: hanzi,
+      hanziWord,
+    })),
     bs: ctx.pinyinAnswers.map((pinyin) => ({
       kind: `pinyin`,
       value: pinyin,

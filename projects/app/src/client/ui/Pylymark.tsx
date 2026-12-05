@@ -1,12 +1,15 @@
 import type { PylymarkTokenNode } from "@/data/pylymark";
 import { parsePylymark } from "@/data/pylymark";
-import { useMemo } from "react";
+import { use, useMemo } from "react";
 import { Text } from "@/client/ui/Text";
+import { PageSheetModalContext } from "@/client/ui/contexts";
 import { HanziWordRefText } from "./HanziWordRefText";
 import { pinyinSoundIdSchema } from "@/data/model";
 import type { HanziText, PinyinSoundId } from "@/data/model";
 import { Link } from "expo-router";
 import { loadPylyPinyinChart } from "@/data/pinyin";
+import { useLibraryNavigation } from "./LibraryNavigationContext";
+import { libraryEntryHref } from "./libraryRoutes";
 
 export type PylymarkHighlightToken = PinyinSoundId | HanziText;
 
@@ -88,6 +91,8 @@ export const PylymarkTokenText = ({
   token: PylymarkTokenNode;
   highlightToken?: PylymarkHighlightToken;
 }) => {
+  const { presentation } = useLibraryNavigation();
+  const pageSheetModal = use(PageSheetModalContext);
   const chart = loadPylyPinyinChart();
   const soundId = pinyinSoundIdSchema.safeParse(token.ref).data;
   const isHighlighted = token.ref === highlightToken;
@@ -98,6 +103,9 @@ export const PylymarkTokenText = ({
     return (
       <Link
         href={`/sounds/${token.ref}`}
+        onPress={() => {
+          pageSheetModal?.dismiss();
+        }}
         className={`
           pyly-token
 
@@ -120,9 +128,18 @@ export const PylymarkTokenText = ({
     );
   }
 
+  const isModal = presentation === `modal`;
+
   return (
     <Link
-      href={`/library/${token.ref}`}
+      href={libraryEntryHref({
+        hanzi: token.ref as HanziText,
+        modal: isModal,
+      })}
+      push={isModal}
+      onPress={() => {
+        pageSheetModal?.dismiss();
+      }}
       className={`
         pyly-token
 

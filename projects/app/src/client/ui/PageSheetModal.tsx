@@ -1,3 +1,4 @@
+import { PageSheetModalContext } from "@/client/ui/contexts";
 import { useEventCallback } from "@/client/ui/hooks/useEventCallback";
 import { KeyboardShortcutModalScope } from "@/client/ui/KeyboardShortcutProvider";
 import { useEffect, useMemo, useState } from "react";
@@ -70,7 +71,9 @@ export const PageSheetModal = ({
         devUiSnapshotMode={devUiSnapshotMode}
       >
         {(api) => (
-          <Suspense fallback={suspenseFallback}>{children(api)}</Suspense>
+          <PageSheetModalContext.Provider value={api}>
+            <Suspense fallback={suspenseFallback}>{children(api)}</Suspense>
+          </PageSheetModalContext.Provider>
         )}
       </PageSheetModalImpl>
     </KeyboardShortcutModalScope>

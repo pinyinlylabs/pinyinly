@@ -2,12 +2,15 @@ import { HeaderProvider } from "@/client/ui/HeaderProvider";
 import { Suspense } from "@/client/ui/Suspense";
 import type { HanziText } from "@/data/model";
 import { devToolsSlowQuerySleepIfEnabled } from "@/util/devtools";
-import { useLocalSearchParams } from "expo-router";
 import { lazy } from "react";
 
-export default function LibraryHanziPage() {
-  const hanzi = useLocalSearchParams<`/library/[hanzi]`>().hanzi as HanziText;
-
+export function LibraryHanziRouteScreen({
+  hanzi,
+  meaningKey = null,
+}: {
+  hanzi: HanziText;
+  meaningKey?: string | null;
+}) {
   return (
     <>
       <HeaderProvider.Breadcrumbs>
@@ -17,7 +20,7 @@ export default function LibraryHanziPage() {
       </HeaderProvider.Breadcrumbs>
 
       <Suspense fallback={null}>
-        <LibraryHanziPageImpl hanzi={hanzi} />
+        <LibraryHanziPageImpl hanzi={hanzi} meaningKey={meaningKey} />
       </Suspense>
     </>
   );
@@ -26,8 +29,6 @@ export default function LibraryHanziPage() {
 const LibraryHanziPageImpl = lazy(async () => {
   await devToolsSlowQuerySleepIfEnabled();
 
-  const { LibraryHanziPageImpl } = await import(
-    `../../../client/ui/LibraryHanziPageImpl`
-  );
+  const { LibraryHanziPageImpl } = await import(`./LibraryHanziPageImpl`);
   return { default: LibraryHanziPageImpl };
 });

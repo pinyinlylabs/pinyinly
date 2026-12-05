@@ -1,6 +1,5 @@
 import type { HanziText, HanziWord } from "@/data/model";
 import { View } from "@/client/ui/View";
-import { useState } from "react";
 import { PylyMdxComponents } from "./PylyMdxComponents";
 import { LibraryAiExplanation } from "./LibraryAiExplanation";
 import { LibraryHanziExternalResources } from "./LibraryHanziExternalResources";
@@ -11,12 +10,13 @@ import { useSkillSrsStates } from "./hooks/useSkillSrsStates";
 
 export function LibraryHanziBodyWord({
   hanzi,
-  onModalDismiss,
+  selectedHanziWord,
+  onHanziWordSelected,
 }: {
   hanzi: HanziText;
-  onModalDismiss?: () => void;
+  selectedHanziWord: HanziWord | null;
+  onHanziWordSelected?: (hanziWord: HanziWord) => void;
 }) {
-  const [studyHanziWord, setStudyHanziWord] = useState<HanziWord | null>(null);
   const skillSrsStates = useSkillSrsStates();
 
   return (
@@ -24,10 +24,9 @@ export function LibraryHanziBodyWord({
       <View className="flex-1 gap-10 bg-bg pb-7">
         <LibraryHanziWordHeaderOverview
           hanzi={hanzi}
-          studyHanziWord={studyHanziWord}
-          onHanziWordSelected={setStudyHanziWord}
+          studyHanziWord={selectedHanziWord}
+          onHanziWordSelected={onHanziWordSelected}
           skillSrsStates={skillSrsStates}
-          onModalDismiss={onModalDismiss}
         />
 
         <LibraryHanziWordCharacters hanzi={hanzi} />

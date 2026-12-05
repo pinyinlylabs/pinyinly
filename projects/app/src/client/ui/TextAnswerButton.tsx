@@ -1,7 +1,8 @@
 import { hapticImpactIfMobile } from "@/client/ui/hooks/hapticImpactIfMobile";
 import type { PropsOf } from "@pinyinly/lib/types";
+import type { Href } from "expo-router";
+import { useRouter } from "expo-router";
 import { useState } from "react";
-import type { ReactNode } from "react";
 import { Text } from "@/client/ui/Text";
 import { View } from "@/client/ui/View";
 import type { Pressable } from "react-native";
@@ -75,7 +76,7 @@ export type TextAnswerButtonProps = {
   fontSize?: TextAnswerButtonFontSize;
   state?: TextAnswerButtonState;
   className?: string;
-  renderLibraryModal?: (onDismiss: () => void) => ReactNode;
+  libraryHref?: Href;
   inFlexRowParent?: boolean;
   textClassName?: string;
   disabled?: boolean;
@@ -86,17 +87,17 @@ export function TextAnswerButton({
   text,
   fontSize = textAnswerButtonFontSize(text),
   state = `default`,
-  renderLibraryModal,
+  libraryHref,
   inFlexRowParent = false,
   className,
   textClassName,
   ...pressableProps
 }: TextAnswerButtonProps) {
+  const router = useRouter();
   const [prevState, setPrevState] = useState(state);
   const [bgFilled, setBgFilled] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const [showLibraryModal, setShowLibraryModal] = useState(false);
 
   const scaleSv = useSharedValue(targetScale[state]);
   const rotationSv = useSharedValue(targetRotation[state]);
@@ -184,92 +185,83 @@ export function TextAnswerButton({
   const { theme: parentTheme } = useUniwind();
   const foregroundColor = foregroundColorByState[state];
 
-  const handleLibraryModalDismiss = () => {
-    setShowLibraryModal(false);
-  };
-
   return (
-    <>
-      <Theme theme={state === `success` ? `success-panel` : parentTheme}>
-        <ScopedVariables
-          variables={
-            foregroundColor == null ? {} : { "--color-fg": foregroundColor }
-          }
+    <Theme theme={state === `success` ? `success-panel` : parentTheme}>
+      <ScopedVariables
+        variables={
+          foregroundColor == null ? {} : { "--color-fg": foregroundColor }
+        }
+      >
+        <ReanimatedPressable
+          {...pressableProps}
+          disabled={disabled}
+          onHoverIn={(e) => {
+            setHovered(true);
+            pressableProps.onHoverIn?.(e);
+          }}
+          onHoverOut={(e) => {
+            setHovered(false);
+            pressableProps.onHoverOut?.(e);
+          }}
+          onPressIn={(e) => {
+            setPressed(true);
+            hapticImpactIfMobile();
+            pressableProps.onPressIn?.(e);
+          }}
+          onPressOut={(e) => {
+            setPressed(false);
+            pressableProps.onPressOut?.(e);
+          }}
+          onPress={(e) => {
+            if (libraryHref != null) {
+              router.push(libraryHref);
+            } else if (state === `error`) {
+              // Shake the button violently if the user presses it again after they
+              // already made an error.
+              rotationSv.set(withIncorrectShakeAnimation());
+            } else {
+              pressableProps.onPress?.(e);
+            }
+          }}
+          style={pressableAnimatedStyle}
+          className={pressableClass({ inFlexRowParent, className })}
         >
-          <ReanimatedPressable
-            {...pressableProps}
-            disabled={disabled}
-            onHoverIn={(e) => {
-              setHovered(true);
-              pressableProps.onHoverIn?.(e);
-            }}
-            onHoverOut={(e) => {
-              setHovered(false);
-              pressableProps.onHoverOut?.(e);
-            }}
-            onPressIn={(e) => {
-              setPressed(true);
-              hapticImpactIfMobile();
-              pressableProps.onPressIn?.(e);
-            }}
-            onPressOut={(e) => {
-              setPressed(false);
-              pressableProps.onPressOut?.(e);
-            }}
-            onPress={(e) => {
-              if (renderLibraryModal) {
-                setShowLibraryModal(true);
-              } else if (state === `error`) {
-                // Shake the button violently if the user presses it again after they
-                // already made an error.
-                rotationSv.set(withIncorrectShakeAnimation());
-              } else {
-                pressableProps.onPress?.(e);
-              }
-            }}
-            style={pressableAnimatedStyle}
-            className={pressableClass({ inFlexRowParent, className })}
+          <Reanimated.View
+            style={bgAnimatedStyle}
+            className={bgAnimatedClass({ state })}
+          />
+          <View
+            className={rectClass({
+              flat,
+              pressed,
+              disabled,
+              filled: state !== `default` && bgFilled,
+              state,
+              hovered,
+              className,
+            })}
           >
-            <Reanimated.View
-              style={bgAnimatedStyle}
-              className={bgAnimatedClass({ state })}
-            />
-            <View
-              className={rectClass({
-                flat,
-                pressed,
-                disabled,
-                filled: state !== `default` && bgFilled,
+            <Text
+              className={textClass({
                 state,
+                fontSize,
+                hasLibraryLink: libraryHref != null,
+                className: textClassName,
                 hovered,
-                className,
               })}
+              numberOfLines={2}
+              ellipsizeMode="tail"
             >
-              <Text
-                className={textClass({
-                  state,
-                  fontSize,
-                  hasLibraryModal: renderLibraryModal != null,
-                  className: textClassName,
-                  hovered,
-                })}
-                numberOfLines={2}
-                ellipsizeMode="tail"
-              >
-                {text}
-              </Text>
-            </View>
-            <ShootingStars
-              className="pointer-events-none absolute -inset-3"
-              play={state === `success`}
-            />
-          </ReanimatedPressable>
-        </ScopedVariables>
-      </Theme>
-      {showLibraryModal && renderLibraryModal != null
-        ? renderLibraryModal(handleLibraryModalDismiss)
-        : null}
-    </>
+              {text}
+            </Text>
+          </View>
+          <ShootingStars
+            className="pointer-events-none absolute -inset-3"
+            play={state === `success`}
+          />
+        </ReanimatedPressable>
+      </ScopedVariables>
+    </Theme>
   );
 }
 
@@ -403,7 +395,7 @@ const textClass = tv({
     hovered: {
       true: ``,
     },
-    hasLibraryModal: {
+    hasLibraryLink: {
       true: `underline decoration-currentColor/25 [text-decoration-skip-ink:none]`,
     },
     state: {
@@ -439,7 +431,7 @@ const textClass = tv({
   },
   compoundVariants: [
     {
-      hasLibraryModal: true,
+      hasLibraryLink: true,
       hovered: true,
       class: `decoration-currentColor/50`,
     },

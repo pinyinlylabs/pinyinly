@@ -1,7 +1,7 @@
 import { RatingReason } from "./QuizDeckRatingReason";
 import { characterCount } from "@/util/unicode";
 import type { PropsOf } from "@pinyinly/lib/types";
-import type { ReactNode } from "react";
+import type { Href } from "expo-router";
 import type { Pressable } from "react-native";
 
 export type TextAnswerButtonState =
@@ -24,7 +24,7 @@ export type TextAnswerButtonProps = {
   fontSize?: TextAnswerButtonFontSize;
   state?: TextAnswerButtonState;
   className?: string;
-  renderLibraryModal?: (onDismiss: () => void) => ReactNode;
+  libraryHref?: Href;
   inFlexRowParent?: boolean;
   textClassName?: string;
   disabled?: boolean;

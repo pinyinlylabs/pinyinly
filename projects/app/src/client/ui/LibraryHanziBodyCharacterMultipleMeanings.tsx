@@ -9,17 +9,17 @@ import { LibraryHanziExternalResources } from "./LibraryHanziExternalResources";
 import { LibraryHanziSimilarItems } from "./LibraryHanziSimilarItems";
 import { LibraryHanziCharacterHeaderOverview } from "./LibraryHanziCharacterHeaderOverview";
 import { LibraryHanziCharacterChooseAMeaning } from "./LibraryHanziCharacterChooseAMeaning";
-import { useState } from "react";
 import { useSkillSrsStates } from "./hooks/useSkillSrsStates";
 
 export function LibraryHanziBodyCharacterMultipleMeanings({
   hanzi,
-  onModalDismiss,
+  hanziWord,
+  onHanziWordChanged,
 }: {
   hanzi: HanziCharacter;
-  onModalDismiss?: () => void;
+  hanziWord: HanziWord | null;
+  onHanziWordChanged: (hanziWord: HanziWord) => void;
 }) {
-  const [hanziWord, setHanziWord] = useState<HanziWord | null>(null);
   const skillSrsStates = useSkillSrsStates();
 
   return (
@@ -28,13 +28,12 @@ export function LibraryHanziBodyCharacterMultipleMeanings({
         <LibraryHanziCharacterHeaderOverview
           hanzi={hanzi}
           hanziWord={hanziWord}
-          onModalDismiss={onModalDismiss}
         />
 
         <LibraryHanziCharacterChooseAMeaning
           hanzi={hanzi}
           hanziWord={hanziWord}
-          onHanziWordChanged={setHanziWord}
+          onHanziWordChanged={onHanziWordChanged}
           skillSrsStates={skillSrsStates}
         />
 

@@ -45,7 +45,7 @@ export async function hanziWordToPinyinInitialQuestionOrThrow(
   const meaning = dictionary.lookupHanziWord(hanziWord);
   const rowCount = 5;
   const answer: OneCorrectPairQuestionAnswer = {
-    as: [{ kind: `hanzi`, value: hanziFromHanziWord(hanziWord) }],
+    as: [{ kind: `hanzi`, value: hanziFromHanziWord(hanziWord), hanziWord }],
     bs: [{ kind: `pinyin`, value: pinyinOrThrow(hanziWord, meaning) }],
     skill,
   };

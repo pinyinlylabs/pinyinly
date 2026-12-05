@@ -1,4 +1,4 @@
-import { lazy, Suspense, use, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useWordStudyLists } from "@/client/ui/hooks/useWordStudyLists";
@@ -8,7 +8,8 @@ import { DropdownMenu } from "./DropdownMenu";
 import { Icon } from "./Icon";
 import { RectButton } from "./RectButton";
 import { Text } from "./Text";
-import { LibraryHanziModalContext } from "./LibraryHanziModalContext";
+import { useLibraryNavigation } from "./LibraryNavigationContext";
+import { libraryEntryHref } from "./libraryRoutes";
 import type { LibraryPageEditModeContextValue } from "./LibraryPageEditModeContext";
 
 const LazyStudyListFormModal = lazy(async () => {
@@ -18,21 +19,15 @@ const LazyStudyListFormModal = lazy(async () => {
 
 export function LibraryHanziBookmarkMenu({
   hanzi,
-  onModalDismiss,
+  meaningKey,
   libraryPageEditMode,
 }: {
   hanzi: HanziText;
-  onModalDismiss?: () => void;
+  meaningKey?: string | null;
   libraryPageEditMode?: LibraryPageEditModeContextValue | null;
 }) {
-  const modalContext = use(LibraryHanziModalContext);
+  const { dismissModal } = useLibraryNavigation();
   const router = useRouter();
-
-  if (modalContext != null && onModalDismiss == null) {
-    throw new Error(
-      `LibraryHanziBookmarkMenu in a modal requires onModalDismiss`,
-    );
-  }
 
   return (
     <DropdownMenu>
@@ -52,11 +47,17 @@ export function LibraryHanziBookmarkMenu({
             <Text>Edit page</Text>
           </DropdownMenu.CheckboxItem>
         ) : null}
-        {modalContext == null ? null : (
+        {dismissModal == null ? null : (
           <DropdownMenu.Item
             onPress={() => {
-              onModalDismiss?.();
-              router.push(`/library/${encodeURIComponent(hanzi)}`);
+              dismissModal();
+              router.push(
+                libraryEntryHref({
+                  hanzi,
+                  meaningKey,
+                  modal: false,
+                }),
+              );
             }}
           >
             <Text>Open page</Text>

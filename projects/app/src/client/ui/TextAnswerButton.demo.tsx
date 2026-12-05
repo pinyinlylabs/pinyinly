@@ -3,10 +3,11 @@ import { TextAnswerButton } from "@/client/ui/TextAnswerButton";
 import type { TextAnswerButtonState } from "@/client/ui/TextAnswerButton.utils";
 import type { PropsOf } from "@pinyinly/lib/types";
 import shuffle from "lodash/shuffle";
+import type { Href } from "expo-router";
 import { useState } from "react";
 import { View } from "@/client/ui/View";
 
-const noopLibraryModal = () => null;
+const demoLibraryHref = `/modal/library/%E4%BD%A0%E5%A5%BD` as Href;
 
 export default () => (
   <View className="flex-1">
@@ -19,39 +20,36 @@ export default () => (
         <TextAnswerButton state="warning" text="warning" />
       </ExampleStack>
 
-      <ExampleStack
-        title="state + renderLibraryModal"
-        childrenClassName="gap-1"
-      >
+      <ExampleStack title="state + libraryHref" childrenClassName="gap-1">
         <TextAnswerButton
           state="default"
           text="default"
-          renderLibraryModal={noopLibraryModal}
+          libraryHref={demoLibraryHref}
         />
         <TextAnswerButton
           state="dimmed"
           text="dimmed"
-          renderLibraryModal={noopLibraryModal}
+          libraryHref={demoLibraryHref}
         />
         <TextAnswerButton
           state="selected"
           text="selected"
-          renderLibraryModal={noopLibraryModal}
+          libraryHref={demoLibraryHref}
         />
         <TextAnswerButton
           state="success"
           text="success"
-          renderLibraryModal={noopLibraryModal}
+          libraryHref={demoLibraryHref}
         />
         <TextAnswerButton
           state="error"
           text="error"
-          renderLibraryModal={noopLibraryModal}
+          libraryHref={demoLibraryHref}
         />
         <TextAnswerButton
           state="warning"
           text="warning"
-          renderLibraryModal={noopLibraryModal}
+          libraryHref={demoLibraryHref}
         />
       </ExampleStack>
 
@@ -278,14 +276,14 @@ export default () => (
             state="error"
             fontSize={fontSize}
             text="你好"
-            renderLibraryModal={() => null}
+            libraryHref={demoLibraryHref}
             className={`flex-1`}
           />
           <TextAnswerButton
             state="error"
             fontSize={fontSize}
             text="你好 你好 你好 你好 你好 你好 你好 你好 你好"
-            renderLibraryModal={() => null}
+            libraryHref={demoLibraryHref}
             className={`flex-1`}
           />
         </ExampleStack>
@@ -298,7 +296,7 @@ export default () => (
       state="error"
       fontSize="lg"
       text="𫶧"
-      renderLibraryModal={() => null}
+      libraryHref={demoLibraryHref}
     />
   </View>
 );

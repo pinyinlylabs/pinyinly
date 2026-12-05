@@ -9,7 +9,10 @@ import { Lozenge } from "./Lozenge";
 import { Text } from "./Text";
 import { eq, useLiveQuery } from "@tanstack/react-db";
 import { useDb } from "./hooks/useDb";
-import { deepDecomposeHanziWithStrokeSpecs } from "@/dictionary";
+import {
+  deepDecomposeHanziWithStrokeSpecs,
+  meaningKeyFromHanziWord,
+} from "@/dictionary";
 import { intersperse } from "@/client/react";
 import { arrayFilterUnique } from "@pinyinly/lib/collections";
 import { LibraryHanziMeaningBookmarkButton } from "./LibraryHanziBookmarkMenu";
@@ -19,12 +22,10 @@ import { LibraryHanziHeaderOverview } from "./LibraryHanziHeaderOverview";
 export function LibraryHanziCharacterHeaderOverview({
   hanzi,
   hanziWord,
-  onModalDismiss,
   ...rest
 }: {
   hanzi: HanziCharacter;
   hanziWord: HanziWord | null;
-  onModalDismiss?: () => void;
 }) {
   true satisfies IsExhaustedRest<typeof rest>;
 
@@ -61,7 +62,7 @@ export function LibraryHanziCharacterHeaderOverview({
   return (
     <LibraryHanziHeaderOverview
       hanzi={hanzi}
-      onModalDismiss={onModalDismiss}
+      meaningKey={hanziWord == null ? null : meaningKeyFromHanziWord(hanziWord)}
       topLozenges={
         hasHskLozenge || characterData?.isComponent ? (
           <View className="flex-row items-center gap-1">

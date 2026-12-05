@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
-import LibraryHanziPage from "#app/(menu)/library/[hanzi].tsx";
+import LibraryHanziPage from "#app/(menu)/library/[hanzi]/index.tsx";
+import LibraryHanziMeaningPage from "#app/(menu)/library/[hanzi]/[meaningKey].tsx";
 import { HeaderProvider } from "#client/ui/HeaderProvider.tsx";
 import { HeaderContext } from "#client/ui/contexts.ts";
 import { View } from "#client/ui/View.tsx";
@@ -18,13 +19,29 @@ vi.mock(`expo-router`, () => ({
   Link: ({ children, href }: PropsWithChildren<{ href: string }>) => (
     <a href={href}>{children}</a>
   ),
+  Redirect: ({ href }: { href: string }) => (
+    <div data-testid="redirect" data-href={href} />
+  ),
   useIsFocused: () => focus.isFocused,
   useLocalSearchParams: useLocalSearchParamsMock,
 }));
 
 vi.mock(`#client/ui/LibraryHanziPageImpl.tsx`, () => ({
-  LibraryHanziPageImpl: ({ hanzi }: { hanzi: string }) => (
-    <div data-testid="library-hanzi-impl">{hanzi}</div>
+  LibraryHanziPageImpl: ({
+    hanzi,
+    meaningKey,
+  }: {
+    hanzi: string;
+    meaningKey?: string | null;
+  }) => (
+    <div
+      data-testid="library-hanzi-impl"
+      data-hanzi={hanzi}
+      data-meaning-key={meaningKey ?? ``}
+    >
+      {hanzi}
+      {meaningKey == null ? `` : `:${meaningKey}`}
+    </div>
   ),
 }));
 
@@ -43,8 +60,8 @@ function HasBreadcrumbsProbe() {
   );
 }
 
-describe(`LibraryHanziPage`, () => {
-  test(`renders a "Library" breadcrumb linking to /library immediately and resolves the hanzi body`, async () => {
+describe(`LibraryHanziPage routes`, () => {
+  test(`renders a "Library" breadcrumb linking to /library and resolves the hanzi body`, async () => {
     useLocalSearchParamsMock.mockReturnValue({ hanzi: `包` });
 
     render(
@@ -64,9 +81,29 @@ describe(`LibraryHanziPage`, () => {
     const libraryLink = within(slot).getByText(`Library`).closest(`a`);
     expect(libraryLink).toHaveAttribute(`href`, `/library`);
 
-    expect(await screen.findByTestId(`library-hanzi-impl`)).toHaveTextContent(
-      `包`,
+    const impl = await screen.findByTestId(`library-hanzi-impl`);
+    expect(impl).toHaveTextContent(`包`);
+    expect(impl).toHaveAttribute(`data-meaning-key`, ``);
+  });
+
+  test(`passes meaningKey on /library/[hanzi]/[meaningKey]`, async () => {
+    useLocalSearchParamsMock.mockReturnValue({
+      hanzi: `舍`,
+      meaningKey: `giveUp`,
+    });
+
+    render(
+      <HeaderProvider breadcrumbsSlotEnabled>
+        <View testID="slot">
+          <HeaderProvider.BreadcrumbsSlot />
+        </View>
+        <LibraryHanziMeaningPage />
+      </HeaderProvider>,
     );
+
+    const impl = await screen.findByTestId(`library-hanzi-impl`);
+    expect(impl).toHaveAttribute(`data-hanzi`, `舍`);
+    expect(impl).toHaveAttribute(`data-meaning-key`, `giveUp`);
   });
 
   test(`clears the breadcrumb when unfocused and restores it when refocused`, async () => {
