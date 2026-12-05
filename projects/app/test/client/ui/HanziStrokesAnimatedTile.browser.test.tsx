@@ -431,6 +431,44 @@ test(`renders compact tile with subtle muted label, transparent surface, border,
     `M 50 0 V 100 M 0 50 H 100`,
     `M 0 0 L 100 100 M 100 0 L 0 100`,
   ]);
+
+  const artworkWrapper = guideSvg!.nextElementSibling;
+  expect(artworkWrapper).not.toBeNull();
+  const artworkWrapperStyle = getComputedStyle(artworkWrapper!);
+  expect(artworkWrapperStyle.position).toBe(`relative`);
+  expect(Number(artworkWrapperStyle.zIndex)).toBeGreaterThan(0);
+});
+
+test(`keeps 米字格 guides behind static compact tiles without medians`, async () => {
+  useQueryMock.mockReturnValue({
+    data: { strokes: subsetStrokes },
+  });
+  const componentStrokeSpec = strokeSpecStringSchema.parse(`0,2`);
+  await render(
+    <div className="w-20" data-testid="static-tile">
+      <HanziStrokesAnimatedTile
+        hanzi={hanzi}
+        componentHanzi={hanzi}
+        componentStrokeSpec={componentStrokeSpec}
+        fillWidth
+        variant="compact"
+        label="Wood"
+      />
+    </div>,
+  );
+
+  await expect.element(page.getByText(`Wood`)).toBeInTheDocument();
+  const tileBox = page.getByTestId(`static-tile`).element()
+    .firstElementChild?.firstElementChild;
+  expect(tileBox).not.toBeNull();
+  const guideSvg = tileBox!.querySelector(`svg[aria-hidden="true"]`);
+  expect(guideSvg).not.toBeNull();
+  const artworkWrapper = guideSvg!.nextElementSibling;
+  expect(artworkWrapper).not.toBeNull();
+  const artworkWrapperStyle = getComputedStyle(artworkWrapper!);
+  expect(artworkWrapperStyle.position).toBe(`relative`);
+  expect(Number(artworkWrapperStyle.zIndex)).toBeGreaterThan(0);
+  expect(artworkWrapper!.querySelector(`svg`)).not.toBeNull();
 });
 
 test.each([
@@ -488,6 +526,17 @@ test.each([
     const tablist = page.getByRole(`tablist`);
     await expect.element(tablist).toBeInTheDocument();
     const tablistRect = tablist.element().getBoundingClientRect();
+
+    const gridWrapperEl = page.getByTestId(`grid-wrapper`).element();
+    const containerEl = gridWrapperEl.firstElementChild!;
+    const gridEl = containerEl.firstElementChild!;
+    expect(getComputedStyle(containerEl).containerType).toBe(`inline-size`);
+    const gridStyle = getComputedStyle(gridEl);
+    expect(gridStyle.display).toBe(`grid`);
+    expect(gridStyle.gridTemplateColumns).not.toContain(`auto-fill`);
+    expect(
+      Math.abs(gridEl.getBoundingClientRect().width - tablistRect.width),
+    ).toBeLessThanOrEqual(1);
 
     const firstRowTiles = tileIndices.slice(0, expectedColumns).map((index) => {
       const label = page.getByText(`Item ${index}`).element();

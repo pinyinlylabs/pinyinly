@@ -108,7 +108,9 @@ export function CharacterBreakdownTileFrame({
           strokeDasharray="3 3"
         />
       </Svg>
-      {children}
+      <View className="relative z-10 size-full items-center justify-center">
+        {children}
+      </View>
     </View>
   );
 }
