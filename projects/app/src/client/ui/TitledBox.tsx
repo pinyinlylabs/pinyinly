@@ -121,9 +121,7 @@ export function TitledBox<T extends string = string>(props: TitledBoxProps<T>) {
             <View
               role="tablist"
               className="
-                flex-row gap-1 rounded-lg bg-fg/6 p-1
-
-                dark:bg-bg
+                flex-row gap-1 rounded-lg bg-bg p-1 outline -outline-offset-1 outline-surface-border
               "
             >
               {tabs.map((tab) => (
@@ -272,11 +270,7 @@ const tabInnerClass = tv({
   `,
   variants: {
     isActive: {
-      true: `
-        bg-bg
-
-        dark:bg-bg-high
-      `,
+      true: `bg-bg-high outline -outline-offset-1 outline-surface-border`,
       false: `bg-transparent`,
     },
     hoveredOrPressed: {
