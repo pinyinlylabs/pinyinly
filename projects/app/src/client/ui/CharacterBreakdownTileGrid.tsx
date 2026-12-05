@@ -22,12 +22,12 @@ export function CharacterBreakdownTileGrid({
       <View className="@container w-full">
         <View
           className="
-          grid w-full grid-cols-4 gap-x-2.5 gap-y-3.5
+            grid w-full grid-cols-4 gap-x-2.5 gap-y-3.5
 
-          @[400px]:grid-cols-5
+            @[400px]:grid-cols-5
 
-          @[520px]:grid-cols-6
-        "
+            @[520px]:grid-cols-6
+          "
         >
           {children}
         </View>
